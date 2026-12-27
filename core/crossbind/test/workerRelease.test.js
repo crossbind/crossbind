@@ -177,6 +177,15 @@ describe('a handle the main thread no longer reaches', () => {
         expect(deleted).toHaveLength(1);
     });
 
+    // Comlink carries no symbols, so the page's side has to answer this one.
+    test('is deleted by await using', async () => {
+        const box = await remote.makeBox();
+
+        await box[Symbol.asyncDispose]();
+
+        expect(deleted).toHaveLength(1);
+    });
+
     test('goes to the worker in one message with the others let go of in the same task', async () => {
         const boxes = [await remote.makeBox(), await remote.makeBox()];
         messages.length = 0;

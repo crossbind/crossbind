@@ -16,24 +16,26 @@ import { kitExports } from '@crossbind/conformance/spec/bridgeExports.mjs';
 import { trackExports } from '@crossbind/conformance/spec/coverage.mjs';
 
 initNative().then(async (m) => {
-    console.log(`TEMPLATES ${m.TemplateLibs.source()} | ${m.TemplateLibs.cmake()}`);
+    console.log(`TEMPLATES ${await m.TemplateLibs.source()} | ${await m.TemplateLibs.cmake()}`);
 
     // An fsync on a host file aborted the module until node.cpp answered it; SQLite calls one on every commit.
     const fsyncDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-fsync-'));
-    console.log(`FSYNC ${m.Native.syncFiles(fsyncDir)}`);
+    console.log(`FSYNC ${await m.Native.syncFiles(fsyncDir)}`);
     fs.rmSync(fsyncDir, { recursive: true, force: true });
 
-    console.log(`ONETHREAD filter=${m.OneThread.filter()} viewshed=${m.OneThread.viewshed()}`);
+    console.log(`ONETHREAD filter=${await m.OneThread.filter()} viewshed=${await m.OneThread.viewshed()}`);
 
     // e2e/run.mjs starts the server the curl cases talk to; a plain `pnpm start` has none.
     if (process.env.CURL_PROBE_URL) {
         try {
-            const report = await m.CurlProbe.run_JSPI(process.env.CURL_PROBE_URL, process.env.CURL_PROBE_DEAD_URL);
+            const probe = () => m.CurlProbe.run(process.env.CURL_PROBE_URL, process.env.CURL_PROBE_DEAD_URL);
+            const [report, beside] = await Promise.all([probe(), probe()]);
             console.log(`CURLPROBE ${JSON.stringify(report)}`);
+            console.log(`CURLPROBES ${beside === report ? 'equal' : JSON.stringify(beside)}`);
         } catch (e) {
             console.error('CURLPROBE ERR:', e?.message ?? e);
         }
-        console.log(`STREAM ${await m.OneThread.stream_JSPI(`${process.env.CURL_PROBE_URL}/raster.tif`)}`);
+        console.log(`STREAM ${await m.OneThread.stream(`${process.env.CURL_PROBE_URL}/raster.tif`)}`);
     }
 
     // Shared conformance list. The standalone node runtime is the direct module (no

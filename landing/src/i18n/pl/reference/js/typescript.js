@@ -15,8 +15,8 @@ export default {
     'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
         'To, czego parser nie rozumie, jest pomijane z wierszem w logu, a jego nazwa dostaje typ `any`, tak jak klasy wektorów: lista nazw zawsze pochodzi z mostu, więc żadnej nie brakuje. Tam, gdzie ma to znaczenie, opakuj taką nazwę w typowaną fasadę.',
     'Worker mode': 'Tryb worker',
-    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
-        "Deklaracje opisują moduł tak, jak jest wywoływany w wątku strony. W trybie worker każde wywołanie zwraca Promise: ustaw `dts: 'promise'` w `crossbind.config.js`, aby każdy wygenerowany typ zwracany również był `Promise`.",
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.":
+        "Deklaracje opisują moduł tak, jak jest wywoływany w wątku strony. W trybie worker każde wywołanie zwraca Promise: ustaw `dts: 'promise'` w `crossbind.config.js`, aby każdy wygenerowany typ zwracany również był `Promise`. Moduł zlinkowany z [`-sJSPI`](/reference/bindings/cpp/#jspi) sam dostaje takie typy.",
     'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
         'Konstruktory pozostają typowane jako synchroniczne, bo TypeScript nie ma konstruktorów asynchronicznych: mimo to pisz `await new X(...)`, co nic nie zmienia w synchronicznym środowisku uruchomieniowym, a jest potrzebne w workerze.',
     "A package's types": 'Typy pakietu',

@@ -25,8 +25,8 @@ export default {
     '`true` where `Worker` exists, as in every browser': 'her tarayıcıda olduğu gibi `Worker` bulunan yerde `true`',
     'Browser, worker mode: the script the worker starts from.': "Tarayıcı, worker modu: worker'ın başladığı betik.",
     'the loader script': 'yükleyici betiği',
-    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later.':
-        "Tarayıcı: Origin Private File System'i yalnızca worker'ın içinde `/opfs` konumuna bağlar. Bkz. [Dosyalar](/guide/files/). Chrome 86, Firefox 111 ve Safari 15.2 ile sonrasında çalışır.",
+    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later. An `st` build needs [`-sJSPI`](/reference/bindings/cpp/#jspi) for it.':
+        "Tarayıcı: Origin Private File System'i yalnızca worker'ın içinde `/opfs` konumuna bağlar. Bkz. [Dosyalar](/guide/files/). Chrome 86, Firefox 111 ve Safari 15.2 ile sonrasında çalışır. Bir `st` derlemesi bunun için [`-sJSPI`](/reference/bindings/cpp/#jspi) ister.",
     '`true` in an `mt` browser build, `false` in an `st` one':
         '`mt` tarayıcı derlemesinde `true`, `st` derlemesinde `false`',
     "Environment variables of the native process, merged over the build's. `_CROSSBIND_DATA_PATH_` in a value becomes the data folder.":
@@ -90,8 +90,8 @@ export default {
     throws: 'hata fırlatır',
     'works while `fs.opfs` is on and the browser supports OPFS':
         "`fs.opfs` açıkken ve tarayıcı OPFS'i destekliyorsa çalışır",
-    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too.":
-        "Üretilen tipler de promise döndürsün diye `crossbind.config.js` içinde `dts: 'promise'` belirleyin.",
+    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too. With [`-sJSPI`](/reference/bindings/cpp/#jspi), every call returns a promise without a worker as well, and the types say so by themselves.":
+        "Üretilen tipler de promise döndürsün diye `crossbind.config.js` içinde `dts: 'promise'` belirleyin. [`-sJSPI`](/reference/bindings/cpp/#jspi) ile her çağrı worker olmadan da bir promise döndürür ve tipler bunu kendiliğinden belirtir.",
     'Stopping the module': 'Modülü durdurmak',
     'In browser and Node.js wasm builds, `initNative.terminate()` drops the module (and stops the worker in worker mode), so the next `initNative()` starts a new one. A Node-API addon cannot be unloaded: the next call resolves the same module, its native state intact.':
         "Tarayıcı ve Node.js wasm derlemelerinde `initNative.terminate()` modülü bırakır (worker modunda worker'ı da durdurur); böylece sonraki `initNative()` yeni bir modül başlatır. Bir Node-API eklentisi bellekten kaldırılamaz: sonraki çağrı, native durumu olduğu gibi duran aynı modüle çözümlenir.",

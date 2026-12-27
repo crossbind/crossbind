@@ -20,6 +20,7 @@ const FETCH_EDITS = [
         '    if(Curl_uint32_bset_first(&multi->msgsent, &mid)) {\n      struct Curl_easy *data = Curl_multi_get_easy(multi, mid);\n',
         onWasm('    msg_result = crossbind_multi_info_read(multi, msgs_in_queue);\n    if(!msg_result)\n'),
     ),
+    before('lib/multi.c', '  if(CURL_MAPI_ENTER(&guard, m, multi_cleanup, &mresult)) {\n', onWasm('  if(crossbind_multi_is_busy(m))\n    return CURLM_RECURSIVE_API_CALL;\n')),
     after(
         'lib/multi.c',
         '  if(CURL_MAPI_ENTER(&guard, m, multi_cleanup, &mresult)) {\n    struct Curl_multi *multi = m;\n    void *entry;\n    uint32_t mid;\n',

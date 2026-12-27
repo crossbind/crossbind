@@ -168,29 +168,29 @@ export default {
         '호출은 인자의 타입과 상관없이 전달한 인자 개수만큼 인자를 받는 오버로드로 연결됩니다. 매개변수 개수가 같은 오버로드 중에서는 먼저 선언된 것이 바인딩되고, 빌드가 나머지 각각에 대해 줄을 출력합니다.',
     'That goes for functions, methods, static methods and constructors. A call meant for an overload that was left out reaches the bound one and fails on its argument with a `TypeError`: `describe(\'seven\')` throws `int takes a number, got "seven"` in a release wasm build, and `Cannot convert "seven" to int` in a debug one and in a Node-API addon. Give that overload another name, in the header or in a wrapper.':
         '함수, 메서드, 정적 메서드, 생성자 모두 마찬가지입니다. 제외된 오버로드를 의도한 호출은 바인딩된 오버로드로 연결되어 인자에서 `TypeError`로 실패합니다. `describe(\'seven\')`은 wasm 릴리스 빌드에서는 `int takes a number, got "seven"`을, 디버그 빌드와 Node-API 애드온에서는 `Cannot convert "seven" to int`를 던집니다. 그 오버로드에는 헤더 파일이나 래퍼에서 다른 이름을 붙이세요.',
-    'Advanced: JSPI flag (experimental)': '고급: JSPI 플래그(실험적)',
-    'The Emscripten `-sJSPI` flag enables JavaScript Promise Integration, which lets C++ code call into JS-promising code synchronously (the C++ stack suspends on `await`). The living demos are `e2e/backend-nodejs` and `e2e/backend-nodejs-multithread` (Node), where `CurlProbe.run_JSPI` runs curl transfers against a local server.':
-        'Emscripten의 `-sJSPI` 플래그는 JavaScript Promise Integration을 켜며, 이를 통해 C++ 코드가 Promise를 반환하는 JS 코드를 동기적으로 호출할 수 있습니다(C++ 스택은 `await`에서 일시 중단됩니다). 실제로 동작하는 데모는 `e2e/backend-nodejs`와 `e2e/backend-nodejs-multithread`(Node)이며, 여기서 `CurlProbe.run_JSPI`가 로컬 서버를 상대로 curl 전송을 실행합니다.',
-    "You'd opt in via `linkFlags` in `crossbind.config.js`:": '`crossbind.config.js`의 `linkFlags`로 사용하도록 설정합니다.',
-    'Naming rule: _JSPI suffix': '이름 규칙: _JSPI 접미사',
-    'Once `-sJSPI` is enabled, **any C++ method or function that should be JSPI-wrapped must end with `_JSPI`**. The crossbind auto-binder detects the suffix and emits `emscripten::async()` on the binding so the call returns a `Promise` on the JS side and the C++ stack can suspend mid-execution.':
-        '`-sJSPI`를 켜면 **JSPI로 감싸야 하는 모든 C++ 메서드나 함수의 이름은 `_JSPI`로 끝나야 합니다**. crossbind 자동 바인더가 접미사를 감지해 바인딩에 `emscripten::async()`를 내보내므로, 호출은 JS 쪽에서 `Promise`를 반환하고 C++ 스택은 실행 도중에 일시 중단될 수 있습니다.',
-    'The auto-generated bridge becomes:': '자동 생성된 브리지는 다음과 같이 됩니다.',
-    'Every async registration is guarded behind `CROSSBIND_JSPI`, which crossbind defines only for targets whose `linkFlags` include `-sJSPI`. One bridge file serves every target of a package, so on a target **without** the flag a `_JSPI` binding is simply absent on the JS side, and the build logs `_JSPI bindings skipped: this target links without -sJSPI`, instead of aborting emsdk DEBUG builds at embind registration time ("Async bindings are only supported with JSPI").':
-        '모든 비동기 등록은 `CROSSBIND_JSPI`로 보호되며, crossbind는 `linkFlags`에 `-sJSPI`가 있는 타깃에만 이를 정의합니다. 브리지 파일 하나가 패키지의 모든 타깃에 쓰이므로, 플래그가 **없는** 타깃에서는 `_JSPI` 바인딩이 JS 쪽에 그냥 없으며, 빌드는 embind 등록 시점에 emsdk DEBUG 빌드를 중단("Async bindings are only supported with JSPI")하는 대신 `_JSPI bindings skipped: this target links without -sJSPI`를 기록합니다.',
-    'On the JS side, call the function with the suffix preserved and `await` it:':
-        'JS 쪽에서는 접미사를 그대로 둔 채 함수를 호출하고 `await`하세요.',
-    'If you forget the suffix, the binding stays synchronous; calls into JS promises from inside that C++ function will then crash with `Cannot suspend without JSPI` at runtime.':
-        '접미사를 빠뜨리면 바인딩은 동기 상태로 남으며, 그 C++ 함수 안에서 JS Promise를 호출하면 실행 중에 `Cannot suspend without JSPI`로 비정상 종료됩니다.',
-    "A module runs its `_JSPI` calls one at a time: a call made while another is pending starts once that one settles. Suspended calls share the module's C stack, so two that resumed out of order would overwrite each other's frames. A `_JSPI` call that a callback of another one starts therefore waits for the outer call to end, and the outer call must not wait for it.":
-        '모듈은 `_JSPI` 호출을 한 번에 하나씩 실행합니다. 다른 호출이 대기 중일 때 들어온 호출은 그 호출이 끝난 뒤에 시작됩니다. 일시 중단된 호출은 모듈의 C 스택을 공유하므로, 두 호출이 순서와 다르게 재개되면 서로의 프레임을 덮어쓰게 됩니다. 따라서 다른 호출의 콜백이 시작한 `_JSPI` 호출은 바깥 호출이 끝날 때까지 기다리며, 바깥 호출은 그 호출을 기다려서는 안 됩니다.',
-    'Where JSPI actually works (verified against the playgrounds):': 'JSPI가 실제로 동작하는 곳(플레이그라운드로 확인함):',
-    '**Node (st and mt)**: works; Node 24.20 and later, which crossbind requires, run JSPI by default, and Node 26 refuses the old `--experimental-wasm-jspi` flag.':
-        '**Node(st와 mt)**: 동작합니다. crossbind가 요구하는 Node 24.20 이상은 기본적으로 JSPI를 실행하며, Node 26은 이전의 `--experimental-wasm-jspi` 플래그를 거부합니다.',
-    '**Browser, st runtime**: Chromium only. Firefox and WebKit ship no `WebAssembly.Suspending`, and a glue linked with `-sJSPI` refuses to boot there even if nothing ever suspends.':
-        '**브라우저, st 런타임**: Chromium만 됩니다. Firefox와 WebKit에는 `WebAssembly.Suspending`이 없으며, `-sJSPI`로 링크한 글루 코드는 아무것도 일시 중단하지 않더라도 그곳에서 시작을 거부합니다.',
-    '**Browser, mt (pthreads) runtime**: do NOT combine with `-sJSPI`. The pthread mailbox enters wasm outside a promising export, so Chromium throws `SuspendError: trying to suspend without WebAssembly.promising` at boot. The mt web playgrounds deliberately carry no JSPI flag for this reason.':
-        '**브라우저, mt(pthreads) 런타임**: `-sJSPI`와 함께 쓰지 마세요. pthread 메일박스가 promising export 밖에서 wasm에 진입하므로, Chromium이 시작할 때 `SuspendError: trying to suspend without WebAssembly.promising`을 던집니다. 이런 이유로 mt 웹 플레이그라운드에는 일부러 JSPI 플래그를 넣지 않았습니다.',
-    "Use cases: callbacks into JS that fetch network data, awaiting JS promises mid-C++. Don't enable it unless you specifically need synchronous cross-boundary `await`. See [Performance and size](/guide/performance/#overrides) for what is safe to override.":
-        '사용 사례: 네트워크 데이터를 가져오는 JS로의 콜백, C++ 실행 도중 JS Promise 기다리기. 경계를 넘는 동기 `await`가 꼭 필요한 경우가 아니면 켜지 마세요. 안전하게 재정의할 수 있는 것은 [성능과 크기](/guide/performance/#overrides)를 참고하세요.',
+    'C++ that waits: JSPI': '기다리는 C++: JSPI',
+    "In WebAssembly, C++ linked with Emscripten's `-sJSPI` (JavaScript Promise Integration) can wait for what JavaScript only gives later: a request of curl, a file under `/opfs`, a `sleep`, or a promise, through `EM_ASYNC_JS` or `emscripten::val::await()`. The call stays where it is in the C++, and the thread goes on with other work.":
+        'WebAssembly에서 Emscripten의 `-sJSPI`(JavaScript Promise Integration)로 링크한 C++는 JavaScript가 나중에야 주는 것을 기다릴 수 있습니다. curl의 요청, `/opfs` 아래의 파일, `sleep`, 그리고 `EM_ASYNC_JS`나 `emscripten::val::await()`를 통한 Promise입니다. 호출은 C++ 안의 그 자리에 머물고, 스레드는 다른 일을 계속합니다.',
+    'Every call of such a module gives a promise, in Node.js, on the edge and with `useWorker: false` as in a worker. So any function, method, constructor or `delete()` may wait:':
+        '이런 모듈의 모든 호출은 워커에서와 마찬가지로 Node.js, 에지, 그리고 `useWorker: false`에서도 Promise를 반환합니다. 그래서 어떤 함수, 메서드, 생성자, `delete()`든 기다릴 수 있습니다.',
+    'The flag changes every call': '이 플래그는 모든 호출을 바꿉니다',
+    'Without the flag, a call outside a worker gives its value at once. With it, write `await` before each call, each `new` and each `delete()`: `if (m.isValid())` without one is always true. The generated types change too, so TypeScript finds such places.':
+        '플래그가 없으면 워커 밖의 호출은 값을 바로 줍니다. 플래그가 있으면 모든 호출, 모든 `new`, 모든 `delete()` 앞에 `await`를 쓰세요. 쓰지 않으면 `if (m.isValid())`는 항상 참입니다. 생성되는 타입도 바뀌므로 TypeScript가 그런 곳을 찾아 줍니다.',
+    'Calls that wait do not hold each other up. As a thread does, each has a C stack, an `errno` and pthread values of its own, and a mutex that one holds makes another wait. Only `await` puts them in order, and two calls must not use one object at the same time. A `thread_local` variable is one for all calls.':
+        '기다리는 호출은 서로를 막지 않습니다. 스레드처럼 각 호출은 자신만의 C 스택, `errno`, pthread 값을 가지며, 한 호출이 잡고 있는 뮤텍스는 다른 호출을 기다리게 합니다. 순서를 정하는 것은 `await`뿐이며, 두 호출이 하나의 객체를 동시에 사용해서는 안 됩니다. `thread_local` 변수는 모든 호출에 하나뿐입니다.',
+    'Reading a property and `m.FS` cannot wait. When C++ has to wait there, it throws `crossbind: C++ has to wait here, and this call cannot wait`.':
+        '프로퍼티 읽기와 `m.FS`는 기다릴 수 없습니다. 그곳에서 C++가 기다려야 하면 `crossbind: C++ has to wait here, and this call cannot wait`를 던집니다.',
+    '**A JavaScript function that C++ calls** gets promises from the module too, so it cannot return the result of another C++ function at once. The pointer helpers, such as `readCString`, still answer at once.':
+        '**C++가 호출하는 JavaScript 함수**도 모듈에서 Promise를 받으므로, 다른 C++ 함수의 결과를 바로 반환할 수 없습니다. `readCString` 같은 포인터 도우미 함수는 여전히 바로 응답합니다.',
+    '**Write `await using`**, not `using`: deleting an object may wait too.':
+        '**`using`이 아니라 `await using`을 쓰세요**. 객체를 삭제할 때도 기다릴 수 있습니다.',
+    '**A returned `std::vector`** is an array from a worker and a vector object elsewhere. `await m.toArray(v)` gives an array from both.':
+        '**반환된 `std::vector`**는 워커에서 오면 배열이고, 다른 곳에서는 벡터 객체입니다. `await m.toArray(v)`는 둘 다에서 배열을 줍니다.',
+    'Where it works:': '동작하는 곳:',
+    '**With JSPI**: Chrome 137, Firefox 153, Safari 27 and Node.js 24.20 or later, and Cloudflare Workers.':
+        '**JSPI 사용**: Chrome 137, Firefox 153, Safari 27, Node.js 24.20 이상과 Cloudflare Workers.',
+    '**In an older browser** the same build runs. A call that need not wait works, one that has to throws `crossbind: C++ has to wait here, and this browser or runtime cannot let it`, and `/opfs` falls back to `/memfs`.':
+        '**더 오래된 브라우저에서도** 같은 빌드가 실행됩니다. 기다릴 필요가 없는 호출은 동작하고, 기다려야 하는 호출은 `crossbind: C++ has to wait here, and this browser or runtime cannot let it`를 던지며, `/opfs`는 `/memfs`로 대체됩니다.',
+    "**With `threading: 'mt'`**, C++ in a worker can also wait without JSPI, by blocking the worker. With `-sJSPI`, other calls go on meanwhile, except while a file is read or written. In Node.js, a thread that C++ starts itself cannot send a request with curl.":
+        "**`threading: 'mt'`에서는** 워커의 C++가 워커를 블로킹하여 JSPI 없이도 기다릴 수 있습니다. `-sJSPI`를 쓰면 파일을 읽거나 쓰는 동안을 제외하고 그동안 다른 호출이 계속됩니다. Node.js에서는 C++가 직접 시작한 스레드가 curl로 요청을 보낼 수 없습니다.",
 };

@@ -69,14 +69,16 @@ export default {
         '페이지 스레드에서 `/opfs/...`를 마운트했습니다. `initNative({ useWorker: true })`를 쓰세요.',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS가 꺼져 있습니다. `st` 빌드의 기본값이거나 `fs: { opfs: false }`입니다. `fs: { opfs: true }`로 켜거나 `/memfs/...` 아래에 쓰세요.',
+    'The C++ needed the network, a file under `/opfs`, a timer or a promise where it cannot wait: in a property, in `m.FS`, or in C++ that other C++ calls through JavaScript. Move that work into a function or a method that you `await`; see [C++ that waits](/reference/bindings/cpp/#jspi).':
+        '기다릴 수 없는 곳에서 C++가 네트워크, `/opfs` 아래의 파일, 타이머, 또는 Promise를 필요로 했습니다. 프로퍼티, `m.FS`, 그리고 다른 C++가 JavaScript를 통해 호출하는 C++가 그런 곳입니다. 그 작업을 `await`로 호출하는 함수나 메서드로 옮기세요. [기다리는 C++](/reference/bindings/cpp/#jspi)를 참고하세요.',
     'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
         '파일이 세션 동안만 유지되는 `/memfs/` 아래에 작성된 경우입니다. 유지하려면 OPFS를 켠 워커에서 `/opfs/<app>/` 아래에 작성하세요. [파일](/guide/files/)을 참고하세요.',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'wasm 힙이 한도에 도달했습니다. `-sINITIAL_MEMORY`나 `-sMAXIMUM_MEMORY`를 늘리거나, 입력 전체를 들고 있는 대신 스트리밍하세요. 메모리는 기본적으로 늘어나므로, 이 오류는 대개 설계가 한 번에 너무 많은 것을 들고 있다는 뜻입니다.',
     'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
         '[바인딩 규칙](/guide/cpp/#rules)을 어겼거나, `initNative()`가 이행되기 전에 호출했습니다. 규칙을 먼저 확인한 다음 순서를 확인하세요.',
-    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
-        "워커 모드에서 생성이 Promise를 반환했습니다. `const c = await new X(...)`로 쓰고 `dts: 'promise'`를 설정하세요.",
+    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) needs the `await` everywhere.":
+        "워커 모드에서 생성이 Promise를 반환했습니다. `const c = await new X(...)`로 쓰고 `dts: 'promise'`를 설정하세요. [`-sJSPI`](/reference/bindings/cpp/#jspi)로 링크한 모듈에서는 어디에서나 `await`가 필요합니다.",
     'Calls hang forever with useWorker: true': 'useWorker: true에서 호출이 끝나지 않을 때',
     'Either the worker never started (check the Network tab for the worker script), or the C++ in it is stuck in a loop (the Sources tab shows the worker).':
         '워커가 시작되지 않았거나(Network 탭에서 워커 스크립트를 확인하세요), 그 안의 C++가 루프에 갇혔습니다(Sources 탭에 워커가 표시됩니다).',

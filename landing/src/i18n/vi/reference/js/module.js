@@ -12,8 +12,8 @@ export default {
         'Trả về một `std::vector` có binding dưới dạng mảng. Mọi runtime.',
     'Returns an array as a bound vector; takes the class or its name. Every runtime.':
         'Trả về một mảng dưới dạng vector có binding; nhận class hoặc tên của nó. Mọi runtime.',
-    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge.':
-        'Hệ thống file ảo của Emscripten, như `FS.mkdir` và `FS.writeFile`, nằm trong bộ nhớ trên edge. Chỉ bản build wasm: trình duyệt, Node.js và edge.',
+    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge. In an `st` build it does not reach `/opfs`, which C++ and the helpers below do.':
+        'Hệ thống file ảo của Emscripten, như `FS.mkdir` và `FS.writeFile`, nằm trong bộ nhớ trên edge. Chỉ bản build wasm: trình duyệt, Node.js và edge. Trong bản build `st`, nó không tới được `/opfs`; C++ và các hàm hỗ trợ bên dưới thì tới được.',
     'A file as a `Uint8Array`. Browser and Node.js wasm builds.':
         'Một file dưới dạng `Uint8Array`. Bản build wasm cho trình duyệt và Node.js.',
     'Every file under `start`, as `[{ path, size }]`. Browser and Node.js wasm builds.':

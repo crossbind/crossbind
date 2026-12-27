@@ -63,7 +63,7 @@ export default {
         {
             type: 'entries',
             items: [
-                { name: '`dts`', text: 'Use `sync` or `promise` for the generated declaration style.' },
+                { name: '`dts`', text: 'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.' },
             ],
         },
         { type: 'h2', id: 'advanced', text: 'License metadata' },

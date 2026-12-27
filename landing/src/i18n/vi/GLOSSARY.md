@@ -235,6 +235,7 @@ as it is, in Vietnamese word order.
 | module | module |
 | mount | mount |
 | multithreaded, single-threaded | đa luồng, đơn luồng, as Vietnamese developers say them, though a thread stays thread |
+| mutex | mutex |
 | namespace (XML) | namespace |
 | native | native (Vue): "thư viện native", "code native" |
 | native view | view native: "view native của iOS" |

@@ -10,7 +10,7 @@ export default {
             items: [
                 {
                     name: '`/opfs/<app>/`',
-                    text: 'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.',
+                    text: 'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it. An `st` build also needs [`-sJSPI`](/reference/bindings/cpp/#jspi).',
                 },
                 { name: '`/memfs/<app>/`', text: "Memory: files last for the tab's session. Always there." },
             ],
@@ -23,7 +23,7 @@ export default {
             type: 'callout',
             tone: 'warn',
             title: 'OPFS requires useWorker: true',
-            text: 'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.',
+            text: 'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, blocks it, or lacks the JSPI an `st` build needs, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.',
         },
         {
             type: 'code',
@@ -34,7 +34,7 @@ export default {
 });
 
 // Anything under /opfs/<app>/ is still there after a reload.
-m.FS.writeFile('/opfs/myapp/data.bin', new Uint8Array([1, 2, 3]));`,
+await m.exportReport('/opfs/myapp/report.csv');`,
         },
 
         { type: 'h2', id: 'helpers', text: 'Module helpers' },
@@ -78,7 +78,7 @@ input.addEventListener('change', async () => {
     const paths = await m.autoMountFiles(Array.from(input.files));
     // e.g. ['/opfs/myapp/automounted/123456/photo.jpg']
     for (const path of paths) {
-        m.processImage(path);
+        await m.processImage(path);
     }
 });`,
         },
@@ -95,9 +95,9 @@ input.addEventListener('change', async () => {
         {
             type: 'code',
             file: 'src/main.js',
-            code: `m.processImage('/opfs/myapp/uploads/photo.jpg');
+            code: `await m.processImage('/opfs/myapp/uploads/photo.jpg');
 
-const bytes = m.getFileBytes('/opfs/myapp/uploads/photo.processed.jpg');
+const bytes = await m.getFileBytes('/opfs/myapp/uploads/photo.processed.jpg');
 const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
 imgEl.src = url;`,
         },
@@ -107,7 +107,7 @@ imgEl.src = url;`,
             type: 'entries',
             items: [
                 { name: 'Browser, `useWorker: false`', text: "`/opfs` throws; `/memfs` lasts for the tab's session." },
-                { name: 'Browser, in a worker (the default)', text: "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session." },
+                { name: 'Browser, in a worker (the default)', text: "`/opfs` persists in `mt` builds and in `st` ones with `-sJSPI`, or falls back to `/memfs`; `/memfs` lasts for the tab's session." },
                 { name: 'Node.js', text: '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.' },
                 { name: 'Cloudflare Workers and other edge runtimes', text: '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.' },
                 { name: 'React Native', text: "C++ opens real files in the app's sandbox; there is no `m.FS`." },

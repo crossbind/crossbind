@@ -46,7 +46,7 @@ public:
   }
 
   // The sum of a raster's bytes, read as they are streamed.
-  static std::string stream_JSPI(std::string url) {
+  static std::string stream(std::string url) {
     GDALAllRegister();
     GDALDatasetH raster = GDALOpen(("/vsicurl_streaming/" + url).c_str(), GA_ReadOnly);
     const std::string bytes = raster ? sum(raster) : failure();

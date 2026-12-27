@@ -25,8 +25,8 @@ export default {
         'Pilih addon untuk proses utama [Electron](/guide/electron/), untuk memori native atau akses sistem, atau untuk memakai pustaka siap pakai tanpa perlu membangun apa pun. Addon tidak otomatis lebih cepat: sebagian panggilan lebih cepat sebagai addon dan sebagian lagi di wasm ([hasil pengukuran](/guide/performance/#speed)), jadi ukur beban kerja Anda sebelum beralih.',
     'Install `crossbind`, point `outDir` at `dist` and build with `-o node`:':
         'Instal `crossbind`, arahkan `outDir` ke `dist`, lalu bangun dengan `-o node`:',
-    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
-        'Pemuat (loader), `dist/my-app-wasm-wasm32-st-release.node.js`, berformat CommonJS, sehingga `require` dan `import` sama-sama dapat memuatnya. Panggilan bersifat sinkron: Node.js menjalankan modul tanpa worker.',
+    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker. In a module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) they return promises.':
+        'Pemuat (loader), `dist/my-app-wasm-wasm32-st-release.node.js`, berformat CommonJS, sehingga `require` dan `import` sama-sama dapat memuatnya. Panggilan bersifat sinkron: Node.js menjalankan modul tanpa worker. Dalam modul yang ditautkan dengan [`-sJSPI`](/reference/bindings/cpp/#jspi), panggilan mengembalikan promise.',
     "The same build writes `dist/node/wasm.mjs`, which exports every bound name directly: `import { initNative, Native } from '../dist/node/wasm.mjs'`.":
         "Build yang sama menulis `dist/node/wasm.mjs`, yang mengekspor setiap nama yang tersedia di JavaScript secara langsung: `import { initNative, Native } from '../dist/node/wasm.mjs'`.",
     'Import headers directly': 'Mengimpor file header secara langsung',

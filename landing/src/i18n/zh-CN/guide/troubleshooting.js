@@ -68,14 +68,16 @@ export default {
         '在页面线程上挂载了 `/opfs/...`。请使用 `initNative({ useWorker: true })`。',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS 已关闭：这是 `st` 构建的默认设置，或者设置了 `fs: { opfs: false }`。用 `fs: { opfs: true }` 开启它，或改为写入 `/memfs/...` 下。',
+    'The C++ needed the network, a file under `/opfs`, a timer or a promise where it cannot wait: in a property, in `m.FS`, or in C++ that other C++ calls through JavaScript. Move that work into a function or a method that you `await`; see [C++ that waits](/reference/bindings/cpp/#jspi).':
+        'C++ 在不能等待的地方需要网络、`/opfs` 下的文件、定时器或 Promise：在属性中、在 `m.FS` 中，或在其他 C++ 通过 JavaScript 调用的 C++ 中。请把这项工作移到用 `await` 调用的函数或方法中；参见[会等待的 C++](/reference/bindings/cpp/#jspi)。',
     'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
         '它们被写在 `/memfs/` 下，只在会话期间存在。要保留它们，请在开启了 OPFS 的 worker 中把它们写到 `/opfs/<app>/` 下；参见[文件](/guide/files/)。',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'wasm 堆达到了上限。调大 `-sINITIAL_MEMORY` 或 `-sMAXIMUM_MEMORY`，或者以流式方式处理输入，而不是一次性全部保存在内存中。内存默认会增长，所以这通常意味着设计上一次保存了太多内容。',
     'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
         '违反了某条[绑定规则](/guide/cpp/#rules)，或者调用发生在 `initNative()` 完成之前。先检查规则，再检查顺序。',
-    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
-        "在 worker 模式下，构造返回的是 Promise。请写成 `const c = await new X(...)`，并设置 `dts: 'promise'`。",
+    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) needs the `await` everywhere.":
+        "在 worker 模式下，构造返回的是 Promise。请写成 `const c = await new X(...)`，并设置 `dts: 'promise'`。用 [`-sJSPI`](/reference/bindings/cpp/#jspi) 链接的模块处处都需要 `await`。",
     'Calls hang forever with useWorker: true': '使用 useWorker: true 时调用一直挂起',
     'Either the worker never started (check the Network tab for the worker script), or the C++ in it is stuck in a loop (the Sources tab shows the worker).':
         '要么 worker 根本没有启动（在网络（Network）面板中查看 worker 脚本），要么其中的 C++ 陷入了循环（源代码（Sources）面板会显示该 worker）。',

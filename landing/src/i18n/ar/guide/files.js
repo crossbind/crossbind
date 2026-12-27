@@ -5,15 +5,15 @@ export default {
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
         'يحتاج C++\u200e إلى مسارات. ومعنى المسار يعتمد على مكان عمل الوحدة: القرص الحقيقي في Node.js، ومخزن خاص بالأصل (origin-private) أو الذاكرة في المتصفح، وذاكرة البيئة المعزولة على الحافة.',
     'The two browser roots': 'جذرا المتصفح',
-    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
-        'نظام الملفات الخاص بالأصل (Origin Private File System): تبقى الملفات بعد إعادة التحميل. ويحتاج إلى تفعيل `fs.opfs` (الافتراضي في عمليات بناء `mt`)، وإلى أن تعمل الوحدة في عامل، وإلى متصفح يدعمه.',
+    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it. An `st` build also needs [`-sJSPI`](/reference/bindings/cpp/#jspi).':
+        'نظام الملفات الخاص بالأصل (Origin Private File System): تبقى الملفات بعد إعادة التحميل. ويحتاج إلى تفعيل `fs.opfs` (الافتراضي في عمليات بناء `mt`)، وإلى أن تعمل الوحدة في عامل، وإلى متصفح يدعمه. ويحتاج بناء `st` أيضًا إلى [`-sJSPI`](/reference/bindings/cpp/#jspi).',
     "Memory: files last for the tab's session. Always there.":
         'الذاكرة: تدوم الملفات طوال جلسة علامة التبويب. وهو متاح دائمًا.',
     '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
         'يمثّل `<app>` قيمة `name` من `crossbind.config.js`. ولا تمنح المتصفحات OPFS وصوله المتزامن إلى الملفات إلا داخل العاملين (workers)، لذا:',
     'OPFS requires useWorker: true': 'يتطلب OPFS الإعداد useWorker: true',
-    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
-        'تركيب `/opfs/...` على سلسلة تنفيذ الصفحة يرمي خطأً. وحيث لا يتوفر OPFS في المتصفح، أو يحظره، يعود المسار إلى `/memfs/` ويُسجَّل السبب: فتستمر الكتابة في العمل لكنها لا تبقى.',
+    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, blocks it, or lacks the JSPI an `st` build needs, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
+        'تركيب `/opfs/...` على سلسلة تنفيذ الصفحة يرمي خطأً. وحيث لا يتوفر OPFS في المتصفح، أو يحظره، أو لا يتوفر فيه JSPI الذي يحتاج إليه بناء `st`، يعود المسار إلى `/memfs/` ويُسجَّل السبب: فتستمر الكتابة في العمل لكنها لا تبقى.',
     'Module helpers': 'الدوال المساعدة في الوحدة',
     'The virtual filesystem: `mkdirTree`, `writeFile`, `readFile` and the rest.':
         'نظام الملفات الافتراضي: `mkdirTree` و `writeFile` و `readFile` وغيرها.',
@@ -37,8 +37,8 @@ export default {
     'Per-runtime cheat sheet': 'ملخص سريع لكل وقت تشغيل',
     "`/opfs` throws; `/memfs` lasts for the tab's session.":
         'يرمي `/opfs` خطأً؛ ويدوم `/memfs` طوال جلسة علامة التبويب.',
-    "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
-        'يبقى `/opfs` في عمليات بناء `mt`، أو يعود إلى `/memfs`؛ ويدوم `/memfs` طوال جلسة علامة التبويب.',
+    "`/opfs` persists in `mt` builds and in `st` ones with `-sJSPI`, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
+        'يبقى `/opfs` في عمليات بناء `mt` وفي عمليات بناء `st` مع `-sJSPI`، أو يعود إلى `/memfs`؛ ويدوم `/memfs` طوال جلسة علامة التبويب.',
     '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
         'يقرأ `m.FS` من القرص الحقيقي ويكتب عليه؛ و `/memfs` مجلد في الذاكرة. ويعود `fsync` على ملف من القرص بمجرد أن يتسلم النظام البيانات، دون إجبارها على الكتابة إلى القرص.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':

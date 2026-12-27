@@ -12,8 +12,8 @@ export default {
         'تعيد `std::vector` متاحًا كمصفوفة. في كل أوقات التشغيل.',
     'Returns an array as a bound vector; takes the class or its name. Every runtime.':
         'تعيد مصفوفة كمتجه متاح؛ وتقبل الفئة أو اسمها. في كل أوقات التشغيل.',
-    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge.':
-        'نظام الملفات الافتراضي في Emscripten، مثل `FS.mkdir` و `FS.writeFile`، وهو في الذاكرة على الحافة. في عمليات بناء wasm فقط: المتصفح و Node.js والحافة.',
+    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge. In an `st` build it does not reach `/opfs`, which C++ and the helpers below do.':
+        'نظام الملفات الافتراضي في Emscripten، مثل `FS.mkdir` و `FS.writeFile`، وهو في الذاكرة على الحافة. في عمليات بناء wasm فقط: المتصفح و Node.js والحافة. وفي بناء `st` لا يصل إلى `/opfs`، بينما يصل إليه كود C++\u200e والدوال المساعدة أدناه.',
     'A file as a `Uint8Array`. Browser and Node.js wasm builds.':
         'ملف على شكل `Uint8Array`. في عمليات بناء wasm للمتصفح و Node.js.',
     'Every file under `start`, as `[{ path, size }]`. Browser and Node.js wasm builds.':

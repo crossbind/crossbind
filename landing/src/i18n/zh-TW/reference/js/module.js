@@ -10,8 +10,8 @@ export default {
     'Returns a bound `std::vector` as an array. Every runtime.': '把已綁定的 `std::vector` 以陣列回傳。適用於所有執行環境。',
     'Returns an array as a bound vector; takes the class or its name. Every runtime.':
         '把陣列以已綁定的 vector 回傳；接受類別本身或它的名稱。適用於所有執行環境。',
-    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge.':
-        'Emscripten 虛擬檔案系統，例如 `FS.mkdir` 和 `FS.writeFile`，在邊緣執行環境中位於記憶體中。僅限 wasm 建置：瀏覽器、Node.js 和邊緣執行環境。',
+    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge. In an `st` build it does not reach `/opfs`, which C++ and the helpers below do.':
+        'Emscripten 虛擬檔案系統，例如 `FS.mkdir` 和 `FS.writeFile`，在邊緣執行環境中位於記憶體中。僅限 wasm 建置：瀏覽器、Node.js 和邊緣執行環境。在 `st` 建置中，它無法存取 `/opfs`，而 C++ 和下方的輔助函式可以。',
     'A file as a `Uint8Array`. Browser and Node.js wasm builds.': '以 `Uint8Array` 回傳檔案。適用於瀏覽器和 Node.js 的 wasm 建置。',
     'Every file under `start`, as `[{ path, size }]`. Browser and Node.js wasm builds.':
         '以 `[{ path, size }]` 回傳 `start` 下的每個檔案。適用於瀏覽器和 Node.js 的 wasm 建置。',

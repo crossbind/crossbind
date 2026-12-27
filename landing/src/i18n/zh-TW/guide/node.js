@@ -23,8 +23,8 @@ export default {
         '以下情況請選擇附加元件：用於 [Electron](/guide/electron/) 的主行程、需要原生記憶體或系統存取，或想要不經建置就使用預編譯函式庫。它不會自動變得更快：有些呼叫在附加元件中比較快，有些則在 wasm 上比較快（[實測數據](/guide/performance/#speed)），所以切換之前請先測量你的工作負載。',
     'Install `crossbind`, point `outDir` at `dist` and build with `-o node`:':
         '安裝 `crossbind`，把 `outDir` 指向 `dist`，然後用 `-o node` 建置：',
-    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
-        '載入器 `dist/my-app-wasm-wasm32-st-release.node.js` 是 CommonJS 格式，所以 `require` 和 `import` 都可以載入它。呼叫是同步的：Node.js 不透過 worker 執行模組。',
+    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker. In a module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) they return promises.':
+        '載入器 `dist/my-app-wasm-wasm32-st-release.node.js` 是 CommonJS 格式，所以 `require` 和 `import` 都可以載入它。呼叫是同步的：Node.js 不透過 worker 執行模組。在以 [`-sJSPI`](/reference/bindings/cpp/#jspi) 連結的模組中，呼叫會回傳 Promise。',
     "The same build writes `dist/node/wasm.mjs`, which exports every bound name directly: `import { initNative, Native } from '../dist/node/wasm.mjs'`.":
         "同一次建置還會寫出 `dist/node/wasm.mjs`，它會直接匯出所有已綁定的名稱：`import { initNative, Native } from '../dist/node/wasm.mjs'`。",
     'Import headers directly': '直接匯入標頭檔',

@@ -12,8 +12,8 @@ export default {
         'Mengembalikan `std::vector` yang tersedia di JavaScript sebagai larik (array). Semua runtime.',
     'Returns an array as a bound vector; takes the class or its name. Every runtime.':
         'Mengembalikan larik sebagai vector yang tersedia di JavaScript; menerima kelas atau nama kelasnya. Semua runtime.',
-    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge.':
-        'Sistem file virtual Emscripten, seperti `FS.mkdir` dan `FS.writeFile`, di memori pada edge. Khusus build wasm: browser, Node.js, dan edge.',
+    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge. In an `st` build it does not reach `/opfs`, which C++ and the helpers below do.':
+        'Sistem file virtual Emscripten, seperti `FS.mkdir` dan `FS.writeFile`, di memori pada edge. Khusus build wasm: browser, Node.js, dan edge. Di build `st`, sistem file ini tidak menjangkau `/opfs`; C++ dan fungsi bantu di bawah menjangkaunya.',
     'A file as a `Uint8Array`. Browser and Node.js wasm builds.':
         'Sebuah file sebagai `Uint8Array`. Build wasm browser dan Node.js.',
     'Every file under `start`, as `[{ path, size }]`. Browser and Node.js wasm builds.':

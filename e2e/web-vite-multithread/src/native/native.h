@@ -6,11 +6,6 @@
 #include <string>
 #include <vector>
 
-// Forked from e2e/config/native (like web-vite) WITHOUT the
-// ops_JSPI demo: this playground's mt (pthreads) browser build cannot carry
-// -sJSPI (suspending from the pthread mailbox path throws SuspendError), and
-// without -sJSPI an async binding aborts DEBUG builds at embind registration
-// ("Async bindings are only supported with JSPI"), killing `vite dev`.
 class Native {
 public:
   static std::string sample();

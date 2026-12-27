@@ -11,6 +11,7 @@ import { computeInputStamp } from '../utils/inputStamp.js';
 import { languageInputs } from '../utils/languageInputs.js';
 import buildDependencies, { getDependenciesStamp } from '../actions/buildDependencies.js';
 import buildLib from '../actions/buildLib.js';
+import { bindingFor } from '../actions/libraryFlags.js';
 import createLib from '../actions/createLib.js';
 import { getBuildTargets } from '../actions/target.js';
 import getAllBridges from '../actions/getAllBridges.js';
@@ -79,7 +80,8 @@ function entryOf(config, entry, { headers, imports }, name, manifest) {
         else fs.rmSync(file, { force: true });
     } else if (entry.file && headers.length) {
         const file = destination(paths.output, entry.file);
-        writeRuntimeEntry(file, headers, entry);
+        const promises = config.targets.some(target => target.output === name && bindingFor(config, target)?.promises);
+        writeRuntimeEntry(file, headers, entry, promises ? 'promise' : 'sync');
         if (entry.hooks && imports.size) writeImportHooks(file, headers, imports, nativeExtensions(), importSchemesOf(config));
         else removeImportHooks(file);
     }

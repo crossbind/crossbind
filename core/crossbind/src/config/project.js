@@ -11,6 +11,7 @@ import refreshPackageSources from './refreshPackageSources.js';
 import getDependFilePath from '../integration/getDependFilePath.js';
 import resolveNativeImport from '../integration/resolveNativeImport.js';
 import run, { cxxPreprocessorFor } from '../actions/run.js';
+import { bindingFor } from '../actions/libraryFlags.js';
 
 // What a command works on, on the platform it names or the project's first.
 export async function loadProject() {
@@ -66,12 +67,35 @@ export function useConfig(config) {
     prepareGraph(config);
 }
 
+// One file of types serves every target, so a target whose calls give promises decides for all of them. The project's own
+// functions give a target's link options, so they are asked once types are written, not before the build.
+function decideTypes(config) {
+    const given = config.dts;
+    let types;
+    Object.defineProperty(config, 'dts', {
+        enumerable: true,
+        get() {
+            types ??= typesOf(config, given);
+            return types;
+        },
+    });
+}
+
+function typesOf(config, given) {
+    const promises = config.targets.map(target => bindingFor(config, target)?.promises).find(Boolean);
+    if (promises && projectOf(config)?.config.dts === 'sync') {
+        throw new Error(`crossbind: dts is 'sync' in crossbind.config.js, but with ${promises} every call gives a promise. Remove dts, or set it to 'promise'.`);
+    }
+    return promises ? 'promise' : given;
+}
+
 function prepareGraph(config) {
     if (!config.targets) {
         const targets = new Set(jobsFor(config.extensions).map(job => job.target));
         config.targets = Array.from(targets, target => ({
             ...target, path: targetPathOf(target), releasePath: targetPathOf({ ...target, buildType: 'release' }),
         }));
+        decideTypes(config);
     }
     refreshPackageSources(config);
     for (const [key, variable] of Object.entries({ DOCKER_REGISTRY_MIRROR: 'CROSSBIND_REGISTRY_MIRROR', ...imageVariables })) {

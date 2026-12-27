@@ -229,6 +229,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | modal | modale: "è modale rispetto alla finestra" |
 | mount | montare: "montare la cartella nel container" |
 | multithreaded, single-threaded | multithread, single-thread (invariable): una build multithread |
+| mutex | mutex (m): un mutex |
 | namespace (XML) | spazio dei nomi (m), as Microsoft Terminology names it |
 | native | nativo |
 | native view | vista nativa (f): "viste native" |

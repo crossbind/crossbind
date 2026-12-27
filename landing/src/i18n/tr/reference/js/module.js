@@ -12,8 +12,8 @@ export default {
         "JavaScript'e açılmış bir `std::vector` değerini dizi olarak döndürür. Her çalışma ortamında.",
     'Returns an array as a bound vector; takes the class or its name. Every runtime.':
         "Bir diziyi JavaScript'e açılmış bir vector olarak döndürür; sınıfı ya da adını alır. Her çalışma ortamında.",
-    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge.':
-        "`FS.mkdir` ve `FS.writeFile` gibi Emscripten sanal dosya sistemi; edge'de bellekte. Yalnızca wasm derlemeleri: tarayıcı, Node.js ve edge.",
+    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge. In an `st` build it does not reach `/opfs`, which C++ and the helpers below do.':
+        "`FS.mkdir` ve `FS.writeFile` gibi Emscripten sanal dosya sistemi; edge'de bellekte. Yalnızca wasm derlemeleri: tarayıcı, Node.js ve edge. Bir `st` derlemesinde `/opfs` yoluna ulaşmaz; C++ ve aşağıdaki yardımcılar ulaşır.",
     'A file as a `Uint8Array`. Browser and Node.js wasm builds.':
         'Bir dosya, `Uint8Array` olarak. Tarayıcı ve Node.js wasm derlemeleri.',
     'Every file under `start`, as `[{ path, size }]`. Browser and Node.js wasm builds.':

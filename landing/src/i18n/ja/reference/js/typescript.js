@@ -15,8 +15,8 @@ export default {
     'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
         'パーサーが理解できないものは、ログの 1 行とともに除外され、ベクターのクラスと同じく、その名前は `any` で型付けされます：名前のリストは常にブリッジから来るので、欠けるものはありません。重要な場合は、型付きのファサードで包んでください。',
     'Worker mode': 'ワーカーモード',
-    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
-        "宣言は、ページのスレッドで呼び出す場合のモジュールを表します。ワーカーモードではすべての呼び出しが Promise を返すので、`crossbind.config.js` で `dts: 'promise'` を設定し、生成されるすべての戻り値の型も `Promise` にしてください。",
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.":
+        "宣言は、ページのスレッドで呼び出す場合のモジュールを表します。ワーカーモードではすべての呼び出しが Promise を返すので、`crossbind.config.js` で `dts: 'promise'` を設定し、生成されるすべての戻り値の型も `Promise` にしてください。[`-sJSPI`](/reference/bindings/cpp/#jspi) でリンクしたモジュールは、自動的にそのような型になります。",
     'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
         'TypeScript には非同期のコンストラクターがないので、コンストラクターは同期的なものとして型付けされたままです：それでも `await new X(...)` と書いてください。同期のランタイムでは何もせず、ワーカーでは必要になります。',
     "A package's types": 'パッケージの型',

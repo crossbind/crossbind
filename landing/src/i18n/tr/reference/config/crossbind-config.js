@@ -49,8 +49,8 @@ export default {
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'Neyi ürettiğini çıktı uzantısı bildirir. Uygulama kimliğini ve görüntü seçeneklerini [app()](/reference/app/window/) üzerinde, kütüphane arşivi ve tarif ayrıntılarını da [library](/reference/extension-api/libraries/) üzerinde belirleyin.',
     'Type declarations': 'Tür bildirimleri',
-    'Use `sync` or `promise` for the generated declaration style.':
-        'Üretilen bildirimlerin biçimi için `sync` ya da `promise` kullanın.',
+    'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
+        'Üretilen bildirimlerin biçimi için `sync` ya da `promise` kullanın. `linkFlags` içinde `-sJSPI` varsa kendiliğinden `promise` olur.',
     'License metadata': 'Lisans üst verisi',
     'Tag identifying the source revision in the license information.':
         'Lisans bilgisinde kaynak revizyonunu belirten etiket.',

@@ -15,8 +15,8 @@ export default {
     'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
         'Ayrıştırıcının anlamadığı şey bir günlük satırıyla dışarıda bırakılır ve adı, vector sınıflarınınki gibi, `any` olarak türlendirilir: adların listesi her zaman köprüden gelir, bu yüzden hiçbiri eksik olmaz. Önemli olduğu yerde onu türlendirilmiş bir cephe (facade) ile sarın.',
     'Worker mode': 'Worker modu',
-    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
-        "Bildirimler modülü sayfa iş parçacığında çağrıldığı biçimiyle tanımlar. Worker modunda her çağrı bir promise döndürür: üretilen her dönüş türünün de bir `Promise` olması için `crossbind.config.js` içinde `dts: 'promise'` ayarlayın.",
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.":
+        "Bildirimler modülü sayfa iş parçacığında çağrıldığı biçimiyle tanımlar. Worker modunda her çağrı bir promise döndürür: üretilen her dönüş türünün de bir `Promise` olması için `crossbind.config.js` içinde `dts: 'promise'` ayarlayın. [`-sJSPI`](/reference/bindings/cpp/#jspi) ile bağlanan bir modül bu tipleri kendiliğinden alır.",
     'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
         "TypeScript'te async yapıcı olmadığı için yapıcılar eşzamanlı olarak türlendirilmiş kalır: yine de `await new X(...)` yazın; bu, eşzamanlı bir çalışma zamanında hiçbir şey yapmaz, bir worker altında ise gereklidir.",
     "A package's types": 'Bir paketin türleri',

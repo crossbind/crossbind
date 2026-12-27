@@ -19,11 +19,11 @@ initNative().then(async (m) => {
 
     // An fsync on a host file aborted the module until node.cpp answered it; SQLite calls one on every commit.
     const fsyncDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-fsync-'));
-    console.log(`FSYNC ${Native.syncFiles(fsyncDir)}`);
+    console.log(`FSYNC ${await Native.syncFiles(fsyncDir)}`);
     fs.rmSync(fsyncDir, { recursive: true, force: true });
 
     try {
-        Native.runOnThread();
+        await Native.runOnThread();
         const threadResult = await wait(5000, () => Native.getThreadResult());
 
         console.log(threadResult);
@@ -34,7 +34,7 @@ initNative().then(async (m) => {
     // e2e/run.mjs starts the server the curl cases talk to; a plain `pnpm start` has none.
     if (process.env.CURL_PROBE_URL) {
         try {
-            const report = await m.CurlProbe.run_JSPI(process.env.CURL_PROBE_URL, process.env.CURL_PROBE_DEAD_URL);
+            const report = await m.CurlProbe.run(process.env.CURL_PROBE_URL, process.env.CURL_PROBE_DEAD_URL);
             console.log(`CURLPROBE ${JSON.stringify(report)}`);
         } catch (e) {
             console.error('CURLPROBE ERR:', e?.message ?? e);
@@ -42,7 +42,7 @@ initNative().then(async (m) => {
     }
 
     // Shared conformance list. The mt node runtime is still the direct module (pthreads
-    // live in worker_threads, bindings stay synchronous on the main thread), so the full
+    // live in worker_threads, bindings run on the main thread), so the full
     // direct surface runs - same shape as the st node leg.
     try {
         // Every kit export must be touched by a check: the proxy records what the checks read.

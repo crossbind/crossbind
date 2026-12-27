@@ -1,8 +1,8 @@
 // Linked with -sDYNAMIC_EXECUTION=0, embind's craftInvokerFunction keeps argsWired, invokerFuncArgs and
 // destructors once per bound function, shared by all its calls. A call frees its arguments from there
-// once it returns, or once its promise settles for an async (_JSPI) function, so a call started before
+// once it returns, or once its promise settles for a call that waits, so a call started before
 // then overwrites them and the earlier call frees the later call's arguments instead of its own, which
-// leak: two pending calls of one _JSPI method, or a method called again from a JavaScript callback it
+// leak: two pending calls of one method, or a method called again from a JavaScript callback it
 // runs. Emscripten 6.0.9 and 6.0.13 build it this way, as did upstream main on 2026-09-30; this rewrite
 // declares the three inside the invoker, so each call gets its own.
 

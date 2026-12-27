@@ -25,8 +25,8 @@ export default {
     '`true` where `Worker` exists, as in every browser': '모든 브라우저처럼 `Worker`가 있는 곳에서는 `true`',
     'Browser, worker mode: the script the worker starts from.': '브라우저, 워커 모드: 워커가 시작하는 스크립트.',
     'the loader script': '로더 스크립트',
-    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later.':
-        '브라우저: 워커 안에서만 Origin Private File System을 `/opfs`에 마운트합니다. [파일](/guide/files/)을 참고하세요. Chrome 86, Firefox 111, Safari 15.2 이상에서 동작합니다.',
+    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later. An `st` build needs [`-sJSPI`](/reference/bindings/cpp/#jspi) for it.':
+        '브라우저: 워커 안에서만 Origin Private File System을 `/opfs`에 마운트합니다. [파일](/guide/files/)을 참고하세요. Chrome 86, Firefox 111, Safari 15.2 이상에서 동작합니다. `st` 빌드에서는 여기에 [`-sJSPI`](/reference/bindings/cpp/#jspi)가 필요합니다.',
     '`true` in an `mt` browser build, `false` in an `st` one': '`mt` 브라우저 빌드에서는 `true`, `st` 빌드에서는 `false`',
     "Environment variables of the native process, merged over the build's. `_CROSSBIND_DATA_PATH_` in a value becomes the data folder.":
         '네이티브 프로세스의 환경 변수. 빌드의 환경 변수 위에 병합됩니다. 값 안의 `_CROSSBIND_DATA_PATH_`는 데이터 폴더가 됩니다.',
@@ -86,8 +86,8 @@ export default {
     'A path under `/opfs`': '`/opfs` 아래의 경로',
     throws: '예외 발생',
     'works while `fs.opfs` is on and the browser supports OPFS': '`fs.opfs`가 켜져 있고 브라우저가 OPFS를 지원하면 동작함',
-    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too.":
-        "생성된 타입도 Promise를 반환하도록 `crossbind.config.js`에 `dts: 'promise'`를 설정하세요.",
+    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too. With [`-sJSPI`](/reference/bindings/cpp/#jspi), every call returns a promise without a worker as well, and the types say so by themselves.":
+        "생성된 타입도 Promise를 반환하도록 `crossbind.config.js`에 `dts: 'promise'`를 설정하세요. [`-sJSPI`](/reference/bindings/cpp/#jspi)를 쓰면 워커가 없어도 모든 호출이 Promise를 반환하고, 타입도 저절로 그렇게 됩니다.",
     'Stopping the module': '모듈 중지',
     'In browser and Node.js wasm builds, `initNative.terminate()` drops the module (and stops the worker in worker mode), so the next `initNative()` starts a new one. A Node-API addon cannot be unloaded: the next call resolves the same module, its native state intact.':
         '브라우저와 Node.js wasm 빌드에서 `initNative.terminate()`는 모듈을 버리므로(워커 모드에서는 워커도 멈춥니다), 다음 `initNative()`는 새 모듈을 시작합니다. Node-API 애드온은 언로드할 수 없으므로, 다음 호출은 네이티브 상태가 그대로인 같은 모듈로 이행됩니다.',

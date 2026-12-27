@@ -21,7 +21,8 @@ export default {
     '`st`, the defaults': '`st`, 기본값',
     'Synchronous calls from the page': '페이지에서의 동기 호출',
     'Persistent storage in the browser (OPFS)': '브라우저의 영구 저장소(OPFS)',
-    '`mt`, with the default worker': '`mt`, 기본 워커와 함께',
+    '`mt`, or `st` with [`-sJSPI`](/reference/bindings/cpp/#jspi), in the default worker':
+        '기본 워커에서 `mt` 또는 [`-sJSPI`](/reference/bindings/cpp/#jspi)를 쓴 `st`',
     'CPU-bound parallelism (image, geo, crypto)': 'CPU 집약적인 병렬 처리(이미지, 지리 공간, 암호화)',
     'Cloudflare Workers, Deno Deploy, Vercel Edge': 'Cloudflare Workers, Deno Deploy, Vercel Edge',
     '`st` only, with no worker': '`st`만, 워커 없이',

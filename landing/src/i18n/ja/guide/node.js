@@ -23,8 +23,8 @@ export default {
         'アドオンを選ぶのは、[Electron](/guide/electron/) のメインプロセス、ネイティブのメモリやシステムへのアクセス、何もビルドせずにビルド済みのライブラリを使いたいときです。自動的に速くなるわけではありません。アドオンのほうが速い呼び出しもあれば、wasm のほうが速い呼び出しもあります（[計測結果](/guide/performance/#speed)）。切り替える前に、手元の処理で計測してください。',
     'Install `crossbind`, point `outDir` at `dist` and build with `-o node`:':
         '`crossbind` をインストールし、`outDir` を `dist` に向けて、`-o node` でビルドします：',
-    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
-        'ローダー `dist/my-app-wasm-wasm32-st-release.node.js` は CommonJS なので、`require` でも `import` でも読み込めます。Node.js はモジュールをワーカーなしで実行するので、呼び出しは同期的です。',
+    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker. In a module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) they return promises.':
+        'ローダー `dist/my-app-wasm-wasm32-st-release.node.js` は CommonJS なので、`require` でも `import` でも読み込めます。Node.js はモジュールをワーカーなしで実行するので、呼び出しは同期的です。[`-sJSPI`](/reference/bindings/cpp/#jspi) でリンクしたモジュールでは、呼び出しは Promise を返します。',
     "The same build writes `dist/node/wasm.mjs`, which exports every bound name directly: `import { initNative, Native } from '../dist/node/wasm.mjs'`.":
         "同じビルドで `dist/node/wasm.mjs` も書き出されます。これはバインドされたすべての名前を直接エクスポートします：`import { initNative, Native } from '../dist/node/wasm.mjs'`。",
     'Import headers directly': 'ヘッダーファイルを直接インポートする',

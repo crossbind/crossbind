@@ -71,14 +71,16 @@ export default {
         '`/opfs/...` yolunu sayfa iş parçacığında bağlamak. `initNative({ useWorker: true })` kullanın.',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS kapalı: `st` derlemelerinde varsayılan budur, ya da `fs: { opfs: false }` belirlenmiş. Onu `fs: { opfs: true }` ile açın ya da `/memfs/...` altına yazın.',
+    'The C++ needed the network, a file under `/opfs`, a timer or a promise where it cannot wait: in a property, in `m.FS`, or in C++ that other C++ calls through JavaScript. Move that work into a function or a method that you `await`; see [C++ that waits](/reference/bindings/cpp/#jspi).':
+        "C++, bekleyemeyeceği bir yerde ağa, `/opfs` altındaki bir dosyaya, bir zamanlayıcıya ya da bir promise'e ihtiyaç duydu: bir özellikte, `m.FS` içinde ya da başka bir C++ kodunun JavaScript üzerinden çağırdığı C++'ta. O işi `await` ile çağırdığınız bir fonksiyona ya da metoda taşıyın; bkz. [Bekleyen C++](/reference/bindings/cpp/#jspi).",
     'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
         "Oturum boyunca süren `/memfs/` altına yazıldılar. Kalıcı olmaları için onları, OPFS açık bir worker'da `/opfs/<app>/` altına yazın; bkz. [Dosyalar](/guide/files/).",
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         "wasm heap'i tavanına ulaştı. `-sINITIAL_MEMORY` ya da `-sMAXIMUM_MEMORY` değerini yükseltin veya girdinin hepsini tutmak yerine akış olarak işleyin. Bellek varsayılan olarak büyür; bu yüzden bu genellikle tasarımın aynı anda fazla şey tuttuğu anlamına gelir.",
     'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
         'Bir [binding kuralı](/guide/cpp/#rules) çiğnenmiş ya da çağrı `initNative()` çözümlenmeden önce yapılmış. Önce kuralları, sonra sırayı denetleyin.',
-    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
-        "Worker modunda nesne oluşturma bir promise döndürdü. `const c = await new X(...)` yazın ve `dts: 'promise'` belirleyin.",
+    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) needs the `await` everywhere.":
+        "Worker modunda nesne oluşturma bir promise döndürdü. `const c = await new X(...)` yazın ve `dts: 'promise'` belirleyin. [`-sJSPI`](/reference/bindings/cpp/#jspi) ile bağlanan bir modülde `await` her yerde gerekir.",
     'Calls hang forever with useWorker: true': 'useWorker: true ile çağrılar sonsuza kadar bekliyor',
     'Either the worker never started (check the Network tab for the worker script), or the C++ in it is stuck in a loop (the Sources tab shows the worker).':
         "Ya worker hiç başlamadı (worker betiği için Network sekmesine bakın) ya da içindeki C++ bir döngüde takıldı (Sources sekmesi worker'ı gösterir).",

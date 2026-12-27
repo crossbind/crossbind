@@ -195,3 +195,22 @@ void VSICurlStreamingHandle::ContinueDownload()
         ['CPLCondWait(hCondProducer, hRingBufferMutex);', 'ContinueDownload();'],
     ].map(([find, replace]) => inCaller('port/cpl_vsil_curl_streaming.cpp', find, replace)),
 ];
+
+// Emscripten: calls that wait take turns on one thread and share what is thread_local. These two have to be each call's
+// own, as GDAL's thread local storage is: the first refused a file that another call was opening, the second let one VRT
+// end the pool of files that others read from.
+export const WAITING_EDITS = [
+    inCaller('gcore/gdaldataset.cpp', /^#ifdef _WIN32\n(\/\/ Currently thread_local [^\n]*\nstatic void FreeAntiRecursionOpen)/m, '#if 1\n$1'),
+    inCaller('gcore/gdalproxypool.cpp', 'static thread_local int refCountOfDisabledRefCount = 0;', `static int &RefCountOfDisabledRefCount()
+{
+    constexpr int CTLS_DATASETPOOL = CTLS_MAX - 1;
+    void *pCount = CPLGetTLS(CTLS_DATASETPOOL);
+    if (!pCount)
+    {
+        pCount = CPLCalloc(1, sizeof(int));
+        CPLSetTLS(CTLS_DATASETPOOL, pCount, TRUE);
+    }
+    return *static_cast<int *>(pCount);
+}
+#define refCountOfDisabledRefCount RefCountOfDisabledRefCount()`),
+];

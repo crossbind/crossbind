@@ -42,11 +42,11 @@ afterEach(() => {
     fs.rmSync(root, { recursive: true, force: true });
 });
 
-async function build(output, { buildType = 'release', flags = [], mode = 'default', ...settings } = {}) {
+async function build(output, { buildType = 'release', runtime = 'st', flags = [], mode = 'default', ...settings } = {}) {
     const source = { platforms: ['wasm'], output, env: { MODE: mode }, linkFlags: ['-sCUSTOM_FLAG=1', ...flags], ...settings };
     const config = await loadConfig(root, undefined, { platform: 'wasm', source });
     useConfig(config);
-    const params = { platform: ['wasm'], runtime: ['st'], arch: ['wasm32'], buildType: [buildType], output: [output] };
+    const params = { platform: ['wasm'], runtime: [runtime], arch: ['wasm32'], buildType: [buildType], output: [output] };
     await buildOutput(config, new Map(), params, { pageBridges: [] });
     return run.mock.calls.map(call => call.slice(1)).filter(([, args]) => args.includes('-lembind')).at(-1);
 }
@@ -64,6 +64,26 @@ test.each([['browser', 'web,webview,worker'], ['edge', 'web'], ['node', 'node']]
     expect(args.filter(arg => arg.includes('--wrap'))).toEqual(output === 'node'
         ? expect.arrayContaining(['-Wl,--wrap=__wasi_fd_sync', '-Wl,--wrap=__syscall_fdatasync']) : []);
     expect(args.some(arg => arg.includes('STACK_'))).toBe(false);
+});
+
+test('a link with -sJSPI has what calls that wait need with threads and without, and tells the adapters, and refuses a loader it does not know', async () => {
+    const commands = () => run.mock.calls.map(([, , args]) => args);
+    const linked = () => commands().filter(args => args.includes('-lembind')).at(-1);
+    const adapter = () => commands().filter(args => args.some(arg => arg.endsWith('/browser.cpp'))).at(-1);
+    const PARTS = ['/wasm/calls.cpp', '--wrap=pthread_getspecific', '--wrap=pthread_cond_wait', '--wrap=emscripten_futex_wait'];
+    const partsOf = args => PARTS.filter(part => args.some(arg => arg.endsWith(part)));
+
+    await expect(build('browser', { flags: ['-sJSPI'] })).rejects.toThrow('take -sJSPI out of linkFlags');
+    expect(partsOf(linked())).toEqual(PARTS.slice(0, 3));
+    expect(adapter()).toContain('-DCROSSBIND_JSPI');
+
+    await expect(build('browser', { flags: ['-sJSPI'], runtime: 'mt' })).rejects.toThrow('take -sJSPI out of linkFlags');
+    expect(linked()).toContain('-pthread');
+    expect(partsOf(linked())).toEqual([PARTS[0], PARTS[1], PARTS[3]]);
+
+    await build('browser');
+    expect(partsOf(linked())).toEqual([]);
+    expect(adapter()).not.toContain('-DCROSSBIND_JSPI');
 });
 
 test('a language can request a stack, the config can change its size, and debug checks overflow', async () => {

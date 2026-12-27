@@ -15,8 +15,8 @@ export default {
     'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
         'Ciò che il parser non comprende viene escluso con una riga di log, e il suo nome tipizzato come `any`, come le classi vettore: l’elenco dei nomi viene sempre dal bridge, quindi non ne manca nessuno. Dove conta, racchiudine uno in una facciata tipizzata.',
     'Worker mode': 'Modalità worker',
-    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
-        "Le dichiarazioni descrivono il modulo come viene chiamato sul thread della pagina. In modalità worker ogni chiamata restituisce una Promise: imposta `dts: 'promise'` in `crossbind.config.js` così che anche ogni tipo di ritorno generato sia una `Promise`.",
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.":
+        "Le dichiarazioni descrivono il modulo come viene chiamato sul thread della pagina. In modalità worker ogni chiamata restituisce una Promise: imposta `dts: 'promise'` in `crossbind.config.js` così che anche ogni tipo di ritorno generato sia una `Promise`. Un modulo collegato con [`-sJSPI`](/reference/bindings/cpp/#jspi) riceve questi tipi da solo.",
     'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
         'I costruttori restano tipizzati come sincroni, perché TypeScript non ha costruttori asincroni: scrivi comunque `await new X(...)`, che non fa nulla su un runtime sincrono ed è necessario con un worker.',
     "A package's types": 'I tipi di un pacchetto',

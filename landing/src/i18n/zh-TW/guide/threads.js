@@ -20,7 +20,8 @@ export default {
     '`st`, the defaults': '`st`，使用預設值',
     'Synchronous calls from the page': '從頁面進行同步呼叫',
     'Persistent storage in the browser (OPFS)': '在瀏覽器中永久儲存資料（OPFS）',
-    '`mt`, with the default worker': '`mt`，搭配預設的 worker',
+    '`mt`, or `st` with [`-sJSPI`](/reference/bindings/cpp/#jspi), in the default worker':
+        '`mt`，或使用 [`-sJSPI`](/reference/bindings/cpp/#jspi) 的 `st`，在預設的 worker 中',
     'CPU-bound parallelism (image, geo, crypto)': 'CPU 密集的平行運算（影像、地理、加密）',
     'Cloudflare Workers, Deno Deploy, Vercel Edge': 'Cloudflare Workers, Deno Deploy, Vercel Edge',
     '`st` only, with no worker': '只能用 `st`，不使用 worker',

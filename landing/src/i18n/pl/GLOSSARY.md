@@ -239,6 +239,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | Module (the reference page) | Moduł |
 | mount | montować, zamontować: "zamontowany katalog" |
 | multithreaded, single-threaded | wielowątkowy, jednowątkowy |
+| mutex | mutex (m) |
 | namespace (XML) | przestrzeń nazw (Microsoft) |
 | native | natywny (Microsoft) |
 | notarize (Apple) | poświadczyć, as Apple says in Polish ("aplikacja poświadczona przez Apple"); the step is poświadczanie |

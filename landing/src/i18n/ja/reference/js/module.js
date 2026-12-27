@@ -10,8 +10,8 @@ export default {
     'Returns a bound `std::vector` as an array. Every runtime.': 'バインドされた `std::vector` を配列として返します。すべてのランタイム。',
     'Returns an array as a bound vector; takes the class or its name. Every runtime.':
         '配列をバインドされた vector として返します。クラスかその名前を受け取ります。すべてのランタイム。',
-    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge.':
-        '`FS.mkdir` や `FS.writeFile` のような、Emscripten の仮想ファイルシステム。エッジではメモリ上にあります。wasm ビルドのみ：ブラウザー、Node.js、エッジ。',
+    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge. In an `st` build it does not reach `/opfs`, which C++ and the helpers below do.':
+        '`FS.mkdir` や `FS.writeFile` のような、Emscripten の仮想ファイルシステム。エッジではメモリ上にあります。wasm ビルドのみ：ブラウザー、Node.js、エッジ。`st` ビルドでは `/opfs` に届きませんが、C++ と以下のヘルパーは届きます。',
     'A file as a `Uint8Array`. Browser and Node.js wasm builds.': '`Uint8Array` としてのファイル。ブラウザーと Node.js の wasm ビルド。',
     'Every file under `start`, as `[{ path, size }]`. Browser and Node.js wasm builds.':
         '`start` の下のすべてのファイル。`[{ path, size }]` の形式です。ブラウザーと Node.js の wasm ビルド。',

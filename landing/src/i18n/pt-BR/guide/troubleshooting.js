@@ -71,14 +71,16 @@ export default {
         'Montar `/opfs/...` na thread da página. Use `initNative({ useWorker: true })`.',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'O OPFS está desativado: o padrão nas compilações `st`, ou `fs: { opfs: false }`. Ative-o com `fs: { opfs: true }`, ou escreva em `/memfs/...`.',
+    'The C++ needed the network, a file under `/opfs`, a timer or a promise where it cannot wait: in a property, in `m.FS`, or in C++ that other C++ calls through JavaScript. Move that work into a function or a method that you `await`; see [C++ that waits](/reference/bindings/cpp/#jspi).':
+        'O C++ precisava da rede, de um arquivo em `/opfs`, de um temporizador ou de uma promise onde não pode esperar: em uma propriedade, em `m.FS` ou em C++ que outro C++ chama por meio do JavaScript. Leve esse trabalho para uma função ou um método que você chame com `await`; veja [C++ que espera](/reference/bindings/cpp/#jspi).',
     'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
         'Eles foram escritos em `/memfs/`, que dura a sessão. Escreva-os em `/opfs/<app>/` para mantê-los, em um worker com o OPFS ativado; veja [Arquivos](/guide/files/).',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'O heap do wasm atingiu o teto. Aumente `-sINITIAL_MEMORY` ou `-sMAXIMUM_MEMORY`, ou processe a entrada por streams em vez de mantê-la toda na memória. A memória cresce por padrão, então isso geralmente significa que o projeto guarda coisa demais de uma vez.',
     'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
         'Uma [regra de binding](/guide/cpp/#rules) foi violada, ou a chamada veio antes de `initNative()` resolver. Verifique as regras primeiro, depois a ordem.',
-    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
-        "No modo worker, a construção retornou uma promise. Escreva `const c = await new X(...)` e defina `dts: 'promise'`.",
+    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) needs the `await` everywhere.":
+        "No modo worker, a construção retornou uma promise. Escreva `const c = await new X(...)` e defina `dts: 'promise'`. Um módulo vinculado com [`-sJSPI`](/reference/bindings/cpp/#jspi) precisa do `await` em todo lugar.",
     'Calls hang forever with useWorker: true': 'As chamadas ficam travadas para sempre com useWorker: true',
     'Either the worker never started (check the Network tab for the worker script), or the C++ in it is stuck in a loop (the Sources tab shows the worker).':
         'Ou o worker nunca iniciou (procure o script do worker na aba Network), ou o C++ dentro dele está preso em um loop (a aba Sources mostra o worker).',

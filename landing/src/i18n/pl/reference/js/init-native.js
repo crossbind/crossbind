@@ -27,8 +27,8 @@ export default {
     'Browser, worker mode: the script the worker starts from.':
         'Przeglądarka, tryb worker: skrypt, od którego startuje worker.',
     'the loader script': 'skrypt modułu ładującego',
-    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later.':
-        'Przeglądarka: montuje Origin Private File System w `/opfs`, tylko wewnątrz workera. Zobacz [Pliki](/guide/files/). Działa w przeglądarkach Chrome 86, Firefox 111 i Safari 15.2 oraz nowszych.',
+    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later. An `st` build needs [`-sJSPI`](/reference/bindings/cpp/#jspi) for it.':
+        'Przeglądarka: montuje Origin Private File System w `/opfs`, tylko wewnątrz workera. Zobacz [Pliki](/guide/files/). Działa w przeglądarkach Chrome 86, Firefox 111 i Safari 15.2 oraz nowszych. Kompilacja `st` wymaga do tego [`-sJSPI`](/reference/bindings/cpp/#jspi).',
     '`true` in an `mt` browser build, `false` in an `st` one':
         '`true` w kompilacji `mt` dla przeglądarki, `false` w kompilacji `st`',
     "Environment variables of the native process, merged over the build's. `_CROSSBIND_DATA_PATH_` in a value becomes the data folder.":
@@ -92,8 +92,8 @@ export default {
     throws: 'rzuca błąd',
     'works while `fs.opfs` is on and the browser supports OPFS':
         'działa, gdy `fs.opfs` jest włączone, a przeglądarka obsługuje OPFS',
-    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too.":
-        "Ustaw `dts: 'promise'` w `crossbind.config.js`, aby wygenerowane typy też zwracały Promise.",
+    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too. With [`-sJSPI`](/reference/bindings/cpp/#jspi), every call returns a promise without a worker as well, and the types say so by themselves.":
+        "Ustaw `dts: 'promise'` w `crossbind.config.js`, aby wygenerowane typy też zwracały Promise. Z [`-sJSPI`](/reference/bindings/cpp/#jspi) każde wywołanie zwraca Promise także bez workera, a typy same to pokazują.",
     'Stopping the module': 'Zatrzymywanie modułu',
     'In browser and Node.js wasm builds, `initNative.terminate()` drops the module (and stops the worker in worker mode), so the next `initNative()` starts a new one. A Node-API addon cannot be unloaded: the next call resolves the same module, its native state intact.':
         'W kompilacjach wasm dla przeglądarki i Node.js `initNative.terminate()` porzuca moduł (a w trybie worker zatrzymuje workera), więc następne `initNative()` uruchamia nowy. Addonu Node-API nie można wyładować: następne wywołanie zwraca ten sam moduł z nienaruszonym stanem natywnym.',

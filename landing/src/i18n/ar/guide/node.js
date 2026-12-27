@@ -24,8 +24,8 @@ export default {
         'تُختار الإضافة للعملية الرئيسية في [Electron](/guide/electron/)، أو للوصول إلى الذاكرة الأصلية أو إلى النظام، أو لاستخدام مكتبة مبنية مسبقًا دون بناء أي شيء. وهي ليست أسرع تلقائيًا: فبعض الاستدعاءات أسرع كإضافة وبعضها على wasm ([بالقياس](/guide/performance/#speed))، لذا يُنصح بقياس حمل العمل لديك قبل التحويل.',
     'Install `crossbind`, point `outDir` at `dist` and build with `-o node`:':
         'يُثبَّت `crossbind`، ويُوجَّه `outDir` إلى `dist`، ثم يُبنى باستخدام `-o node`:',
-    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
-        'أداة التحميل، `dist/my-app-wasm-wasm32-st-release.node.js`، بصيغة CommonJS، لذا يحمّلها كل من `require` و `import`. والاستدعاءات متزامنة: إذ يشغّل Node.js الوحدة دون عامل (worker).',
+    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker. In a module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) they return promises.':
+        'أداة التحميل، `dist/my-app-wasm-wasm32-st-release.node.js`، بصيغة CommonJS، لذا يحمّلها كل من `require` و `import`. والاستدعاءات متزامنة: إذ يشغّل Node.js الوحدة دون عامل (worker). وفي وحدة مربوطة بعلامة [`-sJSPI`](/reference/bindings/cpp/#jspi) تعيد الاستدعاءات وعودًا.',
     "The same build writes `dist/node/wasm.mjs`, which exports every bound name directly: `import { initNative, Native } from '../dist/node/wasm.mjs'`.":
         "ويكتب البناء نفسه `dist/node/wasm.mjs`، الذي يصدّر كل اسم متاح مباشرةً: `import { initNative, Native } from '../dist/node/wasm.mjs'`.",
     'Import headers directly': 'استيراد ملفات الرأس مباشرةً',

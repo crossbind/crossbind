@@ -15,8 +15,8 @@ export default {
     'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
         'ما لا يفهمه المحلل يُستبعد مع سطر في السجل، ويُعطى اسمه النوع `any`، كما تُعطاه فئات المتجهات: فقائمة الأسماء تأتي دائمًا من الجسر، لذا لا ينقص أي اسم. وحيث يهم ذلك، يُغلَّف أحدها بواجهة محددة الأنواع (facade).',
     'Worker mode': 'وضع العامل',
-    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
-        "تصف التصريحات الوحدة كما تُستدعى على سلسلة تنفيذ الصفحة. وفي وضع العامل يعيد كل استدعاء وعدًا: لذا يُعيَّن `dts: 'promise'` في `crossbind.config.js` كي يكون كل نوع إرجاع مولَّد من النوع `Promise` أيضًا.",
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.":
+        "تصف التصريحات الوحدة كما تُستدعى على سلسلة تنفيذ الصفحة. وفي وضع العامل يعيد كل استدعاء وعدًا: لذا يُعيَّن `dts: 'promise'` في `crossbind.config.js` كي يكون كل نوع إرجاع مولَّد من النوع `Promise` أيضًا. والوحدة المربوطة بعلامة [`-sJSPI`](/reference/bindings/cpp/#jspi) تحصل على هذه الأنواع تلقائيًا.",
     'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
         'وتبقى أنواع الدوال الإنشائية متزامنة، إذ ليس في TypeScript دالة إنشائية غير متزامنة: لذا يُكتب `await new X(...)` على أي حال، وهو لا يفعل شيئًا في بيئة تشغيل متزامنة ولازم مع العامل.',
     "A package's types": 'أنواع الحزمة',

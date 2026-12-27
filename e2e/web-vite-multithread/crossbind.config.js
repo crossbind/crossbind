@@ -21,6 +21,7 @@ export default {
     output: 'browser',
     platforms: ['wasm'],
     threading: 'mt',
+    linkFlags: ['-sJSPI'],
     extensions: [
         // The conformance kit's headers need a prelude and an ignored declaration on every leg.
         // The conformance kit's header lives in its own workspace package; listing its dir

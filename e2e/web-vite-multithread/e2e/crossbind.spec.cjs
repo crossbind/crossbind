@@ -21,3 +21,45 @@ test('conformance: every documented C++/Rust feature on this leg', async ({ page
     // pass === run (backreference), optionally with a skipped tail; NO lines break the match.
     await expect(page.locator('#conf')).toHaveText(/^CONFORMANCE (\d+)\/\1( \([a-z]+: \d+(, [a-z]+: \d+)*\))?$/, { timeout: 20000 })
 });
+
+const started = (page) => page.waitForFunction(() => 'Waiting' in globalThis);
+
+test('C++ waits in ordinary functions, several at once', async ({ page }) => {
+    const { startCurlProbeServer } = await import('../../config/curl-probe-server.mjs');
+    const server = await startCurlProbeServer();
+    try {
+        await page.goto('/')
+        await started(page)
+        const { answers, order } = await page.evaluate(async (url) => {
+            const order = [];
+            const done = (name) => (answer) => { order.push(name); return answer; };
+            const answers = await Promise.all([
+                Waiting.get(url).then(done('slow')),
+                // More threads than the loader keeps ready.
+                ...[1, 2, 3, 4].map((answer) => Waiting.askThread(100, answer)),
+                Waiting.add(1, 2).then(done('add')),
+            ]);
+            return { answers, order };
+        }, `${server.url}/slow`);
+        expect(answers).toEqual(['late', 1, 2, 3, 4, 3])
+        expect(order).toEqual(['add', 'slow'])
+    } finally {
+        await server.close();
+    }
+});
+
+test('m.FS and C++ work on files at the same time, beside a call that waits', async ({ page }) => {
+    await page.goto('/')
+    await started(page)
+    const wrong = await page.evaluate(async () => {
+        const root = await m.getDefaultPath();
+        const names = Array.from({ length: 20 }, (_, i) => `${root}/file${i}.txt`);
+        const beside = Waiting.askThread(1000, 1);
+        const answers = await Promise.all(names.map((name, i) => (i % 2
+            ? Waiting.note(name, name)
+            : m.FS.writeFile(name, name).then(() => m.FS.readFile(name, { encoding: 'utf8' }))).catch((e) => e.message)));
+        await beside;
+        return answers.filter((answer, i) => answer !== names[i]);
+    });
+    expect(wrong).toEqual([])
+});

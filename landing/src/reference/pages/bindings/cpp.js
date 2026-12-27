@@ -357,79 +357,61 @@ std::string describe(int value, const std::string &unit);  // describe(7, 'km')`
             text: 'That goes for functions, methods, static methods and constructors. A call meant for an overload that was left out reaches the bound one and fails on its argument with a `TypeError`: `describe(\'seven\')` throws `int takes a number, got "seven"` in a release wasm build, and `Cannot convert "seven" to int` in a debug one and in a Node-API addon. Give that overload another name, in the header or in a wrapper.',
         },
 
-        { type: 'h2', id: 'advanced-jspi-flag-experimental', text: 'Advanced: JSPI flag (experimental)' },
+        { type: 'h2', id: 'jspi', text: 'C++ that waits: JSPI' },
         {
             type: 'p',
-            text: 'The Emscripten `-sJSPI` flag enables JavaScript Promise Integration, which lets C++ code call into JS-promising code synchronously (the C++ stack suspends on `await`). The living demos are `e2e/backend-nodejs` and `e2e/backend-nodejs-multithread` (Node), where `CurlProbe.run_JSPI` runs curl transfers against a local server.',
-        },
-        {
-            type: 'p',
-            text: 'You\'d opt in via `linkFlags` in `crossbind.config.js`:',
+            text: 'In WebAssembly, C++ linked with Emscripten\'s `-sJSPI` (JavaScript Promise Integration) can wait for what JavaScript only gives later: a request of curl, a file under `/opfs`, a `sleep`, or a promise, through `EM_ASYNC_JS` or `emscripten::val::await()`. The call stays where it is in the C++, and the thread goes on with other work.',
         },
         {
             type: 'code',
-            file: 'JavaScript',
-            code: `linkFlags: ({ platform }) => platform === 'wasm' ? ['-sJSPI'] : []`,
+            file: 'crossbind.config.js',
+            code: `linkFlags: ({ platform }) => platform === 'wasm' ? ['-sJSPI'] : [],`,
         },
-        { type: 'h3', id: 'naming-rule-jspi-suffix', text: 'Naming rule: _JSPI suffix' },
         {
             type: 'p',
-            text: 'Once `-sJSPI` is enabled, **any C++ method or function that should be JSPI-wrapped must end with `_JSPI`**. The crossbind auto-binder detects the suffix and emits `emscripten::async()` on the binding so the call returns a `Promise` on the JS side and the C++ stack can suspend mid-execution.',
+            text: 'Every call of such a module gives a promise, in Node.js, on the edge and with `useWorker: false` as in a worker. So any function, method, constructor or `delete()` may wait:',
         },
         {
             type: 'code',
             file: 'C++',
             code: `// native.h
-class Native {
-public:
-  static std::string sample();          // regular sync binding
-  static void ops_JSPI();               // JSPI-wrapped: async on the JS side
-  static std::vector<std::string> listVirtualFiles_JSPI();
-};`,
+std::string download(std::string url);   // waits for the network inside`,
         },
-        { type: 'p', text: 'The auto-generated bridge becomes:' },
-        {
-            type: 'code',
-            file: 'C++',
-            code: `.class_function("sample", &Native::sample)
-#ifdef CROSSBIND_JSPI
-.class_function("ops_JSPI", &Native::ops_JSPI, emscripten::async())
-#endif
-#ifdef CROSSBIND_JSPI
-.class_function("listVirtualFiles_JSPI", &Native::listVirtualFiles_JSPI, emscripten::async())
-#endif`,
-        },
-        {
-            type: 'p',
-            text: 'Every async registration is guarded behind `CROSSBIND_JSPI`, which crossbind defines only for targets whose `linkFlags` include `-sJSPI`. One bridge file serves every target of a package, so on a target **without** the flag a `_JSPI` binding is simply absent on the JS side, and the build logs `_JSPI bindings skipped: this target links without -sJSPI`, instead of aborting emsdk DEBUG builds at embind registration time ("Async bindings are only supported with JSPI").',
-        },
-        { type: 'p', text: 'On the JS side, call the function with the suffix preserved and `await` it:' },
         {
             type: 'code',
             file: 'JavaScript',
-            code: `await m.Native.ops_JSPI();
-const files = await m.Native.listVirtualFiles_JSPI();`,
+            code: `const [a, b] = await Promise.all([download(urlA), download(urlB)]);   // both at once`,
+        },
+        {
+            type: 'callout',
+            tone: 'warn',
+            title: 'The flag changes every call',
+            text: 'Without the flag, a call outside a worker gives its value at once. With it, write `await` before each call, each `new` and each `delete()`: `if (m.isValid())` without one is always true. The generated types change too, so TypeScript finds such places.',
         },
         {
             type: 'p',
-            text: 'If you forget the suffix, the binding stays synchronous; calls into JS promises from inside that C++ function will then crash with `Cannot suspend without JSPI` at runtime.',
+            text: 'Calls that wait do not hold each other up. As a thread does, each has a C stack, an `errno` and pthread values of its own, and a mutex that one holds makes another wait. Only `await` puts them in order, and two calls must not use one object at the same time. A `thread_local` variable is one for all calls.',
         },
         {
             type: 'p',
-            text: 'A module runs its `_JSPI` calls one at a time: a call made while another is pending starts once that one settles. Suspended calls share the module\'s C stack, so two that resumed out of order would overwrite each other\'s frames. A `_JSPI` call that a callback of another one starts therefore waits for the outer call to end, and the outer call must not wait for it.',
+            text: 'Reading a property and `m.FS` cannot wait. When C++ has to wait there, it throws `crossbind: C++ has to wait here, and this call cannot wait`.',
         },
-        { type: 'p', text: 'Where JSPI actually works (verified against the playgrounds):' },
         {
             type: 'ul',
             items: [
-                '**Node (st and mt)**: works; Node 24.20 and later, which crossbind requires, run JSPI by default, and Node 26 refuses the old `--experimental-wasm-jspi` flag.',
-                '**Browser, st runtime**: Chromium only. Firefox and WebKit ship no `WebAssembly.Suspending`, and a glue linked with `-sJSPI` refuses to boot there even if nothing ever suspends.',
-                '**Browser, mt (pthreads) runtime**: do NOT combine with `-sJSPI`. The pthread mailbox enters wasm outside a promising export, so Chromium throws `SuspendError: trying to suspend without WebAssembly.promising` at boot. The mt web playgrounds deliberately carry no JSPI flag for this reason.',
+                '**A JavaScript function that C++ calls** gets promises from the module too, so it cannot return the result of another C++ function at once. The pointer helpers, such as `readCString`, still answer at once.',
+                '**Write `await using`**, not `using`: deleting an object may wait too.',
+                '**A returned `std::vector`** is an array from a worker and a vector object elsewhere. `await m.toArray(v)` gives an array from both.',
             ],
         },
+        { type: 'p', text: 'Where it works:' },
         {
-            type: 'p',
-            text: 'Use cases: callbacks into JS that fetch network data, awaiting JS promises mid-C++. Don\'t enable it unless you specifically need synchronous cross-boundary `await`. See [Performance and size](/guide/performance/#overrides) for what is safe to override.',
+            type: 'ul',
+            items: [
+                '**With JSPI**: Chrome 137, Firefox 153, Safari 27 and Node.js 24.20 or later, and Cloudflare Workers.',
+                '**In an older browser** the same build runs. A call that need not wait works, one that has to throws `crossbind: C++ has to wait here, and this browser or runtime cannot let it`, and `/opfs` falls back to `/memfs`.',
+                '**With `threading: \'mt\'`**, C++ in a worker can also wait without JSPI, by blocking the worker. With `-sJSPI`, other calls go on meanwhile, except while a file is read or written. In Node.js, a thread that C++ starts itself cannot send a request with curl.',
+            ],
         },
     ],
 };

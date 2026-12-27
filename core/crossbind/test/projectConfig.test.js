@@ -12,6 +12,7 @@ import { buildGroups, linePlatforms, prepare } from '../src/config/commands.js';
 import { settingsFor } from '../src/config/settings.js';
 import addExtension from '../src/actions/addExtension.js';
 import loadConfig, { projectOf } from '../src/config/loadConfig.js';
+import { useConfig } from '../src/config/project.js';
 import { selectJobs } from '../src/config/jobs.js';
 
 let root;
@@ -55,6 +56,22 @@ test.each([
     ["extensions: () => ({})", /extensions/], ["threading: 'both'", /threading/],
 ])('rejects %s', async (fields, message) => {
     await expect(read(fields)).rejects.toThrow(message);
+});
+
+test('a target whose calls give promises decides the types, which say so when told otherwise', async () => {
+    const typesOf = async (fields, platform = 'wasm') => {
+        const config = await read(fields, platform);
+        useConfig(config);
+        return config.dts;
+    };
+    const onWeb = "linkFlags: ({ platform }) => (platform === 'wasm' ? ['-sJSPI'] : [])";
+
+    expect(await typesOf('')).toBe('sync');
+    expect(await typesOf("dts: 'promise'")).toBe('promise');
+    expect(await typesOf(onWeb)).toBe('promise');
+    // One file of types serves an app's phone and its page.
+    expect(await typesOf(onWeb, 'ios')).toBe('promise');
+    await expect(typesOf(`${onWeb}, dts: 'sync'`)).rejects.toThrow("with -sJSPI in linkFlags every call gives a promise. Remove dts, or set it to 'promise'.");
 });
 
 test('translates paths and evaluates per-target settings with the public names', async () => {

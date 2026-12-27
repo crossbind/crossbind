@@ -12,8 +12,8 @@ export default {
         'Возвращает доступный `std::vector` как массив. Во всех средах выполнения.',
     'Returns an array as a bound vector; takes the class or its name. Every runtime.':
         'Возвращает массив как доступный вектор; принимает класс или его имя. Во всех средах выполнения.',
-    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge.':
-        'Виртуальная файловая система Emscripten, например `FS.mkdir` и `FS.writeFile`, на edge\u00a0— в памяти. Только wasm-сборки: браузер, Node.js и edge.',
+    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge. In an `st` build it does not reach `/opfs`, which C++ and the helpers below do.':
+        'Виртуальная файловая система Emscripten, например `FS.mkdir` и `FS.writeFile`, на edge\u00a0— в памяти. Только wasm-сборки: браузер, Node.js и edge. В сборке `st` она не достаёт до `/opfs`, а C++ и функции ниже — достают.',
     'A file as a `Uint8Array`. Browser and Node.js wasm builds.':
         'Файл как `Uint8Array`. Wasm-сборки для браузера и Node.js.',
     'Every file under `start`, as `[{ path, size }]`. Browser and Node.js wasm builds.':

@@ -26,8 +26,8 @@ export default {
     'Browser, worker mode: the script the worker starts from.':
         'Trình duyệt, chế độ worker: script mà worker khởi động từ đó.',
     'the loader script': 'script trình tải',
-    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later.':
-        'Trình duyệt: mount Origin Private File System tại `/opfs`, chỉ bên trong worker. Xem [File](/guide/files/). Nó hoạt động trên Chrome 86, Firefox 111 và Safari 15.2 trở lên.',
+    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later. An `st` build needs [`-sJSPI`](/reference/bindings/cpp/#jspi) for it.':
+        'Trình duyệt: mount Origin Private File System tại `/opfs`, chỉ bên trong worker. Xem [File](/guide/files/). Nó hoạt động trên Chrome 86, Firefox 111 và Safari 15.2 trở lên. Bản build `st` cần [`-sJSPI`](/reference/bindings/cpp/#jspi) cho việc này.',
     '`true` in an `mt` browser build, `false` in an `st` one':
         '`true` trong bản build `mt` cho trình duyệt, `false` trong bản build `st`',
     "Environment variables of the native process, merged over the build's. `_CROSSBIND_DATA_PATH_` in a value becomes the data folder.":
@@ -91,8 +91,8 @@ export default {
     throws: 'throw lỗi',
     'works while `fs.opfs` is on and the browser supports OPFS':
         'hoạt động khi `fs.opfs` được bật và trình duyệt hỗ trợ OPFS',
-    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too.":
-        "Đặt `dts: 'promise'` trong `crossbind.config.js` để các kiểu được tạo ra cũng trả về promise.",
+    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too. With [`-sJSPI`](/reference/bindings/cpp/#jspi), every call returns a promise without a worker as well, and the types say so by themselves.":
+        "Đặt `dts: 'promise'` trong `crossbind.config.js` để các kiểu được tạo ra cũng trả về promise. Với [`-sJSPI`](/reference/bindings/cpp/#jspi), mọi lời gọi đều trả về promise kể cả khi không có worker, và các kiểu tự thể hiện điều đó.",
     'Stopping the module': 'Dừng module',
     'In browser and Node.js wasm builds, `initNative.terminate()` drops the module (and stops the worker in worker mode), so the next `initNative()` starts a new one. A Node-API addon cannot be unloaded: the next call resolves the same module, its native state intact.':
         'Trong bản build wasm cho trình duyệt và Node.js, `initNative.terminate()` bỏ module (và dừng worker ở chế độ worker), nên lần `initNative()` tiếp theo khởi động một module mới. Một addon Node-API không gỡ tải được: lời gọi tiếp theo resolve thành cùng module đó, với trạng thái native còn nguyên vẹn.',

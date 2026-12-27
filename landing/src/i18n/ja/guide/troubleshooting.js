@@ -69,14 +69,16 @@ export default {
         'ページのスレッドで `/opfs/...` をマウントしています。`initNative({ useWorker: true })` を使ってください。',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS が無効です：`st` ビルドでの既定か、`fs: { opfs: false }`。`fs: { opfs: true }` で有効にするか、`/memfs/...` の下に書き込んでください。',
+    'The C++ needed the network, a file under `/opfs`, a timer or a promise where it cannot wait: in a property, in `m.FS`, or in C++ that other C++ calls through JavaScript. Move that work into a function or a method that you `await`; see [C++ that waits](/reference/bindings/cpp/#jspi).':
+        '待機できない場所で、C++ がネットワーク、`/opfs` の下のファイル、タイマー、または Promise を必要としました。待機できないのは、プロパティ、`m.FS`、そして別の C++ が JavaScript を通して呼び出す C++ の中です。その処理を、`await` を付けて呼び出す関数かメソッドに移してください。[待機する C++](/reference/bindings/cpp/#jspi) を参照してください。',
     'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
         'ファイルが `/memfs/` の下に書き込まれており、これはセッションの間しか残りません。残すには、OPFS を有効にしたワーカーで `/opfs/<app>/` の下に書き込んでください：[ファイル](/guide/files/)を参照してください。',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'wasm のヒープが上限に達しました。`-sINITIAL_MEMORY` か `-sMAXIMUM_MEMORY` を増やすか、入力をすべて保持せずにストリーミングしてください。メモリは既定で大きくなるので、これはたいてい、設計が一度に多くを保持しすぎていることを意味します。',
     'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
         '[バインディングのルール](/guide/cpp/#rules)に違反しているか、`initNative()` が解決される前に呼び出しています。まずルールを、次に順序を確認してください。',
-    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
-        "ワーカーモードでは、構築が Promise を返しました。`const c = await new X(...)` と書き、`dts: 'promise'` を設定してください。",
+    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) needs the `await` everywhere.":
+        "ワーカーモードでは、構築が Promise を返しました。`const c = await new X(...)` と書き、`dts: 'promise'` を設定してください。[`-sJSPI`](/reference/bindings/cpp/#jspi) でリンクしたモジュールでは、どこでも `await` が必要です。",
     'Calls hang forever with useWorker: true': 'useWorker: true で呼び出しが止まったままになる',
     'Either the worker never started (check the Network tab for the worker script), or the C++ in it is stuck in a loop (the Sources tab shows the worker).':
         'ワーカーが起動していない（「Network」タブでワーカーのスクリプトを確認してください）か、その中の C++ がループで止まっています（「Sources」タブにワーカーが表示されます）。',

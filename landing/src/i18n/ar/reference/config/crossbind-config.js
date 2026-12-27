@@ -49,8 +49,8 @@ export default {
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'يعلن ملحق الناتج ما يصنعه. وتُعيَّن هوية التطبيق وخيارات العرض في [app()](/reference/app/window/)، وتفاصيل أرشيف المكتبة ووصفتها في [library](/reference/extension-api/libraries/).',
     'Type declarations': 'تعريفات الأنواع',
-    'Use `sync` or `promise` for the generated declaration style.':
-        'يُستخدم `sync` أو `promise` لأسلوب التعريفات المولَّدة.',
+    'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
+        'يُستخدم `sync` أو `promise` لأسلوب التعريفات المولَّدة. ومع `-sJSPI` في `linkFlags` يصبح `promise` تلقائيًا.',
     'License metadata': 'بيانات الترخيص الوصفية',
     'Tag identifying the source revision in the license information.':
         'الوسم الذي يحدد مراجعة المصدر في معلومات الترخيص.',

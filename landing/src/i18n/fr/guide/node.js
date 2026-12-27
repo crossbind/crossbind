@@ -26,8 +26,8 @@ export default {
         'Choisissez l’addon pour le processus principal d’[Electron](/guide/electron/), pour la mémoire native ou l’accès au système, ou pour utiliser une bibliothèque précompilée sans rien compiler. Il n’est pas automatiquement plus rapide\u00a0: certains appels sont plus rapides en addon, d’autres en wasm ([mesures](/guide/performance/#speed))\u202f; mesurez donc votre charge de travail avant de changer.',
     'Install `crossbind`, point `outDir` at `dist` and build with `-o node`:':
         'Installez `crossbind`, faites pointer `outDir` vers `dist` et compilez avec `-o node`\u00a0:',
-    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
-        'Le loader, `dist/my-app-wasm-wasm32-st-release.node.js`, est en CommonJS\u00a0: `require` et `import` peuvent donc tous deux le charger. Les appels sont synchrones\u00a0: Node.js exécute le module sans worker.',
+    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker. In a module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) they return promises.':
+        'Le loader, `dist/my-app-wasm-wasm32-st-release.node.js`, est en CommonJS\u00a0: `require` et `import` peuvent donc tous deux le charger. Les appels sont synchrones\u00a0: Node.js exécute le module sans worker. Dans un module lié avec [`-sJSPI`](/reference/bindings/cpp/#jspi), ils renvoient des promesses.',
     "The same build writes `dist/node/wasm.mjs`, which exports every bound name directly: `import { initNative, Native } from '../dist/node/wasm.mjs'`.":
         "Le même build écrit `dist/node/wasm.mjs`, qui exporte directement chaque nom exposé\u00a0: `import { initNative, Native } from '../dist/node/wasm.mjs'`.",
     'Import headers directly': 'Importer directement des fichiers d’en-tête',

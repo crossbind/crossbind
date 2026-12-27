@@ -32,27 +32,37 @@ export function decodeCppException(value) {
 
 const STATIC_SKIP = new Set(['prototype', 'name', 'length', 'caller', 'arguments', 'argCount']);
 
-function wrapOwnMethod(holder, name) {
+function wrapOwnMethod(holder, name, wrap) {
     const desc = Object.getOwnPropertyDescriptor(holder, name);
     if (!desc || typeof desc.value !== 'function' || desc.writable === false) return;
-    const original = desc.value;
-    function decoded(...args) {
-        let result;
-        try {
-            result = original.apply(this, args);
-        } catch (e) {
-            throw decodeCppException(e);
-        }
-        if (result && typeof result.then === 'function') {
-            // Async (JSPI-style) binding: decode the rejection reason as well.
-            return result.then(undefined, (e) => { throw decodeCppException(e); });
-        }
-        return result;
-    }
     // Overload dispatch reads properties (e.g. overloadTable) off the exposed function.
-    Object.assign(decoded, original);
-    Object.defineProperty(holder, name, { ...desc, value: decoded });
+    Object.defineProperty(holder, name, { ...desc, value: Object.assign(wrap(desc.value), desc.value) });
 }
+
+export const classesOf = (m) => Object.keys(m).map((key) => m[key]).filter((value) => typeof value === 'function');
+
+// Static-only classes are common (pure class_function surfaces), so statics are wrapped regardless of whether the
+// prototype carries any method.
+export function wrapMethods(m, wrap) {
+    for (const Class of classesOf(m)) {
+        Object.getOwnPropertyNames(Class.prototype ?? {}).filter((name) => name !== 'constructor').forEach((name) => wrapOwnMethod(Class.prototype, name, wrap));
+        Object.getOwnPropertyNames(Class).filter((name) => !STATIC_SKIP.has(name)).forEach((name) => wrapOwnMethod(Class, name, wrap));
+    }
+}
+
+const decoded = (original) => function call(...args) {
+    let result;
+    try {
+        result = original.apply(this, args);
+    } catch (e) {
+        throw decodeCppException(e);
+    }
+    if (result && typeof result.then === 'function') {
+        // Async (JSPI-style) binding: decode the rejection reason as well.
+        return result.then(undefined, (e) => { throw decodeCppException(e); });
+    }
+    return result;
+};
 
 // Direct (non-worker) mode exposes embind class instances raw, so a thrown C++ exception in
 // an instance or static method never crosses a wrapper. Patching each bound class's
@@ -61,19 +71,6 @@ function wrapOwnMethod(holder, name) {
 export function patchModuleForExceptionDecode(m) {
     setExceptionDecodeModule(m);
     if (m == null || typeof m !== 'object') return m;
-    for (const key of Object.keys(m)) {
-        const Cls = m[key];
-        if (typeof Cls !== 'function') continue;
-        if (Cls.prototype) {
-            // Static-only classes are common (pure class_function surfaces), so statics are
-            // wrapped below regardless of whether the prototype carries any method.
-            Object.getOwnPropertyNames(Cls.prototype)
-                .filter((n) => n !== 'constructor')
-                .forEach((n) => wrapOwnMethod(Cls.prototype, n));
-        }
-        Object.getOwnPropertyNames(Cls)
-            .filter((n) => !STATIC_SKIP.has(n))
-            .forEach((n) => wrapOwnMethod(Cls, n));
-    }
+    wrapMethods(m, decoded);
     return m;
 }

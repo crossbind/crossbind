@@ -25,8 +25,8 @@ export default {
         'Hãy dùng addon cho main process của [Electron](/guide/electron/), cho bộ nhớ native hoặc truy cập hệ thống, hoặc để dùng một thư viện build sẵn mà không cần build gì. Nó không tự động nhanh hơn: có lời gọi nhanh hơn khi là addon và có lời gọi nhanh hơn trên wasm ([đã đo](/guide/performance/#speed)), nên hãy đo khối lượng công việc của bạn trước khi chuyển.',
     'Install `crossbind`, point `outDir` at `dist` and build with `-o node`:':
         'Cài `crossbind`, trỏ `outDir` tới `dist` và build với `-o node`:',
-    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
-        'Trình tải, `dist/my-app-wasm-wasm32-st-release.node.js`, là CommonJS, nên cả `require` lẫn `import` đều tải được nó. Các lời gọi là đồng bộ: Node.js chạy module mà không cần worker.',
+    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker. In a module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) they return promises.':
+        'Trình tải, `dist/my-app-wasm-wasm32-st-release.node.js`, là CommonJS, nên cả `require` lẫn `import` đều tải được nó. Các lời gọi là đồng bộ: Node.js chạy module mà không cần worker. Trong một module được link với [`-sJSPI`](/reference/bindings/cpp/#jspi), chúng trả về promise.',
     "The same build writes `dist/node/wasm.mjs`, which exports every bound name directly: `import { initNative, Native } from '../dist/node/wasm.mjs'`.":
         "Cùng bản build đó ghi `dist/node/wasm.mjs`, file export trực tiếp mọi tên có binding: `import { initNative, Native } from '../dist/node/wasm.mjs'`.",
     'Import headers directly': 'Import file header trực tiếp',

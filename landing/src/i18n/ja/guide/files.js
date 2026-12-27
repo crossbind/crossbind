@@ -5,14 +5,14 @@ export default {
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
         'C++ はパスを必要とします。パスが何を指すかは、モジュールが動く場所によって変わります：Node.js では実際のディスク、ブラウザーではオリジンごとのプライベートなストレージかメモリ、エッジでは isolate のメモリです。',
     'The two browser roots': 'ブラウザーの 2 つのルート',
-    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
-        'オリジンプライベートファイルシステム：ファイルは再読み込みしても残ります。`fs.opfs` が有効であること（`mt` ビルドでは既定）、モジュールがワーカーで動くこと、対応しているブラウザーが必要です。',
+    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it. An `st` build also needs [`-sJSPI`](/reference/bindings/cpp/#jspi).':
+        'オリジンプライベートファイルシステム：ファイルは再読み込みしても残ります。`fs.opfs` が有効であること（`mt` ビルドでは既定）、モジュールがワーカーで動くこと、対応しているブラウザーが必要です。`st` ビルドでは、さらに [`-sJSPI`](/reference/bindings/cpp/#jspi) が必要です。',
     "Memory: files last for the tab's session. Always there.": 'メモリ：ファイルはタブのセッションの間だけ残ります。常に使えます。',
     '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
         '`<app>` は `crossbind.config.js` の `name` です。ブラウザーが OPFS に同期的なファイルアクセスを許すのはワーカーの中だけなので、次のようになります：',
     'OPFS requires useWorker: true': 'OPFS には useWorker: true が必要',
-    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
-        'ページのスレッドで `/opfs/...` をマウントすると、例外が投げられます。ブラウザーに OPFS がない場合やブロックされている場合、パスは `/memfs/` にフォールバックし、その理由がログに記録されます。書き込みは引き続き動きますが、永続化されなくなります。',
+    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, blocks it, or lacks the JSPI an `st` build needs, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
+        'ページのスレッドで `/opfs/...` をマウントすると、例外が投げられます。ブラウザーに OPFS がない場合、ブロックされている場合、または `st` ビルドに必要な JSPI がない場合、パスは `/memfs/` にフォールバックし、その理由がログに記録されます。書き込みは引き続き動きますが、永続化されなくなります。',
     'Module helpers': 'モジュールのヘルパー',
     'The virtual filesystem: `mkdirTree`, `writeFile`, `readFile` and the rest.':
         '仮想ファイルシステム：`mkdirTree`、`writeFile`、`readFile` など。',
@@ -34,8 +34,8 @@ export default {
     'C++ writes to a path; JavaScript reads the bytes back:': 'C++ がパスに書き込み、JavaScript がそのバイトを読み戻します：',
     'Per-runtime cheat sheet': 'ランタイムごとの早見表',
     "`/opfs` throws; `/memfs` lasts for the tab's session.": '`/opfs` では例外が投げられます。`/memfs` はタブのセッションの間だけ残ります。',
-    "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
-        '`/opfs` は `mt` ビルドでは永続化され、それ以外では `/memfs` にフォールバックします。`/memfs` はタブのセッションの間だけ残ります。',
+    "`/opfs` persists in `mt` builds and in `st` ones with `-sJSPI`, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
+        '`/opfs` は `mt` ビルドと、`-sJSPI` を付けた `st` ビルドでは永続化され、それ以外では `/memfs` にフォールバックします。`/memfs` はタブのセッションの間だけ残ります。',
     '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
         '`m.FS` は実際のディスクを読み書きします。`/memfs` はメモリ上のフォルダーです。ディスク上のファイルに対する `fsync` は、システムがデータを受け取った時点で戻り、ディスクへの書き込みを強制しません。',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':

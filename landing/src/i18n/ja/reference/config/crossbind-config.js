@@ -47,7 +47,8 @@ export default {
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         '出力の拡張機能は、何を作るかを宣言します。アプリの ID と表示オプションは [app()](/reference/app/window/) で設定します。ライブラリのアーカイブとレシピの詳細は [library](/reference/extension-api/libraries/) で設定します。',
     'Type declarations': '型宣言',
-    'Use `sync` or `promise` for the generated declaration style.': '生成する宣言のスタイルに `sync` か `promise` を使います。',
+    'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
+        '生成する宣言のスタイルに `sync` か `promise` を使います。`linkFlags` に `-sJSPI` があると、自動的に `promise` になります。',
     'License metadata': 'ライセンスのメタデータ',
     'Tag identifying the source revision in the license information.': 'ライセンス情報でソースのリビジョンを示すタグ。',
     'Runtime settings': 'ランタイムの設定',

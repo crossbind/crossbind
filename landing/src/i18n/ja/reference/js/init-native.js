@@ -25,8 +25,8 @@ export default {
     '`true` where `Worker` exists, as in every browser': '`Worker` がある場所（すべてのブラウザー）では `true`',
     'Browser, worker mode: the script the worker starts from.': 'ブラウザー、ワーカーモード：ワーカーが開始するスクリプト。',
     'the loader script': 'ローダーのスクリプト',
-    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later.':
-        'ブラウザー：オリジンプライベートファイルシステムを、ワーカーの中でだけ `/opfs` にマウントします。[ファイル](/guide/files/)を参照してください。Chrome 86、Firefox 111、Safari 15.2 以降で動作します。',
+    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later. An `st` build needs [`-sJSPI`](/reference/bindings/cpp/#jspi) for it.':
+        'ブラウザー：オリジンプライベートファイルシステムを、ワーカーの中でだけ `/opfs` にマウントします。[ファイル](/guide/files/)を参照してください。Chrome 86、Firefox 111、Safari 15.2 以降で動作します。`st` ビルドでは、これに [`-sJSPI`](/reference/bindings/cpp/#jspi) が必要です。',
     '`true` in an `mt` browser build, `false` in an `st` one': '`mt` のブラウザービルドでは `true`、`st` では `false`',
     "Environment variables of the native process, merged over the build's. `_CROSSBIND_DATA_PATH_` in a value becomes the data folder.":
         'ネイティブのプロセスの環境変数。ビルドのものに上書きでマージされます。値の中の `_CROSSBIND_DATA_PATH_` はデータフォルダーになります。',
@@ -86,8 +86,8 @@ export default {
     'A path under `/opfs`': '`/opfs` の下のパス',
     throws: '例外が投げられる',
     'works while `fs.opfs` is on and the browser supports OPFS': '`fs.opfs` が有効で、ブラウザーが OPFS に対応していれば動く',
-    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too.":
-        "生成される型も Promise を返すように、`crossbind.config.js` で `dts: 'promise'` を設定します。",
+    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too. With [`-sJSPI`](/reference/bindings/cpp/#jspi), every call returns a promise without a worker as well, and the types say so by themselves.":
+        "生成される型も Promise を返すように、`crossbind.config.js` で `dts: 'promise'` を設定します。[`-sJSPI`](/reference/bindings/cpp/#jspi) を付けると、ワーカーがなくてもすべての呼び出しが Promise を返し、型も自動的にそうなります。",
     'Stopping the module': 'モジュールの停止',
     'In browser and Node.js wasm builds, `initNative.terminate()` drops the module (and stops the worker in worker mode), so the next `initNative()` starts a new one. A Node-API addon cannot be unloaded: the next call resolves the same module, its native state intact.':
         'ブラウザーと Node.js の wasm ビルドでは、`initNative.terminate()` はモジュールを破棄し（ワーカーモードではワーカーも停止し）、次の `initNative()` は新しいモジュールを起動します。Node-API のアドオンはアンロードできません：次の呼び出しは、ネイティブの状態をそのまま保った同じモジュールに解決されます。',

@@ -5,15 +5,15 @@ export default {
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
         "C++ yol ister. Bir yolun ne anlama geldiği modülün nerede çalıştığına bağlıdır: Node.js'te gerçek disk, tarayıcıda origin'e özel bir depo ya da bellek, edge'de ise isolate'in belleği.",
     'The two browser roots': 'Tarayıcının iki kökü',
-    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
-        "Origin Private File System: dosyalar sayfa yenilendikten sonra da kalır. `fs.opfs` seçeneğinin açık olması (`mt` derlemelerinde varsayılan), modülün bir worker'da çalışması ve onu destekleyen bir tarayıcı gerekir.",
+    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it. An `st` build also needs [`-sJSPI`](/reference/bindings/cpp/#jspi).':
+        "Origin Private File System: dosyalar sayfa yenilendikten sonra da kalır. `fs.opfs` seçeneğinin açık olması (`mt` derlemelerinde varsayılan), modülün bir worker'da çalışması ve onu destekleyen bir tarayıcı gerekir. Bir `st` derlemesi [`-sJSPI`](/reference/bindings/cpp/#jspi) bayrağını da ister.",
     "Memory: files last for the tab's session. Always there.":
         'Bellek: dosyalar sekmenin oturumu boyunca kalır. Her zaman vardır.',
     '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
         "`<app>`, `crossbind.config.js` içindeki `name` değeridir. Tarayıcılar OPFS'in eşzamanlı dosya erişimini yalnızca worker'larda verir, bu yüzden:",
     'OPFS requires useWorker: true': 'OPFS için useWorker: true gerekir',
-    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
-        '`/opfs/...` yolunu sayfa iş parçacığında bağlamak hata fırlatır. Tarayıcıda OPFS yoksa ya da engelliyse yol `/memfs/` yoluna geri düşer ve nedeni günlüğe yazılır: yazmalar çalışmaya devam eder ama artık kalıcı olmaz.',
+    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, blocks it, or lacks the JSPI an `st` build needs, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
+        '`/opfs/...` yolunu sayfa iş parçacığında bağlamak hata fırlatır. Tarayıcıda OPFS yoksa, engelliyse ya da bir `st` derlemesinin gerektirdiği JSPI yoksa yol `/memfs/` yoluna geri düşer ve nedeni günlüğe yazılır: yazmalar çalışmaya devam eder ama artık kalıcı olmaz.',
     'Module helpers': 'Modül yardımcıları',
     'The virtual filesystem: `mkdirTree`, `writeFile`, `readFile` and the rest.':
         'Sanal dosya sistemi: `mkdirTree`, `writeFile`, `readFile` ve diğerleri.',
@@ -39,8 +39,8 @@ export default {
     'Per-runtime cheat sheet': 'Çalışma ortamına göre özet',
     "`/opfs` throws; `/memfs` lasts for the tab's session.":
         '`/opfs` hata fırlatır; `/memfs` sekmenin oturumu boyunca kalır.',
-    "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
-        '`/opfs`, `mt` derlemelerinde kalıcıdır ya da `/memfs` yoluna geri düşer; `/memfs` sekmenin oturumu boyunca kalır.',
+    "`/opfs` persists in `mt` builds and in `st` ones with `-sJSPI`, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
+        '`/opfs`, `mt` derlemelerinde ve `-sJSPI` ile bağlanan `st` derlemelerinde kalıcıdır ya da `/memfs` yoluna geri düşer; `/memfs` sekmenin oturumu boyunca kalır.',
     '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
         '`m.FS` gerçek diski okur ve yazar; `/memfs` bellekteki bir klasördür. Diskteki bir dosyada `fsync`, sistem veriyi aldığında, onu diske yazmaya zorlamadan döner.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':

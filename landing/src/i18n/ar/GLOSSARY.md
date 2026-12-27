@@ -222,6 +222,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | metadata | بيانات التعريف (Microsoft) |
 | mount | تركيب: «تركيب نظام الملفات» |
 | multithreaded, single-threaded | متعدد سلاسل التنفيذ، أحادي سلسلة التنفيذ |
+| mutex | القفل (mutex) |
 | namespace (XML) | مساحة الاسم (Microsoft) |
 | native | أصلي (Microsoft): «الكود الأصلي» |
 | native view | عنصر واجهة أصلي، والجمع عناصر واجهة أصلية |

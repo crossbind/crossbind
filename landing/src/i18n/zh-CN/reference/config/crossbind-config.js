@@ -46,7 +46,8 @@ export default {
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         '输出扩展声明它生成的内容。应用的标识和显示选项在 [app()](/reference/app/window/) 上设置。库的归档和配方细节在 [library](/reference/extension-api/libraries/) 上设置。',
     'Type declarations': '类型声明',
-    'Use `sync` or `promise` for the generated declaration style.': '用 `sync` 或 `promise` 指定生成的声明风格。',
+    'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
+        '用 `sync` 或 `promise` 指定生成的声明风格。如果 `linkFlags` 中有 `-sJSPI`，它会自动成为 `promise`。',
     'License metadata': '许可证元数据',
     'Tag identifying the source revision in the license information.': '在许可证信息中标识源码修订版本的标签。',
     'Runtime settings': '运行时设置',

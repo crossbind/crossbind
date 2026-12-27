@@ -224,6 +224,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | mixed content | смешанное содержимое |
 | mount | монтировать, монтирование (ru.react.dev) |
 | multithreaded, single-threaded | многопоточный, однопоточный |
+| mutex | мьютекс (m) |
 | namespace (XML) | пространство имён |
 | native | нативный (ru.react.dev) |
 | native view | нативный компонент |

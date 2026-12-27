@@ -209,12 +209,12 @@ describe.each([
     });
 });
 
-test('a wrapped _JSPI member of the wasm glue hands its object to the pointer its promise settles with', async () => {
+test('a wrapped member of the wasm glue that waits hands its object to the pointer its promise settles with', async () => {
     const runtimeApi = load();
     const { keepsOwner } = wasmHelpers(runtimeApi.context);
     const tree = runtimeApi.shared(runtimeApi.classOf('Tree'), 16);
     const leafClass = runtimeApi.classOf('Leaf');
-    // The glue's own Promise: a _JSPI invoker returns one of its realm.
+    // The glue's own Promise: an invoker that waits returns one of its realm.
     const settled = vm.runInContext('(make) => async function () { return make(); }', runtimeApi.context)(() => runtimeApi.raw(leafClass, 32));
     const child = keepsOwner(settled, { name: 'Leaf*', registeredClass: leafClass });
 

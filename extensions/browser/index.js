@@ -1,8 +1,8 @@
-import { runtimeFile, spawnPthreadsFromMainScript, wasmModule } from '@crossbind/extension-wasm/link';
+import { openSyncHandles, runtimeFile, spawnPthreadsFromMainScript, wasmModule } from '@crossbind/extension-wasm/link';
 
 const browser = wasmModule({
     output: 'browser', hasThreads: true, settings: ['WASMFS', 'ENVIRONMENT=web,webview,worker', 'EXPORT_NAME=Module2'],
-    steps: [spawnPthreadsFromMainScript],
+    steps: [spawnPthreadsFromMainScript, openSyncHandles],
     start: { paths: { as: 'urlPath', file: runtimeFile('adapters/path-url.js') }, worker: { as: 'workerComlink', file: runtimeFile('adapters/worker-comlink.js') } },
 });
 

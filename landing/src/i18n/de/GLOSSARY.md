@@ -281,6 +281,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | middleware | Middleware (die) |
 | mount | einbinden: "den Ordner in den Container einbinden"; the noun (a container's, a runner's): Mount (der), Mounts; a mount point: Einhängepunkt |
 | multithreaded, single-threaded | mit mehreren Threads, mit einem Thread; in a compound Multithread-, Single-Thread-: Multithread-Build |
+| mutex | Mutex (der), Mutexe |
 | namespace (XML) | Namensraum |
 | native | nativ |
 | native view | native View (die), native Views |

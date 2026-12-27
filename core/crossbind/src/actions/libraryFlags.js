@@ -12,6 +12,9 @@ export function installedBindingFlagsChanged(config, target, libdir) {
     return typeof spec.binding === 'function' && libraryFlags(config, target, libdir, spec).flagsChanged;
 }
 
+// What the platform says of a target's bindings, from the project's link options.
+export const bindingFor = (config, target) => platformSpec(config, target).spec.binding?.(getData(config, 'linkFlags', target));
+
 export function libraryFlags(config, target, libdir, spec, options = {}) {
     // Only link options that affect compilation belong in the archive key.
     const flags = getData(config, 'linkFlags', target);

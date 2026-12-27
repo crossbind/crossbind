@@ -1,4 +1,3 @@
-// Unlike the mt BROWSER targets, mt+JSPI works in Node: the main thread enters wasm through promising exports.
 import { execFile } from 'node:child_process';
 import { curlProbeMismatch, startCurlProbeServer } from '../../config/curl-probe-server.mjs';
 

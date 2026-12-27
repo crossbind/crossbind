@@ -19,6 +19,48 @@ const isBrowserSupportOPFS = typeof navigator !== 'undefined'
 // reject too. false only after the onModuleReady preflight actually failed.
 let isOpfsFunctional = true;
 
+// In a module without threads only C++ can wait for OPFS (JSPI), so what the page asks of files there goes through the
+// browser's own handles.
+let isOpfsAsync = false;
+const usesHandles = (path) => isOpfsAsync && `${path}/`.startsWith(`${STATIC_PATHS.opfs}/`);
+
+async function opfsFolder(path, create = false) {
+    let folder = await navigator.storage.getDirectory();
+    for (const name of path.split('/').slice(2).filter(Boolean)) folder = await folder.getDirectoryHandle(name, { create });
+    return folder;
+}
+
+async function opfsFile(path, create = false) {
+    const at = path.lastIndexOf('/');
+    return (await opfsFolder(path.slice(0, at), create)).getFileHandle(path.slice(at + 1), { create });
+}
+
+async function listOpfs(path) {
+    const files = [];
+    for await (const [name, handle] of (await opfsFolder(path)).entries()) {
+        const fullPath = `${path}/${name}`;
+        if (handle.kind === 'directory') files.push(...await listOpfs(fullPath));
+        else files.push({ path: fullPath, size: (await handle.getFile()).size });
+    }
+    return files;
+}
+
+async function openToWrite(FS, path) {
+    if (!usesHandles(path)) {
+        const stream = FS.open(path, 'w');
+        return { write: (bytes, at) => FS.write(stream, bytes, 0, bytes.length, at), close: () => FS.close(stream) };
+    }
+    const handle = await (await opfsFile(path, true)).createSyncAccessHandle();
+    handle.truncate(0);
+    return { write: (bytes, at) => handle.write(bytes, { at }), close: () => handle.close() };
+}
+
+async function removeFile(FS, path) {
+    const at = path.lastIndexOf('/');
+    if (usesHandles(path)) await (await opfsFolder(path.slice(0, at))).removeEntry(path.slice(at + 1));
+    else FS.unlink(path);
+}
+
 export default {
     extendModule(m, config) {
         // Hand the pthread spawn script to the glue via a crossbind-specific key. Using emscripten's
@@ -67,6 +109,7 @@ export default {
             const appName = config.general?.name;
             const rand = Math.floor(Math.random() * 1000000);
             const path = m.getFinalPath(`${startPath}/${appName}/automounted/${rand}`);
+            if (usesHandles(path)) return opfsFolder(path, true).then(() => path);
             m.FS.mkdirTree(path);
             return path;
         };
@@ -74,14 +117,14 @@ export default {
         m.autoMountFiles = async function autoMountFiles(files, parentPath = null) {
             if (files.length === 0) return [];
 
-            const mountPath = parentPath ? m.getFinalPath(parentPath) : m.getRandomPath();
-            m.FS.mkdirTree(mountPath);
+            const mountPath = parentPath ? m.getFinalPath(parentPath) : await m.getRandomPath();
+            if (!usesHandles(mountPath)) m.FS.mkdirTree(mountPath);
 
             const paths = [];
             try {
                 for (const f of files) {
                     const filePath = `${mountPath}/${f.name}`;
-                    const stream = m.FS.open(filePath, 'w');
+                    const file = await openToWrite(m.FS, filePath);
                     paths.push(filePath);
                     try {
                         const reader = f.stream().getReader();
@@ -90,17 +133,17 @@ export default {
                         while (true) {
                             const { done, value } = await reader.read();
                             if (done) break;
-                            m.FS.write(stream, value, 0, value.length, offset);
+                            file.write(value, offset);
                             offset += value.length;
                         }
                     } finally {
                         // OPFS deletes no file that is open.
-                        m.FS.close(stream);
+                        file.close();
                     }
                 }
             } catch (e) {
                 // The caller gets no path to delete, and OPFS keeps a file across visits.
-                for (const path of paths) m.FS.unlink(path);
+                for (const path of paths) await removeFile(m.FS, path);
                 throw e;
             }
             return paths;
@@ -108,23 +151,25 @@ export default {
 
         m.getFileBytes = function getFileBytes(path) {
             if (!path) return new Uint8Array();
+            if (usesHandles(path)) return opfsFile(path).then((handle) => handle.getFile()).then((file) => file.arrayBuffer()).then((bytes) => new Uint8Array(bytes));
             return m.FS.readFile(path, { encoding: 'binary' });
         };
 
         m.getFileList = function getFileList(path = m.getDefaultPath()) {
-            const fileList = [];
+            if (usesHandles(path)) return listOpfs(path);
+            const lists = [];
             for (const name of m.FS.readdir(path)) {
                 if (name === '.' || name === '..') continue;
                 const fullPath = path === '/' ? `/${name}` : `${path}/${name}`;
                 const stat = m.FS.stat(fullPath);
                 const type = stat.mode & 0o170000;
                 if (type === 0o040000) {
-                    fileList.push(...m.getFileList(fullPath));
+                    lists.push(m.getFileList(fullPath));
                 } else if (type === 0o100000) {
-                    fileList.push({ path: fullPath, size: stat.size });
+                    lists.push([{ path: fullPath, size: stat.size }]);
                 }
             }
-            return fileList;
+            return lists.some((list) => list instanceof Promise) ? Promise.all(lists).then((all) => all.flat()) : lists.flat();
         };
 
         m._createVector = function _createVector(className, array = []) {
@@ -141,7 +186,16 @@ export default {
             console.error(e);
         }
 
-        if (!(isWorkerScope && isBrowserSupportOPFS && config.fs?.opfs !== false && typeof m.crossbind_init_opfs === 'function')) {
+        const init = m.crossbind_init_opfs ?? m.crossbind_init_opfs_async;
+        if (isWorkerScope && config.fs?.opfs === true && !init) {
+            throw new Error("crossbind: fs.opfs needs a module with threads (threading: 'mt') or one linked with -sJSPI (linkFlags: ['-sJSPI']).");
+        }
+        if (!(isWorkerScope && isBrowserSupportOPFS && config.fs?.opfs !== false && init)) return;
+
+        const needsJspi = init === m.crossbind_init_opfs_async;
+        if (needsJspi && !('Suspending' in WebAssembly)) {
+            isOpfsFunctional = false;
+            console.error(`OPFS without threads needs JSPI, which this browser does not have. Falling back to ${STATIC_PATHS.memfs}/.`);
             return;
         }
 
@@ -156,11 +210,13 @@ export default {
             return;
         }
 
-        m.crossbind_init_opfs();
+        await init();
+        isOpfsAsync = needsJspi;
         if (appName) {
             const appDir = `${STATIC_PATHS.opfs}/${appName}/automounted`;
             try {
-                m.FS.mkdirTree(appDir);
+                if (isOpfsAsync) await opfsFolder(appDir, true);
+                else m.FS.mkdirTree(appDir);
             } catch (e) {
                 console.error(e);
             }

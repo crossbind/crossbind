@@ -5,15 +5,15 @@ export default {
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
         'C++ нужны пути. Что означает путь, зависит от того, где работает модуль: настоящий диск в Node.js, приватное хранилище источника или память в браузере и память изолята на edge.',
     'The two browser roots': 'Два корня в браузере',
-    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
-        'Origin Private File System: файлы переживают перезагрузку. Нужны включённый `fs.opfs` (по умолчанию в сборках `mt`), модуль в worker и браузер, который её поддерживает.',
+    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it. An `st` build also needs [`-sJSPI`](/reference/bindings/cpp/#jspi).':
+        'Origin Private File System: файлы переживают перезагрузку. Нужны включённый `fs.opfs` (по умолчанию в сборках `mt`), модуль в worker и браузер, который её поддерживает. Сборке `st` нужен ещё и [`-sJSPI`](/reference/bindings/cpp/#jspi).',
     "Memory: files last for the tab's session. Always there.":
         'Память: файлы живут до конца сессии вкладки. Доступна всегда.',
     '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
         '`<app>`\u00a0— это `name` из `crossbind.config.js`. Браузеры дают синхронный доступ к файлам OPFS только в worker, поэтому:',
     'OPFS requires useWorker: true': 'OPFS требует useWorker: true',
-    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
-        'Монтирование `/opfs/...` в потоке страницы выбрасывает ошибку. Если в браузере нет OPFS или она заблокирована, путь переходит на `/memfs/`, а причина пишется в лог: запись продолжает работать, но больше не сохраняется.',
+    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, blocks it, or lacks the JSPI an `st` build needs, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
+        'Монтирование `/opfs/...` в потоке страницы выбрасывает ошибку. Если в браузере нет OPFS, она заблокирована или нет JSPI, который нужен сборке `st`, путь переходит на `/memfs/`, а причина пишется в лог: запись продолжает работать, но больше не сохраняется.',
     'Module helpers': 'Функции модуля',
     'The virtual filesystem: `mkdirTree`, `writeFile`, `readFile` and the rest.':
         'Виртуальная файловая система: `mkdirTree`, `writeFile`, `readFile` и остальные.',
@@ -40,8 +40,8 @@ export default {
     'Per-runtime cheat sheet': 'Шпаргалка по средам выполнения',
     "`/opfs` throws; `/memfs` lasts for the tab's session.":
         '`/opfs` выбрасывает ошибку; `/memfs` живёт до конца сессии вкладки.',
-    "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
-        '`/opfs` сохраняется в сборках `mt` или переходит на `/memfs`; `/memfs` живёт до конца сессии вкладки.',
+    "`/opfs` persists in `mt` builds and in `st` ones with `-sJSPI`, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
+        '`/opfs` сохраняется в сборках `mt` и в сборках `st` с `-sJSPI` или переходит на `/memfs`; `/memfs` живёт до конца сессии вкладки.',
     '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
         '`m.FS` читает и пишет настоящий диск; `/memfs`\u00a0— папка в памяти. `fsync` для файла на диске возвращается, как только данные получила система, не записывая их на диск принудительно.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':

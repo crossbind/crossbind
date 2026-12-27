@@ -30,7 +30,7 @@ export default {
         { type: 'h2', id: 'worker', text: 'Worker mode' },
         {
             type: 'p',
-            text: "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.",
+            text: "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.",
         },
         { type: 'code', file: 'crossbind.config.js', code: "export default {\n    dts: 'promise',\n};" },
         {

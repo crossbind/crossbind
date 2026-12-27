@@ -138,6 +138,12 @@ describe('writeRuntimeEntry', () => {
         expect(read('node/napi.d.mts')).toContain('export declare function initNative(config?: Record<string, unknown>): Promise<NativeModule>;');
     });
 
+    test('declares promises for a binary whose calls give them', () => {
+        writeRuntimeEntry(entryAt('node/wasm.mjs'), [header('Matrix.h', matrixHeader, ['Matrix'])], ENTRY_RUNTIMES.node('demo.node.js'), 'promise');
+
+        expect(read('node/wasm.d.mts')).toContain('    get(i: number): Promise<number>;');
+    });
+
     test('declares a class two headers both bind once', () => {
         const headers = [header('a/Matrix.h', matrixHeader, ['Matrix']), header('b/Matrix.h', matrixHeader, ['Matrix'])];
 

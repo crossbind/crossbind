@@ -15,8 +15,8 @@ export default {
     'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
         'Những gì trình phân tích cú pháp không hiểu sẽ bị bỏ qua kèm một dòng log, và tên của nó có kiểu `any`, như các class vector: danh sách tên luôn đến từ cầu nối, nên không thiếu tên nào. Hãy bọc một tên như vậy trong một facade có kiểu khi điều đó quan trọng.',
     'Worker mode': 'Chế độ worker',
-    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
-        "Các khai báo mô tả module như khi được gọi trên thread của trang. Trong chế độ worker, mọi lời gọi đều trả về một promise: hãy đặt `dts: 'promise'` trong `crossbind.config.js` để mọi kiểu trả về được sinh ra cũng là `Promise`.",
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.":
+        "Các khai báo mô tả module như khi được gọi trên thread của trang. Trong chế độ worker, mọi lời gọi đều trả về một promise: hãy đặt `dts: 'promise'` trong `crossbind.config.js` để mọi kiểu trả về được sinh ra cũng là `Promise`. Một module được link với [`-sJSPI`](/reference/bindings/cpp/#jspi) tự có các kiểu như vậy.",
     'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
         'Constructor vẫn có kiểu đồng bộ, vì TypeScript không có constructor bất đồng bộ: dù vậy vẫn hãy viết `await new X(...)`, thứ không làm gì trên runtime đồng bộ và cần thiết khi chạy trong worker.',
     "A package's types": 'Kiểu của một package',

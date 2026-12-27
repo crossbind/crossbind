@@ -10,8 +10,8 @@ export default {
     'Returns a bound `std::vector` as an array. Every runtime.': '바인딩된 `std::vector`를 배열로 반환합니다. 모든 런타임.',
     'Returns an array as a bound vector; takes the class or its name. Every runtime.':
         '배열을 바인딩된 벡터로 반환합니다. 클래스나 그 이름을 받습니다. 모든 런타임.',
-    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge.':
-        '`FS.mkdir`, `FS.writeFile` 같은 Emscripten 가상 파일 시스템. 에지에서는 메모리에 있습니다. wasm 빌드 전용: 브라우저, Node.js, 에지.',
+    'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge. In an `st` build it does not reach `/opfs`, which C++ and the helpers below do.':
+        '`FS.mkdir`, `FS.writeFile` 같은 Emscripten 가상 파일 시스템. 에지에서는 메모리에 있습니다. wasm 빌드 전용: 브라우저, Node.js, 에지. `st` 빌드에서는 `/opfs`에 닿지 않으며, C++와 아래의 도우미는 닿습니다.',
     'A file as a `Uint8Array`. Browser and Node.js wasm builds.': '파일을 `Uint8Array`로 반환합니다. 브라우저와 Node.js wasm 빌드.',
     'Every file under `start`, as `[{ path, size }]`. Browser and Node.js wasm builds.':
         '`start` 아래의 모든 파일을 `[{ path, size }]`로 반환합니다. 브라우저와 Node.js wasm 빌드.',

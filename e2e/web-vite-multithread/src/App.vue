@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { initNative, Native } from './native/native.h'
+import { Waiting } from './native/waiting.h'
 // Conformance kit: every documented C++/Rust feature as one shared data-driven list.
 import { runConformance } from '@crossbind/conformance/spec/run.mjs'
 import { ConfBox, ConfCircle, ConfOps } from '@crossbind/conformance/native/conformance.h'
@@ -36,6 +37,9 @@ const constructResult = ref("...")
 const conf = ref("conformance: running ...")
 
 initNative({ useWorker: true }).then(async (A) => {
+    // e2e/crossbind.spec.cjs calls these.
+    Object.assign(globalThis, { Waiting, m: A });
+
     message.value = "ready (worker + pthreads)";
     await Native.runOnThread();
     threadResult.value = await Native.getThreadResult();

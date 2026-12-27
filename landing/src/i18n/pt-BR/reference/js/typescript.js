@@ -15,8 +15,8 @@ export default {
     'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
         'O que o parser não entende fica de fora com uma linha de log, e o nome dele é tipado como `any`, como acontece com as classes de vetor: a lista de nomes sempre vem da ponte, então nenhum falta. Encapsule um em uma fachada tipada onde importar.',
     'Worker mode': 'Modo worker',
-    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
-        "As declarações descrevem o módulo como ele é chamado na thread da página. No modo worker, toda chamada retorna uma promise: defina `dts: 'promise'` no `crossbind.config.js` para que todo tipo de retorno gerado também seja uma `Promise`.",
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.":
+        "As declarações descrevem o módulo como ele é chamado na thread da página. No modo worker, toda chamada retorna uma promise: defina `dts: 'promise'` no `crossbind.config.js` para que todo tipo de retorno gerado também seja uma `Promise`. Um módulo vinculado com [`-sJSPI`](/reference/bindings/cpp/#jspi) recebe esses tipos sozinho.",
     'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
         'Os construtores continuam tipados como síncronos, já que o TypeScript não tem construtor assíncrono: escreva `await new X(...)` mesmo assim, o que não faz nada em um ambiente de execução síncrono e é necessário sob um worker.',
     "A package's types": 'Os tipos de um pacote',

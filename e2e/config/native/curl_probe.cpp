@@ -397,7 +397,3 @@ std::string report(const std::string &base, const std::string &deadUrl) {
 } // namespace
 
 std::string CurlProbe::run(std::string base, std::string deadUrl) { return report(base, deadUrl); }
-
-std::string CurlProbe::run_JSPI(std::string base, std::string deadUrl) {
-  return report(base, deadUrl);
-}

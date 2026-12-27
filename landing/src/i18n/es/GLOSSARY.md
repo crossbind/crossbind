@@ -218,6 +218,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | metadata | metadatos |
 | mount | montar |
 | multithreaded, single-threaded | multihilo, de un solo hilo |
+| mutex | mutex (m) |
 | namespace (XML) | espacio de nombres |
 | native | nativo |
 | native view | vista nativa |

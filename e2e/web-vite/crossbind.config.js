@@ -26,7 +26,7 @@ export default {
         // The conformance kit's headers need a prelude and an ignored declaration on every leg.
         // The conformance kit's header lives in its own workspace package; listing its dir
         // here feeds both swig and the bridge compile include path.
-        cpp({ ...conformanceCpp, headerDir: ['src/native', '../conformance/native'] }),
+        cpp({ ...conformanceCpp, headerDir: ['src/native', '../web-vanilla/src/remote', '../conformance/native'] }),
         matrix(),
         expat(),
         gdal(),
@@ -55,7 +55,4 @@ export default {
             'lzma-rust2': '0.16',
         }),
     ],
-    // No -sJSPI here: this native declares no _JSPI binding, and a JSPI-linked
-    // glue refuses to boot on browsers without the API (Playwright's Firefox
-    // and WebKit) even when nothing suspends.
 };
