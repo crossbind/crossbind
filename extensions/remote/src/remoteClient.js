@@ -28,11 +28,20 @@ function saveIndex(mount, index) {
 }
 
 function describeMount(mount, rules, index) {
-    const { files, dirs } = walk(mount.host, mount.inputRoots, rules);
+    const { files, dirs, withheld } = walk(mount.host, mount.inputRoots, rules);
     const hashes = hashIndex(mount.host, files, index);
     const manifest = Object.fromEntries([...hashes].map(([rel, sha256]) => [rel, { sha256, mode: files.get(rel).mode }]));
     const sources = [...hashes].map(([rel, sha256]) => [sha256, path.join(mount.host, rel)]);
-    return { manifest, dirs, sources };
+    return {
+        manifest, dirs, sources, withheld,
+    };
+}
+
+const NAMED_FILES = 5;
+function withheldLine(files) {
+    const rest = files.length - NAMED_FILES;
+    const named = files.slice(0, NAMED_FILES).join(', ') + (rest > 0 ? ` and ${rest} more` : '');
+    return `crossbind: the runner did not get ${named}: files named as keys or credentials stay on this machine. Give a public certificate the step needs a name that ends in .crt.\n`;
 }
 
 function writeOutput(target, entry, data, indexes) {
@@ -119,6 +128,8 @@ export async function runClient(payload) {
     const result = await runStep(payload, described, present, indexes, received);
     await writeOutputs(payload, result, present, indexes, received);
     indexes.forEach((index, mount) => saveIndex(mount, index));
+    const withheld = described.flatMap((d) => d.withheld);
+    if (result.exit !== 0 && withheld.length > 0) process.stderr.write(withheldLine(withheld));
     return result.exit;
 }
 

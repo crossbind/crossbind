@@ -6,8 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import crypto from 'node:crypto';
+import upath from 'upath';
 import { createRunnerServer } from '@crossbind/extension-remote/server/server.js';
 import { request, uploadMissing } from '@crossbind/extension-remote/src/remoteUpload.js';
+import { runClient } from '@crossbind/extension-remote/src/remoteClient.js';
 
 const TOKEN = 'secret-token-for-tests';
 const FORWARDED_HEADERS = ['authorization', 'content-type', 'content-range', 'x-crossbind-upload'];
@@ -186,6 +188,43 @@ describe.skipIf(process.platform === 'win32')('uploadMissing', () => {
 
 // fetch fails as undici does: with the system's code on its cause.
 const fetchFailure = (code) => new TypeError('fetch failed', { cause: Object.assign(new Error(code), { code }) });
+
+// The runner serves only inside the Linux toolchain image.
+describe.skipIf(process.platform === 'win32')('a step without its private files', () => {
+    async function stepOf(command) {
+        const folder = (name) => upath.normalize(fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), `crossbind-${name}-`))));
+        const [host, root] = [folder('withheld-host'), folder('withheld-runner')];
+        fs.writeFileSync(upath.join(host, 'tls.cpp'), 'native');
+        fs.writeFileSync(upath.join(host, 'root.pem'), 'public');
+        const image = 'web@sha256:1111';
+        const url = await listen(createRunnerServer({
+            mountPrefixes: [root], scratchDirs: [`${root}/scratch`], blobDir: folder('withheld-blobs'), token: TOKEN, image, role: 'web',
+        }));
+        const said = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+        try {
+            const exit = await runClient({
+                url, role: 'web', image, cwd: `${root}/live`, argv: ['sh', '-c', command], env: {},
+                rules: { dirs: [], files: [], extensions: [] },
+                mounts: [{ host, container: `${root}/live`, inputRoots: ['.'], outputRoots: [] }],
+            });
+            return { exit, text: said.mock.calls.map(([text]) => String(text)).join('') };
+        } finally {
+            said.mockRestore();
+        }
+    }
+
+    test('that fails says which ones stayed here and how a public one travels', async () => {
+        const { exit, text } = await stepOf('cat tls.cpp root.pem > /dev/null');
+
+        expect(exit).not.toBe(0);
+        expect(text).toContain('crossbind: the runner did not get root.pem');
+        expect(text).toMatch(/\.crt/);
+    });
+
+    test('that needs none of them says nothing', async () => {
+        expect(await stepOf('cat tls.cpp > /dev/null')).toEqual({ exit: 0, text: '' });
+    });
+});
 
 describe('request', () => {
     afterEach(() => {
