@@ -123,6 +123,15 @@ export function buildChecks(s) {
                 return String(e?.message ?? e).includes('sqrt of negative');
             }
         }, true);
+        add('cpp:throwKeepsStack', async () => {
+            const before = await ConfOps.stackAt();
+            for (const fail of [() => ConfOps.checkedSqrt(-1), () => ConfOps.refuseText('note')]) {
+                for (let i = 0; i < 10; i += 1) {
+                    try { await fail(); return 'no-throw'; } catch { /* Expected. */ }
+                }
+            }
+            return await ConfOps.stackAt() - before;
+        }, 0);
         add('cpp:noThrow', () => ConfOps.checkedSqrt(9), 3);
         add('cpp:optionalSome', () => ConfOps.half(42), 21);
         // An empty optional is null on every runtime, as a C++ nullptr and Rust's None are.

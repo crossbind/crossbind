@@ -9,6 +9,7 @@ import { rollup } from 'rollup';
 import { minify } from 'terser';
 import { guardBigIntArguments, guardEmbindArguments } from './glue/embindArgumentGuards.js';
 import { separateCallArguments } from './glue/embindCallArguments.js';
+import { cleanUpFailedCalls } from './glue/embindFailedCalls.js';
 import { releaseOwnedHandles } from './glue/embindObjectLifetime.js';
 import { emptyOptionalAsNull } from './glue/embindOptional.js';
 import { keepPointerOwners } from './glue/embindPointerOwners.js';
@@ -19,7 +20,7 @@ export { openSyncHandles } from './glue/opfsSyncHandles.js';
 export { spawnPthreadsFromMainScript } from './glue/pthreadMainScript.js';
 
 export const runtimeFile = (file) => fileURLToPath(import.meta.resolve(`crossbind/runtime/${file}`)).replaceAll('\\', '/');
-const glueSteps = [guardBigIntArguments, guardEmbindArguments, separateCallArguments, releaseOwnedHandles, keepPointerOwners, emptyOptionalAsNull];
+const glueSteps = [guardBigIntArguments, guardEmbindArguments, separateCallArguments, cleanUpFailedCalls, releaseOwnedHandles, keepPointerOwners, emptyOptionalAsNull];
 const NODE_MODULES = ['fs', 'path', 'crypto', 'buffer', 'stream', 'string_decoder', 'util', 'os'];
 const emptyModules = Object.fromEntries([...NODE_MODULES.flatMap((name) => [name, `node:${name}`]), 'node:module', 'node:worker_threads', 'ws']
     .map((name) => [name, 'export default {};']));
@@ -41,6 +42,16 @@ const WITH_THREADS = ['PTHREAD_POOL_SIZE=Math.min(navigator.hardwareConcurrency 
 export async function minifyLoader(code) {
     return (await minify(code, { compress: false, mangle: true, format: { comments: 'some' } })).code;
 }
+
+// A loader that a step does not recognise would run with the fault that the step mends.
+export const mendLoader = (glue, steps) => steps.reduce((loader, step) => {
+    const { text, missed } = step(loader);
+    if (missed === true || missed.length) {
+        throw new Error(`crossbind: Emscripten wrote a loader that crossbind does not recognise (${[step.name, missed].flat().filter((part) => part !== true).join(' ')}). `
+            + 'Build with the Emscripten of crossbind\'s own image.');
+    }
+    return text;
+}, glue);
 
 async function bundle(input, file, plugins, output) {
     const made = await rollup({ input, plugins, onwarn: () => {} });
@@ -100,7 +111,7 @@ export const wasmModule = ({
             ...(inNode ? [] : Object.entries(data).flatMap(([from, to]) => ['--preload-file', `${from.replaceAll('@', '@@')}@/crossbind/${to}`])),
         ]);
         const glue = `${work}/${name}.js`;
-        const loader = [...steps, ...glueSteps].reduce((text, step) => step(text).text, fs.readFileSync(glue, 'utf8'));
+        const loader = mendLoader(fs.readFileSync(glue, 'utf8'), [...steps, ...glueSteps]);
         fs.writeFileSync(glue, canWait ? letCallsWait(loader, { hasThreads: threading === 'mt' }) : loader);
         await bundle('runtime', glue, [
             virtual({ runtime: runtimeOf(start, adapters), 'crossbind/systemConfig': configOf(context, name), 'crossbind/module': `export { default } from ${JSON.stringify(glue)};` }),
