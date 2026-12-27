@@ -14,7 +14,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                template: [web-vanilla, web-react-rspack, web-react-vite, web-vue-vite, web-svelte-vite]
+                template: [web-vanilla, web-threejs-vr, web-react-rspack, web-react-vite, web-vue-vite, web-svelte-vite]
         runs-on: ubuntu-latest
         timeout-minutes: 120
         steps:
