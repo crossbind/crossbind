@@ -62,7 +62,7 @@
     text-wrap: balance;
 }
 
-.lab-actions, .lab-availability, .lab-systems {
+.lab-actions, .lab-availability, .lab-coming, .lab-systems {
     display: flex;
     align-items: center;
     gap: 12px 24px;
@@ -74,7 +74,11 @@
     line-height: 1.5;
     color: var(--lab-dim);
     margin-top: 24px;
-    gap: 6px 14px;
+    gap: 6px 20px;
+}
+
+.lab-coming {
+    gap: 6px 10px;
 }
 
 .lab-availability strong {
