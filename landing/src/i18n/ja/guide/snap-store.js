@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         '`crossbind release snap-store` は、まず[ページ](#page)を送り、次にテスト用チャンネルにある最新の snap を、ビルドを行わずに `stable` に置きます。`--rollout 10` を付けると、まずその割合（%）のデバイスに配信します。より大きい `--rollout` を付けるか、付けずにリリースすると、割合が上がります。',
     "The app's page": 'アプリのページ',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        '最初の snap は、タイトル、概要、説明、アイコンをページに反映します。残りは `store/snap-store` に置きます。Snap Store はページを 1 つの言語で表示するので、言語は 1 つです：',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        '最初の snap は、タイトル、概要、説明をページに反映します。ページにアイコンがなければ、リリースまたは `crossbind store snap-store --send` がアプリのアイコンを追加します。残りは `store/snap-store` に置きます。Snap Store はページを 1 つの言語で表示するので、言語は 1 つです：',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         '`crossbind store snap-store --send` は、Store にあるページと異なるものを送ります。リリースでも送られます。フォルダーにないものは Store にあるとおりに残ります。画像は PNG か JPEG です。Store が拒否する画像があると、何も送らずにコマンドが止まります。',
     Permissions: '権限',

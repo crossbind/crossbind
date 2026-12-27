@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         'يرسل `crossbind release snap-store` [الصفحة](#page) أولًا، ثم يضع على `stable`، دون بناء، أحدث حزم snap لدى قنوات الاختبار. ويعطيها `--rollout 10` لهذه النسبة المئوية من الأجهزة أولًا، ويرفع النسبةَ طرحٌ بقيمة `--rollout` أعلى أو دونه.',
     "The app's page": 'صفحة التطبيق',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        'تجلب أول حزمة snap إلى الصفحة عنوانها وملخصها ووصفها وأيقونتها. ويضم `store/snap-store` الباقي، بلغة واحدة، لأن Snap Store يعرض الصفحة بلغة واحدة:',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        'تجلب أول حزمة snap إلى الصفحة عنوانها وملخصها ووصفها. ويضيف الإصدار أو `crossbind store snap-store --send` أيقونة التطبيق حين لا تكون للصفحة أيقونة. ويضم `store/snap-store` الباقي، بلغة واحدة، لأن Snap Store يعرض الصفحة بلغة واحدة:',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         'يرسل `crossbind store snap-store --send` ما يختلف عن الصفحة الموجودة في المتجر، ويرسله طرح الإصدار أيضًا. وما لا يتضمنه المجلد يبقى كما هو في المتجر. والصور بصيغة PNG أو JPEG، وأي صورة سيرفضها المتجر توقف الأمر قبل إرسال أي شيء.',
     Permissions: 'الأذونات',

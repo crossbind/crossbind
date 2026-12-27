@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         '`crossbind release snap-store` mengirim [halaman](#page) terlebih dahulu, lalu menaruh snap terbaru dari kanal pengujian di `stable`, tanpa build. `--rollout 10` memberikannya kepada persentase perangkat tersebut terlebih dahulu, dan rilis dengan `--rollout` yang lebih tinggi, atau tanpanya, menaikkannya.',
     "The app's page": 'Halaman aplikasi',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        'Snap pertama membawa judul, ringkasan, deskripsi, dan ikonnya ke halaman. `store/snap-store` berisi sisanya, dalam satu bahasa, karena Snap Store menampilkan halaman dalam satu bahasa:',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        'Snap pertama membawa judul, ringkasan, dan deskripsinya ke halaman. Rilis atau `crossbind store snap-store --send` menambahkan ikon aplikasi jika halaman belum memilikinya. `store/snap-store` berisi sisanya, dalam satu bahasa, karena Snap Store menampilkan halaman dalam satu bahasa:',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         '`crossbind store snap-store --send` mengirim apa yang berbeda dari halaman di Store, dan rilis juga mengirimnya. Apa yang tidak ada di folder tetap seperti yang ada di Store. Gambar berformat PNG atau JPEG, dan gambar yang akan ditolak Store menghentikan perintah sebelum ada yang dikirim.',
     Permissions: 'Izin',

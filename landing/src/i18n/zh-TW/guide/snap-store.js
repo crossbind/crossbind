@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         '`crossbind release snap-store` 會先送出[頁面](#page)，再把測試頻道中最新的 snap 放到 `stable`，不需要建置。`--rollout 10` 會先提供給這個百分比的裝置；之後用更高的 `--rollout` 發布，或不使用它發布，就會提高比例。',
     "The app's page": '應用程式的頁面',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        '第一個 snap 會把它的標題、摘要、說明和圖示帶到頁面上。其餘內容放在 `store/snap-store` 中，只用一種語言，因為 Snap Store 只以一種語言顯示頁面：',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        '第一個 snap 會把它的標題、摘要和說明帶到頁面上。如果頁面還沒有圖示，發布或 `crossbind store snap-store --send` 會加入應用程式的圖示。其餘內容放在 `store/snap-store` 中，只用一種語言，因為 Snap Store 只以一種語言顯示頁面：',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         '`crossbind store snap-store --send` 會送出與商店現有頁面不同的內容，發布時也會送出。資料夾中沒有的內容會保持商店中的原樣。圖片為 PNG 或 JPEG；如果有商店會拒絕的圖片，命令會在送出任何內容之前停止。',
     Permissions: '權限',

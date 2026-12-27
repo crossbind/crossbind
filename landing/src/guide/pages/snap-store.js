@@ -52,7 +52,7 @@ export default {
         { type: 'h2', id: 'page', text: "The app's page" },
         {
             type: 'p',
-            text: 'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:',
+            text: "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:",
         },
         { type: 'code', file: 'store/snap-store', code: PAGE },
         {

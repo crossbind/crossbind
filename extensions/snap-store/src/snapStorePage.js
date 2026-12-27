@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
     imageOf, isFolder, metadataTexts, readMetadata, sizeOf, stringList, takenNames,
 } from '@crossbind/core-store-kit';
+import { snapIcon } from '@crossbind/extension-snap';
 
 // A snap's page in the Snap Store has one language.
 const STORE = { name: 'the Snap Store', listing: "a snap's page", folder: path.join('store', 'snap-store') };
@@ -37,6 +38,14 @@ function imageProblem(project, type, file) {
     }
     const size = fs.statSync(file).size;
     return size > bytes ? `crossbind: ${shown} is ${Math.ceil(size / 1000)} KB, and the Snap Store takes ${bytes / 1000} KB at most of ${what}.` : null;
+}
+
+// The app's own icon as the Store takes one, in the folder: a rich one is too heavy at the largest size.
+export function ownIcon(icon, folder) {
+    const file = path.join(folder, 'icon.png');
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(file, [512, 256].map((size) => snapIcon(icon, size)).find(({ length }) => length <= RULES.icon.bytes));
+    return file;
 }
 
 // The page store/snap-store holds, with what the Store would refuse of its images; null without one.

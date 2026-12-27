@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         '`crossbind release snap-store` сначала отправляет [страницу](#page), а затем без сборки помещает в `stable` самые новые snap-пакеты тестовых каналов. `--rollout 10` сначала отдаёт их этому проценту устройств, а выпуск с большим `--rollout` или без него повышает долю.',
     "The app's page": 'Страница приложения',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        'Первый snap приносит на страницу своё название, краткое описание, описание и значок. Остальное лежит в `store/snap-store` на одном языке, так как Snap Store показывает страницу только на одном:',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        'Первый snap приносит на страницу своё название, краткое описание и описание. Выпуск или `crossbind store snap-store --send` добавляет значок приложения, если на странице его нет. Остальное лежит в `store/snap-store` на одном языке, так как Snap Store показывает страницу только на одном:',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         '`crossbind store snap-store --send` отправляет то, что отличается от страницы в магазине, и выпуск тоже это отправляет. То, чего в папке нет, остаётся таким, как в магазине. Изображения\u00a0— PNG или JPEG, и то, которое магазин отклонил бы, останавливает команду до отправки чего-либо.',
     Permissions: 'Разрешения',
