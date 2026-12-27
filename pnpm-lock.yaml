@@ -9591,8 +9591,8 @@ importers:
   landing:
     dependencies:
       '@fontsource-variable/readex-pro':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/geist':
         specifier: 5.3.1
         version: 5.3.1
@@ -11088,8 +11088,8 @@ packages:
     resolution: {integrity: sha512-EbxYllZ7/ozONVZd425cm4XnolfW+AmSFT5aP7Jdno6oc3WrYQcHz2CO20z/2rwWwYgztmV2PXvYH+BQ8YFjqg==}
     hasBin: true
 
-  '@fontsource-variable/readex-pro@5.3.1':
-    resolution: {integrity: sha512-tYuNncdsbfN/r/LyeiU7Qytq7TmNsEVBI1sjUPvEvYdUgUxrWYt9HDNWZMZuY9uBluQN2pV3g89U2xzhb1lBWw==}
+  '@fontsource-variable/readex-pro@6.0.0':
+    resolution: {integrity: sha512-I5UdnyeQ6+GDs3AU6NIW/OCP0+pOtj2ne7hChysWPSCMchNttOm5aJifpK9gB9Uc9aGp4e4CSq7DWyyJfVVdPw==}
 
   '@fontsource/geist-mono@5.3.1':
     resolution: {integrity: sha512-Zln23k+Zpo++dJfjTYZ0rJ9fBmWoNBP2b2F60kkeViwTzx1J0EmpEvSMpP4IBrpxJvNTnp3AVCCjgZA4hffS5g==}
@@ -21034,7 +21034,7 @@ snapshots:
       chalk: 4.1.2
       js-yaml: 4.3.2
 
-  '@fontsource-variable/readex-pro@5.3.1': {}
+  '@fontsource-variable/readex-pro@6.0.0': {}
 
   '@fontsource/geist-mono@5.3.1': {}
 
