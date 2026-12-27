@@ -1,0 +1,35 @@
+crossbind Lab opens the projects you build with crossbind on your Linux desktop.
+
+crossbind is the cross-platform toolchain for JavaScript: it brings C++ and Rust to your web, mobile and desktop apps.
+
+PROJECTS
+
+Run `npx crossbind app preview` in your project folder. Your project appears in the app's list and opens in a window of its own.
+
+- On your network: open the project straight from the computer you build it on.
+- From anywhere: upload a snapshot of your web build and open it on any network.
+- All in one list: the app shows your account's projects and marks the snapshots that changed since you last opened them.
+- You decide: the app asks you again for each project that wants the camera or the microphone.
+
+PLAYGROUND
+
+Write a C++ or Rust function and call it from JavaScript. The samples run without an account. Sign in to compile your own code.
+
+LEARN
+
+Short lessons that you run as you read, from a first function to classes, memory, files and full libraries.
+
+ACCOUNT
+
+Projects and compiling your own code need a crossbind account. You can sign in with Google, GitHub, Apple or a code sent to your email, and delete your account in the app.
+
+CAMERA AND MICROPHONE
+
+A snap reaches neither until you connect it. Run the command for the one you need, then open crossbind Lab again:
+
+- Camera: `sudo snap connect crossbind-lab:camera`
+- Microphone: `sudo snap connect crossbind-lab:audio-record`
+
+LANGUAGES
+
+The app speaks 16 languages: English, Arabic, Chinese (Simplified and Traditional), French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish and Vietnamese.
