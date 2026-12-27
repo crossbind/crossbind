@@ -323,7 +323,7 @@ async function launch(args = []) {
         if (platform === 'android') {
             const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
             adb = adbPath();
-            for (const port of [RUN_PORT, CLOUD_PORT, SNAPSHOTS_PORT, ...stand.previewPorts, WAYS.http, WAYS.preconnect, WAYS.preconnectPage]) execFileSync(adb, ['reverse', `tcp:${port}`, `tcp:${port}`]);
+            for (const port of [RUN_PORT, CLOUD_PORT, SNAPSHOTS_PORT, WAYS.http, WAYS.preconnect, WAYS.preconnectPage]) execFileSync(adb, ['reverse', `tcp:${port}`, `tcp:${port}`]);
         } else if (!built) {
             const others = otherOwnersOf(LINK_SCHEME).filter((id) => id !== TEST_ID);
             if (others.length) finish([`this Simulator has other apps of the scheme ${LINK_SCHEME}, to which iOS may hand the run's links: ${others.join(', ')}; uninstall them (xcrun simctl uninstall booted <id>) first`]);

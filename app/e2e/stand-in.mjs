@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
+import { defaultRouteAddress } from '@crossbind/extension-app/src/utils/previewAddress.js';
 import {
     ACCOUNTS, LOOPBACK_RETURN, newId, sessionAnswer, standInCloud, standInSource,
 } from '../../e2e/app-projects/e2e/cloud.mjs';
@@ -121,7 +122,7 @@ function previewOf(cloud, names, isPhone, terminal) {
     const cli = join(dirname(createRequire(join(FIXTURE, 'package.json')).resolve('crossbind/package.json')), 'src', 'cli.js');
     const { FORCE_COLOR, ...env } = process.env;
     const swept = JSON.stringify({ sweep: names, text: isPhone ? CLIPBOARD_TEXT : null });
-    const preview = spawn(process.execPath, [cli, 'app', 'preview', '--host', '127.0.0.1'], {
+    const preview = spawn(process.execPath, [cli, 'app', 'preview'], {
         cwd: FIXTURE, env: { ...env, ...cloud.env, NO_COLOR: '1', CROSSBIND_E2E_APP_RUN: swept },
     });
     preview.stdout.on('data', terminal.take);
@@ -136,7 +137,8 @@ function previewOf(cloud, names, isPhone, terminal) {
 export async function standIn({
     config, app, routes: own = {}, hasProjects,
 }) {
-    const address = '127.0.0.1';
+    const address = await defaultRouteAddress();
+    if (!address) throw new Error('this machine has no address on a network, at which a device reaches a dev server');
     const cloud = await standInCloud({ apiPort: CLOUD_PORT, snapshotsPort: SNAPSHOTS_PORT });
     const sources = [];
     const terminal = lineStream();
@@ -158,18 +160,18 @@ export async function standIn({
     }
     const asPreview = (overrides = {}, fields = {}) => (session, challenge) => sessionAnswer({
         key: session.key,
-        protocol: 2,
+        protocol: 1,
         challenge,
         session: {
-            protocol: overrides.protocol ?? 2, project: { name: session.project.name }, account: ACCOUNTS.main, session: session.id, ...fields,
+            protocol: overrides.protocol ?? 1, project: { name: session.project.name }, account: ACCOUNTS.main, session: session.id, ...fields,
         },
         ...overrides,
     });
     const plain = await listed('e2e plain project', asPreview(), { '/index.html': PLAIN_PAGE });
     const failing = {
         other: await listed('e2e other account', asPreview({}, { account: ACCOUNTS.other })),
-        older: await listed('e2e older crossbind', asPreview({ protocol: 1 }, { update: 'pnpm up crossbind' })),
-        newer: await listed('e2e newer crossbind', asPreview(), {}, { protocol: 3 }),
+        older: await listed('e2e older crossbind', asPreview({ protocol: 0 }, { update: 'pnpm up crossbind' })),
+        newer: await listed('e2e newer crossbind', asPreview(), {}, { protocol: 2 }),
         none: await listed('e2e no preview', () => null),
     };
     const snapshot = cloud.snapshot(ACCOUNTS.main, { id: newId(), name: 'e2e snapshot' }, { 'index.html': POLLING_PAGE, 'poll.txt': 'polled' });
@@ -324,7 +326,6 @@ export async function standIn({
     return {
         terminal,
         names,
-        previewPorts: [...(dev?.addresses ?? []), ...sources.map(source => source.address)].map(at => at.split(':').at(-1)),
         secrets: () => cloud.secrets(),
         close() {
             if (preview) endTree(preview);

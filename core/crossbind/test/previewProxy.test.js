@@ -3,17 +3,14 @@ import {
 } from 'vitest';
 import crypto from 'node:crypto';
 import http from 'node:http';
-import https from 'node:https';
 import net from 'node:net';
 import vm from 'node:vm';
-import { previewCertificate } from './previewCertificate.js';
 import {
     GATE_HEADER, PREVIEW_PROTOCOL, gateToken, newPreviewKey, socketToken,
 } from '../../../extensions/app/src/utils/previewSession.js';
 import { consoleLine } from '../../../extensions/app/src/utils/previewConsole.js';
 import startPreviewProxy, { previewScript, underToken, withPreviewScript } from '../../../extensions/app/src/utils/previewProxy.js';
 
-const tls = previewCertificate();
 const key = newPreviewKey();
 const token = socketToken(key);
 const preview = { key, session: { protocol: PREVIEW_PROTOCOL, project: { name: 'demo' } }, update: 'pnpm up crossbind' };
@@ -65,7 +62,7 @@ async function startProxy(inner, pathname) {
     const port = await freePort();
     const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
     const proxy = await startPreviewProxy({
-        preview, tls, listen: '127.0.0.1', port, reach: `192.168.1.2:${port}`, inner, pathname, logger,
+        preview, listen: '127.0.0.1', port, reach: `192.168.1.2:${port}`, inner, pathname, logger,
     });
     closers.push(async () => proxy.close());
     return { at: `127.0.0.1:${port}`, logger };
@@ -125,13 +122,13 @@ describe("the page's script", () => {
         new page.WebSocket('ws://127.0.0.1:4101/other');
         new page.EventSource('/_crossbind/events');
         expect(opened).toEqual([
-            `wss:${under}/__crossbind/console`,
-            `wss:${under}/ws?token=t`,
-            `wss:${under}/_next/webpack-hmr`,
-            `wss:${under}/rsbuild-hmr`,
+            `ws:${under}/__crossbind/console`,
+            `ws:${under}/ws?token=t`,
+            `ws:${under}/_next/webpack-hmr`,
+            `ws:${under}/rsbuild-hmr`,
             'wss://example.com/feed',
             'ws://127.0.0.1:4101/other',
-            `https:${under}/_crossbind/events`,
+            `http:${under}/_crossbind/events`,
         ]);
     });
 
@@ -153,35 +150,11 @@ describe("a console line a page sends", () => {
 });
 
 describe("crossbind's proxy in front of a tool's dev server", () => {
-    test('fails closed without TLS on a network address, and refuses plaintext on the secure port', async () => {
-        await expect(startPreviewProxy({ preview, listen: '0.0.0.0', port: 5173, reach: '192.168.1.2:5173' })).rejects.toThrow(/HTTPS/);
-        const inner = await freePort();
-        const asked = await startTool(inner);
-        const { at } = await startProxy(inner);
-        await expect(fetch('http://' + at + '/')).rejects.toThrow();
-        const untrusted = new Promise((resolve, reject) => {
-            https.get('https://' + at + '/', { ca: [], agent: false }, resolve).once('error', reject);
-        });
-        await expect(untrusted).rejects.toThrow(/self.signed|certificate/i);
-        expect(asked).toEqual([]);
-    });
-    test('the HTTP test fixture is restricted to loopback on both sides', async () => {
-        const inner = await freePort();
-        await startTool(inner);
-        const port = await freePort();
-        const listen = '127.0.0.1';
-        const reach = listen + ':' + port;
-        await expect(startPreviewProxy({ preview, listen, port, reach: '192.168.1.2:' + port, inner })).rejects.toThrow(/HTTPS/);
-        const proxy = await startPreviewProxy({ preview, listen, port, reach, inner, logger: console });
-        closers.push(async () => proxy.close());
-        const script = await fetch('http://' + reach + '/__crossbind/preview.js', { headers: gated });
-        expect(await script.text()).toContain("'ws'");
-    });
     test('a device reaches the served path without a redirect and keeps the query', async () => {
         const inner = await freePort();
         const asked = await startTool(inner);
         const { at } = await startProxy(inner, '/app/');
-        const url = `https://${at}/?theme=dark`;
+        const url = `http://${at}/?theme=dark`;
         expect((await fetch(url)).status).toBe(403);
         const response = await fetch(url, { headers: gated, redirect: 'error' });
         expect(response.status).toBe(200);
@@ -191,23 +164,23 @@ describe("crossbind's proxy in front of a tool's dev server", () => {
         const inner = await freePort();
         const asked = await startTool(inner);
         const { at } = await startProxy(inner);
-        expect((await fetch(`https://${at}/`)).status).toBe(403);
-        const page = await fetch(`https://${at}/`, { headers: { ...gated, 'accept-encoding': 'gzip' } });
+        expect((await fetch(`http://${at}/`)).status).toBe(403);
+        const page = await fetch(`http://${at}/`, { headers: { ...gated, 'accept-encoding': 'gzip' } });
         expect(page.status).toBe(200);
         expect(await page.text()).toBe(withPreviewScript(PAGE));
         expect(asked[0].headers).toMatchObject({ host: `127.0.0.1:${inner}`, 'accept-encoding': 'identity' });
         expect(asked[0].headers[GATE_HEADER]).toBeUndefined();
-        const script = await fetch(`https://${at}/__crossbind/preview.js`, { headers: gated });
+        const script = await fetch(`http://${at}/__crossbind/preview.js`, { headers: gated });
         expect(script.headers.get('content-type')).toBe('text/javascript');
         expect(await script.text()).toContain(`/__crossbind/sockets/${token}`);
-        const asset = await fetch(`https://${at}/main.js`, { headers: gated });
+        const asset = await fetch(`http://${at}/main.js`, { headers: gated });
         expect([asset.headers.get('content-length'), await asset.text()]).toEqual(['2', '1;']);
     });
 
     test("holds a device's requests until the tool's server listens", async () => {
         const inner = await freePort();
         const { at } = await startProxy(inner);
-        const answer = fetch(`https://${at}/main.js`, { headers: gated });
+        const answer = fetch(`http://${at}/main.js`, { headers: gated });
         await new Promise((resolve) => { setTimeout(resolve, 400); });
         await startTool(inner);
         expect(await (await answer).text()).toBe('1;');
@@ -217,22 +190,22 @@ describe("crossbind's proxy in front of a tool's dev server", () => {
         const inner = await freePort();
         await startTool(inner);
         const { at } = await startProxy(inner);
-        const stream = await fetch(`https://${at}/__crossbind/sockets/${token}/events`, { headers: { accept: 'text/event-stream', origin: 'http://demo.localhost' } });
+        const stream = await fetch(`http://${at}/__crossbind/sockets/${token}/events`, { headers: { accept: 'text/event-stream', origin: 'http://demo.localhost' } });
         expect(stream.headers.get('access-control-allow-origin')).toBe('http://demo.localhost');
         expect(await stream.text()).toBe('data: reload\n\n');
-        expect((await fetch(`https://${at}/__crossbind/sockets/${token}/main.js`)).status).toBe(403);
+        expect((await fetch(`http://${at}/__crossbind/sockets/${token}/main.js`)).status).toBe(403);
     });
 
     test("passes on a socket under the token to the tool, refuses one without it, saying so, and prints the page's console", async () => {
         const inner = await freePort();
         const asked = await startTool(inner);
         const { at, logger } = await startProxy(inner);
-        expect(await firstWord(`wss://${at}/__crossbind/sockets/${token}/ws?t=1`)).toBe('said hello');
+        expect(await firstWord(`ws://${at}/__crossbind/sockets/${token}/ws?t=1`)).toBe('said hello');
         expect(asked.at(-1)).toMatchObject({ url: '/ws?t=1', headers: { host: `127.0.0.1:${inner}` } });
-        expect(await firstWord(`wss://${at}/ws`)).toBe('refused');
+        expect(await firstWord(`ws://${at}/ws`)).toBe('refused');
         expect(logger.warn).toHaveBeenCalledWith("crossbind: refused a socket without the page's token from 127.0.0.1");
         const long = 'x'.repeat(300);
-        const lines = new WebSocket(`wss://${at}/__crossbind/sockets/${token}/__crossbind/console`);
+        const lines = new WebSocket(`ws://${at}/__crossbind/sockets/${token}/__crossbind/console`);
         await new Promise((resolve) => { lines.addEventListener('open', resolve); });
         lines.send(JSON.stringify({ level: 'log', message: 'one' }));
         lines.send('no line');

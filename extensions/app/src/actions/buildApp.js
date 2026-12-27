@@ -412,7 +412,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
         const extensions = extensionsOf('android');
         writeGradleProject(to, {
             ...options, java: extensions.java, extensionPermissions: extensions.permissions, manifests: extensions.manifests, resources: extensions.resources, maven: extensions.maven,
-            cleartext: extensions.cleartext, trustLocalCAs: extensions.trustLocalCAs, strings: extensions.strings,
+            cleartext: extensions.cleartext, strings: extensions.strings,
         });
     } else if (path.resolve(to) !== path.resolve(built)) {
         replaceApp(to, built, appLayout(target).executable);
