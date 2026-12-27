@@ -349,41 +349,33 @@ describe("a snap's page", () => {
     });
 
     describe("without an icon of its own, where the app has one", () => {
-        const iconOf = (size, byteAt) => {
-            const image = new PNG({ width: size, height: size });
-            image.data.forEach((_, index) => { image.data[index] = byteAt(index); });
-            return PNG.sync.write(image);
+        const appIcon = (fill = (bytes) => bytes.fill(200)) => {
+            const image = new PNG({ width: 512, height: 512 });
+            fill(image.data);
+            return writeUnder(project, 'app-icon.png', PNG.sync.write(image));
         };
-        // What no PNG makes smaller.
-        const noise = (index) => crypto.createHash('md5').update(String(index)).digest()[0];
-        const appIcon = (content = iconOf(1024, () => 200)) => {
-            writeUnder(project, 'app-icon.png', content);
-            return upath.join(project, 'app-icon.png');
-        };
+        // Bytes no PNG makes smaller, the same on each run.
+        const noise = (bytes) => crypto.createCipheriv('aes-128-ctr', Buffer.alloc(16), Buffer.alloc(16)).update(bytes.fill(0)).copy(bytes);
         const sentIcon = () => {
             const [form] = sentTo(`PUT ${IMAGES}`);
             const { key, hash } = JSON.parse(form.get('info')).find(({ type }) => type === 'icon');
             return { file: form.get(key), hash };
         };
 
-        test("gets the app's, at a size the Store takes", async () => {
+        test("keeps the Store's", async () => {
             const { logs } = await run('send', { icon: appIcon() });
             expect(JSON.parse(sentTo(`PUT ${IMAGES}`)[0].get('info')).at(-1)).toEqual(KEPT);
             expect(logs[0]).not.toContain('icon');
+        });
 
-            requests = [];
+        test.each([['at the largest size', undefined, 512], ['smaller where it is too heavy', noise, 256]])("gets the app's, %s", async (_, fill, size) => {
             answers[`GET ${IMAGES}`] = () => json(200, []);
-            const { logs: told } = await run('send', { icon: appIcon() });
+            const { logs } = await run('send', { icon: appIcon(fill) });
             const { file, hash } = sentIcon();
             const bytes = Buffer.from(await file.arrayBuffer());
-            expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20), digest(bytes, 'sha256')]).toEqual([512, 512, hash]);
-            expect(told[0]).toContain('icon');
-
-            requests = [];
-            await run('send', { icon: appIcon(iconOf(512, noise)) });
-            const small = Buffer.from(await sentIcon().file.arrayBuffer());
-            expect(small.readUInt32BE(16)).toBe(256);
-            expect(small.length).toBeLessThanOrEqual(256_000);
+            expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20), digest(bytes, 'sha256')]).toEqual([size, size, hash]);
+            expect(bytes.length).toBeLessThanOrEqual(256_000);
+            expect(logs[0]).toContain('icon');
         });
 
         test.each(['send', 'release'])('gets it on a %s of a project with no page too', async (command) => {
