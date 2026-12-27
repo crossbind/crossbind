@@ -35,7 +35,7 @@ function androidFacts({ project, settings }) {
     return {
         id: value('applicationId'), version: value('versionName'), number: value('versionCode') ? Number(value('versionCode')) : undefined,
         name: fs.existsSync(strings) ? /name="app_name">([^<]+)</.exec(fs.readFileSync(strings, 'utf8'))?.[1] : undefined,
-        // The template signs a release with the debug key, which no store takes.
+        // Older templates sometimes signed releases with the debug key, which no store takes.
         isSigned: Boolean(releaseKey(settings)?.isOpen) || /signingConfig\s+signingConfigs\.(?!debug)/.test(release),
     };
 }
@@ -68,7 +68,18 @@ export default {
         const made = `${project.root}/android/app/build/outputs`;
         const symbols = `${made}/native-debug-symbols/release/native-debug-symbols.zip`;
         return {
-            ...Object.fromEntries(wanted.map((form) => [`${made}/${GRADLE_FILES[form].file}`, { name: path.basename(GRADLE_FILES[form].file), form }])),
+            ...Object.fromEntries(wanted.map((form) => {
+                let { file } = GRADLE_FILES[form];
+                if (form === 'apk' && !signer) {
+                    // Gradle can leave an earlier artifact in place. Follow this build's output metadata.
+                    const metadata = `${made}/apk/release/output-metadata.json`;
+                    const unsigned = 'app-release-unsigned.apk';
+                    if (fs.existsSync(metadata) && JSON.parse(fs.readFileSync(metadata, 'utf8')).elements?.some(item => item.outputFile === unsigned)) {
+                        file = 'apk/release/' + unsigned;
+                    }
+                }
+                return [`${made}/${file}`, { name: path.basename(file), form }];
+            })),
             ...(wanted.includes('aab') && fs.existsSync(symbols) ? { [symbols]: { name: null, form: 'symbols' } } : {}),
         };
     },

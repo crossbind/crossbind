@@ -21,7 +21,8 @@ using Digest = std::function<void(Failure failure, std::string digest)>;
 
 // The session protocols this app takes.
 constexpr int LEAST_PROTOCOL = 1;
-constexpr int MOST_PROTOCOL = 1;
+constexpr int LEAST_DEV_PROTOCOL = 2;
+constexpr int MOST_PROTOCOL = 2;
 
 // The cloud the build names, its snapshot host, the app's version, the service its token is kept under, the
 // platform and its version as the sign-in names them, as "ios" and "27.1", and whether the app has Projects, as its
@@ -269,7 +270,7 @@ bool isSessionId(const std::string &text);
 constexpr std::size_t ORIGIN_NAME_DIGITS = 32;
 bool isOriginName(const std::string &text);
 bool isKey(const std::string &text);
-bool isLocalAddress(const std::string &address);
+bool isLocalAddress(const std::string &address, bool allowLoopback = false);
 bool isListedName(const std::string &name);
 bool isSameSecret(const std::string &given, const std::string &expected);
 std::string hexOf(const std::string &bytes);

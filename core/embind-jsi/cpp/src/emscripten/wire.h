@@ -28,6 +28,7 @@
 
 #include <jsi/jsi.h>
 #include "../crossbind/direct_reads.h"
+#include "../crossbind/view_bounds.h"
 
 // embind registers std::basic_string<unsigned char> as the raw-byte counterpart to UTF-8
 // std::string, but the standard has never defined std::char_traits for unsigned char. libc++ used
@@ -791,6 +792,24 @@ constexpr const char* typedArrayNameOf() {
     }
 }
 
+inline facebook::jsi::ArrayBuffer viewBuffer(facebook::jsi::Runtime& rt, const facebook::jsi::Object& view) {
+    auto object = view.getPropertyAsObject(rt, "buffer");
+    if (!object.isArrayBuffer(rt)) throw facebook::jsi::JSINativeException("crossbind: expected an ArrayBuffer");
+    return object.getArrayBuffer(rt);
+}
+
+// Read all JS properties before checking capacity. A getter can resize or detach the buffer.
+inline uint8_t* checkedViewData(facebook::jsi::Runtime& rt, const facebook::jsi::Object& view,
+                                facebook::jsi::ArrayBuffer& buffer, size_t bytes) {
+    const size_t offset = crossbind::viewSize(view.getProperty(rt, "byteOffset").asNumber());
+    const size_t length = crossbind::viewSize(view.getProperty(rt, "byteLength").asNumber());
+    crossbind::checkViewRange(buffer.size(rt), offset, length, bytes);
+    if (!bytes) return nullptr;
+    auto* data = buffer.data(rt);
+    if (!data) throw facebook::jsi::JSINativeException("crossbind: detached typed array");
+    return data + offset;
+}
+
 // Native memory reaches JS only as a copy in an ArrayBuffer JS allocated: Electron's V8 memory
 // cage refuses ArrayBuffers over external memory.
 inline facebook::jsi::Value copyToTypedArray(
@@ -798,8 +817,8 @@ inline facebook::jsi::Value copyToTypedArray(
     facebook::jsi::Object array = rt.global().getPropertyAsFunction(rt, arrayName)
         .callAsConstructor(rt, static_cast<double>(count)).asObject(rt);
     if (bytes > 0) {
-        facebook::jsi::ArrayBuffer buffer = array.getProperty(rt, "buffer").asObject(rt).getArrayBuffer(rt);
-        memcpy(buffer.data(rt), data, bytes);
+        auto buffer = viewBuffer(rt, array);
+        memcpy(checkedViewData(rt, array, buffer, bytes), data, bytes);
     }
     return facebook::jsi::Value(std::move(array));
 }
@@ -807,12 +826,8 @@ inline facebook::jsi::Value copyToTypedArray(
 inline void copyFromTypedArray(facebook::jsi::Runtime& rt, const facebook::jsi::Value& typedArray, void* data, size_t bytes) {
     if (bytes == 0) return;
     facebook::jsi::Object view = typedArray.asObject(rt);
-    size_t offset = static_cast<size_t>(view.getProperty(rt, "byteOffset").asNumber());
-    facebook::jsi::ArrayBuffer buffer = view.getProperty(rt, "buffer").asObject(rt).getArrayBuffer(rt);
-    if (offset > buffer.size(rt) || bytes > buffer.size(rt) - offset) {
-        throw facebook::jsi::JSINativeException("crossbind: the typed array is smaller than the native buffer it fills");
-    }
-    memcpy(data, buffer.data(rt) + offset, bytes);
+    auto buffer = viewBuffer(rt, view);
+    memcpy(data, checkedViewData(rt, view, buffer, bytes), bytes);
 }
 
 } // namespace internal
@@ -857,7 +872,7 @@ struct BindingType<memory_view<ElementType>> {
         return mv;
     }
     static WireType2 toWireType2(facebook::jsi::Runtime& rt, const memory_view<ElementType>& mv) {
-        return copyToTypedArray(rt, typedArrayNameOf<ElementType>(), mv.data, mv.size, mv.size * sizeof(ElementType));
+        return copyToTypedArray(rt, typedArrayNameOf<ElementType>(), mv.data, mv.size, crossbind::viewBytes(mv.size, sizeof(ElementType)));
     }
 };
 

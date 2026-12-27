@@ -1,5 +1,7 @@
 // The guide's "Remote builds" page (src/guide/pages/remote-builds.js) in Turkish, keyed by its English.
 export default {
+    'Use HTTPS for `CROSSBIND_REMOTE_URL`. HTTP is allowed only on `localhost`, `127.0.0.1` and `[::1]`.':
+        '`CROSSBIND_REMOTE_URL` için HTTPS kullanın. HTTP’ye yalnızca `localhost`, `127.0.0.1` ve `[::1]` adreslerinde izin verilir.',
     'Remote builds': 'Uzak derlemeler',
     'Run toolchain commands on crossbind cloud or on a server you operate.':
         "Araç zinciri komutlarını crossbind cloud'da ya da kendi işlettiğiniz bir sunucuda çalıştırın.",

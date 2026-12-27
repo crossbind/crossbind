@@ -13,6 +13,8 @@ import {
 import { halfBlocks, qrMatrix } from '../../../extensions/app/src/utils/qrMatrix.js';
 import { linkApp } from './appHostPackage.js';
 import { gateToken } from '../../../extensions/app/src/utils/previewSession.js';
+import { previewTls } from '../../../extensions/app/src/utils/previewTls.js';
+import { previewCertificate } from './previewCertificate.js';
 
 const CLI = fileURLToPath(new URL('../src/cli.js', import.meta.url));
 const TOKEN = `cbt_${'a'.repeat(43)}`;
@@ -26,11 +28,20 @@ fs.writeFileSync(out + '/index.html', '<!doctype html><title>demo</title>');
 fs.writeFileSync(out + '/assets/app.js', 'console.log(1);');
 `;
 
+const tls = previewCertificate();
 let dir;
 beforeEach(() => {
+    vi.stubEnv('CROSSBIND_PREVIEW_CERT', undefined);
+    vi.stubEnv('CROSSBIND_PREVIEW_KEY', undefined);
     dir = upath.normalize(fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-preview-'))));
+    fs.mkdirSync(upath.join(dir, '.crossbind'), { recursive: true });
+    fs.writeFileSync(upath.join(dir, '.crossbind/preview-cert.pem'), tls.cert);
+    fs.writeFileSync(upath.join(dir, '.crossbind/preview-key.pem'), tls.key, { mode: 0o600 });
 });
-afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+afterEach(() => {
+    vi.unstubAllEnvs();
+    fs.rmSync(dir, { recursive: true, force: true });
+});
 
 // The project uses the public app entry. The tool serves the page on loopback. Only the device
 // receives the key, through the account's list. No preview credentials go to the tool.
@@ -102,6 +113,34 @@ function signIn(cloud, token = TOKEN) {
     fs.writeFileSync(file, JSON.stringify({ [cloud.url]: { token, login: ACCOUNT.name } }));
 }
 
+test('the device name, key and certificate must agree for either default or explicit paths', () => {
+    const cert = upath.join(dir, '.crossbind/preview-cert.pem');
+    const key = upath.join(dir, '.crossbind/preview-key.pem');
+    const paths = { CROSSBIND_PREVIEW_CERT: cert, CROSSBIND_PREVIEW_KEY: key };
+    expect(previewTls('preview.local', paths).cert.toString()).toBe(tls.cert);
+    expect(previewTls('192.168.1.2', {}, dir).key.toString()).toBe(tls.key);
+    expect(() => previewTls('other.local', paths)).toThrow(/does not cover/);
+    expect(() => previewTls('192.168.1.3', paths)).toThrow(/does not cover/);
+    expect(() => previewTls('preview.local', { CROSSBIND_PREVIEW_CERT: cert }, dir)).toThrow(/both paths/);
+    expect(() => previewTls('preview.local', { ...paths, CROSSBIND_PREVIEW_KEY: cert })).toThrow(/invalid/);
+    vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2100, 1, 1));
+    try { expect(() => previewTls('preview.local', paths)).toThrow(/validity/); }
+    finally { vi.restoreAllMocks(); }
+});
+
+test('a missing certificate prints the mkcert command and registers no session', async () => {
+    pageProject();
+    const cloud = await standInCloud();
+    signIn(cloud);
+    fs.unlinkSync(upath.join(dir, '.crossbind/preview-key.pem'));
+    try {
+        const { status, stderr } = await previewWith(cloud, '--host', '192.168.1.2');
+        expect(status).toBe(1);
+        expect(stderr).toMatch(/mkcert -cert-file .*192\.168\.1\.2/);
+        expect(cloud.calls.map(({ call }) => call)).toEqual(['GET /v1/account']);
+    } finally { await cloud.close(); }
+});
+
 test('a local preview prints its address before compiling and withdraws the session if compilation fails', async () => {
     pageProject(`compileFlags() { console.log('COMPILING'); throw new Error('failed native build'); }`);
     fs.mkdirSync(upath.join(dir, 'src/native'), { recursive: true });
@@ -144,7 +183,7 @@ inner.listen(Number(args[args.indexOf('--port') + 1]), args[args.indexOf('--host
         const reply = await vi.waitFor(async () => {
             const port = cloud.calls[1]?.body.addresses[0].split(':').at(-1);
             if (!port) throw new Error('Waiting for the session');
-            return fetch('http://127.0.0.1:' + port, { signal: AbortSignal.timeout(1000) });
+            return fetch('https://127.0.0.1:' + port, { signal: AbortSignal.timeout(1000) });
         }, { timeout: 8000 });
         expect(reply.status).toBe(403);
         const { key } = cloud.calls[1].body;
@@ -162,7 +201,7 @@ inner.listen(Number(args[args.indexOf('--port') + 1]), args[args.indexOf('--host
         expect(cloud.calls.map(({ authorization }) => authorization)).toEqual(Array(3).fill(`Bearer ${TOKEN}`));
         expect(cloud.calls[1].body).toEqual({
             source: 'dev', project: { id: projectIdOf('demo', dir), name: 'demo' },
-            addresses: [stdout.match(/^ {2}on (\S+)/m)[1]], protocol: 1, key,
+            addresses: [stdout.match(/^ {2}on (\S+)/m)[1]], protocol: 2, key,
         });
     } finally {
         cloud.close();
@@ -262,6 +301,7 @@ fs.writeFileSync(record, JSON.stringify({ dir: process.cwd() + '/out' }));
 
     test('with --cloud builds the web build in preview mode, which takes no key, uploads it as a snapshot in one archive, prints the QR code of its link, and ends', async () => {
         pageProject('', BUILDING_VITE);
+        fs.unlinkSync(upath.join(dir, '.crossbind/preview-key.pem'));
         const cloud = await standInCloud();
         signIn(cloud);
         try {

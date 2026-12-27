@@ -1,5 +1,7 @@
 // The guide's "Remote builds" page (src/guide/pages/remote-builds.js) in Chinese (China), keyed by its English.
 export default {
+    'Use HTTPS for `CROSSBIND_REMOTE_URL`. HTTP is allowed only on `localhost`, `127.0.0.1` and `[::1]`.':
+        '请为 `CROSSBIND_REMOTE_URL` 使用 HTTPS。只有 `localhost`、`127.0.0.1` 和 `[::1]` 允许使用 HTTP。',
     'Remote builds': '远程构建',
     'Run toolchain commands on crossbind cloud or on a server you operate.': '在 crossbind cloud 或你自己运营的服务器上运行工具链命令。',
     'Run toolchain commands on crossbind cloud or on a server you operate. Crossbind cloud includes 60 build minutes a month per account. Select a runner in the environment or in [machine settings](/reference/cli/config/).':

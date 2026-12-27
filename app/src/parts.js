@@ -84,7 +84,7 @@ export const TOKENS = Object.freeze({
 
 export const ABOUT = msg('crossbind Lab is an educational developer tool for learning to build with C++, Rust and JavaScript.');
 // The session protocols the app takes: LEAST_PROTOCOL and MOST_PROTOCOL in extensions/preview/native/preview.h.
-export const PROTOCOLS = Object.freeze({ least: 1, most: 1 });
+export const PROTOCOLS = Object.freeze({ least: 1, most: 2 });
 export const protocolLine = ({ least, most }) => (least === most ? t('Preview protocol {least}', { least }) : t('Preview protocols {least} to {most}', { least, most }));
 
 // A bench's files in the order of its tabs: the native files, headers first, main.js, the project's other scripts, and

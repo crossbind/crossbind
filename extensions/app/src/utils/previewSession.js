@@ -3,7 +3,9 @@ import crypto from 'node:crypto';
 // What the crossbind app and crossbind app preview read of each other: the session, the gate's header, the socket's
 // rule and the exports of the page API the app answers at PAGE_API_PATH. It rises for a change that breaks one of them,
 // not for one that adds, which the module of the project's side covers (previewModule.js).
-export const PREVIEW_PROTOCOL = 1;
+// A live session now requires HTTPS and WSS. Older clients must stop before sending a request.
+export const PREVIEW_PROTOCOL = 2;
+export const SNAPSHOT_PROTOCOL = 1;
 export const SESSION_PATH = '/__crossbind/session';
 export const PAGE_API_PATH = '/__crossbind/app.js';
 // The header the device's proxy adds to every request, as Node names it.

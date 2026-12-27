@@ -10,8 +10,23 @@ export const sha256Of = (data) => crypto.createHash('sha256').update(data).diges
 // `name` against a file name pattern: a trailing `*` matches any rest (`.env.*`).
 const matchesName = (name, pattern) => (pattern.endsWith('*') ? name.startsWith(pattern.slice(0, -1)) : name === pattern);
 
+// Both remote builds and template packaging read working folders. Keep this policy local to the walker
+// so even an explicitly selected file or a link cannot opt out by changing the sync rules.
+const privateNames = new Set([
+    '.ssh', '.aws', '.gnupg', '.chatgpt', '.npmrc', '.yarnrc', '.yarnrc.yml', '.netrc', '_netrc', '.git-credentials',
+    'credentials.json', 'credentials.toml', 'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519', 'local.properties',
+    'keystore.properties', 'key.properties', 'service-account.json', 'serviceaccountkey.json',
+]);
+export function isPrivatePath(rel) {
+    return rel.toLowerCase().split('/').some(name => privateNames.has(name) || name.startsWith('.env')
+        || /\.(p8|p12|pfx|pkcs12|jks|keystore|key|mobileprovision)$/.test(name)
+        // The OpenSSL port ships the public curl trust store as a native build input.
+        || (name.endsWith('.pem') && name !== 'cacert.pem'));
+}
+
 // `rel` is relative to the root being walked, so a root that itself sits in node_modules (an installed port) still counts.
 export function isExcluded(rel, rules) {
+    if (isPrivatePath(rel)) return true;
     const segments = rel.split('/');
     if (segments.some((segment) => rules.dirs.includes(segment))) return true;
     if (rules.files?.some((pattern) => matchesName(segments.at(-1), pattern))) return true;
@@ -38,11 +53,18 @@ const isWithinReal = (real, parent) => real === parent || real.startsWith(`${par
 
 // A link is followed only while it stays inside the base: one that leads out would dangle in a local container,
 // and following it would send what it points at. A link back to a folder the walk is already inside never ends.
-function statInside(full, realBase) {
+function statInside(full, realBase, root) {
     const stat = fs.lstatSync(full);
-    if (!stat.isSymbolicLink()) return stat;
+    if (!root && !stat.isSymbolicLink() && path.basename(full).toLowerCase() !== 'cacert.pem') return stat;
     const real = fs.realpathSync(full);
-    if (!isWithinReal(real, realBase)) return null;
+    if (!isWithinReal(real, realBase) || isPrivatePath(path.relative(realBase, real).split(path.sep).join('/'))) return null;
+    // The public bundle exception never covers a private key, even via a link.
+    if (path.basename(real).toLowerCase() === 'cacert.pem') {
+        if (!fs.statSync(real).isFile()) return null;
+        const pem = fs.readFileSync(real, 'utf8');
+        if (!pem.includes('-----BEGIN CERTIFICATE-----') || pem.includes('PRIVATE KEY-----')) return null;
+    }
+    if (!stat.isSymbolicLink()) return stat;
     const target = fs.statSync(full);
     return target.isDirectory() && isWithinReal(fs.realpathSync(path.dirname(full)), real) ? null : target;
 }
@@ -55,13 +77,14 @@ export function walk(base, roots, rules, { outputs = false } = {}) {
     let realBase;
     try {
         realBase = fs.realpathSync(base);
+        if (isPrivatePath(path.basename(realBase))) return { files, dirs };
     } catch {
         return { files, dirs };
     }
     const visit = (rel, inRoot, serverOnlyRoot) => {
         let stat;
         try {
-            stat = statInside(path.join(base, rel), realBase);
+            stat = statInside(path.join(base, rel), realBase, !inRoot);
         } catch {
             return;
         }
@@ -84,7 +107,7 @@ export function walk(base, roots, rules, { outputs = false } = {}) {
             if (!isExcluded(childInRoot, rules)) visit(rel === '.' ? name : `${rel}/${name}`, childInRoot, insideServerOnly);
         }
     };
-    roots.forEach((root) => visit(root, '', null));
+    roots.filter(root => !isPrivatePath(root)).forEach((root) => visit(root, '', null));
     return { files, dirs };
 }
 

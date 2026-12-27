@@ -10,7 +10,7 @@ const CLOSE = 0x8;
 const MAX_MESSAGE = 1024 * 1024;
 
 // The part of the page's script that sends them, once its socket opens, in order, the page's own console going on as it was.
-export function consoleScript(at) {
+export function consoleScript(at, secure = true) {
     return [
         '    const lines = [];',
         '    let link = null;',
@@ -19,7 +19,7 @@ export function consoleScript(at) {
         '        else lines.push(entry);',
         '    };',
         '    try {',
-        `        link = new globalThis.WebSocket(\`ws:\${at}${CONSOLE_PATH}\`);`,
+        `        link = new globalThis.WebSocket(\`${secure ? 'wss' : 'ws'}:\${at}${CONSOLE_PATH}\`);`,
         '        link.addEventListener("open", () => lines.splice(0).forEach((entry) => link.send(JSON.stringify(entry))));',
         '    } catch {}',
         '    const text = (value) => {',

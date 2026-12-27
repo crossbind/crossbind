@@ -58,7 +58,7 @@ export default function app(options = {}) {
             preview: {
                 help: 'opens the page in the crossbind app on your own devices',
                 options: {
-                    host: { help: 'the address a device reaches this computer at' },
+                    host: { help: 'the address on the HTTPS certificate (CROSSBIND_PREVIEW_CERT and CROSSBIND_PREVIEW_KEY, or ~/.crossbind/preview-{cert,key}.pem)' },
                     port: { help: 'the port the preview listens on' },
                     remove: { isFlag: true, help: 'remove the uploaded snapshot' },
                     cloud: { isFlag: true, help: 'uploads the page instead, for this computer to be off' },

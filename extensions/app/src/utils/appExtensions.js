@@ -18,7 +18,7 @@ const PLATFORM_PARTS = {
     ios: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'localizedPlist', 'privacy', 'targets', 'swiftPackages', 'xcodeSources'],
     linux: [...COMPILED, 'files', 'libraries', 'packages', 'depends'],
     windows: [...COMPILED, 'files', 'libraries'],
-    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'resources', 'maven', 'verification', 'cleartext', 'strings'],
+    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'resources', 'maven', 'verification', 'cleartext', 'trustLocalCAs', 'strings'],
 };
 // An Android permission, as its manifest names it.
 const PERMISSION = /^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)+$/;
@@ -294,6 +294,10 @@ function checkedPlatform(where, root, platform, part) {
         }
         if (key === 'maven') return [key, checkedMaven(at, value)];
         if (key === 'verification') return [key, ownPath(at, root, value)];
+        if (key === 'trustLocalCAs') {
+            if (typeof value !== 'boolean') throw new Error(`crossbind: ${at} is true or false: whether .local hosts may use a user-installed CA.`);
+            return [key, value];
+        }
         if (key === 'cleartext') {
             if (typeof value !== 'boolean') throw new Error(`crossbind: ${at} is true or false: whether the app may send plain http to any address, as an extension that loads a dev server's pages from the network asks.`);
             return [key, value];
@@ -457,6 +461,7 @@ export function extensionPart(extensions, platform) {
         permissions: unique(extensions.flatMap((extension) => own(extension).permissions ?? [])),
         // Whether an Android app's extension asks for plain http to any address.
         cleartext: extensions.some((extension) => own(extension).cleartext === true),
+        trustLocalCAs: extensions.some((extension) => own(extension).trustLocalCAs === true),
         manifests: extensions.filter((extension) => own(extension).manifest)
             .map((extension) => ({ name: extension.name, file: path.join(extension.root, own(extension).manifest) })),
         resources: extensions.filter((extension) => own(extension).resources)

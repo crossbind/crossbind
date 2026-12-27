@@ -80,8 +80,8 @@ export function accountProblems({
     const failures = one('FAILURES');
     const words = failures?.words ?? {};
     ofProjects("another account's source", () => check(/runs as other-e2e, and this app is signed in as made-up-e2e: sign in to the same account on both\.$/.test(words.other?.words ?? '') && words.other.title === 'e2e other account', `another account's source read ${shown(words.other)}`));
-    ofProjects('an older protocol', () => check(words.older?.words === "this project's crossbind is older than this app takes (protocol 0, from 1): update crossbind in the project: pnpm up crossbind", `an older protocol read ${shown(words.older)}`));
-    ofProjects('a newer protocol', () => check(words.newer?.words === "this project's crossbind is newer than this app (protocol 2, up to 1): update the crossbind app", `a newer protocol read ${shown(words.newer)}`));
+    ofProjects('an older protocol', () => check(words.older?.words === "this project's crossbind is older than this app takes (protocol 1, from 2): update crossbind in the project: pnpm up crossbind", `an older protocol read ${shown(words.older)}`));
+    ofProjects('a newer protocol', () => check(words.newer?.words === "this project's crossbind is newer than this app (protocol 3, up to 2): update the crossbind app", `a newer protocol read ${shown(words.newer)}`));
     ofProjects('a source that is no preview', () => check(/ is no crossbind preview: run crossbind app preview in the project$/.test(words.none?.words ?? ''), `a source that is no preview read ${shown(words.none)}`));
     ofProjects('a link to a session off the list', () => check(words.unlisted?.words === `This preview is not on ${MAIN}'s list. It ended, or it runs as another account: sign in to the same account here and in crossbind app preview.` && words.unlisted.title === null,
         `a link to a session off the list read ${shown(words.unlisted)}`));

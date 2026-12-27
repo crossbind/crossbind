@@ -29,7 +29,6 @@ const APPLE = {
     sources: ['native/apple.mm'],
     frameworks: ['Security', 'AuthenticationServices'],
     plist: {
-        NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
         NSLocalNetworkUsageDescription: 'crossbind Lab connects to your computer over the local network to open your project.',
     },
 };
@@ -58,7 +57,7 @@ const withProjects = (cloud) => ({
             depends: ['libsecret-1-0'],
         },
         android: {
-            sources: ['native/android.cpp'], java: 'native/android', class: 'dev.crossbind.extension.preview.PreviewExtension', cleartext: true,
+            sources: ['native/android.cpp'], java: 'native/android', class: 'dev.crossbind.extension.preview.PreviewExtension', trustLocalCAs: true,
         },
     },
 });
@@ -71,7 +70,7 @@ function withoutProjects(cloud) {
         ...without(main, 'replaces'),
         fromApp: { ...main.fromApp, projects: false },
         app: {
-            ...without(main.app, 'links'), macos: apple, ios: apple, android: without(main.app.android, 'cleartext'),
+            ...without(main.app, 'links'), macos: apple, ios: apple, android: without(main.app.android, 'trustLocalCAs'),
         },
     };
 }

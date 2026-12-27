@@ -202,6 +202,17 @@ test('the Android app gets its own version and asks Gradle only for the store fo
     expect(options.env.CROSSBIND_BUILD_NUMBER).toBe('8');
 });
 
+test('an unsigned Android release keeps its name even if an earlier signed APK is present', () => {
+    const dir = 'android/app/build/outputs/apk/release';
+    writeFiles(root, {
+        [dir + '/app-release.apk']: 'old',
+        [dir + '/app-release-unsigned.apk']: 'current',
+        [dir + '/output-metadata.json']: JSON.stringify({ elements: [{ outputFile: 'app-release-unsigned.apk' }] }),
+    });
+    const made = app.assemble({ platform: 'android', project: { root }, settings: {}, run: vi.fn(), forms: ['apk'] });
+    expect(Object.values(made)).toEqual([{ name: 'app-release-unsigned.apk', form: 'apk' }]);
+});
+
 test('the iOS archive uses the app target, not the first dependency in the workspace', () => {
     writeFiles(root, { 'ios/Demo.xcworkspace/contents.xcworkspacedata': '' });
     const run = vi.fn().mockReturnValueOnce(JSON.stringify([

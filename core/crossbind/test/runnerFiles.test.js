@@ -2,6 +2,7 @@ import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import upath from 'upath';
 import {
     isExcluded, matchesPattern, walk, snapshot, hashIndex, expandRoots, presentUnits, planSync, diffSnapshots, hostPathOf, isDeclaredOutput,
 } from '@crossbind/extension-remote/server/files.js';
@@ -57,6 +58,37 @@ describe('runner file sync', () => {
         fs.symlinkSync(path.join(base, 'src'), path.join(base, 'src/a/up'));
 
         expect([...snapshot(base, ['src'], REMOTE_EXCLUDE_RULES).keys()]).toEqual(['src/a/x.h']);
+    });
+
+    test('private files stay local in folders, individually named roots, outputs and outside mounts', () => {
+        for (const root of ['src', 'dist', 'external']) {
+            for (const name of ['.ENV.local', 'release.p8', 'sign.P12', 'server.key', 'user.pem', 'a.pfx',
+                'upload.keystore', 'app.jks', 'credentials.json', '.ssh/config', '.aws/credentials', 'id_ed25519']) {
+                const rel = root + '/' + name;
+                write(rel, 'fixture');
+                expect(isExcluded(rel, REMOTE_EXCLUDE_RULES)).toBe(true);
+                expect(snapshot(base, [rel], REMOTE_EXCLUDE_RULES).size).toBe(0);
+            }
+            write(root + '/lib.a', 'native');
+            write(root + '/cacert.pem', '-----BEGIN CERTIFICATE-----\npublic fixture\n-----END CERTIFICATE-----');
+            expect([...snapshot(upath.join(base, root), ['.'], REMOTE_EXCLUDE_RULES).keys()].sort()).toEqual(['cacert.pem', 'lib.a']);
+        }
+    });
+
+    test.skipIf(process.platform === 'win32')('an alias cannot turn a private file or folder into an input', () => {
+        write('keys/sign.p8', 'fixture');
+        write('.ssh/config', 'fixture');
+        fs.symlinkSync('keys/sign.p8', upath.join(base, 'alias.h'));
+        fs.symlinkSync('.ssh', upath.join(base, 'include'));
+        expect(snapshot(base, ['.', 'alias.h', 'include/config'], REMOTE_EXCLUDE_RULES).size).toBe(0);
+        expect(snapshot(upath.join(base, '.ssh'), ['.'], REMOTE_EXCLUDE_RULES).size).toBe(0);
+    });
+
+    test('the public bundle exception does not allow a mixed PEM or an unrelated file', () => {
+        write('cacert.pem', 'fixture');
+        expect(snapshot(base, ['cacert.pem'], REMOTE_EXCLUDE_RULES).size).toBe(0);
+        write('cacert.pem', '-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n-----BEGIN PRIVATE KEY-----');
+        expect(snapshot(base, ['.'], REMOTE_EXCLUDE_RULES).size).toBe(0);
     });
 
     test('keeps native files and drops JavaScript and dependency folders below a root', () => {

@@ -1,5 +1,7 @@
 // The guide's "Remote builds" page (src/guide/pages/remote-builds.js) in Korean, keyed by its English.
 export default {
+    'Use HTTPS for `CROSSBIND_REMOTE_URL`. HTTP is allowed only on `localhost`, `127.0.0.1` and `[::1]`.':
+        '`CROSSBIND_REMOTE_URL`에는 HTTPS를 사용하세요. HTTP는 `localhost`, `127.0.0.1`, `[::1]`에서만 허용됩니다.',
     'Remote builds': '원격 빌드',
     'Run toolchain commands on crossbind cloud or on a server you operate.':
         '툴체인 명령을 crossbind cloud나 직접 운영하는 서버에서 실행하세요.',

@@ -307,7 +307,7 @@ ${libraries.map((library) => `    implementation '${library}'\n`).join('')}}
 // class in it the activity calls.
 export default function writeGradleProject(to, {
     parts, id, label, version, icons = null, urlSchemes = [], fileTypes = [], links = [], shortcutItems = [], background = null, darkBackground = null,
-    permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], maven = [], cleartext = false, strings = {}, languages = [],
+    permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], maven = [], cleartext = false, trustLocalCAs = false, strings = {}, languages = [],
 }) {
     const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the Android app ${name} is built, so there is no Gradle project to write.`);
@@ -414,6 +414,19 @@ ${exclusions}
         fs.writeFileSync(path.join(main, 'res', 'values', 'extension_ids.xml'), ['<resources>', ...items, '</resources>', ''].join('\n'));
     }
     if (cleartext) fs.writeFileSync(path.join(main, 'res', 'xml', 'network_security_config.xml'), CLEARTEXT_CONFIG);
+    if (trustLocalCAs) {
+        // Android has no CIDR rule. Keep the user store scoped to .local names and require TLS there.
+        const file = path.join(main, 'res', 'xml', 'network_security_config.xml');
+        const config = fs.readFileSync(file, 'utf8');
+        fs.writeFileSync(file, config.replace('</network-security-config>', `    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">local</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>`));
+    }
     if (shortcutItems.length > 0) {
         fs.mkdirSync(path.join(main, 'res', 'xml'), { recursive: true });
         fs.writeFileSync(path.join(main, 'res', 'xml', 'shortcuts.xml'), shortcutsXml(shortcutItems, id, icons ? '@mipmap/ic_launcher' : null));

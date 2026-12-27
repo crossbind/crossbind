@@ -95,6 +95,29 @@ test('a packaged app stays out of its template', () => {
     assert.equal(makeFilter(electron)(path.join(REPO_ROOT, electron.source, 'out')), false);
 });
 
+test('all templates exclude local settings and signing material while keeping the example environment', () => {
+    for (const entry of MANIFEST) {
+        const keep = makeFilter(entry);
+        const file = name => path.join(REPO_ROOT, entry.source, 'nested', name);
+        assert.equal(keep(file('.env.example')), true);
+        for (const name of ['.env', '.env.local', '.envrc', '.npmrc', '.netrc', '.ssh', 'credentials.json',
+            'release.p8', 'upload.keystore', 'debug.keystore', 'sign.JKS', 'key.P12', 'private.pem', 'secrets.key']) {
+            assert.equal(keep(file(name)), false, entry.key + ' includes ' + name);
+        }
+    }
+});
+
+test('the Android template leaves release signing to the developer and uses the SDK debug key', () => {
+    const file = path.join(REPO_ROOT, entryOf('mobile-reactnative-cli').source, 'android/app/build.gradle');
+    const gradle = fs.readFileSync(file, 'utf8');
+    assert.match(gradle, /release\s*\{/);
+    assert.doesNotMatch(gradle, /signingConfigs\.debug|debug\.keystore/);
+    assert.doesNotMatch(gradle.match(/release\s*\{([^}]*)\}/)[1], /initWith|signingConfig/);
+    const deviceTest = gradle.match(/deviceTest\s*\{([^}]*)\}/)[1];
+    assert.match(deviceTest, /initWith debug/);
+    assert.match(deviceTest, /manifestPlaceholders\["usesCleartextTraffic"\]\s*=\s*"false"/);
+});
+
 test('one mobile services template includes setup examples and excludes local settings', () => {
     const entry = entryOf('mobile-services');
     assert.equal(entry.group, 'Mobile');

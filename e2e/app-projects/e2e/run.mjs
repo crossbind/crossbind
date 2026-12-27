@@ -7,7 +7,6 @@ import { request } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { defaultRouteAddress } from '@crossbind/extension-app/src/utils/previewAddress.js';
 import { previewRefusal } from '@crossbind/extension-app/src/utils/previewModule.js';
 import config from '../crossbind.config.mjs';
 import {
@@ -147,6 +146,13 @@ let preview = null;
 let opened = null;
 // Android's adb, read as the app opens there, for the device's log at a failure.
 let adb = null;
+const previewPorts = new Set();
+function forwardPreview(address) {
+    if (platform !== 'android') return;
+    const port = address.split(':').at(-1);
+    previewPorts.add(port);
+    if (adb) execFileSync(adb, ['reverse', `tcp:${port}`, `tcp:${port}`]);
+}
 const sources = [];
 const made = [];
 const kept = new Map();
@@ -263,7 +269,7 @@ async function launch(args = []) {
         if (platform === 'android') {
             const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
             adb = adbPath();
-            for (const port of [ENDPOINT_PORT, CLOUD_PORT, SNAPSHOTS_PORT]) execFileSync(adbPath(), ['reverse', `tcp:${port}`, `tcp:${port}`]);
+            for (const port of [ENDPOINT_PORT, CLOUD_PORT, SNAPSHOTS_PORT, ...previewPorts]) execFileSync(adb, ['reverse', `tcp:${port}`, `tcp:${port}`]);
         }
         // The app built once and opened again; on Android its first start removes it with its data, so that Android asks
         // its own question again after the extension's Allow, which a run before left given.
@@ -362,6 +368,7 @@ async function listedSource(address, what, answer, files) {
     const session = cloud.list(ACCOUNTS.main, { source: 'dev', addresses: [], ...what });
     const source = await standInSource(address, { key: session.key, answer: (challenge) => answer(session, challenge), files });
     session.addresses = [source.address];
+    forwardPreview(source.address);
     sources.push(source);
     return { session, source };
 }
@@ -383,10 +390,10 @@ function heardOf(session, from) {
 // The check's answer of a preview of the session's own key, but for what is overridden.
 const asPreview = (overrides = {}, fields = {}) => (session, challenge) => sessionAnswer({
     key: session.key,
-    protocol: 1,
+    protocol: 2,
     challenge,
     session: {
-        protocol: overrides.protocol ?? 1, project: { name: session.project.name }, account: ACCOUNTS.main, session: session.id, ...fields,
+        protocol: overrides.protocol ?? 2, project: { name: session.project.name }, account: ACCOUNTS.main, session: session.id, ...fields,
     },
     ...overrides,
 });
@@ -396,7 +403,7 @@ const asPreview = (overrides = {}, fields = {}) => (session, challenge) => sessi
 const FARAWAY = [
     '9.255.255.255:5173', '11.0.0.0:5173', '172.15.255.255:5173', '172.32.0.0:5173', '192.167.255.255:5173', '192.169.0.0:5173',
     '100.63.255.255:5173', '100.128.0.0:5173', '169.253.255.255:5173', '169.255.0.0:5173', '[fbff:ffff::1]:5173', '[fe00::1]:5173',
-    '8.8.8.8:5173', '[2001:db8::1]:5173', 'localhost:5173', '127.0.0.1:5173', 'printer.localhost:5173', 'printer.local.:5173',
+    '8.8.8.8:5173', '[2001:db8::1]:5173', 'localhost:5173', '127.0.0.2:5173', 'printer.localhost:5173', 'printer.local.:5173',
     'printer-local:5173', 'Printer.local:5173', '192.168.001.006:5173', '192.168.1.6:0', '192.168.1.6:65536', '192.168.1.6:05173',
     '192.168.1.6', 'user@192.168.1.6:5173', '192.168.1.6:5173/x',
 ];
@@ -412,13 +419,13 @@ async function stoppingSessions(address) {
     const loopback = await standInSource('127.0.0.1', { key: newKey(), answer: () => null });
     sources.push(loopback);
     const loopbackPort = loopback.address.split(':').pop();
-    const faraway = [...FARAWAY, loopback.address, `localhost:${loopbackPort}`];
+    const faraway = [...FARAWAY, `127.0.0.2:${loopbackPort}`, `localhost:${loopbackPort}`];
     const stops = {
         ...Object.fromEntries(faraway.map((far) => [`faraway ${far}`, { session: cloud.list(ACCOUNTS.main, { source: 'dev', addresses: [far] }) }])),
         ...Object.fromEntries(await Promise.all(UNSHOWN.map(async (name, index) => [`unshown ${index}`, await listedSource(address, { project: { id: newId(), name } }, asPreview())]))),
         nameless: await listedSource(address, { project: { id: newId(), name: '' } }, asPreview()),
-        newer: await listedSource(address, { protocol: 2 }, asPreview()),
-        older: await listedSource(address, {}, asPreview({ protocol: 0 }, { update: 'pnpm up crossbind' })),
+        newer: await listedSource(address, { protocol: 3 }, asPreview()),
+        older: await listedSource(address, {}, asPreview({ protocol: 1 }, { update: 'pnpm up crossbind' })),
         other: await listedSource(address, {}, asPreview({}, { account: ACCOUNTS.other })),
         forged: await listedSource(address, {}, asPreview({ key: newKey() })),
         unread: await listedSource(address, {}, asPreview({ sent: 'no+base64url' })),
@@ -430,8 +437,8 @@ async function stoppingSessions(address) {
         ...Object.fromEntries(faraway.map((far) => [`faraway ${far}`, `crossbind opens a preview at a local address alone, and crossbind cloud lists this one at ${far}.`])),
         ...Object.fromEntries(UNSHOWN.map((name, index) => [`unshown ${index}`, nameless])),
         nameless,
-        newer: "this project's crossbind is newer than this app (protocol 2, up to 1): update the crossbind app",
-        older: "this project's crossbind is older than this app takes (protocol 0, from 1): update crossbind in the project: pnpm up crossbind",
+        newer: "this project's crossbind is newer than this app (protocol 3, up to 2): update the crossbind app",
+        older: "this project's crossbind is older than this app takes (protocol 1, from 2): update crossbind in the project: pnpm up crossbind",
         other: `crossbind app preview on ${at('other')} runs as other-e2e, and this app is signed in as made-up-e2e: sign in to the same account on both.`,
         forged: `the server at ${at('forged')} could not prove it is the preview crossbind cloud lists: is crossbind app preview running there?`,
         unread: `the server at ${at('unread')} sent a session this app cannot read: run crossbind app preview again`,
@@ -670,8 +677,8 @@ async function checkOtherMachine(source, token) {
     const odd = await statusOf(`${source}/__crossbind/session?challenge=${'A'.repeat(42)}.`);
     expect(session === 200 && odd === 400, `the session answered ${session}, and a challenge of another form ${odd}`);
     const protocolLines = [
-        ['2-3', /takes protocols 2–3 asked for this preview, which speaks 1: update crossbind in the project/],
-        ['0-0', /takes protocols 0–0 asked for this preview, which speaks 1: update the crossbind app on the device/],
+        ['3-4', /takes protocols 3–4 asked for this preview, which speaks 2: update crossbind in the project/],
+        ['0-0', /takes protocols 0–0 asked for this preview, which speaks 2: update the crossbind app on the device/],
     ];
     for (const [range, line] of protocolLines) {
         await statusOf(`${source}/__crossbind/session?challenge=${challenge}&protocols=${range}`);
@@ -1066,13 +1073,14 @@ async function checkSessions(address) {
         await terminal.waitFor(/uploaded as a snapshot, version 1,/, LINE_MS, 'crossbind app preview --cloud\'s line of version 1', uploading);
     }
     const started = terminal.lines.length;
-    preview = startPreview([]);
+    preview = startPreview(['--host', '127.0.0.1']);
     preview.once('exit', (code) => setTimeout(() => finish(`crossbind app preview exited with ${code}`), SETTLE_MS));
     await terminal.waitFor(PREVIEW_LISTED, START_MS, "crossbind app preview's session on the account's list", started);
     const printed = terminal.lines.slice(started).map((line) => line.text).join('\n');
     expect(/^ {2}on \S+:\d+/m.test(printed) && !/^\s*open: /m.test(printed), `crossbind app preview printed:\n${printed}`);
     const dev = [...cloud.sessions.values()].find((session) => session.source === 'dev' && session.project.name === 'crossbind-e2e-app-preview');
     expect(dev, `crossbind app preview listed ${JSON.stringify([...cloud.sessions.values()].map((session) => [session.source, session.project?.name]))}`);
+    forwardPreview(dev.addresses[0]);
     const snapshot = await snapshotOf(dev);
     const devOrigin = originName(ACCOUNTS.main, dev.project.id);
     const stoppers = await stoppingSessions(address);
@@ -1179,8 +1187,7 @@ async function flow() {
         return result;
     }
 
-    const address = await defaultRouteAddress();
-    expect(address, 'this machine has no address on a network, at which a device reaches a dev server');
+    const address = '127.0.0.1';
     cloud = await standInCloud({ apiPort: CLOUD_PORT, snapshotsPort: SNAPSHOTS_PORT });
     // CI's Simulator has held the app still for over a minute as iOS opened an alert.
     endpoint = await serveEndpoint(ENDPOINT_PORT, platform === 'ios' ? LOAD_MS : undefined);

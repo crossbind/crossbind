@@ -1,5 +1,7 @@
 // The guide's "Remote builds" page (src/guide/pages/remote-builds.js) in German, keyed by its English.
 export default {
+    'Use HTTPS for `CROSSBIND_REMOTE_URL`. HTTP is allowed only on `localhost`, `127.0.0.1` and `[::1]`.':
+        'Verwende HTTPS für `CROSSBIND_REMOTE_URL`. HTTP ist nur für `localhost`, `127.0.0.1` und `[::1]` zulässig.',
     'Remote builds': 'Remote-Builds',
     'Run toolchain commands on crossbind cloud or on a server you operate.':
         'Führe Toolchain-Befehle in der crossbind cloud oder auf einem eigenen Server aus.',

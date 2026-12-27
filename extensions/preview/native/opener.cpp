@@ -39,8 +39,10 @@ const std::string NAMELESS = "crossbind cloud lists this preview with a name cro
 const Request::Headers TEXT{{"Content-Type", "text/plain; charset=utf-8"}};
 const std::vector<std::string> PASSED{"content-type", "content-range", "accept-ranges", "cache-control", "etag", "last-modified"};
 
-std::string olderWords(int protocol, const std::string &update) {
-    const std::map<std::string, std::string> values{{"protocol", std::to_string(protocol)}, {"least", std::to_string(LEAST_PROTOCOL)}, {"command", update}};
+int leastFor(const Session &session) { return session.source == "dev" ? LEAST_DEV_PROTOCOL : LEAST_PROTOCOL; }
+
+std::string olderWords(int protocol, const std::string &update, int least = LEAST_PROTOCOL) {
+    const std::map<std::string, std::string> values{{"protocol", std::to_string(protocol)}, {"least", std::to_string(least)}, {"command", update}};
     if (update.empty()) return said("this project's crossbind is older than this app takes (protocol {protocol}, from {least}): update crossbind in the project", values);
     return said("this project's crossbind is older than this app takes (protocol {protocol}, from {least}): update crossbind in the project: {command}", values);
 }
@@ -87,10 +89,16 @@ struct Verified {
 
 std::string hostOf(const std::string &source) { return source.substr(source.find("://") + 3); }
 
+// Only a build pointed at the test cloud on this machine can open the loopback fixture.
+bool loopbackFixture(const std::string &address) {
+    return config().api.rfind("http://127.0.0.1:", 0) == 0 && address.rfind("127.0.0.1:", 0) == 0
+        && isLocalAddress(address, true);
+}
+
 std::vector<std::string> sourcesOf(const Session &session) {
     if (session.source == "snapshot") return {config().snapshots + "/" + session.id};
     std::vector<std::string> sources;
-    for (const std::string &address : session.addresses) sources.push_back("http://" + address);
+    for (const std::string &address : session.addresses) sources.push_back((loopbackFixture(address) ? "http://" : "https://") + address);
     return sources;
 }
 
@@ -111,7 +119,7 @@ void verifyAt(Session session, Account account, std::string gate, std::vector<st
         done({std::string(error.what()), false, {}});
         return;
     }
-    const std::string url = source + "/__crossbind/session?challenge=" + challenge + "&protocols=" + std::to_string(LEAST_PROTOCOL) + "-"
+    const std::string url = source + "/__crossbind/session?challenge=" + challenge + "&protocols=" + std::to_string(leastFor(session)) + "-"
                             + std::to_string(MOST_PROTOCOL);
     // A snapshot's host answers nothing without the gate's token, its session among it; a dev server takes none there.
     const Request::Headers headers = session.source == "snapshot" ? Request::Headers{{"X-Crossbind-Preview", gate}} : Request::Headers{};
@@ -142,7 +150,7 @@ void verifyAt(Session session, Account account, std::string gate, std::vector<st
                 // A session that is no JSON is none.
             }
             const std::map<std::string, std::string> at{{"address", hostOf(source)}};
-            if (*protocol < LEAST_PROTOCOL) return done({olderWords(*protocol, holds ? textOf(fields["update"]) : ""), false, {}});
+            if (*protocol < leastFor(session)) return done({olderWords(*protocol, holds ? textOf(fields["update"]) : "", leastFor(session)), false, {}});
             if (*protocol > MOST_PROTOCOL) return done({newerWords(*protocol), false, {}});
             if (!holds) {
                 return done({said("the server at {address} could not prove it is the preview crossbind cloud lists: is crossbind app preview running there?", at), false, {}});
@@ -474,9 +482,9 @@ void check(Call call) {
             if (!session || session->id != id) return call.reject(cloudWords(answer, said("crossbind cloud sent a session this app cannot read.")));
             if (!isListedName(session->projectName)) return call.reject(said(NAMELESS));
             if (session->protocol > MOST_PROTOCOL) return call.reject(newerWords(session->protocol));
-            if (session->protocol < LEAST_PROTOCOL) return call.reject(olderWords(session->protocol, ""));
+            if (session->protocol < leastFor(*session)) return call.reject(olderWords(session->protocol, "", leastFor(*session)));
             for (const std::string &address : session->addresses) {
-                if (!isLocalAddress(address)) return call.reject(said("crossbind opens a preview at a local address alone, and crossbind cloud lists this one at {address}.", {{"address", address}}));
+                if (!isLocalAddress(address) && !loopbackFixture(address)) return call.reject(said("crossbind opens a preview at a local address alone, and crossbind cloud lists this one at {address}.", {{"address", address}}));
             }
             hmacSha256(*fromBase64url(session->key), GATE_TEXT, [=](Failure gateFailure, std::string gate) {
                 if (gateFailure) return call.reject(*gateFailure);

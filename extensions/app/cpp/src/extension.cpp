@@ -2,6 +2,7 @@
 // what the page passed as a JSON value, the function of the name it called, and the answer. Also the JSON an Android
 // extension's Java answers with.
 #include "crossbind/extension.h"
+#include <crossbind/view_bounds.h>
 #include "crossbind_app.h"
 #include "host_core.h"
 #include "page_requests.h"
@@ -201,8 +202,11 @@ Value withBytes(const Value &value, const std::vector<Value::Bytes> &bytes) {
 constexpr int MAX_DEPTH = 64;
 
 Value::Bytes bytesOf(jsi::Runtime &rt, jsi::ArrayBuffer buffer, size_t offset, size_t length) {
-    const uint8_t *data = buffer.data(rt) + offset;
-    return Value::Bytes(data, data + length);
+    checkViewRange(buffer.size(rt), offset, length, length);
+    if (length == 0) return {};
+    const uint8_t *data = buffer.data(rt);
+    if (!data) throw std::invalid_argument("crossbind: detached byte buffer");
+    return Value::Bytes(data + offset, data + offset + length);
 }
 
 // What the page passed, which came as JSON text with its bytes beside it; undefined, which JSON.stringify drops, is null.
@@ -220,10 +224,11 @@ Value valueOf(jsi::Runtime &rt, const jsi::Value &value, int depth, const app::F
         return bytesOf(rt, std::move(buffer), 0, length);
     }
     if (rt.global().getPropertyAsObject(rt, "ArrayBuffer").getPropertyAsFunction(rt, "isView").call(rt, value).getBool()) {
-        jsi::ArrayBuffer buffer = object.getPropertyAsObject(rt, "buffer").getArrayBuffer(rt);
-        const auto offset = static_cast<size_t>(object.getProperty(rt, "byteOffset").asNumber());
-        const auto length = static_cast<size_t>(object.getProperty(rt, "byteLength").asNumber());
-        if (offset > buffer.size(rt) || length > buffer.size(rt) - offset) throw std::invalid_argument("crossbind: a view of bytes reaches past its buffer");
+        auto backing = object.getPropertyAsObject(rt, "buffer");
+        if (!backing.isArrayBuffer(rt)) throw std::invalid_argument("crossbind: expected an ArrayBuffer");
+        jsi::ArrayBuffer buffer = backing.getArrayBuffer(rt);
+        const auto offset = viewSize(object.getProperty(rt, "byteOffset").asNumber());
+        const auto length = viewSize(object.getProperty(rt, "byteLength").asNumber());
         return bytesOf(rt, std::move(buffer), offset, length);
     }
     if (object.isArray(rt)) {

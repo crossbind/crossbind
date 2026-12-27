@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import upath from 'upath';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -104,6 +105,20 @@ describe('the flat embind ABI', () => {
 
         expect(stderr).toBe('');
         expect(status).toBe(0);
+    });
+
+    test.skipIf(spawnSync('c++', ['--version']).status !== 0)('checks typed array lengths and capacities before native copies', { timeout: 60000 }, () => {
+        const dir = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-bounds-'));
+        const bin = upath.join(dir, process.platform === 'win32' ? 'bounds.exe' : 'bounds');
+        try {
+            const build = spawnSync('c++', ['-std=c++17', '-I', upath.join(import.meta.dirname, '../../embind-jsi/cpp/src'),
+                upath.join(import.meta.dirname, 'viewBounds.cpp'), '-o', bin], { encoding: 'utf8' });
+            expect(build.status, build.stderr).toBe(0);
+            const result = spawnSync(bin, [], { encoding: 'utf8' });
+            expect(result.status, result.stderr).toBe(0);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
     });
 
     // A language whose producer is C or C++ compiles against the header; Rust declares its functions itself.

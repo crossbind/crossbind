@@ -205,7 +205,7 @@ class NodeApiJsiRuntime : public jsi::Runtime, public crossbind::IDirectReads {
   ~NodeApiJsiRuntime() override;
 
   jsi::ICast *castInterface(const jsi::UUID &interfaceUUID) override;
-  bool typedArrayElements(const jsi::Value &value, void *&data, size_t &length)
+  bool typedArrayElements(const jsi::Value &value, void *&data, size_t &length, size_t width)
       override;
   bool bigIntToUint64(const jsi::Value &value, uint64_t &bits, bool &lossless)
       override;
@@ -2049,14 +2049,23 @@ jsi::ICast *NodeApiJsiRuntime::castInterface(const jsi::UUID &interfaceUUID) {
 bool NodeApiJsiRuntime::typedArrayElements(
     const jsi::Value &value,
     void *&data,
-    size_t &length) {
+    size_t &length,
+    size_t width) {
   if (!value.isObject()) {
     return false;
   }
   auto scope = scopeUnlessOpen();
-  return jsrApi_->napi_get_typedarray_info(
-             env_, directValue(value), nullptr, &length, &data, nullptr, nullptr) ==
-      napi_ok;
+  napi_typedarray_type type;
+  if (jsrApi_->napi_get_typedarray_info(
+          env_, directValue(value), &type, &length, &data, nullptr, nullptr) != napi_ok) {
+    return false;
+  }
+  if (length && !data) throw jsi::JSINativeException("crossbind: detached typed array");
+  if ((width == sizeof(double) && type != napi_float64_array) ||
+      (width == 1 && type != napi_uint8_array && type != napi_uint8_clamped_array && type != napi_int8_array)) {
+    throw jsi::JSINativeException("crossbind: unexpected typed array element type");
+  }
+  return true;
 }
 
 bool NodeApiJsiRuntime::bigIntToUint64(

@@ -393,10 +393,11 @@ bool isKey(const std::string &text) {
 
 // crossbind app preview's rule of where the app opens a dev server, a host and its port as a URL writes them: a private
 // IPv4 address, an IPv6 one in fc00::/7, or a name that ends in .local.
-bool isLocalAddress(const std::string &address) {
+bool isLocalAddress(const std::string &address, bool allowLoopback) {
     const std::size_t colon = address.rfind(':');
     if (colon == std::string::npos || colon == 0 || !isPort(std::string_view(address).substr(colon + 1))) return false;
     const std::string_view host = std::string_view(address).substr(0, colon);
+    if (allowLoopback && host == "127.0.0.1") return true;
     if (host.front() == '[') return host.size() > 2 && host.back() == ']' && isUniqueLocalIpv6(host.substr(1, host.size() - 2));
     const std::optional<std::vector<int>> ipv4 = ipv4Of(host);
     if (ipv4) return isPrivateIpv4(*ipv4);

@@ -8,6 +8,7 @@
 //   node scripts/check-source-hashes.js --check    # exit non-zero on any missing pin (CI gate)
 
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { listFamilies, portDir } from './lib/ports.js';
@@ -37,7 +38,14 @@ for (const family of families) {
     }
 }
 
-if (missing.length === 0 && unsourcedPatches.length === 0) {
+// The OpenSSL recipe copies this vendored trust store into each package independently of its source archive.
+// https://curl.se/ca/cacert-2026-12-03.pem (https://curl.se/docs/caextract.html)
+const bundle = path.join(portDir(ROOT, 'openssl'), 'assets/cacert.pem');
+const bundleOK = fs.existsSync(bundle) && createHash('sha256').update(fs.readFileSync(bundle)).digest('hex')
+    === 'e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12';
+if (!bundleOK) console.error('crossbind: the OpenSSL CA bundle differs from the pinned curl release of 2026-12-03.');
+
+if (bundleOK && missing.length === 0 && unsourcedPatches.length === 0) {
     console.log(`crossbind: source hashes OK — every source-building package pins a sha256 (${checked} packages).`);
     process.exit(0);
 }
