@@ -12,6 +12,10 @@ export default {
         'يرفع تطبيق iOS أو macOS إلى App Store Connect، من أجل TestFlight و App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'نص حافظة النظام، قراءةً وكتابةً متى سمح النظام للتطبيق بذلك.',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
+        'يرسل حزم snap لتطبيق Linux إلى Snap Store، للمختبِرين أولًا ثم للجميع.',
+    "A Linux app's snap, strictly confined, for the Snap Store.":
+        'حزمة snap لتطبيق Linux، بعزل صارم، لمتجر Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":
         'يضع مثبِّتات تطبيق سطح المكتب وتحديثه في إصدار GitHub.',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':

@@ -86,6 +86,8 @@ export default {
         '[アップデート](/guide/updates/)：自身を更新するデスクトップアプリ。アップデートに署名できるのは自分の鍵だけです。',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/)、[Google Play](/guide/google-play/)、[GitHub Releases](/guide/github-releases/)：それぞれ 1 つのコマンドで、手元のマシンからでも CI からでも。',
+    '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
+        '[Snap Store](/guide/snap-store/)：Linux アプリを、まずテスターに、その後すべての人に公開します。',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget と Microsoft Store](/guide/winget-microsoft-store/)：どちらも GitHub Release から Windows のセットアップを取得します。',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":

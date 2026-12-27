@@ -39,6 +39,8 @@ export default {
     'Remove a preview.': '删除预览。',
     'Use crossbind cloud for a preview.': '使用 crossbind cloud 进行预览。',
     'Select the Google Play track on upload, for example `internal`.': '上传时选择 Google Play 轨道，例如 `internal`。',
+    'Select the Snap Store testing channel on upload: `edge`, `beta` or `candidate`.':
+        '上传时选择 Snap Store 的测试渠道：`edge`、`beta` 或 `candidate`。',
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         '在商店支持分阶段发布时限制发布范围。例如，`--rollout 10%` 请求百分之十。',
     'Send the store page.': '发送商店详情页。',

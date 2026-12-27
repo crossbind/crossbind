@@ -11,6 +11,9 @@ export default {
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
         '把 iOS 或 macOS 应用上传到 App Store Connect，用于 TestFlight 和 App Review。',
     "The system clipboard's text, read and written whenever the system lets an app.": '系统剪贴板中的文本，在系统允许应用访问时读取和写入。',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
+        '把 Linux 应用的 snap 发送到 Snap Store，先提供给测试人员，再面向所有人。',
+    "A Linux app's snap, strictly confined, for the Snap Store.": 'Linux 应用的 snap，严格隔离，用于 Snap Store。',
     "Puts a desktop app's installers and update on a GitHub release.": '把桌面应用的安装程序和更新放到 GitHub Release 上。',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
         '把 Android bundle 发送到 Google Play 轨道，作为草稿或分阶段发布。',

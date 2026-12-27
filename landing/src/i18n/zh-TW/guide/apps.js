@@ -84,6 +84,8 @@ export default {
         '[更新](/guide/updates/)：能自行更新的桌面應用程式，而且更新只由你的金鑰簽署。',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/)、[Google Play](/guide/google-play/) 和 [GitHub Releases](/guide/github-releases/)：各只需要一個指令，可在你的電腦上或 CI 中執行。',
+    '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
+        '[Snap Store](/guide/snap-store/)：Linux 應用程式，先提供給測試人員，再提供給所有人。',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget 和 Microsoft Store](/guide/winget-microsoft-store/)：兩者都從 GitHub release 取得 Windows 安裝程式。',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":

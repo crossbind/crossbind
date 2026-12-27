@@ -87,6 +87,8 @@ export default {
         '[Cập nhật](/guide/updates/): một ứng dụng desktop tự cập nhật, với các bản cập nhật chỉ do khóa của bạn ký.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) và [GitHub Releases](/guide/github-releases/): mỗi nơi một lệnh, từ máy của bạn hoặc từ CI.',
+    '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
+        '[Snap Store](/guide/snap-store/): một ứng dụng Linux, tới người kiểm thử rồi tới mọi người.',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget và Microsoft Store](/guide/winget-microsoft-store/): cả hai đều lấy chương trình cài đặt Windows từ một bản phát hành trên GitHub.',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":

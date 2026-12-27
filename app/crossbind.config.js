@@ -6,6 +6,8 @@ import googlePlay from '@crossbind/extension-google-play';
 import microsoftStore from '@crossbind/extension-microsoft-store';
 import nativeUI from '@crossbind/extension-native-ui';
 import preview from '@crossbind/extension-preview';
+import snap from '@crossbind/extension-snap';
+import snapStore from '@crossbind/extension-snap-store';
 import { TEST_CLOUD, TEST_ID } from './e2e/test-build.mjs';
 import { HAS_PROJECTS } from './projects-switch.mjs';
 import { APP_NAME } from './src/name.js';
@@ -28,6 +30,9 @@ export default {
     without: ['dmg', 'nsis', 'zip'],
     extensions: [
         msix(),
+        // Learn's camera step and the projects it opens; the user connects each.
+        snap({ plugs: ['camera', 'audio-record'] }),
+        snapStore(),
         appStore(),
         googlePlay(),
         // The app's Product identity in Partner Center.
@@ -50,7 +55,7 @@ export default {
             languages: CODES,
             permissions: PERMISSIONS,
             macos: { sandbox: true },
-            // The stores update the app; a Linux one comes from GitHub's releases as a Debian package or a tarball.
+            // The stores update the app, the Snap Store a Linux one; its Debian package and tarball are for GitHub's releases.
         }),
         preview({ ...(isTestBuild ? TEST_CLOUD : {}), projects: HAS_PROJECTS, localNetwork: systemText('localNetwork') }),
         clipboard(),

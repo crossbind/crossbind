@@ -53,6 +53,8 @@ export default {
         'Il tenant dell’applicazione Entra ID che Partner Center conosce (microsoft-store).',
     'Its client id (microsoft-store).': 'Il suo ID client (microsoft-store).',
     'Its key (microsoft-store).': 'La sua chiave (microsoft-store).',
+    'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).':
+        'L’accesso all’account Ubuntu One per cui è registrato uno snap, creato da un caricamento in un terminale (snap-store).',
     "The key that signs a desktop app's updates (updater).":
         'La chiave che firma gli aggiornamenti di un’app desktop (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':

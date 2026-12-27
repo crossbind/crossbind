@@ -89,6 +89,8 @@ export default {
         '[Aktualizacje](/guide/updates/): aplikacja desktopowa, która sama się aktualizuje, z aktualizacjami podpisanymi tylko Twoim kluczem.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) i [GitHub Releases](/guide/github-releases/): po jednym poleceniu, z Twojej maszyny lub z CI.',
+    '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
+        '[Snap Store](/guide/snap-store/): aplikacja dla systemu Linux, najpierw dla testerów, a potem dla wszystkich.',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget i Microsoft Store](/guide/winget-microsoft-store/): oba biorą instalator Windows z wydania w serwisie GitHub.',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import PRIVACY_PAGE from '../src/pages/privacy.js';
 import { SITE_ROUTES } from '../src/site-pages.js';
 import googlePlay from '../../extensions/google-play/index.js';
+import snapStore from '../../extensions/snap-store/index.js';
 import { PLAY_SCOPE } from '../../extensions/google-play/src/googlePlay.js';
 import {
     APP_CODE_SECONDS, APP_SIGN_IN_SECONDS, DEVICE_CODE_SECONDS, DEV_SESSION_SECONDS, MIN_GITHUB_ACCOUNT_DAYS,
@@ -109,4 +110,9 @@ test("names the one permission the CLI's Google Play sign-in asks for, and the k
     assert.equal(googlePlay().settings.GOOGLE_PLAY_SIGN_IN.isSecret, true);
     assert.ok(text.includes(`(\`${PLAY_SCOPE.split('/').at(-1)}\`)`));
     assert.ok(text.includes('`crossbind config delete GOOGLE_PLAY_SIGN_IN`'));
+});
+
+test("names the keychain entry the CLI's Snap Store sign-in keeps", () => {
+    assert.equal(snapStore().settings.SNAP_STORE_CREDENTIALS.isSecret, true);
+    assert.ok(text.includes('`crossbind config delete SNAP_STORE_CREDENTIALS`'));
 });

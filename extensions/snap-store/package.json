@@ -1,0 +1,32 @@
+{
+    "name": "@crossbind/extension-snap-store",
+    "version": "2.0.0-beta.93",
+    "description": "crossbind app extension: sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/snap-store#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "src"
+    ],
+    "crossbind": {
+        "category": "publishing"
+    },
+    "dependencies": {
+        "@crossbind/core-store-kit": "workspace:^",
+        "@crossbind/extension-snap": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "publishing",
+        "snap",
+        "snap-store",
+        "publisher",
+        "app"
+    ]
+}

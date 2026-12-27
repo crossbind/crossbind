@@ -52,6 +52,8 @@ export default {
         'مستأجر تطبيق Entra ID الذي يعرفه Partner Center (microsoft-store)\u200e.',
     'Its client id (microsoft-store).': 'معرّف العميل الخاص به (microsoft-store).',
     'Its key (microsoft-store).': 'مفتاحه (microsoft-store).',
+    'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).':
+        'تسجيل الدخول إلى حساب Ubuntu One المسجَّلة له حزمة snap، وينشئه الرفع في الطرفية (snap-store).',
     "The key that signs a desktop app's updates (updater).": 'المفتاح الذي يوقّع تحديثات تطبيق سطح المكتب (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'مخزن المفاتيح الذي فيه مفتاح توقيع تطبيق Android لمتجر (android-key).',

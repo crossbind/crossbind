@@ -41,6 +41,8 @@ export default {
     'Use crossbind cloud for a preview.': 'استخدام crossbind cloud للمعاينة.',
     'Select the Google Play track on upload, for example `internal`.':
         'اختيار مسار Google Play عند الرفع، مثل `internal`.',
+    'Select the Snap Store testing channel on upload: `edge`, `beta` or `candidate`.':
+        'اختيار قناة الاختبار في Snap Store عند الرفع: `edge` أو `beta` أو `candidate`.',
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'تقييد الطرح حيث يدعم المتجر الطرح المرحلي. فمثلًا، يطلب `--rollout 10%` عشرة بالمئة.',
     'Send the store page.': 'إرسال صفحة المتجر.',

@@ -48,6 +48,8 @@ export default {
         'パートナーセンターが認識している Entra ID アプリケーションのテナント（microsoft-store）。',
     'Its client id (microsoft-store).': 'そのクライアント ID（microsoft-store）。',
     'Its key (microsoft-store).': 'そのキー（microsoft-store）。',
+    'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).':
+        'snap を登録した Ubuntu One アカウントへのサインイン。ターミナルでのアップロードが作成します（snap-store）。',
     "The key that signs a desktop app's updates (updater).": 'デスクトップアプリの更新に署名する鍵（updater）。',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'ストア向けの Android アプリに署名する鍵のキーストア（android-key）。',

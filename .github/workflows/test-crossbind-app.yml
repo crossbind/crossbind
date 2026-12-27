@@ -45,6 +45,8 @@ on:
             - extensions/power/**
             - extensions/shell/**
             - extensions/shortcuts/**
+            - extensions/snap/**
+            - extensions/snap-store/**
             - extensions/tar-gz/**
             - extensions/updater/**
             - extensions/windows/**
@@ -107,6 +109,8 @@ on:
             - extensions/power/**
             - extensions/shell/**
             - extensions/shortcuts/**
+            - extensions/snap/**
+            - extensions/snap-store/**
             - extensions/tar-gz/**
             - extensions/updater/**
             - extensions/windows/**

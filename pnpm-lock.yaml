@@ -115,18 +115,24 @@ importers:
       '@crossbind/extension-google-play':
         specifier: workspace:^
         version: link:../extensions/google-play
-      '@crossbind/extension-msix':
-        specifier: workspace:^
-        version: link:../extensions/msix
       '@crossbind/extension-microsoft-store':
         specifier: workspace:^
         version: link:../extensions/microsoft-store
+      '@crossbind/extension-msix':
+        specifier: workspace:^
+        version: link:../extensions/msix
       '@crossbind/extension-native-ui':
         specifier: workspace:^
         version: link:../extensions/native-ui
       '@crossbind/extension-preview':
         specifier: workspace:^
         version: link:../extensions/preview
+      '@crossbind/extension-snap':
+        specifier: workspace:^
+        version: link:../extensions/snap
+      '@crossbind/extension-snap-store':
+        specifier: workspace:^
+        version: link:../extensions/snap-store
       '@preact/preset-vite':
         specifier: 2.10.6
         version: 2.10.6(@babel/core@7.29.21(supports-color@10.2.2))(preact@11.3.0)(rollup@4.70.2)(supports-color@10.2.2)(vite@8.4.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
@@ -6056,6 +6062,16 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/language:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/lerc/android:
     dependencies:
       '@crossbind/extension-lerc':
@@ -6338,16 +6354,6 @@ importers:
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
-
-  extensions/language:
-    dependencies:
-      '@crossbind/core-app-page':
-        specifier: workspace:^
-        version: link:../../core/app-page
-    devDependencies:
-      crossbind:
-        specifier: workspace:^
-        version: link:../../core/crossbind
 
   extensions/links:
     dependencies:
@@ -7376,6 +7382,25 @@ importers:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
+
+  extensions/snap:
+    dependencies:
+      '@crossbind/extension-deb':
+        specifier: workspace:^
+        version: link:../deb
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/snap-store:
+    dependencies:
+      '@crossbind/core-store-kit':
+        specifier: workspace:^
+        version: link:../../core/store-kit
+      '@crossbind/extension-snap':
+        specifier: workspace:^
+        version: link:../snap
 
   extensions/spatialite/android:
     dependencies:

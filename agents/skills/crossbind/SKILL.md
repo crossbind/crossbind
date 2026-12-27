@@ -25,7 +25,7 @@ Use what the request and the project already show, and ask at most one or two mi
 | Decide whether crossbind fits | `references/guide.md`, its fit and limits sections, and `references/ports.json` |
 | Add crossbind or a library to an existing project | Run `scripts/inspect-project.mjs`, then the page it names as `recommendedReference`, under `references/` |
 | Make a desktop or mobile app, or turn a web app into one | `references/guide/apps.md`, then the page of the task beside it: `windows.md`, `menus-and-tray.md`, `native-functions.md`; for a native library the app needs, `references/ports.json` |
-| Build, sign, update or publish an app, or check its licenses | The guide's Distribute pages: `installers.md`, `updates.md`, `first-app-store-release.md` for a new app's first one, `app-store.md`, `google-play.md`, `github-releases.md`, `winget-microsoft-store.md` and `licenses.md` under `references/guide/` |
+| Build, sign, update or publish an app, or check its licenses | The guide's Distribute pages: `installers.md`, `updates.md`, `first-app-store-release.md` for a new app's first one, `app-store.md`, `google-play.md`, `github-releases.md`, `winget-microsoft-store.md`, `snap-store.md` and `licenses.md` under `references/guide/` |
 | An app setting, or what the app tells or gives its page, such as the kind of device it runs on, dropped files or a dialog | `references/reference/app/` and `references/reference/js/app.md` |
 | Write an extension that gives an app's page native functions | `references/guide/writing-an-extension.md`, then `references/reference/extension-api/` |
 | Package a reusable native library | `references/guide/publishing-a-library.md`, and for its Node.js addons `references/guide/node.md` |

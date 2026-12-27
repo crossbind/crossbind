@@ -25,6 +25,10 @@ export default {
         'Zip-архив для Windows\u00a0— для тех, кто не берёт программу установки',
     "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
         'MSIX-пакет приложения для Windows\u00a0— для Microsoft Store или для раздачи с подписью',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
+        'Отправляет snap-пакеты приложения для Linux в Snap Store, сначала тестировщикам, затем всем',
+    "A Linux app's snap, strictly confined, for the Snap Store":
+        'Snap приложения для Linux со строгой изоляцией, для Snap Store',
     "A desktop app's own updates, each checked against its Ed25519 signature":
         'Собственные обновления десктопного приложения, каждое с проверкой подписи Ed25519',
     System: 'Система',

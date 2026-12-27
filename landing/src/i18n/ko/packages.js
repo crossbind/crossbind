@@ -12,6 +12,9 @@ export default {
         'TestFlight와 App Review를 위해 iOS 또는 macOS 앱을 App Store Connect에 업로드합니다.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         '시스템 클립보드의 텍스트. 시스템이 앱에 허용할 때마다 읽고 씁니다.',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
+        'Linux 앱의 snap을 Snap Store로 보내 먼저 테스터에게, 그다음 모두에게 출시합니다.',
+    "A Linux app's snap, strictly confined, for the Snap Store.": 'Snap Store를 위한, 엄격하게 격리된 Linux 앱의 snap.',
     "Puts a desktop app's installers and update on a GitHub release.": '데스크톱 앱의 설치 파일과 업데이트를 GitHub 릴리스에 올립니다.',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
         'Android 번들을 초안이나 단계적 출시로 Google Play 트랙에 보냅니다.',

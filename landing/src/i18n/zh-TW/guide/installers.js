@@ -3,8 +3,8 @@ export default {
     'Installers and signing': '安裝程式與簽署',
     'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.':
         '桌面應用程式建置寫出的磁碟映像、Debian 套件、安裝程式和壓縮檔，以及簽署 macOS 或 Windows 應用程式的金鑰。',
-    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
-        '`crossbind build` 會在桌面應用程式旁寫出它的安裝檔：macOS 上是磁碟映像；Linux 上是 Debian 套件和 tar.gz；Windows 上是安裝程式、zip，以及視需要產生的 MSIX 套件。環境中的金鑰會簽署 macOS 和 Windows 應用程式；沒有金鑰時應用程式照樣可以建置，建置會提醒你使用者將會看到什麼。',
+    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package, a tar.gz and, on request, a snap on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
+        '`crossbind build` 會在桌面應用程式旁寫出它的安裝檔：macOS 上是磁碟映像；Linux 上是 Debian 套件、tar.gz，以及視需要產生的 snap；Windows 上是安裝程式、zip，以及視需要產生的 MSIX 套件。環境中的金鑰會簽署 macOS 和 Windows 應用程式；沒有金鑰時應用程式照樣可以建置，建置會提醒你使用者將會看到什麼。',
     'What each platform gets': '各平台會得到什麼',
     '`release/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
         '`release/<name>.dmg`：一個磁碟映像，應用程式旁邊放著指向「應用程式」資料夾的連結，讓使用者把應用程式拖曳進去。',
@@ -12,6 +12,8 @@ export default {
         '`release/<name>-linux-<arch>.deb`：一個 Debian 套件，它會把應用程式放在 `/usr/lib/<package>`、把指令放在 `/usr/bin`，並把項目和圖示放進選單。',
     "`release/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
         '`release/<name>-linux-<arch>.tar.gz`：應用程式的資料夾，可以解壓縮到使用者有寫入權限的任何位置。',
+    '`release/<name>-linux-<arch>.snap`: a snap for the Snap Store, made only where `extensions` lists [`snap()`](/extensions/snap/).':
+        '`release/<name>-linux-<arch>.snap`：用於 Snap Store 的 snap，只有在 `extensions` 列出 [`snap()`](/extensions/snap/) 時才會產生。',
     '`release/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
         '`release/<name>-win32-<arch>-setup.exe`：一個安裝程式，不需要系統管理員權限，就能為目前使用者把應用程式安裝到 `%LOCALAPPDATA%\\Programs\\<app name>`。',
     "`release/<name>-win32-<arch>.zip`: the app's folder, signed.": '`release/<name>-win32-<arch>.zip`：已簽署的應用程式資料夾。',

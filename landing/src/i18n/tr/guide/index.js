@@ -43,6 +43,7 @@ import appStore from './app-store.js';
 import googlePlay from './google-play.js';
 import githubReleases from './github-releases.js';
 import wingetMicrosoftStore from './winget-microsoft-store.js';
+import snapStore from './snap-store.js';
 import licenses from './licenses.js';
 import writingAnExtension from './writing-an-extension.js';
 import publishingALibrary from './publishing-a-library.js';
@@ -99,6 +100,7 @@ export default {
     '/guide/google-play/': googlePlay,
     '/guide/github-releases/': githubReleases,
     '/guide/winget-microsoft-store/': wingetMicrosoftStore,
+    '/guide/snap-store/': snapStore,
     '/guide/licenses/': licenses,
     '/guide/writing-an-extension/': writingAnExtension,
     '/guide/publishing-a-library/': publishingALibrary,

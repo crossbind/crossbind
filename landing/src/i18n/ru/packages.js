@@ -12,6 +12,10 @@ export default {
         'Загружает приложение для iOS или macOS в App Store Connect для TestFlight и App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Текст системного буфера обмена: чтение и запись, когда система разрешает это приложению.',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
+        'Отправляет snap-пакеты приложения для Linux в Snap Store, сначала тестировщикам, затем всем.',
+    "A Linux app's snap, strictly confined, for the Snap Store.":
+        'Snap приложения для Linux со строгой изоляцией, для Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":
         'Выкладывает установщики и обновление десктопного приложения в релиз на GitHub.',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':

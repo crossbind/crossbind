@@ -20,6 +20,9 @@ export default {
     'A Windows zip, for those who take no setup program': 'セットアッププログラムを使わない人のための、Windows の zip',
     "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
         'Microsoft Store 向け、または署名して配布するための、Windows アプリの MSIX パッケージ',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
+        'Linux アプリの snap を Snap Store に送り、まずテスターに、その後すべての人に公開します',
+    "A Linux app's snap, strictly confined, for the Snap Store": 'Snap Store 向けの、厳格に隔離された Linux アプリの snap',
     "A desktop app's own updates, each checked against its Ed25519 signature": 'Ed25519 署名で毎回検証される、デスクトップアプリ自身のアップデート',
     System: 'システム',
     'Open and message dialogs everywhere, save dialogs on the desktop': 'どこでも使える「開く」ダイアログとメッセージダイアログ、デスクトップでは保存ダイアログも',

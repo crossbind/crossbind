@@ -6,7 +6,7 @@ export default {
     blocks: [
         {
             type: 'p',
-            text: '`crossbind upload <store>` builds the app and sends it to the testers of the store it names first, before any option of Vite\'s: `google-play` puts its bundle out to the testers of a Google Play testing track, `app-store` the iOS and the macOS app to App Store Connect, whose TestFlight hands them to testers, `microsoft-store` a Windows app\'s MSIX packages into a submission it leaves for the release, and `github` a desktop app\'s installers and update into a draft GitHub release. An upload changes nothing the store shows its users: `crossbind release` puts out what the testers have, with no build (see [Releasing to everyone](/reference/app/stores/#releasing-to-everyone)). `-p` names the platforms in the order they go, as `-p ios,macos` for both apps of `app-store`. Without `-p` go those of `CROSSBIND_PLATFORM`, else of `platforms` in `crossbind.config.js`, where `host` is the platform of this machine: with `host` alone on a Mac, `crossbind upload app-store` sends the macOS app and `crossbind upload google-play` stops. An upload of more than one platform checks what each needs before its first build, and where one fails after another went to the store, its error says which went and the `-p` that publishes the rest.',
+            text: '`crossbind upload <store>` builds the app and sends it to the testers of the store it names first, before any option of Vite\'s: `google-play` puts its bundle out to the testers of a Google Play testing track, `app-store` the iOS and the macOS app to App Store Connect, whose TestFlight hands them to testers, `microsoft-store` a Windows app\'s MSIX packages into a submission it leaves for the release, `snap-store` a Linux app\'s snaps to a testing channel of the Snap Store, and `github` a desktop app\'s installers and update into a draft GitHub release. An upload changes nothing the store shows its users: `crossbind release` puts out what the testers have, with no build (see [Releasing to everyone](/reference/app/stores/#releasing-to-everyone)). `-p` names the platforms in the order they go, as `-p ios,macos` for both apps of `app-store`. Without `-p` go those of `CROSSBIND_PLATFORM`, else of `platforms` in `crossbind.config.js`, where `host` is the platform of this machine: with `host` alone on a Mac, `crossbind upload app-store` sends the macOS app and `crossbind upload google-play` stops. An upload of more than one platform checks what each needs before its first build, and where one fails after another went to the store, its error says which went and the `-p` that publishes the rest.',
         },
         {
             type: 'p',
@@ -30,7 +30,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Each store is a publisher, as an extension adds one: [Publishers](/reference/extension-api/publishers/#publishers) says how to write one, and an extension listed under the name of one of these four replaces it. A store\'s options go after its name, and one of another store\'s is refused.',
+            text: 'Each store is a publisher, as an extension adds one: [Publishers](/reference/extension-api/publishers/#publishers) says how to write one, and an extension listed under the name of one of these five replaces it. A store\'s options go after its name, and one of another store\'s is refused.',
         },
         {
             type: 'p',
@@ -48,6 +48,7 @@ export default {
                 'Google Play puts on the production track the newest release its testing tracks have out to testers, with its name and release notes.',
                 'App Store Connect hands App Review the version of `package.json`\'s number, with the newest build of it TestFlight\'s testers have; App Review puts it out once approved. A build still processing, or none, stops the release.',
                 'The Microsoft Store submits the submission an upload left for certification, after which Partner Center signs the packages and puts them out.',
+                'The Snap Store puts on its `stable` channel the newest snap its testing channels have for each architecture, and a release with a higher `--rollout`, or none, raises the share.',
                 'GitHub puts the version\'s draft release out, which GitHub makes the latest unless it has a newer version out.',
             ],
         },
@@ -66,6 +67,10 @@ crossbind release --rollout 10   # then to everyone, starting with a tenth of th
         {
             type: 'p',
             text: 'A project\'s `store/` folder holds what the stores show of the app, a folder per store: `store/google-play`, `store/app-store`, for the iOS app and the macOS one alike, and `store/microsoft-store`. In each, a folder per language holds the listing\'s texts and images, by the names the sections below give, and the files beside them the app\'s settings, in that store\'s own terms. `crossbind store --send`, and a release, send what the store\'s API takes, and stop before anything goes at what the store would refuse: a text longer than it takes, an image of another size, or a PNG with transparency where it takes none.',
+        },
+        {
+            type: 'p',
+            text: 'The Snap Store shows an app\'s page in one language, so `store/snap-store` holds its files with no language folder: `store.json` (`title`, `summary`, `website`, `contact`, `categories`), `description.txt`, `icon.png`, `banner.png` and `screenshots/`.',
         },
         {
             type: 'p',
@@ -191,6 +196,7 @@ Google Play has now:
                 '**Mac App Store**: A macOS runner, `app({ team })` and an Admin App Store Connect API key, as for App Store Connect, whose uploads Apple signs in the cloud: the app and its installer package alike, so the runner\'s keychain needs no certificate.',
                 '**GitHub Releases**: The workflow\'s own token, given as `GITHUB_TOKEN: ${{ github.token }}` with `permissions: contents: write`, and with `updater()` its private key as a secret in `CROSSBIND_UPDATER_PRIVATE_KEY`.',
                 '**Microsoft Store**: The Entra ID application\'s tenant and client ids, as `CROSSBIND_MICROSOFT_STORE_TENANT_ID` and `CROSSBIND_MICROSOFT_STORE_CLIENT_ID`, and its key as a secret in `CROSSBIND_MICROSOFT_STORE_CLIENT_SECRET`. Until the account has the application\'s tenant, Partner Center answers `400 Unauthorized`, and `401` until the application has the Manager role. The Windows app builds in crossbind\'s windows image, so a Linux runner with Docker publishes it.',
+                '**Snap Store**: The sign-in [snapcraft exports](/guide/snap-store/#ci), as a secret in `CROSSBIND_SNAP_STORE_CREDENTIALS`. The snaps build in crossbind\'s linux image, so a Linux runner with Docker publishes them.',
             ],
         },
         {

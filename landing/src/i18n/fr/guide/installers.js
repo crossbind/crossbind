@@ -3,8 +3,8 @@ export default {
     'Installers and signing': 'Installateurs et signature',
     'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.':
         'L’image disque, le paquet Debian, le programme d’installation et les archives que génère le build d’une app de bureau, et les clés qui signent une app macOS ou Windows.',
-    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
-        '`crossbind build` génère les installateurs d’une app de bureau à côté d’elle\u00a0: une image disque sous macOS, un paquet Debian et un tar.gz sous Linux, et un programme d’installation, un zip et, sur demande, un paquet MSIX sous Windows. Des clés fournies par l’environnement signent les apps macOS et Windows\u202f; sans elles, l’app se compile quand même, et le build signale ce que verront les personnes qui l’utilisent.',
+    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package, a tar.gz and, on request, a snap on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
+        '`crossbind build` génère les installateurs d’une app de bureau à côté d’elle\u00a0: une image disque sous macOS, un paquet Debian, un tar.gz et, sur demande, un snap sous Linux, et un programme d’installation, un zip et, sur demande, un paquet MSIX sous Windows. Des clés fournies par l’environnement signent les apps macOS et Windows\u202f; sans elles, l’app se compile quand même, et le build signale ce que verront les personnes qui l’utilisent.',
     'What each platform gets': 'Ce que reçoit chaque plateforme',
     '`release/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
         '`release/<name>.dmg`\u00a0: une image disque contenant l’app à côté d’un lien vers le dossier Applications, pour l’y faire glisser.',
@@ -12,6 +12,8 @@ export default {
         '`release/<name>-linux-<arch>.deb`\u00a0: un paquet Debian qui place l’app dans `/usr/lib/<package>`, sa commande dans `/usr/bin`, et son entrée et son icône dans le menu.',
     "`release/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
         '`release/<name>-linux-<arch>.tar.gz`\u00a0: le dossier de l’app, qui se décompresse dans n’importe quel dossier accessible en écriture.',
+    '`release/<name>-linux-<arch>.snap`: a snap for the Snap Store, made only where `extensions` lists [`snap()`](/extensions/snap/).':
+        '`release/<name>-linux-<arch>.snap`\u00a0: un snap pour le Snap Store, généré seulement là où `extensions` liste [`snap()`](/extensions/snap/).',
     '`release/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
         '`release/<name>-win32-<arch>-setup.exe`\u00a0: un programme d’installation qui installe l’app pour l’utilisateur actuel, sans droits d’administrateur, dans `%LOCALAPPDATA%\\Programs\\<app name>`.',
     "`release/<name>-win32-<arch>.zip`: the app's folder, signed.":

@@ -25,6 +25,10 @@ export default {
         'File zip Windows, cho những ai không dùng chương trình cài đặt',
     "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
         'Package MSIX của ứng dụng Windows, cho Microsoft Store hoặc phân phối dưới dạng đã ký',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
+        'Gửi các snap của một ứng dụng Linux lên Snap Store, tới người kiểm thử trước rồi tới mọi người',
+    "A Linux app's snap, strictly confined, for the Snap Store":
+        'Snap của một ứng dụng Linux, được cách ly nghiêm ngặt, cho Snap Store',
     "A desktop app's own updates, each checked against its Ed25519 signature":
         'Cơ chế tự cập nhật của ứng dụng desktop, mỗi bản cập nhật được kiểm tra bằng chữ ký Ed25519',
     System: 'Hệ thống',
