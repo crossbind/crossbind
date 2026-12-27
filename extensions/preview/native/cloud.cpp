@@ -329,12 +329,16 @@ Value shownSession(const Session &session) {
 Value signedOutList() { return Value::Object{{"account", Value()}, {"sessions", Value::Array{}}, {"message", signedOutWords()}}; }
 
 void sessions(Call call) {
-    withAccount([call](std::optional<Account> account, std::string token) {
+    const bool picker = call.options()["workspace"].isString();
+    const std::string workspace = textOf(call.options()["workspace"]);
+    withAccount([call, picker, workspace](std::optional<Account> account, std::string token) {
         if (!account) {
             call.resolve(signedOutList());
             return;
         }
-        askCloud("GET", "/v1/sessions", token, "", [call, token, account](Failure failure, int status, Value answer) {
+        std::string path = "/v1/sessions";
+        if (picker) path += "?organizations=1&workspace=" + escapedValue(workspace);
+        askCloud("GET", path, token, "", [call, token, account, picker, workspace](Failure failure, int status, Value answer) {
             if (failure) {
                 call.reject(said(NO_LIST));
                 return;
@@ -343,21 +347,50 @@ void sessions(Call call) {
                 forgetSignIn(token, [call] { call.resolve(signedOutList()); });
                 return;
             }
-            if (status != 200 || !answer["sessions"].isArray()) {
+            const std::string selected = textOf(answer["workspace"]);
+            const bool personal = selected.empty();
+            if (status != 200 || (!personal && selected != workspace) || !answer[personal ? "sessions" : "entries"].isArray()) {
                 call.reject(cloudWords(answer, said(NO_LIST)));
                 return;
             }
             std::vector<Session> found;
             Value::Array shown;
-            for (const Value &item : answer["sessions"].asArray()) {
-                const std::optional<Session> session = sessionOf(item);
-                if (!session) continue;
-                shown.push_back(shownSession(*session));
-                found.push_back(*session);
+            if (personal) {
+                for (const Value &item : answer["sessions"].asArray()) {
+                    const std::optional<Session> session = sessionOf(item);
+                    if (!session) continue;
+                    shown.push_back(shownSession(*session));
+                    found.push_back(*session);
+                }
+            } else {
+                // No session keys in this catalog. A check creates a private session for this device.
+                for (const Value &item : answer["entries"].asArray()) {
+                    const std::string id = textOf(item["id"]);
+                    const std::string name = textOf(item["name"]);
+                    const int version = integerOf(item["version"]).value_or(0);
+                    if (id.empty() || !isListedName(name) || version < 1 || !item["shared"].isBool()) continue;
+                    shown.emplace_back(Value::Object{{"id", id}, {"workspace", selected}, {"source", "snapshot"},
+                        {"project", Value::Object{{"name", name}}}, {"version", version}, {"shared", item["shared"].asBool()},
+                        {"createdAt", textOf(item["createdAt"])}});
+                }
             }
             keepList(token, found);
-            call.resolve(Value::Object{{"account", Value::Object{{"id", account->id}, {"name", account->name}}}, {"sessions", Value(std::move(shown))},
-                {"message", found.empty() ? Value(emptyListWords(account->name)) : Value()}});
+            Value::Object result{{"account", Value::Object{{"id", account->id}, {"name", account->name}}},
+                {"message", personal && found.empty() ? Value(emptyListWords(account->name)) : Value()}, {"sessions", Value(std::move(shown))}};
+            if (picker) {
+                Value::Array organizations;
+                if (answer["organizations"].isArray()) {
+                    for (const Value &row : answer["organizations"].asArray()) {
+                        const std::string id = textOf(row["id"]);
+                        const std::string name = textOf(row["name"]);
+                        if (!id.empty() && isListedName(name)) organizations.emplace_back(Value::Object{
+                            {"id", id}, {"name", name}, {"role", textOf(row["role"])}});
+                    }
+                }
+                result.emplace_back("organizations", Value(std::move(organizations)));
+                result.emplace_back("workspace", selected);
+            }
+            call.resolve(Value(std::move(result)));
         });
     });
 }
@@ -469,6 +502,10 @@ std::optional<Session> sessionOf(const Value &value) {
     session.key = textOf(value["key"]);
     session.protocol = integerOf(value["protocol"]).value_or(0);
     session.createdAt = textOf(value["createdAt"]);
+    session.workspace = textOf(value["organization"]["id"]);
+    session.organization = textOf(value["organization"]["name"]);
+    session.entry = textOf(value["entry"]);
+    if (!session.workspace.empty() && (session.source != "snapshot" || !isListedName(session.organization) || session.entry.empty())) return std::nullopt;
     if (!isSessionId(session.id) || !isSessionId(session.projectId) || !isKey(session.key) || session.protocol < 1) return std::nullopt;
     if (session.source == "snapshot") {
         session.version = integerOf(value["version"]).value_or(0);

@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Polish, keyed by its English.
 export default {
+    Workspace: 'Obszar roboczy',
+    Personal: 'Osobisty',
+    Owner: 'Właściciel',
+    Admin: 'Administrator',
+    Developer: 'Programista',
+    Viewer: 'Obserwator',
+    'App {version}': 'Aplikacja {version}',
+    'Shared preview {version}': 'Udostępniony podgląd {version}',
+    'No apps or shared previews in this organization.': 'W tej organizacji nie ma aplikacji ani udostępnionych podglądów.',
     Learn: 'Nauka',
     Playground: 'Piaskownica',
     Projects: 'Projekty',

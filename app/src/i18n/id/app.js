@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Indonesian, keyed by its English.
 export default {
+    Workspace: 'Ruang kerja',
+    Personal: 'Pribadi',
+    Owner: 'Pemilik',
+    Admin: 'Admin',
+    Developer: 'Pengembang',
+    Viewer: 'Pembaca',
+    'App {version}': 'Aplikasi {version}',
+    'Shared preview {version}': 'Pratinjau bersama {version}',
+    'No apps or shared previews in this organization.': 'Tidak ada aplikasi atau pratinjau yang dibagikan di organisasi ini.',
     Learn: 'Belajar',
     Playground: 'Playground',
     Projects: 'Proyek',

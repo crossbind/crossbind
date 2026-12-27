@@ -14,11 +14,21 @@ export interface ListedSession {
     /** A snapshot's version, and the one this device opened last, or null. */
     version?: number;
     opened?: number | null;
+    /** For an organization entry, id identifies the entry until check returns the device session. */
+    workspace?: string;
+    shared?: boolean;
+}
+
+export interface Organization {
+    id: string;
+    name: string;
+    role: 'owner' | 'admin' | 'developer' | 'viewer';
 }
 
 /** The Open sheet's lines of a session whose source proved it is that session. */
 export interface CheckedSession {
     session: string;
+    organization?: string;
     source: 'dev' | 'snapshot';
     project: { name: string };
     account: { name: string };
@@ -64,8 +74,8 @@ export declare const preview: {
     openSignInPage(): Promise<void>;
     signOut(): Promise<{ revoked: boolean; message?: string }>;
     deleteAccount(): Promise<{ message: string }>;
-    sessions(): Promise<{ account: Account | null; sessions: ListedSession[]; message: string | null }>;
-    check(session: string, options?: { onMessage?: (message: { waiting: string; reason: string }) => void; signal?: AbortSignal }): Promise<CheckedSession>;
+    sessions(workspace?: string): Promise<{ account: Account | null; sessions: ListedSession[]; message: string | null; organizations?: Organization[]; workspace?: string }>;
+    check(session: string, options?: { workspace?: string; onMessage?: (message: { waiting: string; reason: string }) => void; signal?: AbortSignal }): Promise<CheckedSession>;
     open(session: string): Promise<{ url: string }>;
     close(): Promise<void>;
     compile(project: { files: Record<string, string>; packages: string[] }): Promise<{ status: number; [member: string]: unknown }>;

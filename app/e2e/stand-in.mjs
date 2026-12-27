@@ -229,7 +229,7 @@ export async function standIn({
         done().catch((error) => app.fail(`what the run armed, ${then}: ${error.message}`));
     }
 
-    const callsOf = (call) => cloud.calls.filter((each) => each.host === 'api' && each.call === call).length;
+    const callsOf = (call) => cloud.calls.filter((each) => each.host === 'api' && each.call.split('?')[0] === call).length;
     const routes = {
         ...own,
         sessions: () => ({

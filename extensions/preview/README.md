@@ -53,6 +53,10 @@ location.href = (await preview.open(sessions[0].id)).url;
   system's store. A sign-in adds one and uses it; `useAccount(id)` uses another, whose list is read anew, and the
   preview open of the one before ends. `signOut()`, `deleteAccount()` and a token the cloud no longer takes leave the
   one used last before it in use.
+- `sessions('')` includes the account's organizations beside its personal previews. `sessions(workspace)` lists
+  the selected organization's saved apps and shared web previews. When access ends it returns the personal list.
+  For an organization row, call `check(row.id, { workspace: row.workspace })`, then `open(checked.session)`.
+  The row id identifies the app or share. Only the device session returned by the check can open it.
 - `check(session)` reads the session from the account's list again, asks its source for the session with a challenge
   of its own, and checks the protocol, the proof made with the session's key, then the account and the session the
   proof covers; it answers the Open sheet's lines, or rejects with what to tell the app's user.

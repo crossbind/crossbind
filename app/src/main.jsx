@@ -137,6 +137,7 @@ function App({ started }) {
         Playground: <Playground {...benches} isShown={area === 'Playground'} again={again} />,
         Projects: (
             <Projects
+                key={account?.id}
                 isShown={area === 'Projects'}
                 account={state ? account : undefined}
                 note={note}

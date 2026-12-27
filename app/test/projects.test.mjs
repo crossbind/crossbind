@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    checkingWords, cloudHostOf, compilingOf, leftWords, openLines, openRows, projectsState, rowLine,
+    canRemove, checkingWords, cloudHostOf, compilingOf, leftWords, openLines, openRows, projectsState,
+    rememberWorkspace, roleName, rowLine, workspaceFor,
 } from '../src/projects.js';
 
 const ACCOUNT = { id: '1099511627777', name: 'made-up-dev' };
@@ -11,6 +12,38 @@ const DEV = {
 const SNAPSHOT = {
     id: 'BBBBBBBBBBBBBBBBBBBBBB', source: 'snapshot', project: { name: 'other-app' }, version: 4, opened: 3,
 };
+
+test('the workspace selection belongs to one signed-in account and can fall back to personal previews', (context) => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    const values = new Map();
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+        getItem: (key) => values.get(key), setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key),
+    } });
+    context.after(() => {
+        if (original) Object.defineProperty(globalThis, 'localStorage', original);
+        else delete globalThis.localStorage;
+    });
+    rememberWorkspace(ACCOUNT, 'design');
+    assert.equal(workspaceFor(ACCOUNT), 'design');
+    assert.equal(workspaceFor(null), '');
+    assert.equal(workspaceFor({ id: 'second' }), '');
+    rememberWorkspace(ACCOUNT, '');
+    assert.equal(workspaceFor(ACCOUNT), '');
+    assert.equal(values.size, 0);
+});
+
+test('organization entries show their source and version and have no removal action on either sheet', () => {
+    const row = { ...SNAPSHOT, workspace: 'design' };
+    assert.equal(roleName('viewer'), 'Viewer');
+    assert.deepEqual(rowLine(row), { where: 'App v4', changed: null });
+    assert.equal(rowLine({ ...row, shared: true }).where, 'Shared preview v4');
+    const checked = { ...row, organization: 'Design', account: ACCOUNT };
+    assert.deepEqual(openLines(checked), { title: 'Open other-app?', runsAs: ACCOUNT.name, from: { organization: 'Design · v4' } });
+    assert.equal(canRemove(checked), false);
+    const { content } = openRows(checked);
+    assert.equal(content[1].children[0].children[1].text, 'Design · v4');
+    assert.deepEqual(content.filter((item) => item.type === 'button').map((item) => item.id), ['open']);
+});
 
 test("Projects' state comes from the account the page knows and the list the extension read", () => {
     assert.equal(projectsState({ account: undefined, listed: null }), 'unknown');

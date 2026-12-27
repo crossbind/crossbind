@@ -15,12 +15,34 @@ export function projectsState({ account, listed }) {
     return listed.sessions.length === 0 ? 'empty' : 'list';
 }
 
+// Keep only the selection. Names and membership always come from the signed-in account's next list.
+export function workspaceFor(account) {
+    if (!account) return '';
+    try { return localStorage.getItem('projects.workspace.' + account.id) ?? ''; } catch { return ''; }
+}
+
+export function rememberWorkspace(account, workspace) {
+    const key = 'projects.workspace.' + account.id;
+    try {
+        if (workspace) localStorage.setItem(key, workspace);
+        else localStorage.removeItem(key);
+    } catch { /* A device without storage can still switch workspaces. */ }
+}
+
+export const roleName = (role) => ({
+    owner: t('Owner'), admin: t('Admin'), developer: t('Developer'), viewer: t('Viewer'),
+})[role];
+
 // A snapshot's version, and the version this device opened last where it opened another, as the list and the check give
 // them.
 const changedSince = ({ version, opened }) => (typeof opened === 'number' && opened !== version ? opened : null);
 
 // The line under a session's name: a dev server's address, or a snapshot's version and the one opened before it.
 export function rowLine(session) {
+    if (session.workspace) {
+        const version = 'v' + session.version;
+        return { where: session.shared ? t('Shared preview {version}', { version }) : t('App {version}', { version }), changed: null };
+    }
     if (session.source !== 'snapshot') return { where: session.on, changed: null };
     const since = changedSince(session);
     return { where: t('snapshot {version}', { version: `v${session.version}` }), changed: since === null ? null : t('changed since {version}', { version: `v${since}` }) };
@@ -31,6 +53,9 @@ export const checkingWords = (session) => (session.source === 'snapshot' ? t('Ch
 
 // The Open sheet's lines, from what check() answered and nothing else.
 export function openLines(checked) {
+    if (checked.organization) {
+        return { title: t('Open {name}?', { name: checked.project.name }), runsAs: checked.account.name, from: { organization: checked.organization + ' · v' + checked.version } };
+    }
     const from = checked.source === 'snapshot'
         ? { snapshot: checked.version, since: changedSince(checked) }
         : { on: checked.on };
@@ -46,12 +71,14 @@ export function openRows(checked) {
     const row = (name, value) => ({ type: 'row', children: [{ type: 'column', children: [{ type: 'text', text: name, bold: true }, { type: 'text', text: value }] }] });
     const content = [
         row(t('Runs as'), runsAs),
-        row(t('From'), from.on ? t('{address}, this network', { address: from.on }) : snapshot),
+        row(t('From'), from.organization ?? (from.on ? t('{address}, this network', { address: from.on }) : snapshot)),
         { type: 'button', id: 'open', label: t('Open') },
-        ...(checked.source === 'snapshot' ? [{ type: 'button', id: 'remove', label: t('Remove snapshot…') }] : []),
+        ...(canRemove(checked) ? [{ type: 'button', id: 'remove', label: t('Remove snapshot…') }] : []),
     ];
     return { title, content };
 }
+
+export const canRemove = (checked) => checked.source === 'snapshot' && !checked.organization;
 
 // How a bench compiles its project: with the account signed in, through the extension, which keeps the token; else not
 // at all, its Run off with the words to sign in.

@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Japanese, keyed by its English.
 export default {
+    Workspace: 'ワークスペース',
+    Personal: '個人用',
+    Owner: 'オーナー',
+    Admin: '管理者',
+    Developer: '開発者',
+    Viewer: '閲覧者',
+    'App {version}': 'アプリ {version}',
+    'Shared preview {version}': '共有プレビュー {version}',
+    'No apps or shared previews in this organization.': 'この組織にはアプリも共有プレビューもありません。',
     Learn: '学習',
     Playground: 'プレイグラウンド',
     Projects: 'プロジェクト',

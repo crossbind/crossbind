@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Chinese (China), keyed by its English.
 export default {
+    Workspace: '工作区',
+    Personal: '个人',
+    Owner: '所有者',
+    Admin: '管理员',
+    Developer: '开发者',
+    Viewer: '查看者',
+    'App {version}': '应用 {version}',
+    'Shared preview {version}': '共享预览 {version}',
+    'No apps or shared previews in this organization.': '此组织中没有应用或共享预览。',
     Learn: '学习',
     Playground: '演练场',
     Projects: '项目',

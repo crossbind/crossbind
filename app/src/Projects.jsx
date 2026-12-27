@@ -6,12 +6,13 @@ import Sheet from './Sheet.jsx';
 import { IS_PHONE } from './phone.js';
 import { usePull, useSystemSheet } from './systemSheet.js';
 import {
-    checkingWords, openLines, projectsState, rowLine,
+    canRemove, checkingWords, openLines, projectsState, rememberWorkspace, roleName, rowLine, workspaceFor,
 } from './projects.js';
 
 // The Open sheet's From line, a dev server's address on this network or a snapshot's version.
 function From({ from }) {
     const mono = (value) => <span class="mono">{value}</span>;
+    if (from.organization) return <dd>{from.organization}</dd>;
     if (from.on) return <dd>{rich('{address}, this network', { address: mono(from.on) })}</dd>;
     const version = mono(`v${from.snapshot}`);
     return (
@@ -68,7 +69,7 @@ function Opening({
                 </div>
             ) : (
                 <>
-                    {opening.checked.source === 'snapshot' && <button type="button" class="textact" onClick={onAskRemove}>{t('Remove snapshot…')}</button>}
+                    {canRemove(opening.checked) && <button type="button" class="textact" onClick={onAskRemove}>{t('Remove snapshot…')}</button>}
                     <div class="actions">
                         <button type="button" class="btn" onClick={onCancel}>{t('Cancel')}</button>
                         <button type="button" class="btn go" onClick={onOpen}>{t('Open')}</button>
@@ -102,6 +103,9 @@ export default function Projects({
     isShown, account, note, linked, onSignIn, onSignedOut, onLinkTaken,
 }) {
     const [listed, setListed] = useState(null);
+    const [organizations, setOrganizations] = useState([]);
+    const [workspace, setWorkspace] = useState(() => workspaceFor(account));
+    const selected = useRef(workspace);
     const [noteShown, setNoteShown] = useState(null);
     const [opening, setOpening] = useState(null);
     const reads = useRef(0);
@@ -111,17 +115,30 @@ export default function Projects({
     shown.current = { isShown, account };
 
     // The list read, the last asked standing; it answers the sessions read, or none.
-    async function read({ keepsNote = false } = {}) {
+    async function read({ keepsNote = false, id = selected.current } = {}) {
         if (!keepsNote) setNoteShown(null);
+        if (id !== selected.current) {
+            close();
+            selected.current = id;
+            setWorkspace(id);
+            setListed(null);
+        }
         reads.current += 1;
         const asked = reads.current;
         try {
-            const answer = await preview.sessions();
+            const answer = await preview.sessions(id);
             if (asked !== reads.current) return null;
-            if (!answer.account) {
+            if (answer.account?.id !== account.id) {
                 onSignedOut();
                 return null;
             }
+            // The server falls back to personal previews if the membership ended or it predates the picker.
+            const current = answer.workspace ?? '';
+            if (current !== selected.current) close();
+            selected.current = current;
+            setWorkspace(current);
+            setOrganizations(answer.organizations ?? []);
+            rememberWorkspace(account, current);
             setListed({ sessions: answer.sessions, failure: null });
             return answer.sessions;
         } catch (error) {
@@ -145,6 +162,7 @@ export default function Projects({
         const isMine = () => checking.current === signal;
         setOpening({ stage: 'checking', session, waiting: null });
         preview.check(session.id, {
+            workspace: session.workspace,
             signal: signal.signal,
             onMessage: ({ waiting }) => isMine() && setOpening((now) => ({ ...now, waiting })),
         }).then((checked) => {
@@ -155,9 +173,9 @@ export default function Projects({
     }
     // The page that opened the preview goes to its origin at once: the one address the page sends itself to.
     async function open() {
-        const { session } = opening;
+        const { session, checked } = opening;
         try {
-            const { url } = await preview.open(session.id);
+            const { url } = await preview.open(checked.session);
             location.assign(url);
         } catch (error) {
             setOpening({ stage: 'failed', session, words: t(error.message) });
@@ -174,19 +192,18 @@ export default function Projects({
         }
     }
 
-    // Another account's previews are none of this one's, nor is a read of them under way.
-    useEffect(() => {
+    // Projects is keyed by the account. Ignore late answers when another takes its place.
+    useEffect(() => () => {
         reads.current += 1;
-        setListed(null);
-        close();
-    }, [account?.id]);
+        letGo();
+    }, []);
     useEffect(() => {
-        if (isShown && account) read({ keepsNote: true });
+        if (isShown && account && !linked) read({ keepsNote: true });
     }, [isShown, account]);
     // A phone hands a link before it tells the app is in front, so the read as it comes to the front keeps a link's words.
     useEffect(() => events.on('active', () => {
         if (shown.current.isShown && shown.current.account) read({ keepsNote: true });
-    }), []);
+    }), [account]);
     useEffect(() => {
         if (note) setNoteShown(note.words);
     }, [note]);
@@ -194,13 +211,17 @@ export default function Projects({
     // or being checked.
     useEffect(() => {
         if (!linked || !account) return;
-        read({ keepsNote: true }).then((sessions) => {
+        let cancelled = false;
+        read({ keepsNote: true, id: '' }).then((sessions) => {
+            if (cancelled || selected.current) return;
             onLinkTaken(linked);
             check(sessions?.find((session) => session.id === linked.session) ?? { id: linked.session });
         });
+        return () => { cancelled = true; };
     }, [linked, account]);
 
     const state = projectsState({ account, listed });
+    const organization = organizations.find(({ id }) => id === workspace);
     const canRead = ['empty', 'failed', 'list'].includes(state);
     const answers = {
         onCancel: close,
@@ -219,6 +240,20 @@ export default function Projects({
                 <h1>{t('Projects')}</h1>
                 {account && <span class="side">{account.name}</span>}
             </div>
+            {account && (organizations.length > 0 || (workspace && state === 'failed')) && (
+                <div class="workspace">
+                    <label class="pick">
+                        <select aria-label={t('Workspace')} value={workspace} disabled={!!opening || !!linked}
+                            onChange={(event) => read({ id: event.target.value })}>
+                            <option value="">{t('Personal')}</option>
+                            {organizations.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                            {workspace && !organization && <option value={workspace} disabled>{t('Workspace')}</option>}
+                        </select>
+                        <i aria-hidden="true">▾</i>
+                    </label>
+                    {organization && <span>{roleName(organization.role)}</span>}
+                </div>
+            )}
             {noteShown && <p class="note">{noteShown}</p>}
             {state === 'out' && (
                 <>
@@ -226,7 +261,7 @@ export default function Projects({
                     <button type="button" class="wide" onClick={onSignIn}>{t('Sign in')}</button>
                 </>
             )}
-            {state === 'empty' && <p class="hint">{rich('No preview is running. Run {command} in your project.', { command: <code>crossbind app preview</code> })}</p>}
+            {state === 'empty' && <p class="hint">{workspace ? t('No apps or shared previews in this organization.') : rich('No preview is running. Run {command} in your project.', { command: <code>crossbind app preview</code> })}</p>}
             {state === 'failed' && <p class="hint">{listed.failure}</p>}
             {checked && !isListed && <div class="rows"><Checking opening={checked} onCancel={close} /></div>}
             {state === 'list' && (
