@@ -9,6 +9,7 @@ export default {
     'Start a project': '프로젝트 시작하기',
     '{title}: `{command}` ([source]({source}))': '{title}: `{command}` ([소스]({source}))',
     'Web · Vanilla': '웹 · Vanilla',
+    'Web · WebXR': '웹 · WebXR',
     'Web · React · Rspack': '웹 · React · Rspack',
     'Web · React · Vite': '웹 · React · Vite',
     'Web · Vue · Vite': '웹 · Vue · Vite',

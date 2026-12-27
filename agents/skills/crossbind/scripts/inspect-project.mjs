@@ -323,7 +323,9 @@ export function inspectProject(projectPath = process.cwd()) {
             workerModeSupported: requiresRuntimeSelection ? null : !isEdge,
             opfsSupported: requiresRuntimeSelection ? null : isBrowser && !isReactNative,
         },
-        recommendedReference: REFERENCE_BY_FRAMEWORK[detection.framework] ?? REFERENCE_BY_FRAMEWORK.unknown,
+        recommendedReference: dependencies.has('@crossbind/extension-xr') || dependencies.has('@crossbind/extension-openxr')
+            ? 'guide/virtual-reality.md'
+            : REFERENCE_BY_FRAMEWORK[detection.framework] ?? REFERENCE_BY_FRAMEWORK.unknown,
     };
 }
 

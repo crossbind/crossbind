@@ -9,6 +9,7 @@ export default {
     'Start a project': '建立專案',
     '{title}: `{command}` ([source]({source}))': '{title}：`{command}`（[原始碼]({source})）',
     'Web · Vanilla': 'Web · Vanilla',
+    'Web · WebXR': 'Web · WebXR',
     'Web · React · Rspack': 'Web · React · Rspack',
     'Web · React · Vite': 'Web · React · Vite',
     'Web · Vue · Vite': 'Web · Vue · Vite',
