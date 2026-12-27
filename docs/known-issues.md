@@ -156,15 +156,15 @@ the guide's winget and Microsoft Store page tells, which Windows installs and ru
 
 The `android-app` image's Gradle 9.9.4 distribution includes Guava 33.7.2, which fixes a denial of service
 during deserialization. The Android Gradle plugin still brings `guava-33.4.0-jre` into the offline cache
-and the Kotlin Gradle plugin bundles Guava 33.3.1. The 21 December review found that even AGP 9.5.3
-depends on 33.4.0 through `com.android.tools:common` and the Kotlin Gradle plugin
-2.5.0 still bundles 33.3.1. These tools deserialize the build's own data. The temporary exception in `.trivyignore`
-covers only [CVE-2026-102554](https://github.com/advisories/GHSA-xxph-c9ww-hj94).
+and the Kotlin Gradle plugin bundles Guava 33.3.1. The 27 December review found AGP 9.5.3 and the Kotlin Gradle
+plugin 2.5.0 still the newest stable releases: AGP depends on 33.4.0 through `com.android.tools:common`, and the
+plugin bundles 33.3.1. AGP 9.6.0-rc01 depends on 33.7.2. These tools deserialize the build's own data. The
+temporary exception in `.trivyignore` covers only [CVE-2026-102554](https://github.com/advisories/GHSA-xxph-c9ww-hj94).
 
 - Seen: 2026-11-02
 - Check: `docker run --rm --entrypoint sh "ghcr.io/crossbind/android-app@$(node -p "require('./core/crossbind/src/assets/toolchain-digests.json').images['android-app'].index")" -c 'ls /opt/gradle/lib; find /opt/gradle-ro-cache -name "guava-*.jar"' | grep -E 'guava-33\.[0-6]\.'` prints a jar.
 - Remove the entry from `.trivyignore` when Gradle, AGP and the Kotlin Gradle plugin in the image all use Guava
-  33.7.2 or later. The exception expires on 2026-12-29. Any extension requires a fresh review.
+  33.7.2 or later. The exception expires on 2027-01-26. Any extension requires a fresh review.
 
 ## Android's first Back takes down a keyboard that is not on the screen
 
