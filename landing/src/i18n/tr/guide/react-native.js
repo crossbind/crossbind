@@ -58,6 +58,8 @@ export default {
     'Release builds': 'Release derlemeleri',
     "The C++ compiles inside the app's own build, so a release build needs no extra step:":
         'C++ kodu uygulamanın kendi derlemesinin içinde derlendiği için bir release derlemesi ek bir adım gerektirmez:',
+    'A React Native CLI project from create-crossbind has no Android release key, and a device installs no unsigned app. Until you [add your key](https://reactnative.dev/docs/signed-apk-android), try the build with `npx react-native run-android --mode deviceTest`.':
+        'create-crossbind ile oluşturulan bir React Native CLI projesinde Android release anahtarı yoktur ve cihazlar imzasız uygulamayı yüklemez. [Anahtarınızı ekleyene](https://reactnative.dev/docs/signed-apk-android) kadar derlemeyi `npx react-native run-android --mode deviceTest` ile deneyin.',
     Limits: 'Sınırlar',
     'React Native 0.81 or newer: on an older one the generated bridges stop compiling, with errors about `facebook::jsi::UUID` or `getRuntimeData`.':
         'React Native 0.81 ya da daha yenisi gerekir: daha eskisinde üretilen köprüler `facebook::jsi::UUID` ya da `getRuntimeData` ile ilgili hatalarla derlenmez.',

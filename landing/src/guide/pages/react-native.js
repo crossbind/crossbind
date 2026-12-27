@@ -195,6 +195,10 @@ npx react-native run-android --mode Release
 npx expo run:ios --configuration Release
 npx expo run:android --variant release`,
         },
+        {
+            type: 'p',
+            text: 'A React Native CLI project from create-crossbind has no Android release key, and a device installs no unsigned app. Until you [add your key](https://reactnative.dev/docs/signed-apk-android), try the build with `npx react-native run-android --mode deviceTest`.',
+        },
 
         { type: 'h2', id: 'limits', text: 'Limits' },
         {

@@ -39,7 +39,6 @@ local.properties
 *.hprof
 .cxx/
 *.keystore
-!debug.keystore
 android/app/build
 
 # node.js

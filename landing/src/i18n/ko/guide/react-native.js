@@ -57,6 +57,8 @@ export default {
     'Release builds': '릴리스 빌드',
     "The C++ compiles inside the app's own build, so a release build needs no extra step:":
         'C++ 코드는 앱 자체의 빌드 안에서 컴파일되므로 릴리스 빌드에 추가 단계가 필요 없습니다.',
+    'A React Native CLI project from create-crossbind has no Android release key, and a device installs no unsigned app. Until you [add your key](https://reactnative.dev/docs/signed-apk-android), try the build with `npx react-native run-android --mode deviceTest`.':
+        'create-crossbind로 만든 React Native CLI 프로젝트에는 Android 릴리스 키가 없으며, 기기는 서명되지 않은 앱을 설치하지 않습니다. [키를 추가하기](https://reactnative.dev/docs/signed-apk-android) 전에는 `npx react-native run-android --mode deviceTest`로 빌드를 시험해 보세요.',
     Limits: '제한',
     'React Native 0.81 or newer: on an older one the generated bridges stop compiling, with errors about `facebook::jsi::UUID` or `getRuntimeData`.':
         'React Native 0.81 이상: 그보다 오래된 버전에서는 생성된 브리지가 `facebook::jsi::UUID`나 `getRuntimeData` 관련 오류와 함께 컴파일되지 않습니다.',

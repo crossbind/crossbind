@@ -58,6 +58,8 @@ export default {
     'Release builds': 'بناء الإصدار',
     "The C++ compiles inside the app's own build, so a release build needs no extra step:":
         'يُحوَّل كود C++\u200e برمجيًا داخل بناء التطبيق نفسه، لذا لا يحتاج بناء الإصدار إلى خطوة إضافية:',
+    'A React Native CLI project from create-crossbind has no Android release key, and a device installs no unsigned app. Until you [add your key](https://reactnative.dev/docs/signed-apk-android), try the build with `npx react-native run-android --mode deviceTest`.':
+        'لا يحتوي مشروع React Native CLI المُنشأ عبر create-crossbind على مفتاح إصدار لنظام Android، ولا يثبّت الجهاز تطبيقًا غير موقَّع. إلى أن [تضيف مفتاحك](https://reactnative.dev/docs/signed-apk-android)، جرّب البناء بالأمر `npx react-native run-android --mode deviceTest`.',
     Limits: 'القيود',
     'React Native 0.81 or newer: on an older one the generated bridges stop compiling, with errors about `facebook::jsi::UUID` or `getRuntimeData`.':
         'React Native 0.81 أو أحدث: فمع إصدار أقدم يتوقف تحويل الجسور المولَّدة برمجيًا، مع أخطاء عن `facebook::jsi::UUID` أو `getRuntimeData`.',
