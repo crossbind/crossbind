@@ -24,10 +24,11 @@ export const preview = {
     deleteAccount: async () => invoke('preview.deleteAccount'),
     // { account, sessions, message }: the account's previews, newest first, and the words for a signed-out app or an
     // empty list.
-    sessions: async () => invoke('preview.sessions'),
+    // Pass '' for personal previews with the organization picker, or an organization id for its runnable entries.
+    sessions: async (workspace) => invoke('preview.sessions', workspace === undefined ? {} : { workspace }),
     // The Open sheet's lines of a session, once its source proved it is that session; onMessage gets { waiting, reason }
     // while iOS or macOS has yet to let the app on the local network. It rejects with what to tell its user.
-    check: async (session, { onMessage, signal } = {}) => invoke('preview.check', { session }, { onMessage, signal }),
+    check: async (session, { onMessage, signal, workspace } = {}) => invoke('preview.check', { session, ...(workspace && { workspace }) }, { onMessage, signal }),
     // Serves the session check() answered last and gives { url }, which the page goes to.
     open: async (session) => invoke('preview.open', { session }),
     close: async () => invoke('preview.close'),

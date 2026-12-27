@@ -54,6 +54,9 @@ struct Session {
     std::string key;
     int version = 0;
     std::string createdAt;
+    std::string workspace;
+    std::string organization;
+    std::string entry;
 };
 
 // preview.cpp: the accounts signed in, each with its token, read from the system's store once. One is in use, whose token

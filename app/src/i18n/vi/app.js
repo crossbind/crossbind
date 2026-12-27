@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Vietnamese, keyed by its English.
 export default {
+    Workspace: 'Không gian làm việc',
+    Personal: 'Cá nhân',
+    Owner: 'Chủ sở hữu',
+    Admin: 'Quản trị viên',
+    Developer: 'Nhà phát triển',
+    Viewer: 'Người xem',
+    'App {version}': 'Ứng dụng {version}',
+    'Shared preview {version}': 'Bản xem trước được chia sẻ {version}',
+    'No apps or shared previews in this organization.': 'Tổ chức này chưa có ứng dụng hoặc bản xem trước được chia sẻ.',
     Learn: 'Học',
     Playground: 'Playground',
     Projects: 'Dự án',

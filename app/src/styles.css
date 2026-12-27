@@ -61,6 +61,11 @@ h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spa
 .hint { margin: 14px 16px; font-size: 15px; color: var(--dim); }
 .hint code { font-size: 13px; padding: 1px 4px; border-radius: 4px; background: var(--panel); }
 .head .side { font: 13px var(--mono); color: var(--muted); }
+.workspace { display: flex; align-items: center; gap: 12px; padding: 4px 16px 14px; color: var(--dim); font-size: 13px; }
+.workspace .pick { min-width: 0; max-width: 100%; background: var(--panel); color: var(--text); }
+.workspace .pick select { min-width: 0; max-width: 100%; height: 100%; text-overflow: ellipsis; }
+.workspace > span { flex-shrink: 0; }
+.workspace ~ .rows .main { overflow-wrap: anywhere; }
 .row .sub em { font-style: normal; color: var(--accent); }
 .row .act { color: var(--accent); font-size: 15px; }
 .row .act[disabled] { color: var(--muted); cursor: default; }

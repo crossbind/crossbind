@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in German, keyed by its English.
 export default {
+    Workspace: 'Arbeitsbereich',
+    Personal: 'Privat',
+    Owner: 'Inhaber',
+    Admin: 'Administrator',
+    Developer: 'Entwickler',
+    Viewer: 'Betrachter',
+    'App {version}': 'App {version}',
+    'Shared preview {version}': 'Geteilte Vorschau {version}',
+    'No apps or shared previews in this organization.': 'In dieser Organisation gibt es keine Apps oder geteilten Vorschauen.',
     Learn: 'Lernen',
     Playground: 'Playground',
     Projects: 'Projekte',

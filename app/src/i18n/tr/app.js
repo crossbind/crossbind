@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Turkish, keyed by its English.
 export default {
+    Workspace: 'Çalışma alanı',
+    Personal: 'Kişisel',
+    Owner: 'Sahip',
+    Admin: 'Yönetici',
+    Developer: 'Geliştirici',
+    Viewer: 'Görüntüleyici',
+    'App {version}': 'Uygulama {version}',
+    'Shared preview {version}': 'Paylaşılan önizleme {version}',
+    'No apps or shared previews in this organization.': 'Bu organizasyonda uygulama veya paylaşılan önizleme yok.',
     Learn: 'Öğren',
     Playground: 'Deneme alanı',
     Projects: 'Projeler',

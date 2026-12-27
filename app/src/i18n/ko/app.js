@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Korean, keyed by its English.
 export default {
+    Workspace: '작업 공간',
+    Personal: '개인',
+    Owner: '소유자',
+    Admin: '관리자',
+    Developer: '개발자',
+    Viewer: '뷰어',
+    'App {version}': '앱 {version}',
+    'Shared preview {version}': '공유 미리보기 {version}',
+    'No apps or shared previews in this organization.': '이 조직에는 앱이나 공유된 미리보기가 없습니다.',
     Learn: '학습',
     Playground: '플레이그라운드',
     Projects: '프로젝트',

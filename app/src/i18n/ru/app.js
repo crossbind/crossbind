@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Russian, keyed by its English.
 export default {
+    Workspace: 'Рабочее пространство',
+    Personal: 'Личное',
+    Owner: 'Владелец',
+    Admin: 'Администратор',
+    Developer: 'Разработчик',
+    Viewer: 'Наблюдатель',
+    'App {version}': 'Приложение {version}',
+    'Shared preview {version}': 'Общий предпросмотр {version}',
+    'No apps or shared previews in this organization.': 'В этой организации нет приложений или общих предпросмотров.',
     Learn: 'Обучение',
     Playground: 'Песочница',
     Projects: 'Проекты',

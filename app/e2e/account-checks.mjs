@@ -73,6 +73,11 @@ export function accountProblems({
     const row = (name) => listed?.rows.find((each) => each.name === name);
     ofProjects('the list', () => check(listed?.side === MAIN && /^\S+:\d+$/.test(row(DEV)?.sub ?? '') && row('e2e snapshot')?.sub === 'snapshot v1', `the list read ${shown(listed)}`));
     const read = one('LISTREAD');
+    const team = one('ORGANIZATION');
+    ofProjects('an organization viewer sees the app separately, without a delete action', () => check(
+        team?.role === 'Viewer' && team.rows.length === 1 && team.rows[0].name === 'Notes' && team.rows[0].sub === 'App v2'
+        && team.sheet.lines[0] === MAIN && team.sheet.lines[1] === 'Design · v2' && !team.sheet.remove,
+        `the organization showed ${shown(team)}`));
     ofProjects('the list read by no timer', () => check(read?.quiet === 1 + read?.actives && read.refreshed === 1,
         `with Projects showing for a minute the list was read ${read?.quiet} times, the app brought to the front ${read?.actives} times in it, and ${read?.refreshed} at Refresh`));
     ofProjects('a list that could not be read', () => check(read?.failure === NO_LIST, `a list that could not be read showed ${read?.failure}`));

@@ -224,6 +224,14 @@ async function list() {
     await waitFor(() => rows().length > 0, SHEET_MS, 'the list');
     say('LIST', { side: textIn(area(), '.head .side'), rows: listed() });
     await shot('projects');
+    await pick('Workspace', 'design');
+    (await rowOf('Notes')).click();
+    await openSheetUp('an organization app');
+    say('ORGANIZATION', { role: textIn(area(), '.workspace > span'), rows: listed(), sheet: readOpenSheet() });
+    await pressOpenSheet('Cancel');
+    await openSheetGone();
+    await pick('Workspace', '');
+    await rowOf('e2e snapshot');
     // Read as Projects comes to show, as the app comes to the front with it showing, and at Refresh, and by no timer:
     // the minute's reads are one, and one for each time the app came to the front in it, as its user brought it.
     await go('Learn');

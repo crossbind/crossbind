@@ -8,7 +8,7 @@ site's), with Learn and the Playground from `@crossbind/learn` and its samples' 
 | --- | --- |
 | Learn | The tutorial's steps by part, then the app's own part, This device, whose steps show a dialog, write the clipboard, take one picture of the camera, put up a form and a menu of the system's and tap a rhythm once their user allows it; a step with its lesson, its files, Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the device until Reset |
 | Playground | Every sample, its files in the editor's tabs, Run and the output, and Packages. An unedited sample, or one whose `main.js` alone changed below its imports, runs its prebuilt module; one whose C++ or Rust changed compiles with the account signed in, and signed out has Run off and says why, with Sign in |
-| Projects | The previews `crossbind app preview` runs on the account signed in, newest first; a tap checks one, then its Open sheet opens it in the app's window |
+| Projects | Personal previews and an organization picker. Members, including viewers, can open the latest saved apps and explicitly shared web previews. Each account remembers its selection on the device. |
 | Settings | The account, with its sign-out and its deletion; each project opened on this device, the kinds its user answered with Revoke beside an Allow, and Clear data…; what the app is, the crossbind it was built with and the preview protocol it takes; its open-source licenses; the privacy page |
 
 Typed code runs as on the site, in a hidden frame of `sandbox="allow-scripts"` whose page (`/playground/sandbox.html`,

@@ -124,6 +124,12 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
     const listed = (account) => [...sessions.values()].filter((session) => session.account.id === account.id && (session.source === 'dev' || session.version > 0))
         .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
     const shown = ({ account, files, ...session }) => session;
+    const organization = { id: 'design', name: 'Design', role: 'viewer' };
+    const notes = {
+        id: newId(), entry: newId(), organization, account: ACCOUNTS.main, createdAt: new Date().toISOString(),
+        source: 'snapshot', protocol: 1, version: 2, key: kept(newKey()), project: { id: newId(), name: 'Notes' },
+        files: new Map([['index.html', Buffer.from('<p>Notes</p>')]]),
+    };
 
     const routes = {
         'GET /app/sign-in': (asked, answer) => {
@@ -213,13 +219,32 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         }
         if (call === 'GET /v1/sessions') {
             const held = signedIn(asked, answer, app);
+            const query = new URL(asked.url, 'http://cloud').searchParams;
+            if (held?.account.id === notes.account.id && query.has('organizations')) {
+                const organizations = [organization];
+                if (query.get('workspace') === organization.id) return json(answer, 200, {
+                    organizations, workspace: organization.id,
+                    entries: [{ id: notes.entry, name: notes.project.name, version: notes.version, createdAt: notes.createdAt, shared: false }],
+                });
+                return json(answer, 200, { organizations, workspace: null, sessions: listed(held.account).map(shown) });
+            }
             return held && json(answer, 200, { sessions: listed(held.account).map(shown) });
+        }
+        if (call === 'POST /v1/sessions') {
+            const caller = signedIn(asked, answer, app);
+            if (!caller) return null;
+            const { workspace, entry } = JSON.parse(text);
+            return caller.account.id === notes.account.id && workspace === organization.id && entry === notes.entry
+                ? json(answer, 200, shown(notes)) : json(answer, 404, {});
         }
         if (call === 'GET /v1/sessions/<id>') {
             const holding = held.get(session);
             if (holding) return holding.then(() => answerApi(asked, answer, text, true));
             const caller = signedIn(asked, answer, app);
             if (!caller) return null;
+            if (caller.account.id === notes.account.id && session === notes.id && new URL(asked.url, 'http://cloud').searchParams.has('organization')) {
+                return json(answer, 200, shown(notes));
+            }
             const found = listed(caller.account).find(({ id }) => id === session);
             return found ? json(answer, 200, shown(found)) : json(answer, 404, { error: 'No session of this account has this id.' });
         }
@@ -299,8 +324,10 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
     const snapshotServer = createServer(async (asked, answer) => {
         await bodyOf(asked);
         const url = new URL(asked.url, 'http://snapshots');
-        const [, id, ...rest] = url.pathname.split('/');
-        const found = sessions.get(id);
+        const parts = url.pathname.split('/');
+        const team = parts[1] === 'org';
+        const [id, ...rest] = parts.slice(team ? 2 : 1);
+        const found = team ? (id === notes.id ? notes : null) : sessions.get(id);
         const path = rest.join('/') || 'index.html';
         const call = { host: 'snapshots', call: `${asked.method} ${asked.url}`, gate: asked.headers['x-crossbind-preview'], range: asked.headers.range };
         calls.push(call);

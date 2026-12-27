@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Arabic, keyed by its English.
 export default {
+    Workspace: 'مساحة العمل',
+    Personal: 'شخصي',
+    Owner: 'المالك',
+    Admin: 'المشرف',
+    Developer: 'المطوّر',
+    Viewer: 'المشاهد',
+    'App {version}': 'التطبيق {version}',
+    'Shared preview {version}': 'معاينة مشتركة {version}',
+    'No apps or shared previews in this organization.': 'لا توجد تطبيقات أو معاينات مشتركة في هذه المؤسسة.',
     Learn: 'التعلّم',
     Playground: 'حقل التجارب',
     Projects: 'المشاريع',

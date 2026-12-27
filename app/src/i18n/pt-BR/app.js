@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Brazilian Portuguese, keyed by its English.
 export default {
+    Workspace: 'Espaço de trabalho',
+    Personal: 'Pessoal',
+    Owner: 'Proprietário',
+    Admin: 'Administrador',
+    Developer: 'Desenvolvedor',
+    Viewer: 'Leitor',
+    'App {version}': 'Aplicativo {version}',
+    'Shared preview {version}': 'Prévia compartilhada {version}',
+    'No apps or shared previews in this organization.': 'Não há aplicativos nem prévias compartilhadas nesta organização.',
     Learn: 'Aprender',
     Playground: 'Playground',
     Projects: 'Projetos',

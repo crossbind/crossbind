@@ -88,7 +88,7 @@ struct Verified {
 std::string hostOf(const std::string &source) { return source.substr(source.find("://") + 3); }
 
 std::vector<std::string> sourcesOf(const Session &session) {
-    if (session.source == "snapshot") return {config().snapshots + "/" + session.id};
+    if (session.source == "snapshot") return {config().snapshots + (session.workspace.empty() ? "/" : "/org/") + session.id};
     std::vector<std::string> sources;
     for (const std::string &address : session.addresses) sources.push_back("http://" + address);
     return sources;
@@ -181,7 +181,7 @@ class Proxy : public std::enable_shared_from_this<Proxy> {
 public:
     Proxy(uint64_t number, Session session, Account account, std::string source, std::string gateToken)
         : number_(number), isSnapshot_(session.source == "snapshot"), sessionId_(session.id), projectId_(session.projectId),
-          openedVersion_(session.version), account_(std::move(account)), source_(std::move(source)), session_(std::move(session)),
+          workspace_(session.workspace), openedVersion_(session.version), account_(std::move(account)), source_(std::move(source)), session_(std::move(session)),
           token_(std::move(gateToken)) {}
 
     // The preview's number, which its indicator's marks carry.
@@ -216,7 +216,7 @@ public:
         if (!isSnapshot_) return account_.name + DOT + said("on {address}", {{"address", hostOf(source_)}});
         if (renewals_ > 0 && std::chrono::steady_clock::now() - renewedAt_ < RENEWED_SHOWN) return said(RENEWED);
         const std::map<std::string, std::string> versions{{"version", std::to_string(session_.version)}, {"opened", std::to_string(openedVersion_)}};
-        return account_.name + DOT
+        return account_.name + DOT + (workspace_.empty() ? "" : session_.organization + DOT)
             + (session_.version > openedVersion_ ? said("a snapshot, version {version}, changed since you opened version {opened}", versions)
                                                  : said("a snapshot, version {version}", versions));
     }
@@ -234,7 +234,8 @@ public:
         }
         withAccount([self = shared_from_this()](std::optional<Account> account, std::string appToken) {
             if (!account || account->id != self->account_.id) return self->readDone({});
-            askCloud("GET", "/v1/sessions/" + self->sessionId_, appToken, "", [self, account, appToken](Failure failure, int status, Value answer) {
+            const std::string path = "/v1/sessions/" + self->sessionId_ + (self->workspace_.empty() ? "" : "?organization=1");
+            askCloud("GET", path, appToken, "", [self, account, appToken](Failure failure, int status, Value answer) {
                 if (!isOpenProxy(self.get())) return self->readDone({.isEnded = true});
                 if (failure) return self->readDone({});
                 if (status == 401) {
@@ -333,7 +334,7 @@ private:
     // Why a session of this id, as the account's list gives it now, is no longer the preview's: another project, another
     // kind of source, a protocol the app does not take, a name no dialog shows.
     Failure otherOf(const Session &renewed) const {
-        if (renewed.id != sessionId_ || renewed.source != "snapshot" || renewed.projectId != projectId_) return ANOTHER;
+        if (renewed.id != sessionId_ || renewed.source != "snapshot" || renewed.projectId != projectId_ || renewed.workspace != workspace_) return ANOTHER;
         if (renewed.protocol > MOST_PROTOCOL) return newerWords(renewed.protocol);
         if (renewed.protocol < LEAST_PROTOCOL) return olderWords(renewed.protocol, "");
         if (!isListedName(renewed.projectName)) return NAMELESS;
@@ -379,6 +380,7 @@ private:
     const bool isSnapshot_;
     const std::string sessionId_;
     const std::string projectId_;
+    const std::string workspace_;
     const int openedVersion_;
     const Account account_;
     const std::string source_;
@@ -413,6 +415,7 @@ bool isOpenProxy(const Proxy *proxy) {
 Value sheetOf(const Checked &found) {
     Value::Object sheet{{"session", found.session.id}, {"source", found.session.source}, {"project", Value::Object{{"name", found.session.projectName}}},
         {"account", Value::Object{{"name", found.account.name}}}};
+    if (!found.session.workspace.empty()) sheet.emplace_back("organization", found.session.organization);
     if (found.session.source == "dev") {
         sheet.emplace_back("on", found.on);
     } else {
@@ -455,23 +458,30 @@ void checkAt(Call call, Session session, Account account, std::string gate, std:
 // preview.open serves what it checked.
 void check(Call call) {
     const std::string id = textOf(call.options()["session"]);
-    if (!isSessionId(id)) {
+    const std::string workspace = textOf(call.options()["workspace"]);
+    if (workspace.empty() ? !isSessionId(id) : id.empty() || id.size() > 151 || workspace.size() > 128) {
         call.reject(said("This link opens no preview."));
         return;
     }
     auto isCancelled = std::make_shared<std::atomic<bool>>(false);
     call.onCancel([isCancelled] { *isCancelled = true; });
-    withAccount([call, id, isCancelled](std::optional<Account> account, std::string token) {
+    withAccount([call, id, workspace, isCancelled](std::optional<Account> account, std::string token) {
         if (!account) {
             call.reject(signedOutWords());
             return;
         }
-        askCloud("GET", "/v1/sessions/" + id, token, "", [call, id, token, account, isCancelled](Failure failure, int status, Value answer) {
+        // An organization entry is an opaque request body, never an address or a personal session id.
+        const bool personal = workspace.empty();
+        const std::string body = personal ? "" : Value(Value::Object{{"workspace", workspace}, {"entry", id}}).json();
+        askCloud(personal ? "GET" : "POST", personal ? "/v1/sessions/" + id : "/v1/sessions", token, body,
+            [call, id, workspace, token, account, isCancelled](Failure failure, int status, Value answer) {
             if (failure) return call.reject(said("Projects needs the network to read your account's list."));
             if (status == 401) return forgetSignIn(token, [call] { call.reject(signedOutWords()); });
             if (status == 404) return call.reject(notListedWords(account->name));
             const std::optional<Session> session = status == 200 ? sessionOf(answer) : std::nullopt;
-            if (!session || session->id != id) return call.reject(cloudWords(answer, said("crossbind cloud sent a session this app cannot read.")));
+            if (!session || session->workspace != workspace || (workspace.empty() ? session->id : session->entry) != id) {
+                return call.reject(cloudWords(answer, said("crossbind cloud sent a session this app cannot read.")));
+            }
             if (!isListedName(session->projectName)) return call.reject(said(NAMELESS));
             if (session->protocol > MOST_PROTOCOL) return call.reject(newerWords(session->protocol));
             if (session->protocol < LEAST_PROTOCOL) return call.reject(olderWords(session->protocol, ""));
@@ -480,7 +490,8 @@ void check(Call call) {
             }
             hmacSha256(*fromBase64url(session->key), GATE_TEXT, [=](Failure gateFailure, std::string gate) {
                 if (gateFailure) return call.reject(*gateFailure);
-                sha256("crossbind-origin." + account->id + "." + session->projectId, [=](Failure nameFailure, std::string digest) {
+                const std::string prefix = workspace.empty() ? "crossbind-origin." : "crossbind-organization-origin.";
+                sha256(prefix + account->id + "." + session->projectId, [=](Failure nameFailure, std::string digest) {
                     if (nameFailure) return call.reject(*nameFailure);
                     checkAt(call, *session, *account, toBase64url(gate), hexOf(digest).substr(0, ORIGIN_NAME_DIGITS),
                         std::chrono::steady_clock::now() + LOCAL_NETWORK_WAIT, isCancelled);
@@ -516,9 +527,10 @@ void serve(const Call &call, const Checked &found) {
         number = ++previews;
     }
     auto proxy = std::make_shared<Proxy>(number, found.session, found.account, found.source, found.gateToken);
-    const bool isSnapshot = found.session.source == "snapshot";
+    // Only personal snapshots carry a lasting session id. An organization's device session expires in a day.
+    const bool rememberVersion = found.session.source == "snapshot" && found.session.workspace.empty();
     const Noted project{found.originName, found.session.projectName, found.account.name,
-        isSnapshot ? std::vector<std::string>{found.session.id} : std::vector<std::string>{}, found.account.id};
+        rememberVersion ? std::vector<std::string>{found.session.id} : std::vector<std::string>{}, found.account.id};
     try {
         const crossbind::Origin origin = crossbind::serveOrigin(
             found.originName, "project", [proxy, name = found.originName](Request request) { answerOrigin(name, proxy, std::move(request)); }, found.session.projectName);
@@ -528,8 +540,8 @@ void serve(const Call &call, const Checked &found) {
             openProxy = proxy;
             openProject = project;
         }
-        noteProject(project.origin, project.project, found.account, isSnapshot ? found.session.id : "");
-        if (isSnapshot) noteOpened(found.session.id, found.session.version);
+        noteProject(project.origin, project.project, found.account, rememberVersion ? found.session.id : "");
+        if (rememberVersion) noteOpened(found.session.id, found.session.version);
         // The page goes to the origin once its requests' holder knows the preview they are of, and the indicator is up
         // on the page's window.
         Shown shown{found.session.projectName, proxy->line(), origin.url()};
