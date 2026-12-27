@@ -14,8 +14,8 @@ export default {
     'The upload checks all of it before the build, and `crossbind store snap-store` lists it at any time, with what each channel has now.':
         'يتحقق الرفع من ذلك كله قبل البناء، ويسرده `crossbind store snap-store` في أي وقت، مع ما تحتويه كل قناة الآن.',
     'Signing in': 'تسجيل الدخول',
-    'The Snap Store takes uploads from an Ubuntu One account. On a terminal, the first upload asks for its e-mail, its password and, where the account has one, the code of its authentication device. The password goes to Ubuntu One alone. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.':
-        'يقبل Snap Store الرفع من حساب Ubuntu One. وفي الطرفية، يطلب الرفع الأول بريد الحساب الإلكتروني وكلمة مروره، ورمز جهاز المصادقة إن كان للحساب جهاز. ولا تُرسل كلمة المرور إلا إلى Ubuntu One. وتحفظ سلسلة المفاتيح في النظام تسجيل الدخول، الذي يدوم سنة؛ ويزيله `crossbind config delete SNAP_STORE_CREDENTIALS`.',
+    "The Snap Store takes uploads from an Ubuntu One account. The first upload in a terminal signs you in to it in your browser, on Ubuntu One's own page, so crossbind never sees your password. The browser has to run on the same machine. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.":
+        'يقبل Snap Store الرفع من حساب Ubuntu One. ويسجّل الرفع الأول في الطرفية دخولك إليه في متصفحك، على صفحة Ubuntu One نفسها، فلا يرى crossbind كلمة مرورك أبدًا. ويجب أن يعمل المتصفح على الجهاز نفسه. وتحفظ سلسلة المفاتيح في النظام تسجيل الدخول، الذي يدوم سنة؛ ويزيله `crossbind config delete SNAP_STORE_CREDENTIALS`.',
     'Channels and rollouts': 'القنوات والطرح المرحلي',
     'The testing channel an upload puts the snaps on: `edge`, `beta` or `candidate`. A prerelease version, such as `1.2.3-beta.1`, goes to `edge` and `beta` alone.':
         'قناة الاختبار التي يضع الرفع حزم snap عليها: `edge` أو `beta` أو `candidate`. ولا يذهب الإصدار التجريبي، مثل `1.2.3-beta.1`، إلا إلى `edge` و `beta`.',

@@ -14,8 +14,8 @@ export default {
     'The upload checks all of it before the build, and `crossbind store snap-store` lists it at any time, with what each channel has now.':
         'Yükleme bunların hepsini derlemeden önce denetler; `crossbind store snap-store` ise her kanalda şu an ne olduğuyla birlikte bunları istediğiniz zaman listeler.',
     'Signing in': 'Oturum açmak',
-    'The Snap Store takes uploads from an Ubuntu One account. On a terminal, the first upload asks for its e-mail, its password and, where the account has one, the code of its authentication device. The password goes to Ubuntu One alone. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.':
-        "Snap Store yüklemeleri bir Ubuntu One hesabından alır. Terminaldeki ilk yükleme hesabın e-postasını, parolasını ve hesapta varsa doğrulama cihazının kodunu sorar. Parola yalnızca Ubuntu One'a gider. Bir yıl geçerli olan oturumu sistemin anahtar zinciri saklar; `crossbind config delete SNAP_STORE_CREDENTIALS` onu kaldırır.",
+    "The Snap Store takes uploads from an Ubuntu One account. The first upload in a terminal signs you in to it in your browser, on Ubuntu One's own page, so crossbind never sees your password. The browser has to run on the same machine. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.":
+        "Snap Store yüklemeleri bir Ubuntu One hesabından alır. Terminaldeki ilk yükleme, tarayıcınızda Ubuntu One'ın kendi sayfasında oturumunuzu açar; crossbind parolanızı hiç görmez. Tarayıcının aynı makinede çalışması gerekir. Bir yıl geçerli olan oturumu sistemin anahtar zinciri saklar; `crossbind config delete SNAP_STORE_CREDENTIALS` onu kaldırır.",
     'Channels and rollouts': 'Kanallar ve kademeli yayın',
     'The testing channel an upload puts the snaps on: `edge`, `beta` or `candidate`. A prerelease version, such as `1.2.3-beta.1`, goes to `edge` and `beta` alone.':
         "Bir yüklemenin snap'leri koyduğu test kanalı: `edge`, `beta` ya da `candidate`. `1.2.3-beta.1` gibi bir ön sürüm yalnızca `edge` ve `beta` kanallarına gider.",

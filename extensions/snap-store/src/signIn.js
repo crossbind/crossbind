@@ -1,13 +1,17 @@
 import crypto from 'node:crypto';
-import { codesIn, errorsIn, saidIn } from './storeErrors.js';
+import { browserAnswer } from './browserAnswer.js';
+import { errorsIn, saidIn } from './storeErrors.js';
 
 export const DASHBOARD = 'https://dashboard.snapcraft.io';
 const LOGIN = 'https://login.ubuntu.com';
+const OPENID = 'http://specs.openid.net/auth/2.0';
+// Ubuntu One's own addition to OpenID, with which its page gives the token the Store asks for.
+const MACAROON = 'http://ns.login.ubuntu.com/2016/openid-macaroon';
 export const CREDENTIALS = 'SNAP_STORE_CREDENTIALS';
 export const CREDENTIALS_VARIABLE = 'CROSSBIND_SNAP_STORE_CREDENTIALS';
 const PERMISSIONS = ['package_access', 'package_push', 'package_release', 'package_update'];
 const SIGNED = /^002fsignature $/;
-const TAKES = 'crossbind: the Snap Store takes uploads from the Ubuntu One account the snap\'s name is registered with. Its password goes to login.ubuntu.com alone, and crossbind keeps the sign-in that gives, which lasts a year.';
+const TAKES = 'crossbind: the Snap Store takes uploads from the Ubuntu One account the snap\'s name is registered with. You sign in to it in your browser, and crossbind keeps the sign-in that gives, which lasts a year.';
 
 const encoded = (bytes) => bytes.toString('base64url');
 const hmac = (data) => crypto.createHmac('sha256', Buffer.alloc(32)).update(data).digest();
@@ -68,21 +72,41 @@ export async function refreshed({ root, discharge }) {
     return { root, discharge: answer.discharge_macaroon };
 }
 
-async function signInOnce({ ask, askHidden }) {
+const signInPage = (caveat, { origin, returnTo }) => `${LOGIN}/+openid?${new URLSearchParams({
+    'openid.ns': OPENID,
+    'openid.mode': 'checkid_setup',
+    'openid.claimed_id': `${OPENID}/identifier_select`,
+    'openid.identity': `${OPENID}/identifier_select`,
+    'openid.realm': origin,
+    'openid.return_to': returnTo,
+    'openid.ns.macaroon': MACAROON,
+    'openid.macaroon.caveat_id': caveat,
+})}`;
+const dischargeIn = (fields) => (fields.get('openid.mode') === 'id_res' ? fields.get('openid.macaroon.discharge') : null);
+
+function refusalIn(fields) {
+    const mode = fields.get('openid.mode');
+    if (mode === 'cancel') return 'it was cancelled.';
+    if (mode === 'id_res') return 'it gave no access to the Snap Store: leave "Service authorization" ticked on its page.';
+    return fields.get('openid.error') ?? 'its page gave no answer crossbind knows.';
+}
+
+async function signInOnce({ open }, log) {
     const { isOk, status, answer: { macaroon: root } } = await asked(`${DASHBOARD}/dev/api/acl/`, { permissions: PERMISSIONS, description: 'crossbind' });
     if (!isOk || !root) throw new Error(`crossbind: the Snap Store began no sign-in, with ${status}.`);
     const packets = packetsOf(root);
     const at = packets.findIndex(({ key, value }) => key === 'cl' && value.toString() === new URL(LOGIN).host);
     const caveat = packets.slice(0, Math.max(at, 0)).findLast(({ key }) => key === 'cid');
     if (!caveat) throw new Error('crossbind: the Snap Store named no Ubuntu One sign-in.');
-    const given = { email: (await ask('Ubuntu One e-mail: ')).trim(), password: await askHidden('Password: '), caveat_id: caveat.value.toString() };
-    const discharge = (body) => asked(`${LOGIN}/api/v2/tokens/discharge`, body);
-    let told = await discharge(given);
-    if (codesIn(told.answer).includes('twofactor-required')) {
-        told = await discharge({ ...given, otp: (await ask('Code of your authentication device: ')).trim() });
-    }
-    if (told.isOk) return { root, discharge: told.answer.discharge_macaroon };
-    return { refusal: saidIn(errorsIn(told.answer)) || told.status };
+    const fields = await browserAnswer((back) => signInPage(caveat.value.toString(), back), {
+        isSignedIn: dischargeIn,
+        openUrl(page) {
+            log(`crossbind: opening Ubuntu One's sign-in in your browser; if it does not open, go to ${page}`);
+            open(page);
+        },
+    });
+    const discharge = dischargeIn(fields);
+    return discharge ? { root, discharge } : { refusal: refusalIn(fields) };
 }
 
 // Signs in on a terminal once the user says yes, as the setting holds it; null once they say no.
@@ -90,9 +114,9 @@ export async function signIn(terminal, log) {
     log(TAKES);
     let question = 'Sign in now? [Y/n] ';
     while (await terminal.askYesNo(question)) {
-        const { refusal, ...credentials } = await signInOnce(terminal);
+        const { refusal, ...credentials } = await signInOnce(terminal, log);
         if (!refusal) return exported(credentials);
-        log(`crossbind: Ubuntu One took no sign-in: ${refusal}`);
+        log(`crossbind: Ubuntu One made no sign-in: ${refusal}`);
         question = 'Try again? [Y/n] ';
     }
     return null;

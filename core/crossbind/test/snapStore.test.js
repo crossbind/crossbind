@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
+import { text } from 'node:stream/consumers';
 import upath from 'upath';
 import {
     afterEach, beforeEach, describe, expect, test, vi,
@@ -21,6 +23,12 @@ const ROOT = macaroon([
 const dischargeOf = (name) => macaroon([['location', 'login.ubuntu.com'], ['identifier', name]], SIGNATURE);
 const exported = (value) => Buffer.from(JSON.stringify(value)).toString('base64');
 const CREDENTIALS = exported({ t: 'u1-macaroon', v: { r: ROOT, d: dischargeOf('one') } });
+// A browser going to a page of this machine; fetch needs the setTimeout the tests replace.
+const browse = (url, { method = 'GET', body = '', ...options } = {}) => new Promise((resolve, reject) => {
+    http.request(url, { ...options, method, headers: { 'content-type': 'application/x-www-form-urlencoded' } }, async (response) => {
+        resolve({ status: response.statusCode, page: await text(response) });
+    }).on('error', reject).end(body);
+});
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const STATUS = '/dev/api/snaps/ID/builds/B/status';
 const digest = (text, type = 'sha3-384') => crypto.createHash(type).update(text).digest('hex');
@@ -50,7 +58,7 @@ const routes = () => requests.map(({ route }) => route);
 const sentTo = (route) => requests.filter((one) => one.route === route).map(({ body }) => body);
 
 const { publisher } = snapStore();
-function contextOf(command, { version = '1.2.3', options = {}, rollout = null, answersGiven = null } = {}) {
+function contextOf(command, { version = '1.2.3', options = {}, rollout = null, answersGiven = null, browser = null } = {}) {
     const logs = [];
     const asked = [];
     const ask = async (question) => {
@@ -62,7 +70,7 @@ function contextOf(command, { version = '1.2.3', options = {}, rollout = null, a
         logs, asked, command, rollout, settings, options: { channel: 'edge', ...options },
         project: { root: project, name: 'demo' }, product: { name: 'Demo', version }, work: upath.join(project, 'work'),
         log: (line) => logs.push(line), warn: (line) => logs.push(`warning: ${line}`),
-        terminal: answersGiven && { ask, askHidden: ask, askYesNo: async (question) => await ask(question) !== 'n', open: (url) => asked.push(url) },
+        terminal: answersGiven && { ask, askYesNo: async (question) => await ask(question) !== 'n', open: (url) => { asked.push(url); browser?.(new URL(url)); } },
     };
 }
 async function run(command, given = {}, arches = ['x64', 'arm64']) {
@@ -107,40 +115,72 @@ describe("the Snap Store's sign-in", () => {
         expect(bound).toBe(macaroon([['identifier', 'discharge']], 'd115ef1c133b1126978d5ab27f69d99ba9d0468cd6c1b7e47b8c1c59019cb019'));
     });
 
-    test('is made on a terminal, with a code where the account has a second step, and kept as snapcraft exports it', async () => {
+    // What Ubuntu One's page hands back once its user answers, in the address or in a form.
+    const answered = (page, fields, method = 'GET') => {
+        const back = new URL(page.searchParams.get('openid.return_to'));
+        const given = new URLSearchParams(Object.entries(fields).map(([key, value]) => [`openid.${key}`, value]));
+        if (method === 'POST') return browse(back, { method, body: String(given) });
+        return browse(`${back}&${given}`);
+    };
+    const signedIn = { mode: 'id_res', 'macaroon.discharge': dischargeOf('one') };
+
+    test.each(['GET', 'POST'])("is made on Ubuntu One's own page, which answers by %s, and kept as snapcraft exports it", async (method) => {
         settings = {};
         answers['POST /dev/api/acl/'] = () => json(200, { macaroon: ROOT });
-        answers['POST login.ubuntu.com/api/v2/tokens/discharge'] = [
-            () => json(401, { error_list: [{ code: 'twofactor-required', message: '2-factor authentication required.' }] }),
-            () => json(200, { discharge_macaroon: dischargeOf('one') }),
-        ];
-        const context = contextOf('upload', { answersGiven: ['y', ' me@example.com ', 'S3cret', '123456'] });
+        const told = [];
+        const context = contextOf('upload', {
+            answersGiven: ['y'],
+            browser: async (page) => { told.push(await answered(page, signedIn, method)); },
+        });
         expect(await publisher.check(context)).toEqual({ settings: { SNAP_STORE_CREDENTIALS: CREDENTIALS } });
-        expect(sentTo('POST login.ubuntu.com/api/v2/tokens/discharge')).toEqual([
-            { email: 'me@example.com', password: 'S3cret', caveat_id: 'CAVEAT' },
-            { email: 'me@example.com', password: 'S3cret', caveat_id: 'CAVEAT', otp: '123456' },
-        ]);
-        expect(JSON.stringify(sentTo('POST /dev/api/acl/'))).not.toContain('S3cret');
-        expect(context.logs.join('\n')).not.toContain('S3cret');
+        await vi.waitFor(() => expect(told).toHaveLength(1));
+        expect(told[0].page).toContain('Close this tab');
+
+        const [question, opened] = context.asked;
+        expect(question).toBe('Sign in now? [Y/n] ');
+        const page = new URL(opened);
+        const asks = Object.fromEntries(page.searchParams);
+        expect(page.origin + page.pathname).toBe('https://login.ubuntu.com/+openid');
+        expect(asks).toMatchObject({ 'openid.mode': 'checkid_setup', 'openid.macaroon.caveat_id': 'CAVEAT' });
+        expect(asks['openid.realm']).toMatch(/^http:\/\/localhost:\d+\/$/);
+        expect(asks['openid.return_to'].startsWith(asks['openid.realm'])).toBe(true);
+        expect(routes()).toEqual(['POST /dev/api/acl/']);
+        expect(context.logs.join('\n')).not.toContain(dischargeOf('one'));
     });
 
-    test('is asked for again after a refusal, and named as missing once the user says no', async () => {
+    test('turns away an answer that is not its own', async () => {
         settings = {};
         answers['POST /dev/api/acl/'] = () => json(200, { macaroon: ROOT });
-        answers['POST login.ubuntu.com/api/v2/tokens/discharge'] = () => json(401, { error_list: [{ code: 'invalid-credentials', message: 'Provided email/password is not correct.' }] });
-        const context = contextOf('upload', { answersGiven: ['y', 'me@example.com', 'wrong', 'n'] });
+        const turned = [];
+        const browser = async (page) => {
+            const { origin } = new URL(page.searchParams.get('openid.return_to'));
+            const forged = `openid.mode=id_res&openid.macaroon.discharge=${dischargeOf('two')}`;
+            for (const path of [`/?${forged}`, `/?state=guessed&${forged}`, '//']) turned.push((await browse(origin, { path })).status);
+            await answered(page, signedIn);
+        };
+        expect(await publisher.check(contextOf('upload', { answersGiven: ['y'], browser }))).toEqual({ settings: { SNAP_STORE_CREDENTIALS: CREDENTIALS } });
+        expect(turned).toEqual([400, 400, 400]);
+    });
+
+    test.each([
+        ['cancelled', { mode: 'cancel' }, 'it was cancelled.'],
+        ['without access to the Store', { mode: 'id_res' }, 'it gave no access to the Snap Store: leave "Service authorization" ticked on its page.'],
+        ['ended with an error', { mode: 'error', error: 'Bad request' }, 'Bad request'],
+    ])('is asked for again once %s, and named as missing once the user says no', async (_, fields, why) => {
+        settings = {};
+        answers['POST /dev/api/acl/'] = () => json(200, { macaroon: ROOT });
+        const context = contextOf('upload', { answersGiven: ['y', 'n'], browser: (page) => answered(page, fields) });
         const { missing } = await publisher.check(context);
-        expect(context.logs.at(-1)).toBe('crossbind: Ubuntu One took no sign-in: Provided email/password is not correct.');
+        expect(context.logs.at(-1)).toBe(`crossbind: Ubuntu One made no sign-in: ${why}`);
+        expect(context.asked.at(-1)).toBe('Try again? [Y/n] ');
         expect(missing[0]).toContain('CROSSBIND_SNAP_STORE_CREDENTIALS');
         expect((await publisher.check(contextOf('upload'))).missing).toEqual(missing);
     });
 
     test('names the host that is out of reach', async () => {
         settings = {};
-        answers['POST /dev/api/acl/'] = () => json(200, { macaroon: ROOT });
-        answers['POST login.ubuntu.com/api/v2/tokens/discharge'] = () => { throw new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND login.ubuntu.com') }); };
-        const context = contextOf('upload', { answersGiven: ['y', 'me@example.com', 'S3cret'] });
-        await expect(publisher.check(context)).rejects.toThrow('crossbind: login.ubuntu.com was out of reach: getaddrinfo ENOTFOUND login.ubuntu.com');
+        answers['POST /dev/api/acl/'] = () => { throw new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND dashboard.snapcraft.io') }); };
+        await expect(publisher.check(contextOf('upload', { answersGiven: ['y'] }))).rejects.toThrow('crossbind: dashboard.snapcraft.io was out of reach: getaddrinfo ENOTFOUND dashboard.snapcraft.io');
     });
 
     test('is refused, without being shown, where the setting holds another kind', async () => {

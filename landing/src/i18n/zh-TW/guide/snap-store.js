@@ -14,8 +14,8 @@ export default {
     'The upload checks all of it before the build, and `crossbind store snap-store` lists it at any time, with what each channel has now.':
         '上傳會在建置之前檢查以上所有項目；`crossbind store snap-store` 可以隨時列出它們，以及每個頻道目前的內容。',
     'Signing in': '登入',
-    'The Snap Store takes uploads from an Ubuntu One account. On a terminal, the first upload asks for its e-mail, its password and, where the account has one, the code of its authentication device. The password goes to Ubuntu One alone. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.':
-        'Snap Store 接受來自 Ubuntu One 帳戶的上傳。在終端機中，第一次上傳會詢問該帳戶的電子郵件、密碼，以及驗證裝置的代碼（如果帳戶有設定的話）。密碼只會傳送給 Ubuntu One。登入的有效期為一年，由系統鑰匙圈保存；`crossbind config delete SNAP_STORE_CREDENTIALS` 會將它移除。',
+    "The Snap Store takes uploads from an Ubuntu One account. The first upload in a terminal signs you in to it in your browser, on Ubuntu One's own page, so crossbind never sees your password. The browser has to run on the same machine. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.":
+        'Snap Store 接受來自 Ubuntu One 帳戶的上傳。在終端機中第一次上傳時，會在瀏覽器中透過 Ubuntu One 自己的頁面讓你登入，因此 crossbind 永遠不會看到你的密碼。瀏覽器必須在同一台機器上執行。登入的有效期為一年，由系統鑰匙圈保存；`crossbind config delete SNAP_STORE_CREDENTIALS` 會將它移除。',
     'Channels and rollouts': '頻道與分階段推出',
     'The testing channel an upload puts the snaps on: `edge`, `beta` or `candidate`. A prerelease version, such as `1.2.3-beta.1`, goes to `edge` and `beta` alone.':
         '上傳時放置 snap 的測試頻道：`edge`、`beta` 或 `candidate`。`1.2.3-beta.1` 這類預先發行版本只能進入 `edge` 和 `beta`。',

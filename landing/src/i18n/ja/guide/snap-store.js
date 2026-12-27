@@ -14,8 +14,8 @@ export default {
     'The upload checks all of it before the build, and `crossbind store snap-store` lists it at any time, with what each channel has now.':
         'アップロードはビルドの前にこれらをすべて確認します。`crossbind store snap-store` を使えば、各チャンネルの現在の内容とともに、いつでも一覧表示できます。',
     'Signing in': 'サインイン',
-    'The Snap Store takes uploads from an Ubuntu One account. On a terminal, the first upload asks for its e-mail, its password and, where the account has one, the code of its authentication device. The password goes to Ubuntu One alone. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.':
-        'Snap Store は、Ubuntu One アカウントからのアップロードを受け付けます。ターミナルでの最初のアップロードは、アカウントのメールアドレスとパスワード、そして設定していれば認証デバイスのコードを尋ねます。パスワードの送信先は Ubuntu One だけです。サインインは 1 年間有効で、システムのキーチェーンが保持します。`crossbind config delete SNAP_STORE_CREDENTIALS` で削除できます。',
+    "The Snap Store takes uploads from an Ubuntu One account. The first upload in a terminal signs you in to it in your browser, on Ubuntu One's own page, so crossbind never sees your password. The browser has to run on the same machine. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.":
+        'Snap Store は、Ubuntu One アカウントからのアップロードを受け付けます。ターミナルでの最初のアップロードは、ブラウザーで Ubuntu One 自身のページを開いてサインインを求めるため、crossbind がパスワードを目にすることはありません。ブラウザーは同じマシンで動いている必要があります。サインインは 1 年間有効で、システムのキーチェーンが保持します。`crossbind config delete SNAP_STORE_CREDENTIALS` で削除できます。',
     'Channels and rollouts': 'チャンネルと段階的な公開',
     'The testing channel an upload puts the snaps on: `edge`, `beta` or `candidate`. A prerelease version, such as `1.2.3-beta.1`, goes to `edge` and `beta` alone.':
         'アップロードが snap を置くテスト用チャンネル：`edge`、`beta`、`candidate`。`1.2.3-beta.1` のようなプレリリースは、`edge` と `beta` にだけ公開できます。',
