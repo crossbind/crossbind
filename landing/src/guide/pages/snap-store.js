@@ -30,7 +30,7 @@ export default {
         { type: 'h2', id: 'sign-in', text: 'Signing in' },
         {
             type: 'p',
-            text: 'The Snap Store takes uploads from an Ubuntu One account. On a terminal, the first upload asks for its e-mail, its password and, where the account has one, the code of its authentication device. The password goes to Ubuntu One alone. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.',
+            text: "The Snap Store takes uploads from an Ubuntu One account. The first upload in a terminal signs you in to it in your browser, on Ubuntu One's own page, so crossbind never sees your password. The browser has to run on the same machine. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.",
         },
 
         { type: 'h2', id: 'channels', text: 'Channels and rollouts' },

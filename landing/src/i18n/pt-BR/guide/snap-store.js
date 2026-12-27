@@ -14,8 +14,8 @@ export default {
     'The upload checks all of it before the build, and `crossbind store snap-store` lists it at any time, with what each channel has now.':
         'O envio verifica tudo isso antes da compilação, e `crossbind store snap-store` lista tudo a qualquer momento, com o que cada canal tem agora.',
     'Signing in': 'Login',
-    'The Snap Store takes uploads from an Ubuntu One account. On a terminal, the first upload asks for its e-mail, its password and, where the account has one, the code of its authentication device. The password goes to Ubuntu One alone. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.':
-        'A Snap Store aceita envios de uma conta do Ubuntu One. Em um terminal, o primeiro envio pede o e-mail, a senha e, se a conta tiver um, o código do dispositivo de autenticação. A senha vai só para o Ubuntu One. O chaveiro do sistema guarda o login, que vale por um ano; `crossbind config delete SNAP_STORE_CREDENTIALS` o remove.',
+    "The Snap Store takes uploads from an Ubuntu One account. The first upload in a terminal signs you in to it in your browser, on Ubuntu One's own page, so crossbind never sees your password. The browser has to run on the same machine. The system keychain keeps the sign-in, which lasts a year; `crossbind config delete SNAP_STORE_CREDENTIALS` removes it.":
+        'A Snap Store aceita envios de uma conta do Ubuntu One. O primeiro envio em um terminal faz você entrar nela pelo navegador, na página do próprio Ubuntu One, então o crossbind nunca vê a sua senha. O navegador tem de rodar na mesma máquina. O chaveiro do sistema guarda o login, que vale por um ano; `crossbind config delete SNAP_STORE_CREDENTIALS` o remove.',
     'Channels and rollouts': 'Canais e lançamentos graduais',
     'The testing channel an upload puts the snaps on: `edge`, `beta` or `candidate`. A prerelease version, such as `1.2.3-beta.1`, goes to `edge` and `beta` alone.':
         'O canal de teste em que um envio coloca os snaps: `edge`, `beta` ou `candidate`. Uma versão de pré-lançamento, como `1.2.3-beta.1`, só vai para `edge` e `beta`.',
