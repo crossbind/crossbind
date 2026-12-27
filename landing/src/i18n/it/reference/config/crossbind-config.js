@@ -50,8 +50,8 @@ export default {
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'L’estensione di output dichiara ciò che produce. Imposta l’identità e le opzioni di visualizzazione dell’app su [app()](/reference/app/window/). Imposta l’archivio e i dettagli della ricetta di una libreria su [library](/reference/extension-api/libraries/).',
     'Type declarations': 'Dichiarazioni di tipo',
-    'Use `sync` or `promise` for the generated declaration style.':
-        'Usa `sync` o `promise` come stile delle dichiarazioni generate.',
+    'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
+        'Usa `sync` o `promise` come stile delle dichiarazioni generate. Con `-sJSPI` in `linkFlags` è `promise` da solo.',
     'License metadata': 'Metadati della licenza',
     'Tag identifying the source revision in the license information.':
         'Tag che identifica la revisione dei sorgenti nelle informazioni di licenza.',

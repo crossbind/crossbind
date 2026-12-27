@@ -5,15 +5,15 @@ export default {
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
         'C++ memerlukan jalur. Arti sebuah jalur bergantung pada tempat modul berjalan: disk sungguhan di Node.js, penyimpanan privat milik origin atau memori di browser, dan memori isolate di edge.',
     'The two browser roots': 'Dua folder akar di browser',
-    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
-        'Origin Private File System: file tetap ada setelah halaman dimuat ulang. Sistem ini memerlukan `fs.opfs` dalam keadaan aktif (default di build `mt`), modul di dalam worker, dan browser yang mendukungnya.',
+    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it. An `st` build also needs [`-sJSPI`](/reference/bindings/cpp/#jspi).':
+        'Origin Private File System: file tetap ada setelah halaman dimuat ulang. Sistem ini memerlukan `fs.opfs` dalam keadaan aktif (default di build `mt`), modul di dalam worker, dan browser yang mendukungnya. Build `st` juga memerlukan [`-sJSPI`](/reference/bindings/cpp/#jspi).',
     "Memory: files last for the tab's session. Always there.":
         'Memori: file bertahan selama sesi tab berlangsung. Selalu tersedia.',
     '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
         '`<app>` adalah `name` dari `crossbind.config.js`. Browser hanya memberikan akses file sinkron OPFS di dalam worker, sehingga:',
     'OPFS requires useWorker: true': 'OPFS memerlukan useWorker: true',
-    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
-        'Memasang `/opfs/...` di thread halaman akan melempar kesalahan. Jika browser tidak memiliki OPFS, atau memblokirnya, jalur tersebut beralih ke `/memfs/` dan alasannya dicatat di log: penulisan tetap berfungsi, tetapi tidak lagi disimpan secara permanen.',
+    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, blocks it, or lacks the JSPI an `st` build needs, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
+        'Memasang `/opfs/...` di thread halaman akan melempar kesalahan. Jika browser tidak memiliki OPFS, memblokirnya, atau tidak memiliki JSPI yang diperlukan build `st`, jalur tersebut beralih ke `/memfs/` dan alasannya dicatat di log: penulisan tetap berfungsi, tetapi tidak lagi disimpan secara permanen.',
     'Module helpers': 'Fungsi bantu modul',
     'The virtual filesystem: `mkdirTree`, `writeFile`, `readFile` and the rest.':
         'Sistem file virtual: `mkdirTree`, `writeFile`, `readFile`, dan lainnya.',
@@ -41,8 +41,8 @@ export default {
     'Per-runtime cheat sheet': 'Referensi cepat per runtime',
     "`/opfs` throws; `/memfs` lasts for the tab's session.":
         '`/opfs` melempar kesalahan; `/memfs` bertahan selama sesi tab berlangsung.',
-    "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
-        '`/opfs` tersimpan secara permanen di build `mt`, atau beralih ke `/memfs`; `/memfs` bertahan selama sesi tab berlangsung.',
+    "`/opfs` persists in `mt` builds and in `st` ones with `-sJSPI`, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
+        '`/opfs` tersimpan secara permanen di build `mt` dan di build `st` dengan `-sJSPI`, atau beralih ke `/memfs`; `/memfs` bertahan selama sesi tab berlangsung.',
     '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
         '`m.FS` membaca dan menulis disk sungguhan; `/memfs` adalah folder di memori. `fsync` pada file di disk kembali setelah sistem menerima datanya, tanpa memaksa data ditulis ke disk.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':

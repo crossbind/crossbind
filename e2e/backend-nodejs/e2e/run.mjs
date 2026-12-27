@@ -26,6 +26,10 @@ execFile('node', ['--expose-gc', 'src/index.mjs'], { timeout: 120000, env }, asy
         console.error(mismatch);
         process.exit(1);
     }
+    if (!out.split('\n').includes('CURLPROBES equal')) {
+        console.error(`two curl probes at once failed:\n${out}`);
+        process.exit(1);
+    }
     if (!conformance.test(out)) {
         console.error(`conformance failed:\n${out}`);
         process.exit(1);
@@ -42,7 +46,7 @@ execFile('node', ['--expose-gc', 'src/index.mjs'], { timeout: 120000, env }, asy
         console.error(`GDAL without threads failed, expected ${oneThread.join(' and ')}:\n${out}`);
         process.exit(1);
     }
-    console.log('ok: curl probe');
+    console.log('ok: curl probe, two at once');
     console.log('ok: fsync');
     console.log('ok: template libraries');
     console.log('ok: GDAL without threads');

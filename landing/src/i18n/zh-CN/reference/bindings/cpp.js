@@ -167,28 +167,29 @@ export default {
         '无论参数类型如何，调用会匹配到参数个数与传入个数相同的那个重载。在参数个数相同的重载中，只绑定先声明的那个，构建时会为其他每一个输出一行提示：',
     'That goes for functions, methods, static methods and constructors. A call meant for an overload that was left out reaches the bound one and fails on its argument with a `TypeError`: `describe(\'seven\')` throws `int takes a number, got "seven"` in a release wasm build, and `Cannot convert "seven" to int` in a debug one and in a Node-API addon. Give that overload another name, in the header or in a wrapper.':
         '这适用于函数、方法、静态方法和构造函数。本想调用被略过的重载的调用，会到达已绑定的那个，并因参数而以 `TypeError` 失败：`describe(\'seven\')` 在发布版 wasm 构建中会抛出 `int takes a number, got "seven"`，在调试版构建和 Node-API 插件中则抛出 `Cannot convert "seven" to int`。请在头文件中或包装器中给那个重载换个名称。',
-    'Advanced: JSPI flag (experimental)': '进阶：JSPI 标志（实验性）',
-    'The Emscripten `-sJSPI` flag enables JavaScript Promise Integration, which lets C++ code call into JS-promising code synchronously (the C++ stack suspends on `await`). The living demos are `e2e/backend-nodejs` and `e2e/backend-nodejs-multithread` (Node), where `CurlProbe.run_JSPI` runs curl transfers against a local server.':
-        'Emscripten 的 `-sJSPI` 标志会启用 JavaScript Promise Integration，它让 C++ 代码可以同步调用返回 Promise 的 JS 代码（C++ 栈会在 `await` 处挂起）。实际可运行的示例是 `e2e/backend-nodejs` 和 `e2e/backend-nodejs-multithread`（Node），其中 `CurlProbe.run_JSPI` 会针对本地服务器运行 curl 传输。',
-    "You'd opt in via `linkFlags` in `crossbind.config.js`:": '可以通过 `crossbind.config.js` 中的 `linkFlags` 选择启用：',
-    'Naming rule: _JSPI suffix': '命名规则：_JSPI 后缀',
-    'Once `-sJSPI` is enabled, **any C++ method or function that should be JSPI-wrapped must end with `_JSPI`**. The crossbind auto-binder detects the suffix and emits `emscripten::async()` on the binding so the call returns a `Promise` on the JS side and the C++ stack can suspend mid-execution.':
-        '启用 `-sJSPI` 后，**任何需要用 JSPI 包装的 C++ 方法或函数，名称都必须以 `_JSPI` 结尾**。crossbind 的自动绑定器会检测这个后缀，并在绑定上生成 `emscripten::async()`，这样调用在 JS 端会返回 `Promise`，C++ 栈也可以在执行中途挂起。',
-    'The auto-generated bridge becomes:': '自动生成的桥接层变为：',
-    'Every async registration is guarded behind `CROSSBIND_JSPI`, which crossbind defines only for targets whose `linkFlags` include `-sJSPI`. One bridge file serves every target of a package, so on a target **without** the flag a `_JSPI` binding is simply absent on the JS side, and the build logs `_JSPI bindings skipped: this target links without -sJSPI`, instead of aborting emsdk DEBUG builds at embind registration time ("Async bindings are only supported with JSPI").':
-        '每个异步注册都由 `CROSSBIND_JSPI` 保护，crossbind 只为 `linkFlags` 包含 `-sJSPI` 的目标定义它。一个包的所有目标共用一个桥接层文件，因此在**没有**该标志的目标上，`_JSPI` 绑定在 JS 端根本不存在，构建会记录 `_JSPI bindings skipped: this target links without -sJSPI`，而不是在 embind 注册时中止 emsdk 的 DEBUG 构建（“Async bindings are only supported with JSPI”）。',
-    'On the JS side, call the function with the suffix preserved and `await` it:': '在 JS 端，保留后缀调用该函数，并 `await` 它：',
-    'If you forget the suffix, the binding stays synchronous; calls into JS promises from inside that C++ function will then crash with `Cannot suspend without JSPI` at runtime.':
-        '如果忘了加后缀，绑定会保持同步；之后在该 C++ 函数内部调用 JS Promise 时，会在运行时以 `Cannot suspend without JSPI` 崩溃。',
-    "A module runs its `_JSPI` calls one at a time: a call made while another is pending starts once that one settles. Suspended calls share the module's C stack, so two that resumed out of order would overwrite each other's frames. A `_JSPI` call that a callback of another one starts therefore waits for the outer call to end, and the outer call must not wait for it.":
-        '模块一次只运行一个 `_JSPI` 调用：在另一个调用尚未完成时发出的调用，会等那个调用完成后才开始。被挂起的调用共用模块的 C 栈，如果两个调用以错乱的顺序恢复，就会覆盖彼此的栈帧。因此，由另一个调用的回调发起的 `_JSPI` 调用会等待外层调用结束，而外层调用不能等待它。',
-    'Where JSPI actually works (verified against the playgrounds):': 'JSPI 实际可用的地方（已在演练场中验证）：',
-    '**Node (st and mt)**: works; Node 24.20 and later, which crossbind requires, run JSPI by default, and Node 26 refuses the old `--experimental-wasm-jspi` flag.':
-        '**Node（st 和 mt）：**可用；crossbind 要求的 Node 24.20 及更高版本默认运行 JSPI，Node 26 会拒绝旧的 `--experimental-wasm-jspi` 标志。',
-    '**Browser, st runtime**: Chromium only. Firefox and WebKit ship no `WebAssembly.Suspending`, and a glue linked with `-sJSPI` refuses to boot there even if nothing ever suspends.':
-        '**浏览器，st 运行时：**仅限 Chromium。Firefox 和 WebKit 没有提供 `WebAssembly.Suspending`，用 `-sJSPI` 链接的胶水代码在那里即使从不挂起也会拒绝启动。',
-    '**Browser, mt (pthreads) runtime**: do NOT combine with `-sJSPI`. The pthread mailbox enters wasm outside a promising export, so Chromium throws `SuspendError: trying to suspend without WebAssembly.promising` at boot. The mt web playgrounds deliberately carry no JSPI flag for this reason.':
-        '**浏览器，mt（pthreads）运行时：**不要与 `-sJSPI` 组合使用。pthread 的邮箱（mailbox）在 promising 导出之外进入 wasm，因此 Chromium 会在启动时抛出 `SuspendError: trying to suspend without WebAssembly.promising`。出于这个原因，mt 的 Web 演练场特意不带 JSPI 标志。',
-    "Use cases: callbacks into JS that fetch network data, awaiting JS promises mid-C++. Don't enable it unless you specifically need synchronous cross-boundary `await`. See [Performance and size](/guide/performance/#overrides) for what is safe to override.":
-        '使用场景：调用 JS 中获取网络数据的回调，在 C++ 中途等待 JS Promise。除非确实需要跨边界的同步 `await`，否则不要启用它。哪些设置可以安全地覆盖，参见[性能与体积](/guide/performance/#overrides)。',
+    'C++ that waits: JSPI': '会等待的 C++：JSPI',
+    "In WebAssembly, C++ linked with Emscripten's `-sJSPI` (JavaScript Promise Integration) can wait for what JavaScript only gives later: a request of curl, a file under `/opfs`, a `sleep`, or a promise, through `EM_ASYNC_JS` or `emscripten::val::await()`. The call stays where it is in the C++, and the thread goes on with other work.":
+        '在 WebAssembly 中，用 Emscripten 的 `-sJSPI`（JavaScript Promise Integration）链接的 C++ 可以等待 JavaScript 稍后才给出的内容：curl 的请求、`/opfs` 下的文件、`sleep`，或通过 `EM_ASYNC_JS` 或 `emscripten::val::await()` 等待 Promise。调用停在 C++ 中的原处，线程则继续处理其他工作。',
+    'Every call of such a module gives a promise, in Node.js, on the edge and with `useWorker: false` as in a worker. So any function, method, constructor or `delete()` may wait:':
+        '这种模块的每次调用都会返回 Promise，在 Node.js 中、在边缘运行环境中以及使用 `useWorker: false` 时，都和在 worker 中一样。因此任何函数、方法、构造函数或 `delete()` 都可以等待：',
+    'The flag changes every call': '该标志会改变每次调用',
+    'Without the flag, a call outside a worker gives its value at once. With it, write `await` before each call, each `new` and each `delete()`: `if (m.isValid())` without one is always true. The generated types change too, so TypeScript finds such places.':
+        '没有该标志时，worker 之外的调用会立即给出值。有了它，请在每次调用、每个 `new` 和每个 `delete()` 前写上 `await`：如果不写，`if (m.isValid())` 将始终为真。生成的类型也会改变，因此 TypeScript 能找出这些地方。',
+    'Calls that wait do not hold each other up. As a thread does, each has a C stack, an `errno` and pthread values of its own, and a mutex that one holds makes another wait. Only `await` puts them in order, and two calls must not use one object at the same time. A `thread_local` variable is one for all calls.':
+        '正在等待的调用不会互相阻塞。与线程一样，每个调用都有自己的 C 栈、`errno` 和 pthread 值，一个调用持有的互斥锁会让另一个调用等待。只有 `await` 决定它们的顺序，两个调用不能同时使用同一个对象。`thread_local` 变量由所有调用共用一个。',
+    'Reading a property and `m.FS` cannot wait. When C++ has to wait there, it throws `crossbind: C++ has to wait here, and this call cannot wait`.':
+        '读取属性和 `m.FS` 不能等待。如果 C++ 必须在那里等待，它会抛出 `crossbind: C++ has to wait here, and this call cannot wait`。',
+    '**A JavaScript function that C++ calls** gets promises from the module too, so it cannot return the result of another C++ function at once. The pointer helpers, such as `readCString`, still answer at once.':
+        '**由 C++ 调用的 JavaScript 函数**从模块得到的也是 Promise，因此无法立即返回另一个 C++ 函数的结果。指针辅助函数（例如 `readCString`）仍会立即返回。',
+    '**Write `await using`**, not `using`: deleting an object may wait too.':
+        '**请写 `await using`**，而不是 `using`：删除对象时也可能需要等待。',
+    '**A returned `std::vector`** is an array from a worker and a vector object elsewhere. `await m.toArray(v)` gives an array from both.':
+        '**返回的 `std::vector`** 来自 worker 时是数组，在其他情况下是 vector 对象。`await m.toArray(v)` 对两者都给出数组。',
+    'Where it works:': '适用环境：',
+    '**With JSPI**: Chrome 137, Firefox 153, Safari 27 and Node.js 24.20 or later, and Cloudflare Workers.':
+        '**支持 JSPI：**Chrome 137、Firefox 153、Safari 27、Node.js 24.20 及更高版本，以及 Cloudflare Workers。',
+    '**In an older browser** the same build runs. A call that need not wait works, one that has to throws `crossbind: C++ has to wait here, and this browser or runtime cannot let it`, and `/opfs` falls back to `/memfs`.':
+        '**在较旧的浏览器中**，同一个构建也能运行。不需要等待的调用可以正常工作，必须等待的调用会抛出 `crossbind: C++ has to wait here, and this browser or runtime cannot let it`，`/opfs` 则回退到 `/memfs`。',
+    "**With `threading: 'mt'`**, C++ in a worker can also wait without JSPI, by blocking the worker. With `-sJSPI`, other calls go on meanwhile, except while a file is read or written. In Node.js, a thread that C++ starts itself cannot send a request with curl.":
+        "**使用 `threading: 'mt'` 时**，worker 中的 C++ 也可以不借助 JSPI，通过阻塞 worker 来等待。使用 `-sJSPI` 时，其他调用在此期间会继续运行，但读写文件时除外。在 Node.js 中，由 C++ 自己启动的线程无法用 curl 发送请求。",
 };

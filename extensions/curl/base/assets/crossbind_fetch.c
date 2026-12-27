@@ -8,24 +8,24 @@
  * socketpair), so schemes other than http and https fail with
  * CURLE_UNSUPPORTED_PROTOCOL.
  *
- * A worker or pthread waits with a synchronous XMLHttpRequest. The main
- * thread cannot block, so it waits with emscripten_sleep, which needs a
- * JSPI or Asyncify build; only there can a progress callback cancel a
- * request that is under way.
+ * A call that can suspend, which needs a JSPI or Asyncify build, waits for the
+ * request's own events. The others wait with a synchronous XMLHttpRequest in a
+ * worker or pthread and fail on the main thread, which cannot block. Only a
+ * suspended call can be timed out, or cancelled by a progress callback, while
+ * its request is under way.
  ***************************************************************************/
 
 #include <emscripten/emscripten.h>
+#include <emscripten/eventloop.h>
 #include <emscripten/fetch.h>
+#include <emscripten/promise.h>
 #include <emscripten/threading.h>
 
 #include "progress.h"
 #include "curlx/strparse.h"
 
-#define FETCH_POLL_MS 5
 /* curl's own engine calls the progress callback at least this often */
 #define FETCH_PROGRESS_MS 1000
-/* how long after a probe sleep starts it counts as never resumed */
-#define FETCH_PROBE_CHECK_MS 50
 /* emscripten_fetch_attr_t.requestMethod */
 #define FETCH_METHOD_SIZE 32
 
@@ -41,15 +41,37 @@ struct fetch_request {
   size_t body_len;
   struct dynbuf upload;
   int done;
+  int moved; /* since the call that waits last looked */
+  em_promise_t news; /* what that call waits for, NULL while it runs */
   char *response_headers; /* "name: value\r\n" lines, once they arrive */
   curl_off_t size; /* the response's Content-Length, -1 when unknown */
 };
 
 #include "crossbind_fetch_request.c"
 
+/* crossbind defines it in a build linked with -sJSPI, where each call that
+   suspends has a C stack of its own: the call that runs now, 0 when it cannot
+   suspend. */
+int crossbind_waiting_call(void) __attribute__((weak));
+
+static void fetch_wake(void *userp)
+{
+  struct fetch_request *req = userp;
+
+  req->moved = 1;
+  if(req->news)
+    emscripten_promise_resolve(req->news, EM_PROMISE_FULFILL, NULL);
+}
+
+static void fetch_moved(emscripten_fetch_t *fetch)
+{
+  fetch_wake(fetch->userData);
+}
+
 static void fetch_done(emscripten_fetch_t *fetch)
 {
   ((struct fetch_request *)fetch->userData)->done = 1;
+  fetch_moved(fetch);
 }
 
 /* The value of the first `name` header in a block of "name: value\r\n" */
@@ -123,25 +145,38 @@ static CURLcode fetch_count(struct Curl_easy *data, struct fetch_request *req,
   return result;
 }
 
+/* Suspends until the request moves, for `ms` at most. */
+static void fetch_suspend(struct fetch_request *req, double ms)
+{
+  int timer = emscripten_set_timeout(fetch_wake, CURLMAX(ms, 0), req);
+
+  req->news = emscripten_promise_create();
+  (void)emscripten_promise_await_unchecked(req->news);
+  emscripten_promise_destroy(req->news);
+  req->news = NULL;
+  emscripten_clear_timeout(timer);
+}
+
 /* As in curl's own engine, progress is reported when bytes move and at least
    once a second, and a callback or a low speed limit can end the transfer. */
 static CURLcode fetch_wait(struct Curl_easy *data, struct fetch_request *req,
                            emscripten_fetch_t *fetch)
 {
-  double reported = emscripten_get_now();
+  double due = emscripten_get_now() + FETCH_PROGRESS_MS;
   CURLcode result = CURLE_OK;
 
-  while(!result) {
+  while(!result && !req->done) {
     bool moved;
 
-    emscripten_sleep(FETCH_POLL_MS);
+    if(!req->moved)
+      fetch_suspend(req, due - emscripten_get_now());
+    req->moved = 0;
     if(req->done)
       break;
     result = fetch_count(data, req, fetch, &moved);
-    if(!result && (moved ||
-                   emscripten_get_now() - reported >= FETCH_PROGRESS_MS)) {
-      reported = emscripten_get_now();
+    if(!result && (moved || emscripten_get_now() >= due)) {
       result = Curl_pgrsCheck(data);
+      due = emscripten_get_now() + FETCH_PROGRESS_MS;
     }
   }
   return result;
@@ -167,39 +202,12 @@ static void fetch_attributes(struct Curl_easy *data,
   attr->userData = req;
   attr->onsuccess = fetch_done;
   attr->onerror = fetch_done;
+  attr->onprogress = fetch_moved;
+  attr->onreadystatechange = fetch_moved;
 }
 
-/* JSPI and Asyncify suspend onto one C stack: a second transfer waiting at the
-   same time would overwrite the first one's frames. */
+/* Asyncify lets one call at a time suspend. */
 static bool fetch_waiting;
-/* the id of the probe sleep under way, 0 when none */
-static unsigned int fetch_probing;
-
-/* A call that reached curl through a binding without emscripten::async()
-   throws SuspendError at its probe sleep and never clears fetch_waiting. A
-   live probe resumes right after its 0 ms timer, long before this runs. */
-static void fetch_probe_check(void *probe)
-{
-  if(fetch_probing == (unsigned int)(uintptr_t)probe) {
-    fetch_probing = 0;
-    fetch_waiting = FALSE;
-  }
-}
-
-/* Suspends once before the request leaves, so a call that cannot suspend
-   fails with nothing sent. */
-static void fetch_probe(void)
-{
-  static unsigned int probes;
-
-  fetch_probing = ++probes;
-  if(!fetch_probing)
-    fetch_probing = ++probes;
-  emscripten_async_call(fetch_probe_check, (void *)(uintptr_t)fetch_probing,
-                        FETCH_PROBE_CHECK_MS);
-  emscripten_sleep(0);
-  fetch_probing = 0;
-}
 
 static CURLcode fetch_start(struct Curl_easy *data, struct fetch_request *req,
                             emscripten_fetch_attr_t *attr,
@@ -217,15 +225,19 @@ static CURLcode fetch_send(struct Curl_easy *data, struct fetch_request *req,
                            emscripten_fetch_t **pfetch)
 {
   emscripten_fetch_attr_t attr;
-  bool blocking = !emscripten_is_main_browser_thread();
+  bool main_thread = emscripten_is_main_browser_thread();
+  bool asyncify = !crossbind_waiting_call && main_thread &&
+                  emscripten_has_asyncify();
+  bool suspends = asyncify ||
+                  (crossbind_waiting_call && crossbind_waiting_call());
   CURLcode result;
 
-  if(!blocking && !emscripten_has_asyncify()) {
-    failf(data, "curl_easy_perform can wait for fetch only in a worker, "
-          "or in a build linked with -sJSPI");
+  if(main_thread && !suspends) {
+    failf(data, "curl_easy_perform cannot wait for fetch here: call it in a "
+          "worker, or link with -sJSPI, in a browser that has JSPI");
     return CURLE_NOT_BUILT_IN;
   }
-  if(!blocking && fetch_waiting) {
+  if(asyncify && fetch_waiting) {
     failf(data, "curl_easy_perform cannot wait for two transfers at once "
           "on this thread");
     return CURLE_RECURSIVE_API_CALL;
@@ -234,16 +246,15 @@ static CURLcode fetch_send(struct Curl_easy *data, struct fetch_request *req,
   result = Curl_pgrsCheck(data);
   if(result)
     return result;
-  fetch_attributes(data, req, &attr, blocking);
+  fetch_attributes(data, req, &attr, !suspends);
   Curl_pgrsTime(data, TIMER_PRETRANSFER);
-  if(blocking)
-    return fetch_start(data, req, &attr, pfetch);
-  fetch_waiting = TRUE;
-  fetch_probe();
+  if(asyncify)
+    fetch_waiting = TRUE;
   result = fetch_start(data, req, &attr, pfetch);
-  if(!result)
+  if(!result && suspends)
     result = fetch_wait(data, req, *pfetch);
-  fetch_waiting = FALSE;
+  if(asyncify)
+    fetch_waiting = FALSE;
   if(result && *pfetch) {
     /* closing an unfinished fetch aborts its XMLHttpRequest */
     emscripten_fetch_close(*pfetch);

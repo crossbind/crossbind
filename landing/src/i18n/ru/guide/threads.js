@@ -21,7 +21,8 @@ export default {
     '`st`, the defaults': '`st`, значения по умолчанию',
     'Synchronous calls from the page': 'Синхронные вызовы со страницы',
     'Persistent storage in the browser (OPFS)': 'Постоянное хранилище в браузере (OPFS)',
-    '`mt`, with the default worker': '`mt` с worker по умолчанию',
+    '`mt`, or `st` with [`-sJSPI`](/reference/bindings/cpp/#jspi), in the default worker':
+        '`mt` или `st` с [`-sJSPI`](/reference/bindings/cpp/#jspi), в worker по умолчанию',
     'CPU-bound parallelism (image, geo, crypto)':
         'Параллельные вычисления на процессоре (изображения, геоданные, криптография)',
     'Cloudflare Workers, Deno Deploy, Vercel Edge': 'Cloudflare Workers, Deno Deploy, Vercel Edge',

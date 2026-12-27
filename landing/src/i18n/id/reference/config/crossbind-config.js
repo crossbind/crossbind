@@ -49,8 +49,8 @@ export default {
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'Ekstensi keluaran mendeklarasikan apa yang dihasilkannya. Atur identitas aplikasi dan opsi tampilan di [app()](/reference/app/window/). Atur arsip pustaka dan detail resep di [library](/reference/extension-api/libraries/).',
     'Type declarations': 'Deklarasi tipe',
-    'Use `sync` or `promise` for the generated declaration style.':
-        'Gunakan `sync` atau `promise` untuk gaya deklarasi yang dihasilkan.',
+    'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
+        'Gunakan `sync` atau `promise` untuk gaya deklarasi yang dihasilkan. Dengan `-sJSPI` di `linkFlags`, nilainya otomatis `promise`.',
     'License metadata': 'Metadata lisensi',
     'Tag identifying the source revision in the license information.':
         'Tag yang mengidentifikasi revisi kode sumber dalam informasi lisensi.',

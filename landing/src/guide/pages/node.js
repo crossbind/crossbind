@@ -46,7 +46,7 @@ npx crossbind build -p wasm -a wasm32 -t st -o node -b release`,
         },
         {
             type: 'p',
-            text: 'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.',
+            text: 'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker. In a module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) they return promises.',
         },
         {
             type: 'code',

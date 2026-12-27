@@ -15,8 +15,8 @@ export default {
     'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
         '解析器无法理解的内容会被省略并记录一行日志，其名称的类型为 `any`，vector 类就是如此：名称列表始终来自桥接层，因此不会缺少任何名称。在重要的地方，可以用带类型的外层封装把它包起来。',
     'Worker mode': 'Worker 模式',
-    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
-        "这些声明描述的是在页面线程上调用时的模块。在 worker 模式下，每个调用都返回 Promise：请在 `crossbind.config.js` 中设置 `dts: 'promise'`，让生成的每个返回类型也都是 `Promise`。",
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.":
+        "这些声明描述的是在页面线程上调用时的模块。在 worker 模式下，每个调用都返回 Promise：请在 `crossbind.config.js` 中设置 `dts: 'promise'`，让生成的每个返回类型也都是 `Promise`。用 [`-sJSPI`](/reference/bindings/cpp/#jspi) 链接的模块会自动得到这样的类型。",
     'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
         '构造函数的类型仍然是同步的，因为 TypeScript 没有异步构造函数：无论如何都写成 `await new X(...)`，它在同步运行时中不起作用，在 worker 下则是必需的。',
     "A package's types": '包的类型',

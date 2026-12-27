@@ -47,7 +47,8 @@ export default {
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         '출력 확장은 무엇을 만드는지 선언합니다. 앱 ID와 표시 옵션은 [app()](/reference/app/window/)에서, 라이브러리 아카이브와 레시피 세부 사항은 [library](/reference/extension-api/libraries/)에서 설정하세요.',
     'Type declarations': '타입 선언',
-    'Use `sync` or `promise` for the generated declaration style.': '생성되는 선언 스타일에는 `sync`나 `promise`를 쓰세요.',
+    'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
+        '생성되는 선언 스타일에는 `sync`나 `promise`를 쓰세요. `linkFlags`에 `-sJSPI`가 있으면 저절로 `promise`가 됩니다.',
     'License metadata': '라이선스 메타데이터',
     'Tag identifying the source revision in the license information.': '라이선스 정보에서 소스 리비전을 나타내는 태그.',
     'Runtime settings': '런타임 설정',

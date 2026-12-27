@@ -21,7 +21,8 @@ export default {
     '`st`, the defaults': '`st`, các giá trị mặc định',
     'Synchronous calls from the page': 'Lời gọi đồng bộ từ trang',
     'Persistent storage in the browser (OPFS)': 'Lưu trữ bền vững trong trình duyệt (OPFS)',
-    '`mt`, with the default worker': '`mt`, với worker mặc định',
+    '`mt`, or `st` with [`-sJSPI`](/reference/bindings/cpp/#jspi), in the default worker':
+        '`mt`, hoặc `st` với [`-sJSPI`](/reference/bindings/cpp/#jspi), trong worker mặc định',
     'CPU-bound parallelism (image, geo, crypto)': 'Song song hóa tác vụ nặng CPU (ảnh, địa lý, mật mã)',
     'Cloudflare Workers, Deno Deploy, Vercel Edge': 'Cloudflare Workers, Deno Deploy, Vercel Edge',
     '`st` only, with no worker': 'chỉ `st`, không có worker',

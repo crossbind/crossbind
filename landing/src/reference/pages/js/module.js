@@ -15,7 +15,7 @@ export default {
             items: [
                 { name: '`toArray(vector)`', text: 'Returns a bound `std::vector` as an array. Every runtime.' },
                 { name: '`toVector(Vector, array)`', text: 'Returns an array as a bound vector; takes the class or its name. Every runtime.' },
-                { name: '`FS`', text: 'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge.' },
+                { name: '`FS`', text: 'The Emscripten virtual file system, as `FS.mkdir` and `FS.writeFile`, in memory on the edge. Wasm builds only: browser, Node.js and edge. In an `st` build it does not reach `/opfs`, which C++ and the helpers below do.' },
                 { name: '`getFileBytes(path)`', text: 'A file as a `Uint8Array`. Browser and Node.js wasm builds.' },
                 { name: '`getFileList(start?)`', text: 'Every file under `start`, as `[{ path, size }]`. Browser and Node.js wasm builds.' },
                 { name: '`getDefaultPath()`', text: "`'/opfs'` or `'/memfs'`, as the options say. Browser only." },

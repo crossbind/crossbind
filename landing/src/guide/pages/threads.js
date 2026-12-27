@@ -27,7 +27,7 @@ export default {
             rows: [
                 ['The quickest path to C++ in the browser', '`st`, the defaults'],
                 ['Synchronous calls from the page', '`useWorker: false`'],
-                ['Persistent storage in the browser (OPFS)', '`mt`, with the default worker'],
+                ['Persistent storage in the browser (OPFS)', '`mt`, or `st` with [`-sJSPI`](/reference/bindings/cpp/#jspi), in the default worker'],
                 ['CPU-bound parallelism (image, geo, crypto)', '`mt`'],
                 ['Cloudflare Workers, Deno Deploy, Vercel Edge', '`st` only, with no worker'],
                 ['React Native', 'always `mt`; no host configuration needed'],

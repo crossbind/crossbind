@@ -23,8 +23,8 @@ export default {
         '[Electron](/guide/electron/)의 메인 프로세스에서 쓰거나, 네이티브 메모리나 시스템에 접근하거나, 빌드할 것 없이 미리 빌드된 라이브러리를 쓰려면 애드온을 고르세요. 애드온이 자동으로 더 빠르지는 않습니다. 어떤 호출은 애드온에서, 어떤 호출은 wasm에서 더 빠르므로([측정 결과](/guide/performance/#speed)) 바꾸기 전에 내 작업량으로 측정하세요.',
     'Install `crossbind`, point `outDir` at `dist` and build with `-o node`:':
         '`crossbind`를 설치하고, `outDir`이 `dist`를 가리키게 한 다음 `-o node`로 빌드하세요.',
-    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
-        '로더 `dist/my-app-wasm-wasm32-st-release.node.js`는 CommonJS이므로 `require`와 `import` 모두로 불러올 수 있습니다. Node.js는 워커 없이 모듈을 실행하므로 호출은 동기적입니다.',
+    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker. In a module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) they return promises.':
+        '로더 `dist/my-app-wasm-wasm32-st-release.node.js`는 CommonJS이므로 `require`와 `import` 모두로 불러올 수 있습니다. Node.js는 워커 없이 모듈을 실행하므로 호출은 동기적입니다. [`-sJSPI`](/reference/bindings/cpp/#jspi)로 링크한 모듈에서는 호출이 Promise를 반환합니다.',
     "The same build writes `dist/node/wasm.mjs`, which exports every bound name directly: `import { initNative, Native } from '../dist/node/wasm.mjs'`.":
         "같은 빌드가 바인딩된 모든 이름을 바로 내보내는 `dist/node/wasm.mjs`도 작성합니다: `import { initNative, Native } from '../dist/node/wasm.mjs'`.",
     'Import headers directly': '헤더 파일 바로 가져오기',

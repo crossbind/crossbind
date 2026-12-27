@@ -16,6 +16,7 @@
         "notices.js",
         "image.json",
         "link.js",
+        "calls.cpp",
         "glue"
     ],
     "keywords": [

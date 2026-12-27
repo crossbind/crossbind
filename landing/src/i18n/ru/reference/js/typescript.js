@@ -15,8 +15,8 @@ export default {
     'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
         'То, что парсер не понимает, пропускается со строкой в логе, а его имя получает тип `any`, как классы векторов: список имён всегда берётся из моста, поэтому ни одно не пропадает. Где это важно, оберните такое имя в типизированный фасад.',
     'Worker mode': 'Режим worker',
-    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
-        "Объявления описывают модуль так, как он вызывается в потоке страницы. В режиме worker каждый вызов возвращает промис: задайте `dts: 'promise'` в `crossbind.config.js`, чтобы каждый сгенерированный тип возврата тоже был `Promise`.",
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.":
+        "Объявления описывают модуль так, как он вызывается в потоке страницы. В режиме worker каждый вызов возвращает промис: задайте `dts: 'promise'` в `crossbind.config.js`, чтобы каждый сгенерированный тип возврата тоже был `Promise`. Модуль, слинкованный с [`-sJSPI`](/reference/bindings/cpp/#jspi), получает такие типы сам.",
     'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
         'Конструкторы остаются типизированными как синхронные, поскольку в TypeScript нет асинхронных конструкторов: всё равно пишите `await new X(...)`\u00a0— в синхронной среде выполнения это ничего не делает, а с worker необходимо.',
     "A package's types": 'Типы пакета',

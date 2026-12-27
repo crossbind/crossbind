@@ -119,6 +119,10 @@ export default {
                     text: 'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.',
                 },
                 {
+                    name: '`C++ has to wait here, and this call cannot wait`',
+                    text: 'The C++ needed the network, a file under `/opfs`, a timer or a promise where it cannot wait: in a property, in `m.FS`, or in C++ that other C++ calls through JavaScript. Move that work into a function or a method that you `await`; see [C++ that waits](/reference/bindings/cpp/#jspi).',
+                },
+                {
                     name: 'Files are gone after a reload',
                     text: 'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).',
                 },
@@ -127,7 +131,7 @@ export default {
                     text: 'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.',
                 },
                 { name: '`m.someFunc is undefined`', text: 'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.' },
-                { name: '`instance.method is not a function`', text: "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`." },
+                { name: '`instance.method is not a function`', text: "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) needs the `await` everywhere." },
             ],
         },
         { type: 'h3', text: 'Calls hang forever with useWorker: true' },

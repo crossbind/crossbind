@@ -340,6 +340,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | monorepo | monorepo (m), monorepos |
 | mount | monter : « monter le dossier dans le conteneur » |
 | multithreaded, single-threaded | multithread, monothread : un build multithread |
+| mutex | mutex (m) |
 | namespace (XML) | espace de noms (m) |
 | native | natif |
 | native view | vue native (f), vues natives |

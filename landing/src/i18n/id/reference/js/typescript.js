@@ -15,8 +15,8 @@ export default {
     'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
         'Apa yang tidak dipahami parser dihilangkan dengan satu baris log, dan namanya diberi tipe `any`, seperti kelas vector: daftar nama selalu berasal dari bridge, sehingga tidak ada yang hilang. Bungkus salah satunya dalam facade bertipe jika diperlukan.',
     'Worker mode': 'Mode worker',
-    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
-        "Deklarasi tersebut menggambarkan modul sebagaimana dipanggil di thread halaman. Dalam mode worker, setiap panggilan mengembalikan promise: atur `dts: 'promise'` di `crossbind.config.js` agar setiap tipe kembalian yang dihasilkan juga berupa `Promise`.",
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) gets such types by itself.":
+        "Deklarasi tersebut menggambarkan modul sebagaimana dipanggil di thread halaman. Dalam mode worker, setiap panggilan mengembalikan promise: atur `dts: 'promise'` di `crossbind.config.js` agar setiap tipe kembalian yang dihasilkan juga berupa `Promise`. Modul yang ditautkan dengan [`-sJSPI`](/reference/bindings/cpp/#jspi) otomatis mendapat tipe seperti itu.",
     'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
         'Konstruktor tetap bertipe sinkron, karena TypeScript tidak memiliki konstruktor async: tetap tulis `await new X(...)`, yang tidak berpengaruh pada runtime sinkron dan diperlukan dalam worker.',
     "A package's types": 'Tipe milik paket',

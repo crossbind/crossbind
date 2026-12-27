@@ -492,19 +492,19 @@ export function buildChecks(s) {
 
     section(list, 'jsLive', 'JsValue/JsFunction need a synchronous runtime (worker-backed legs cannot pass functions or keep identity)', s.jsLive && (() => {
         const { jsPass, jsProbe, jsCall, jsStore, jsFire } = s.jsLive;
-        add('live:identity', () => { const o = { a: 1 }; return jsPass(o) === o; }, true);
-        add('live:getSet', () => {
+        add('live:identity', async () => { const o = { a: 1 }; return (await jsPass(o)) === o; }, true);
+        add('live:getSet', async () => {
             const o = { a: 21 };
-            const r = jsProbe(o);
+            const r = await jsProbe(o);
             return [r === o, o.b, o.note];
         }, [true, 42, 'set-by-rust']);
         add('live:callback', () => jsCall((x) => ({ doubled: x * 2 }), 3.5), { doubled: 7 });
-        add('live:callbackThrow', () => {
-            try { jsCall(() => { throw new Error('cb boom'); }, 1); return 'no-throw'; } catch (e) {
+        add('live:callbackThrow', async () => {
+            try { await jsCall(() => { throw new Error('cb boom'); }, 1); return 'no-throw'; } catch (e) {
                 return String(e?.message ?? e).includes('cb boom');
             }
         }, true);
-        add('live:retainedCallback', () => { jsStore((x) => x + 100); return jsFire(7); }, 107);
+        add('live:retainedCallback', async () => { await jsStore((x) => x + 100); return jsFire(7); }, 107);
     }));
 
     // Worker legs pass handles and instances back through the adapter's object registry; only JS

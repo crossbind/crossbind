@@ -49,8 +49,8 @@ export default {
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'Расширение результата объявляет, что оно создаёт. Удостоверение приложения и параметры отображения задайте в [app()](/reference/app/window/). Архив библиотеки и детали рецепта задайте в [library](/reference/extension-api/libraries/).',
     'Type declarations': 'Объявления типов',
-    'Use `sync` or `promise` for the generated declaration style.':
-        'Используйте `sync` или `promise` как стиль генерируемых объявлений.',
+    'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
+        'Используйте `sync` или `promise` как стиль генерируемых объявлений. С `-sJSPI` в `linkFlags` это само становится `promise`.',
     'License metadata': 'Метаданные лицензии',
     'Tag identifying the source revision in the license information.':
         'Тег, который указывает ревизию исходников в информации о лицензии.',

@@ -239,6 +239,7 @@ log, string, wrapper.
 | Module (the reference page) | Module, the API's own name, as the page's title and its links' text |
 | mount | montar |
 | multithreaded, single-threaded | multithread, de uma só thread |
+| mutex | mutex (m) |
 | namespace (XML) | namespace (m) |
 | native | nativo |
 | native view | view nativa (f): "views nativas" |

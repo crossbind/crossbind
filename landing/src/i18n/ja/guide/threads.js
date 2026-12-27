@@ -21,7 +21,8 @@ export default {
     '`st`, the defaults': '`st`、既定の設定',
     'Synchronous calls from the page': 'ページからの同期的な呼び出し',
     'Persistent storage in the browser (OPFS)': 'ブラウザーでの永続的なストレージ（OPFS）',
-    '`mt`, with the default worker': '`mt` と既定のワーカー',
+    '`mt`, or `st` with [`-sJSPI`](/reference/bindings/cpp/#jspi), in the default worker':
+        '`mt`、または [`-sJSPI`](/reference/bindings/cpp/#jspi) を付けた `st`（既定のワーカーで）',
     'CPU-bound parallelism (image, geo, crypto)': 'CPU 負荷の高い並列処理（画像、地理空間、暗号）',
     'Cloudflare Workers, Deno Deploy, Vercel Edge': 'Cloudflare Workers, Deno Deploy, Vercel Edge',
     '`st` only, with no worker': '`st` のみ、ワーカーなし',

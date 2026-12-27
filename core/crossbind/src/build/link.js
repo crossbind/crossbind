@@ -111,7 +111,7 @@ export function linkInputs(config, target, context, spec, binding, bridge) {
     const stack = binding && language.stack && linker.stack
         ? linker.stack(language.stack, release).filter(flag => !own.some(arg => arg.startsWith(flag.split('=')[0] + '='))) : [];
     const link = [
-        ...objects(spec.adapters.flatMap(adapter => adapter.sources), [], true),
+        ...objects(spec.adapters.flatMap(adapter => adapter.sources), platform.binding?.(own)?.flags ?? [], true),
         ...(binding ? objects(language.sources(isWasm(machine) ? 'web' : 'native'), [...binding.compileFlags ?? [], '-I' + EMBIND_ABI_DIR + '/include']) : []),
         ...buildLinkLibArgs(ordered, { ...inputs, forceLoad: linker.isEachWhole }),
         ...(binding ? keepFlags : []),

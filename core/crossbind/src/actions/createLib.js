@@ -94,10 +94,6 @@ export default function createLib(config, target, fileType, options = {}) {
         return false;
     }
 
-    if (binding?.skipped && fileType?.startsWith('Bridge')
-        && nativeGlob?.some(file => fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes(binding.skipped.marker))) {
-        logger.info(`[${target.path}] ${binding.skipped.reason}`);
-    }
     const buildEnv = { params: [] };
     const headerDirs = [
         ...(options.headerDirs ?? []),

@@ -49,8 +49,8 @@ export default {
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'Extension đầu ra khai báo những gì nó tạo ra. Đặt danh tính và tùy chọn hiển thị của ứng dụng trong [app()](/reference/app/window/). Đặt archive và chi tiết recipe của thư viện trong [library](/reference/extension-api/libraries/).',
     'Type declarations': 'Khai báo kiểu',
-    'Use `sync` or `promise` for the generated declaration style.':
-        'Dùng `sync` hoặc `promise` cho kiểu khai báo được tạo.',
+    'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
+        'Dùng `sync` hoặc `promise` cho kiểu khai báo được tạo. Khi có `-sJSPI` trong `linkFlags`, giá trị này tự là `promise`.',
     'License metadata': 'Metadata giấy phép',
     'Tag identifying the source revision in the license information.':
         'Tag xác định bản sửa đổi mã nguồn trong thông tin giấy phép.',

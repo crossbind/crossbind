@@ -177,6 +177,7 @@ the term, never in a heading, a table cell or the page's description.
 | middleware | middleware |
 | mount | bağlamak |
 | multithreaded, single-threaded | çok iş parçacıklı, tek iş parçacıklı |
+| mutex | mutex |
 | namespace (XML) | ad alanı |
 | native | native |
 | native view | native görünüm |

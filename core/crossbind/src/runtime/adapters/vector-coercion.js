@@ -12,6 +12,7 @@
 // EXPECTED_VECTOR_RE below - the coercion silently disengages (rethrows) if embind ever
 // changes that message, which the canary test in vectorCoercion.test.js guards against.
 import { decodeCppException } from './exception-decode.js';
+import { atOnce } from './promise-calls.js';
 
 let coercionModule = null;
 
@@ -44,7 +45,7 @@ function retryWithCoercion(invoke, args, rawError) {
     const cleanup = () => {
         for (const v of temp) {
             try {
-                v.delete();
+                atOnce(() => v.delete());
             } catch (e) { /* already deleted by the callee */ }
         }
     };
@@ -93,19 +94,23 @@ function retryWithCoercion(invoke, args, rawError) {
     }
 }
 
-export function callWithVectorCoercion(fn, thisArg, args) {
+// The exception of a call that waited comes with its promise.
+const decodeLater = (result) => (result instanceof Promise
+    ? result.then(undefined, (error) => { throw decodeCppException(error); }) : result);
+
+export function callWithVectorCoercion(fn, thisArg, args, how = Reflect) {
     try {
-        return Reflect.apply(fn, thisArg, args);
+        return decodeLater(how.apply(fn, thisArg, args));
     } catch (error) {
-        return retryWithCoercion((current) => Reflect.apply(fn, thisArg, current), args, error);
+        return retryWithCoercion((current) => how.apply(fn, thisArg, current), args, error);
     }
 }
 
-export function constructWithVectorCoercion(Class, args, newTarget) {
+export function constructWithVectorCoercion(Class, args, newTarget, how = Reflect) {
     try {
-        return Reflect.construct(Class, args, newTarget || Class);
+        return decodeLater(how.construct(Class, args, newTarget || Class));
     } catch (error) {
-        return retryWithCoercion((current) => Reflect.construct(Class, current, newTarget || Class), args, error);
+        return retryWithCoercion((current) => how.construct(Class, current, newTarget || Class), args, error);
     }
 }
 
@@ -113,7 +118,8 @@ export function constructWithVectorCoercion(Class, args, newTarget) {
 // (Module.Gdal.openEx, dataset.translate, ...) - is invoked through callWithVectorCoercion,
 // and every `new` through the construct trap below. Safe here because the worker world is
 // entirely opaque Comlink proxies - nothing accesses raw memory or object identity through it.
-export function wrapWithVectorCoercion(value, thisArg) {
+// `how` is what makes each call, for a worker that lets C++ wait in it.
+export function wrapWithVectorCoercion(value, thisArg, how = Reflect) {
     if (value == null || (typeof value !== 'object' && typeof value !== 'function')) {
         return value;
     }
@@ -131,6 +137,7 @@ export function wrapWithVectorCoercion(value, thisArg) {
                         ? thisArg
                         : unwrapCoercionProxy(applyThis),
                     applyArgs ? Array.prototype.map.call(applyArgs, unwrapCoercionProxy) : [],
+                    how,
                 );
             }
             if (typeof target === 'function' && member === Function.prototype.call) {
@@ -140,6 +147,7 @@ export function wrapWithVectorCoercion(value, thisArg) {
                         ? thisArg
                         : unwrapCoercionProxy(callThis),
                     callArgs.map(unwrapCoercionProxy),
+                    how,
                 );
             }
             if (typeof member === 'function' || (member !== null && typeof member === 'object')) {
@@ -149,7 +157,7 @@ export function wrapWithVectorCoercion(value, thisArg) {
                 if (desc && desc.configurable === false && desc.writable === false) {
                     return member;
                 }
-                return wrapWithVectorCoercion(member, target);
+                return wrapWithVectorCoercion(member, target, how);
             }
             return member;
         },
@@ -160,7 +168,7 @@ export function wrapWithVectorCoercion(value, thisArg) {
         },
         apply(target, applyThis, args) {
             const boundThis = thisArg !== undefined ? thisArg : unwrapCoercionProxy(applyThis);
-            return callWithVectorCoercion(target, boundThis, args.map(unwrapCoercionProxy));
+            return callWithVectorCoercion(target, boundThis, args.map(unwrapCoercionProxy), how);
         },
         construct(target, args) {
             // Comlink's CONSTRUCT handler does `new rawValue(...args)` on the wrapped
@@ -171,7 +179,7 @@ export function wrapWithVectorCoercion(value, thisArg) {
             // check rejects the instance with "Use 'new' to construct X". Constructing
             // against the raw class keeps the real prototype and adds the same
             // plain-array vector coercion that method calls get.
-            return constructWithVectorCoercion(target, args.map(unwrapCoercionProxy));
+            return constructWithVectorCoercion(target, args.map(unwrapCoercionProxy), undefined, how);
         },
     });
     coercionProxies.set(proxy, value);
@@ -184,8 +192,8 @@ export function wrapWithVectorCoercion(value, thisArg) {
 // proxy (like the worker wrapper above) would break them. Returned embind objects are
 // already real vectors/objects in direct mode (they are not flattened to plain arrays the
 // way the worker boundary does), so module-level coercion covers the plain-array-literal
-// case without changing any object's identity.
-export function wrapModuleForCoercion(m) {
+// case without changing any object's identity. `promises` (promise-calls.js) is there when the calls answer with one.
+export function wrapModuleForCoercion(m, promises) {
     if (m == null || (typeof m !== 'object' && typeof m !== 'function')) {
         return m;
     }
@@ -198,6 +206,7 @@ export function wrapModuleForCoercion(m) {
             }
             let wrapped = wrappedFns.get(prop);
             if (!wrapped) {
+                const isLater = promises?.has(prop, member);
                 wrapped = new Proxy(member, {
                     apply(fn, thisArg, args) {
                         // The apply trap receives a fresh argument array. Only
@@ -208,10 +217,12 @@ export function wrapModuleForCoercion(m) {
                                 args[i] = unwrapCoercionProxy(value);
                             }
                         }
-                        return callWithVectorCoercion(fn, unwrapCoercionProxy(thisArg), args);
+                        const self = unwrapCoercionProxy(thisArg);
+                        return isLater ? promises.answer((how) => callWithVectorCoercion(fn, self, args, how)) : callWithVectorCoercion(fn, self, args);
                     },
                     construct(Class, args) {
-                        return constructWithVectorCoercion(Class, args.map(unwrapCoercionProxy));
+                        const raw = args.map(unwrapCoercionProxy);
+                        return isLater ? promises.answer((how) => constructWithVectorCoercion(Class, raw, undefined, how)) : constructWithVectorCoercion(Class, raw);
                     },
                 });
                 wrappedFns.set(prop, wrapped);

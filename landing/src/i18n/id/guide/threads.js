@@ -21,7 +21,8 @@ export default {
     '`st`, the defaults': '`st`, dengan nilai default',
     'Synchronous calls from the page': 'Panggilan sinkron dari halaman',
     'Persistent storage in the browser (OPFS)': 'Penyimpanan permanen di browser (OPFS)',
-    '`mt`, with the default worker': '`mt`, dengan worker default',
+    '`mt`, or `st` with [`-sJSPI`](/reference/bindings/cpp/#jspi), in the default worker':
+        '`mt`, atau `st` dengan [`-sJSPI`](/reference/bindings/cpp/#jspi), di worker default',
     'CPU-bound parallelism (image, geo, crypto)':
         'Paralelisme untuk pekerjaan berat di CPU (gambar, geospasial, kriptografi)',
     'Cloudflare Workers, Deno Deploy, Vercel Edge': 'Cloudflare Workers, Deno Deploy, Vercel Edge',

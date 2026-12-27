@@ -90,7 +90,7 @@ initNative.terminate(): void`,
                 {
                     name: '`fs.opfs`',
                     type: 'boolean',
-                    text: 'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later.',
+                    text: 'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later. An `st` build needs [`-sJSPI`](/reference/bindings/cpp/#jspi) for it.',
                     default: '`true` in an `mt` browser build, `false` in an `st` one',
                 },
                 {
@@ -207,7 +207,7 @@ console.log(await result.get(0));`,
         },
         {
             type: 'p',
-            text: 'Set `dts: \'promise\'` in `crossbind.config.js` so the generated types return promises too.',
+            text: 'Set `dts: \'promise\'` in `crossbind.config.js` so the generated types return promises too. With [`-sJSPI`](/reference/bindings/cpp/#jspi), every call returns a promise without a worker as well, and the types say so by themselves.',
         },
 
         { type: 'h2', id: 'terminate', text: 'Stopping the module' },

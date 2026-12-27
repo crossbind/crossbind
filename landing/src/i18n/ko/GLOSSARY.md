@@ -277,6 +277,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | metadata | 메타데이터 |
 | mount | 마운트 (ko.react.dev) |
 | multithreaded, single-threaded | 멀티스레드, 싱글 스레드 |
+| mutex | 뮤텍스 |
 | namespace (XML) | 네임스페이스 |
 | native | 네이티브 (Microsoft's 원시 reads as primitive) |
 | native view | 네이티브 뷰 |

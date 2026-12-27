@@ -5,15 +5,15 @@ export default {
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
         'Kod C++ potrzebuje ścieżek. Znaczenie ścieżki zależy od tego, gdzie działa moduł: w środowisku Node.js to prawdziwy dysk, w przeglądarce magazyn prywatny dla źródła lub pamięć, a na brzegu sieci pamięć izolowanej instancji (isolate).',
     'The two browser roots': 'Dwa katalogi główne w przeglądarce',
-    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
-        'Origin Private File System: pliki przetrwają przeładowanie strony. Wymaga włączonej opcji `fs.opfs` (domyślnie w kompilacjach `mt`), modułu w workerze i przeglądarki, która go obsługuje.',
+    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it. An `st` build also needs [`-sJSPI`](/reference/bindings/cpp/#jspi).':
+        'Origin Private File System: pliki przetrwają przeładowanie strony. Wymaga włączonej opcji `fs.opfs` (domyślnie w kompilacjach `mt`), modułu w workerze i przeglądarki, która go obsługuje. Kompilacja `st` wymaga też [`-sJSPI`](/reference/bindings/cpp/#jspi).',
     "Memory: files last for the tab's session. Always there.":
         'Pamięć: pliki istnieją do końca sesji karty. Dostępna zawsze.',
     '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
         '`<app>` to `name` z `crossbind.config.js`. Przeglądarki dają OPFS synchroniczny dostęp do plików tylko w workerach, dlatego:',
     'OPFS requires useWorker: true': 'OPFS wymaga useWorker: true',
-    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
-        'Montowanie `/opfs/...` w wątku strony rzuca błąd. Gdy przeglądarka nie ma OPFS albo go blokuje, ścieżka przechodzi na `/memfs/`, a przyczyna trafia do logów: zapisy nadal działają, ale nie są już trwałe.',
+    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, blocks it, or lacks the JSPI an `st` build needs, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
+        'Montowanie `/opfs/...` w wątku strony rzuca błąd. Gdy przeglądarka nie ma OPFS, blokuje go albo nie ma JSPI, którego potrzebuje kompilacja `st`, ścieżka przechodzi na `/memfs/`, a przyczyna trafia do logów: zapisy nadal działają, ale nie są już trwałe.',
     'Module helpers': 'Funkcje pomocnicze modułu',
     'The virtual filesystem: `mkdirTree`, `writeFile`, `readFile` and the rest.':
         'Wirtualny system plików: `mkdirTree`, `writeFile`, `readFile` i pozostałe.',
@@ -41,8 +41,8 @@ export default {
     'Per-runtime cheat sheet': 'Ściągawka dla poszczególnych środowisk',
     "`/opfs` throws; `/memfs` lasts for the tab's session.":
         '`/opfs` rzuca błąd; `/memfs` istnieje do końca sesji karty.',
-    "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
-        '`/opfs` jest trwały w kompilacjach `mt` albo przechodzi na `/memfs`; `/memfs` istnieje do końca sesji karty.',
+    "`/opfs` persists in `mt` builds and in `st` ones with `-sJSPI`, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
+        '`/opfs` jest trwały w kompilacjach `mt` i w kompilacjach `st` z `-sJSPI` albo przechodzi na `/memfs`; `/memfs` istnieje do końca sesji karty.',
     '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
         '`m.FS` odczytuje i zapisuje prawdziwy dysk; `/memfs` to folder w pamięci. `fsync` na pliku z dysku wraca, gdy system ma dane, bez wymuszania ich zapisu na dysk.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':

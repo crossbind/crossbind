@@ -170,6 +170,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | metadata | 元数据 |
 | mount | 挂载 |
 | multithreaded, single-threaded | 多线程，单线程 |
+| mutex | 互斥锁 |
 | namespace (XML) | 命名空间 |
 | native | 原生 |
 | native view | 原生视图 |

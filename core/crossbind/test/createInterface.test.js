@@ -187,6 +187,22 @@ describe('createBridgeFile', () => {
         expect(fs.readFileSync(cachedInterface(header), 'utf8')).not.toContain('wrapped');
     });
 
+    // SWIG binds a function whose name ends in _JSPI as async, which a debug build without -sJSPI refuses.
+    test('binds a function whose name ends in _JSPI as every other', async () => {
+        const { run, createBridgeFile } = await importFresh();
+        const target = { platform: 'wasm', path: 'wasm-wasm32-st-release' };
+        run.mockImplementation((program, args) => {
+            fs.writeFileSync(args[args.indexOf('-o') + 1], program !== 'swig' || args.includes('-xml') ? swigOutput(args)
+                : 'EMSCRIPTEN_BINDINGS(fixture) {\n    .class_function("get_JSPI", &Net::get_JSPI, emscripten::async());\n}\n');
+            return '';
+        });
+        fs.writeFileSync(header, 'int one();\n');
+
+        const bridge = createBridgeFile(header, target);
+
+        expect(fs.readFileSync(bridge, 'utf8')).toContain('    .class_function("get_JSPI", &Net::get_JSPI);\n');
+    });
+
     // A build hides SWIG's output, so the SWIG fork writes the bindings it skipped beside the bridge.
     test('shows the bindings SWIG skipped when it generates the bridge, and stays quiet for a cached one', async () => {
         const { run, createBridgeFile } = await importFresh();

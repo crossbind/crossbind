@@ -5,15 +5,15 @@ export default {
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
         'C++ will Pfade. Was ein Pfad bedeutet, hängt davon ab, wo das Modul läuft: die echte Festplatte in Node.js, ein ursprungsprivater Speicher oder der Arbeitsspeicher im Browser und der Arbeitsspeicher des Isolates in Edge-Laufzeitumgebungen.',
     'The two browser roots': 'Die zwei Wurzeln im Browser',
-    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
-        'Das Origin Private File System: Dateien überstehen ein Neuladen. Es braucht `fs.opfs` eingeschaltet (der Standard in `mt`-Builds), das Modul in einem Worker und einen Browser, der es unterstützt.',
+    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it. An `st` build also needs [`-sJSPI`](/reference/bindings/cpp/#jspi).':
+        'Das Origin Private File System: Dateien überstehen ein Neuladen. Es braucht `fs.opfs` eingeschaltet (der Standard in `mt`-Builds), das Modul in einem Worker und einen Browser, der es unterstützt. Ein `st`-Build braucht außerdem [`-sJSPI`](/reference/bindings/cpp/#jspi).',
     "Memory: files last for the tab's session. Always there.":
         'Arbeitsspeicher: Dateien halten für die Sitzung des Tabs. Immer vorhanden.',
     '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
         '`<app>` ist `name` aus `crossbind.config.js`. Browser erlauben den synchronen Dateizugriff von OPFS nur in Workern, daher gilt:',
     'OPFS requires useWorker: true': 'OPFS erfordert useWorker: true',
-    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
-        'Das Einbinden von `/opfs/...` im Thread der Seite wirft einen Fehler. Wo der Browser kein OPFS hat oder es blockiert, weicht der Pfad auf `/memfs/` aus, und der Grund wird protokolliert: Schreibvorgänge funktionieren weiter, bleiben aber nicht mehr erhalten.',
+    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, blocks it, or lacks the JSPI an `st` build needs, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
+        'Das Einbinden von `/opfs/...` im Thread der Seite wirft einen Fehler. Wo der Browser kein OPFS hat, es blockiert oder ihm das JSPI fehlt, das ein `st`-Build braucht, weicht der Pfad auf `/memfs/` aus, und der Grund wird protokolliert: Schreibvorgänge funktionieren weiter, bleiben aber nicht mehr erhalten.',
     'Module helpers': 'Hilfsfunktionen des Moduls',
     'The virtual filesystem: `mkdirTree`, `writeFile`, `readFile` and the rest.':
         'Das virtuelle Dateisystem: `mkdirTree`, `writeFile`, `readFile` und der Rest.',
@@ -41,8 +41,8 @@ export default {
     'Per-runtime cheat sheet': 'Spickzettel je Laufzeitumgebung',
     "`/opfs` throws; `/memfs` lasts for the tab's session.":
         '`/opfs` wirft einen Fehler; `/memfs` hält für die Sitzung des Tabs.',
-    "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
-        '`/opfs` bleibt in `mt`-Builds erhalten oder weicht auf `/memfs` aus; `/memfs` hält für die Sitzung des Tabs.',
+    "`/opfs` persists in `mt` builds and in `st` ones with `-sJSPI`, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
+        '`/opfs` bleibt in `mt`-Builds und in `st`-Builds mit `-sJSPI` erhalten oder weicht auf `/memfs` aus; `/memfs` hält für die Sitzung des Tabs.',
     '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
         '`m.FS` liest und schreibt die echte Festplatte; `/memfs` ist ein Ordner im Speicher. `fsync` auf einer Datei der Festplatte kehrt zurück, sobald das System die Daten hat, ohne sie auf die Festplatte zu zwingen.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':

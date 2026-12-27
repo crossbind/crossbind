@@ -70,14 +70,16 @@ export default {
         'Mount `/opfs/...` trên thread của trang. Hãy dùng `initNative({ useWorker: true })`.',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS bị tắt: mặc định trong bản build `st`, hoặc `fs: { opfs: false }`. Bật nó bằng `fs: { opfs: true }`, hoặc ghi dưới `/memfs/...`.',
+    'The C++ needed the network, a file under `/opfs`, a timer or a promise where it cannot wait: in a property, in `m.FS`, or in C++ that other C++ calls through JavaScript. Move that work into a function or a method that you `await`; see [C++ that waits](/reference/bindings/cpp/#jspi).':
+        'C++ cần mạng, một file dưới `/opfs`, một bộ hẹn giờ hoặc một promise ở nơi nó không thể chờ: trong một property, trong `m.FS`, hoặc trong C++ mà C++ khác gọi qua JavaScript. Hãy chuyển việc đó vào một hàm hoặc phương thức mà bạn gọi với `await`; xem [C++ có thể chờ](/reference/bindings/cpp/#jspi).',
     'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
         'Chúng được ghi dưới `/memfs/`, thư mục chỉ tồn tại trong một phiên. Hãy ghi chúng dưới `/opfs/<app>/` để giữ lại, trong một worker có bật OPFS; xem [File](/guide/files/).',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'Heap wasm đã chạm trần. Hãy tăng `-sINITIAL_MEMORY` hoặc `-sMAXIMUM_MEMORY`, hoặc stream đầu vào thay vì giữ toàn bộ. Theo mặc định bộ nhớ có thể tăng, nên lỗi này thường có nghĩa là thiết kế giữ quá nhiều thứ cùng lúc.',
     'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
         'Một [quy tắc binding](/guide/cpp/#rules) bị vi phạm, hoặc lời gọi xảy ra trước khi `initNative()` resolve. Hãy kiểm tra các quy tắc trước, rồi đến thứ tự.',
-    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
-        "Ở chế độ worker, việc khởi tạo đã trả về một promise. Hãy viết `const c = await new X(...)`, và đặt `dts: 'promise'`.",
+    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) needs the `await` everywhere.":
+        "Ở chế độ worker, việc khởi tạo đã trả về một promise. Hãy viết `const c = await new X(...)`, và đặt `dts: 'promise'`. Một module được link với [`-sJSPI`](/reference/bindings/cpp/#jspi) cần `await` ở mọi nơi.",
     'Calls hang forever with useWorker: true': 'Các lời gọi treo mãi với useWorker: true',
     'Either the worker never started (check the Network tab for the worker script), or the C++ in it is stuck in a loop (the Sources tab shows the worker).':
         'Hoặc worker không bao giờ khởi động (hãy kiểm tra script của worker trong tab Network), hoặc code C++ trong đó bị kẹt trong một vòng lặp (tab Sources hiển thị worker).',

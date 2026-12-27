@@ -9,20 +9,31 @@ import { rollup } from 'rollup';
 import { minify } from 'terser';
 import { guardBigIntArguments, guardEmbindArguments } from './glue/embindArgumentGuards.js';
 import { separateCallArguments } from './glue/embindCallArguments.js';
-import { queueJspiCalls } from './glue/embindJspiQueue.js';
 import { releaseOwnedHandles } from './glue/embindObjectLifetime.js';
 import { emptyOptionalAsNull } from './glue/embindOptional.js';
 import { keepPointerOwners } from './glue/embindPointerOwners.js';
+import { letCallsWait } from './glue/jspiLoader.js';
+import { isJspi } from './index.js';
 
+export { openSyncHandles } from './glue/opfsSyncHandles.js';
 export { spawnPthreadsFromMainScript } from './glue/pthreadMainScript.js';
 
 export const runtimeFile = (file) => fileURLToPath(import.meta.resolve(`crossbind/runtime/${file}`)).replaceAll('\\', '/');
-const glueSteps = [guardBigIntArguments, guardEmbindArguments, separateCallArguments, queueJspiCalls, releaseOwnedHandles, keepPointerOwners, emptyOptionalAsNull];
+const glueSteps = [guardBigIntArguments, guardEmbindArguments, separateCallArguments, releaseOwnedHandles, keepPointerOwners, emptyOptionalAsNull];
 const NODE_MODULES = ['fs', 'path', 'crypto', 'buffer', 'stream', 'string_decoder', 'util', 'os'];
 const emptyModules = Object.fromEntries([...NODE_MODULES.flatMap((name) => [name, `node:${name}`]), 'node:module', 'node:worker_threads', 'ws']
     .map((name) => [name, 'export default {};']));
 const SETTINGS = ['WASM=1', 'MODULARIZE=1', 'DYNAMIC_EXECUTION=0', 'RESERVED_FUNCTION_POINTERS=200', 'ALLOW_MEMORY_GROWTH=1', 'GROWABLE_ARRAYBUFFERS=0', 'FORCE_FILESYSTEM=1',
     'EXPORTED_RUNTIME_METHODS=["FS", "ENV", "getExceptionMessage"]', 'EXPORT_EXCEPTION_HANDLING_HELPERS'];
+// What calls that wait need: calls.cpp, and the linker told what of libc it replaces. Without threads that is the locks,
+// which are empty there, and with threads the places where a thread blocks.
+const CALLS = fileURLToPath(new URL('./calls.cpp', import.meta.url)).replaceAll('\\', '/');
+const REPLACED = {
+    st: ['pthread_cond_wait', 'pthread_cond_signal', 'pthread_cond_broadcast', 'pthread_rwlock_rdlock', 'pthread_rwlock_wrlock', 'pthread_rwlock_tryrdlock',
+        'pthread_rwlock_trywrlock', 'pthread_rwlock_unlock', 'emscripten_thread_sleep'],
+    mt: ['emscripten_futex_wait', 'emscripten_proxy_sync_with_ctx', 'pthread_spin_lock', '__cxa_thread_atexit'],
+};
+const callsFor = (threading) => [CALLS, ...['pthread_getspecific', 'pthread_setspecific', ...REPLACED[threading]].map((name) => `-Wl,--wrap=${name}`)];
 const WITH_THREADS = ['PTHREAD_POOL_SIZE=Math.min(navigator.hardwareConcurrency || 1, 2)', 'PTHREAD_POOL_SIZE_STRICT=2'];
 
 // A page downloads its loader, so a release one is minified as Emscripten minifies its own part: names and spaces only, no
@@ -82,13 +93,15 @@ export const wasmModule = ({
         } = context;
         const name = moduleOf(context, output);
         const isRelease = buildType === 'release';
-        run([toolchain.buildEnv.CXX, '-lembind', ...toolchain.compileFlags, ...(isRelease ? ['-O3'] : []), ...link,
+        const canWait = link.some(isJspi);
+        run([toolchain.buildEnv.CXX, '-lembind', ...toolchain.compileFlags, ...(isRelease ? ['-O3'] : []), ...(canWait ? callsFor(threading) : []), ...link,
             ...toolchain.linkFlags.filter(flag => !toolchain.compileFlags.includes(flag)),
             ...[...SETTINGS, ...(threading === 'mt' ? WITH_THREADS : []), ...settings].map((setting) => `-s${setting}`), '-o', `${name}.js`,
             ...(inNode ? [] : Object.entries(data).flatMap(([from, to]) => ['--preload-file', `${from.replaceAll('@', '@@')}@/crossbind/${to}`])),
         ]);
         const glue = `${work}/${name}.js`;
-        fs.writeFileSync(glue, [...steps, ...glueSteps].reduce((text, step) => step(text).text, fs.readFileSync(glue, 'utf8')));
+        const loader = [...steps, ...glueSteps].reduce((text, step) => step(text).text, fs.readFileSync(glue, 'utf8'));
+        fs.writeFileSync(glue, canWait ? letCallsWait(loader, { hasThreads: threading === 'mt' }) : loader);
         await bundle('runtime', glue, [
             virtual({ runtime: runtimeOf(start, adapters), 'crossbind/systemConfig': configOf(context, name), 'crossbind/module': `export { default } from ${JSON.stringify(glue)};` }),
             ...(inNode ? [nodeResolve(), commonjs()] : [virtual(emptyModules), nodeResolve(), commonjs({ transformMixedEsModules: true, ignoreTryCatch: 'remove' })]),

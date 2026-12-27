@@ -28,10 +28,10 @@ const registeredNamesOf = (header) => (header.names ? header.names.map((name) =>
 
 // Writes the entry module of one runtime binary and its declarations, from the headers bound into it,
 // each { file, bridge }, and the Rust imports linked into it, each { file, names }.
-export default function writeRuntimeEntry(entry, headers, runtime) {
+export default function writeRuntimeEntry(entry, headers, runtime, types = 'sync') {
     const names = headers.flatMap(registeredNamesOf);
     writeIfChanged(entry, runtimeEntryModule(names, runtime));
-    writeIfChanged(entry.replace(/\.mjs$/, '.d.mts'), emitModuleDts(surfaceOf(headers), uniqueBindings(names).map(({ local }) => local), 'sync'));
+    writeIfChanged(entry.replace(/\.mjs$/, '.d.mts'), emitModuleDts(surfaceOf(headers), uniqueBindings(names).map(({ local }) => local), types));
 }
 
 const IMPORT_HOOKS = new URL('../assets/node-import-hooks.mjs', import.meta.url);

@@ -25,8 +25,8 @@ export default {
     '`true` where `Worker` exists, as in every browser': '在有 `Worker` 的環境中為 `true`（所有瀏覽器都是如此）',
     'Browser, worker mode: the script the worker starts from.': '瀏覽器，worker 模式：worker 啟動時載入的腳本。',
     'the loader script': '載入器腳本',
-    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later.':
-        '瀏覽器：把來源私有檔案系統掛載到 `/opfs`，只在 worker 內部。請參閱[檔案](/guide/files/)。它適用於 Chrome 86、Firefox 111 和 Safari 15.2 及更新版本。',
+    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later. An `st` build needs [`-sJSPI`](/reference/bindings/cpp/#jspi) for it.':
+        '瀏覽器：把來源私有檔案系統掛載到 `/opfs`，只在 worker 內部。請參閱[檔案](/guide/files/)。它適用於 Chrome 86、Firefox 111 和 Safari 15.2 及更新版本。`st` 建置需要 [`-sJSPI`](/reference/bindings/cpp/#jspi) 才能使用它。',
     '`true` in an `mt` browser build, `false` in an `st` one': '在 `mt` 瀏覽器建置中為 `true`，在 `st` 建置中為 `false`',
     "Environment variables of the native process, merged over the build's. `_CROSSBIND_DATA_PATH_` in a value becomes the data folder.":
         '原生行程的環境變數，會合併並覆寫建置中的環境變數。值中的 `_CROSSBIND_DATA_PATH_` 會變成資料目錄。',
@@ -86,8 +86,8 @@ export default {
     'A path under `/opfs`': '`/opfs` 下的路徑',
     throws: '拋出例外',
     'works while `fs.opfs` is on and the browser supports OPFS': '在 `fs.opfs` 開啟且瀏覽器支援 OPFS 時可以使用',
-    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too.":
-        "請在 `crossbind.config.js` 中設定 `dts: 'promise'`，讓產生的型別也回傳 Promise。",
+    "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too. With [`-sJSPI`](/reference/bindings/cpp/#jspi), every call returns a promise without a worker as well, and the types say so by themselves.":
+        "請在 `crossbind.config.js` 中設定 `dts: 'promise'`，讓產生的型別也回傳 Promise。使用 [`-sJSPI`](/reference/bindings/cpp/#jspi) 時，即使沒有 worker，每次呼叫也會回傳 Promise，型別也會自動反映這一點。",
     'Stopping the module': '停止模組',
     'In browser and Node.js wasm builds, `initNative.terminate()` drops the module (and stops the worker in worker mode), so the next `initNative()` starts a new one. A Node-API addon cannot be unloaded: the next call resolves the same module, its native state intact.':
         '在瀏覽器和 Node.js 的 wasm 建置中，`initNative.terminate()` 會捨棄模組（在 worker 模式下還會停止 worker），所以下一次 `initNative()` 會啟動一個新的模組。Node-API 附加元件無法卸載：下一次呼叫會解析為同一個模組，它的原生狀態保持不變。',

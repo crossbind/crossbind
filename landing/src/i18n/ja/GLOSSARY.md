@@ -212,6 +212,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | metadata | メタデータ |
 | mount | マウント |
 | multithreaded, single-threaded | マルチスレッド、シングルスレッド |
+| mutex | ミューテックス |
 | namespace (XML) | 名前空間 |
 | native | ネイティブ |
 | native view | ネイティブビュー |

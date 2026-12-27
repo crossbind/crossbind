@@ -5,14 +5,14 @@ export default {
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
         'C++ 需要路徑。路徑的意義取決於模組在哪裡執行：在 Node.js 中是真正的磁碟，在瀏覽器中是來源私有的儲存空間或記憶體，在邊緣執行環境中則是隔離環境（isolate）的記憶體。',
     'The two browser roots': '瀏覽器中的兩個根目錄',
-    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
-        '來源私有檔案系統（Origin Private File System）：檔案在頁面重新載入後仍會保留。它需要開啟 `fs.opfs`（`mt` 建置中預設開啟）、模組在 worker 中執行，以及支援它的瀏覽器。',
+    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it. An `st` build also needs [`-sJSPI`](/reference/bindings/cpp/#jspi).':
+        '來源私有檔案系統（Origin Private File System）：檔案在頁面重新載入後仍會保留。它需要開啟 `fs.opfs`（`mt` 建置中預設開啟）、模組在 worker 中執行，以及支援它的瀏覽器。`st` 建置還需要 [`-sJSPI`](/reference/bindings/cpp/#jspi)。',
     "Memory: files last for the tab's session. Always there.": '記憶體：檔案會在分頁的工作階段期間保留。永遠可用。',
     '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
         '`<app>` 是 `crossbind.config.js` 中的 `name`。瀏覽器只在 worker 中提供 OPFS 的同步檔案存取，所以：',
     'OPFS requires useWorker: true': 'OPFS 需要 useWorker: true',
-    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
-        '在頁面執行緒上掛載 `/opfs/...` 會拋出例外。如果瀏覽器沒有 OPFS 或封鎖了它，路徑會改用 `/memfs/`，並把原因寫入日誌：寫入仍然可以進行，但不會再永久保存。',
+    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, blocks it, or lacks the JSPI an `st` build needs, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
+        '在頁面執行緒上掛載 `/opfs/...` 會拋出例外。如果瀏覽器沒有 OPFS、封鎖了它，或缺少 `st` 建置所需的 JSPI，路徑會改用 `/memfs/`，並把原因寫入日誌：寫入仍然可以進行，但不會再永久保存。',
     'Module helpers': '模組輔助函式',
     'The virtual filesystem: `mkdirTree`, `writeFile`, `readFile` and the rest.':
         '虛擬檔案系統：`mkdirTree`、`writeFile`、`readFile` 等。',
@@ -34,8 +34,8 @@ export default {
     'C++ writes to a path; JavaScript reads the bytes back:': 'C++ 寫入一個路徑；JavaScript 再讀回位元組：',
     'Per-runtime cheat sheet': '各執行環境速查表',
     "`/opfs` throws; `/memfs` lasts for the tab's session.": '`/opfs` 會拋出例外；`/memfs` 會在分頁的工作階段期間保留。',
-    "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
-        '`/opfs` 在 `mt` 建置中會永久保存，否則改用 `/memfs`；`/memfs` 會在分頁的工作階段期間保留。',
+    "`/opfs` persists in `mt` builds and in `st` ones with `-sJSPI`, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
+        '`/opfs` 在 `mt` 建置和使用 `-sJSPI` 的 `st` 建置中會永久保存，否則改用 `/memfs`；`/memfs` 會在分頁的工作階段期間保留。',
     '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
         '`m.FS` 讀寫真實的磁碟；`/memfs` 是記憶體中的一個資料夾。對磁碟上的檔案呼叫 `fsync` 時，系統一收到資料就會回傳，而不會強制寫入磁碟。',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.': '`m.FS` 位於記憶體中，會隨隔離環境一起消失；沒有 `/opfs`。',

@@ -4,11 +4,10 @@
 #include <string>
 
 // curl_easy_perform cases against the server in e2e/config/curl-probe-server.mjs, one report
-// line per case. run waits synchronously, which only a worker allows; run_JSPI suspends instead.
+// line per case. run waits inside C++: suspended with -sJSPI, else on a request that keeps its thread, which only a worker allows.
 class CurlProbe {
 public:
   static std::string run(std::string base, std::string deadUrl);
-  static std::string run_JSPI(std::string base, std::string deadUrl);
 };
 
 #endif

@@ -375,6 +375,7 @@ sentence that uses the term.
 | mount | memasang (id.react.dev's pasang): "memasang direktori" |
 | multi handle (curl) | handel multi |
 | multithreaded, single-threaded | multithread, single-thread: "build multithread" |
+| mutex | mutex |
 | namespace (XML) | namespace |
 | native | native, as id.react.dev keeps it: "kode native", "aplikasi native" |
 | native view | tampilan native |

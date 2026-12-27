@@ -70,14 +70,16 @@ export default {
         'Memasang `/opfs/...` di thread halaman. Gunakan `initNative({ useWorker: true })`.',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS nonaktif: default di build `st`, atau karena `fs: { opfs: false }`. Aktifkan dengan `fs: { opfs: true }`, atau tulis di bawah `/memfs/...`.',
+    'The C++ needed the network, a file under `/opfs`, a timer or a promise where it cannot wait: in a property, in `m.FS`, or in C++ that other C++ calls through JavaScript. Move that work into a function or a method that you `await`; see [C++ that waits](/reference/bindings/cpp/#jspi).':
+        'C++ memerlukan jaringan, file di bawah `/opfs`, timer, atau promise di tempat ia tidak dapat menunggu: dalam properti, dalam `m.FS`, atau dalam C++ yang dipanggil C++ lain melalui JavaScript. Pindahkan pekerjaan itu ke fungsi atau metode yang Anda panggil dengan `await`; lihat [C++ yang menunggu](/reference/bindings/cpp/#jspi).',
     'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
         'File tersebut ditulis di bawah `/memfs/`, yang hanya bertahan selama sesi. Tulis di bawah `/opfs/<app>/` untuk menyimpannya, di worker dengan OPFS aktif; lihat [File](/guide/files/).',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'Heap wasm mencapai batas atasnya. Naikkan `-sINITIAL_MEMORY` atau `-sMAXIMUM_MEMORY`, atau proses input secara streaming alih-alih menyimpan semuanya. Memori bertambah secara default, jadi hal ini biasanya berarti rancangan aplikasi menyimpan terlalu banyak data sekaligus.',
     'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
         'Sebuah [aturan binding](/guide/cpp/#rules) dilanggar, atau panggilan terjadi sebelum `initNative()` selesai. Periksa aturannya terlebih dahulu, lalu urutannya.',
-    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
-        "Dalam mode worker, pembuatan objek mengembalikan promise. Tulis `const c = await new X(...)`, dan atur `dts: 'promise'`.",
+    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`. A module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) needs the `await` everywhere.":
+        "Dalam mode worker, pembuatan objek mengembalikan promise. Tulis `const c = await new X(...)`, dan atur `dts: 'promise'`. Modul yang ditautkan dengan [`-sJSPI`](/reference/bindings/cpp/#jspi) memerlukan `await` di mana-mana.",
     'Calls hang forever with useWorker: true': 'Panggilan tidak pernah selesai dengan useWorker: true',
     'Either the worker never started (check the Network tab for the worker script), or the C++ in it is stuck in a loop (the Sources tab shows the worker).':
         'Worker tidak pernah dimulai (periksa skrip worker di tab “Network”), atau kode C++ di dalamnya terjebak dalam perulangan (tab “Sources” menampilkan worker tersebut).',

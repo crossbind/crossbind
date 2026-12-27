@@ -26,8 +26,8 @@ export default {
         "[Electron](/guide/electron/) ana süreci için, native bellek ya da sistem erişimi için veya hazır bir kütüphaneyi hiçbir şey derlemeden kullanmak için eklentiyi seçin. Kendiliğinden daha hızlı değildir: bazı çağrılar eklenti olarak, bazıları wasm'da daha hızlıdır ([ölçüldü](/guide/performance/#speed)); bu yüzden geçmeden önce kendi iş yükünüzü ölçün.",
     'Install `crossbind`, point `outDir` at `dist` and build with `-o node`:':
         '`crossbind` paketini kurun, `outDir` alanını `dist` klasörüne yöneltin ve `-o node` ile derleyin:',
-    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
-        "Yükleyici olan `dist/my-app-wasm-wasm32-st-release.node.js` CommonJS'tir; bu yüzden `require` de `import` da onu yükler. Çağrılar eşzamanlıdır: Node.js modülü worker olmadan çalıştırır.",
+    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker. In a module linked with [`-sJSPI`](/reference/bindings/cpp/#jspi) they return promises.':
+        "Yükleyici olan `dist/my-app-wasm-wasm32-st-release.node.js` CommonJS'tir; bu yüzden `require` de `import` da onu yükler. Çağrılar eşzamanlıdır: Node.js modülü worker olmadan çalıştırır. [`-sJSPI`](/reference/bindings/cpp/#jspi) ile bağlanan bir modülde promise döndürürler.",
     "The same build writes `dist/node/wasm.mjs`, which exports every bound name directly: `import { initNative, Native } from '../dist/node/wasm.mjs'`.":
         "Aynı derleme, JavaScript'e açılan her adı doğrudan dışa aktaran `dist/node/wasm.mjs` dosyasını da yazar: `import { initNative, Native } from '../dist/node/wasm.mjs'`.",
     'Import headers directly': 'Başlık dosyalarını doğrudan içe aktarın',

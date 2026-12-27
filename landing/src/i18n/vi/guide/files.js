@@ -5,15 +5,15 @@ export default {
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
         'C++ cần đường dẫn. Ý nghĩa của một đường dẫn phụ thuộc vào nơi module chạy: ổ đĩa thật trong Node.js, kho riêng của origin hoặc bộ nhớ trong trình duyệt, và bộ nhớ của isolate trên edge.',
     'The two browser roots': 'Hai thư mục gốc trên trình duyệt',
-    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
-        'Origin Private File System: file vẫn còn sau khi tải lại trang. Nó cần bật `fs.opfs` (mặc định trong bản build `mt`), module chạy trong worker và một trình duyệt hỗ trợ nó.',
+    'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it. An `st` build also needs [`-sJSPI`](/reference/bindings/cpp/#jspi).':
+        'Origin Private File System: file vẫn còn sau khi tải lại trang. Nó cần bật `fs.opfs` (mặc định trong bản build `mt`), module chạy trong worker và một trình duyệt hỗ trợ nó. Bản build `st` còn cần [`-sJSPI`](/reference/bindings/cpp/#jspi).',
     "Memory: files last for the tab's session. Always there.":
         'Bộ nhớ: file tồn tại trong suốt phiên của tab. Luôn có sẵn.',
     '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
         '`<app>` là `name` từ `crossbind.config.js`. Trình duyệt chỉ cho OPFS truy cập file đồng bộ trong worker, nên:',
     'OPFS requires useWorker: true': 'OPFS yêu cầu useWorker: true',
-    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
-        'Mount `/opfs/...` trên thread của trang sẽ throw lỗi. Ở nơi trình duyệt không có OPFS, hoặc chặn nó, đường dẫn chuyển về `/memfs/` và lý do được ghi log: việc ghi vẫn hoạt động nhưng không còn được lưu bền vững.',
+    'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, blocks it, or lacks the JSPI an `st` build needs, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
+        'Mount `/opfs/...` trên thread của trang sẽ throw lỗi. Ở nơi trình duyệt không có OPFS, chặn nó, hoặc thiếu JSPI mà bản build `st` cần, đường dẫn chuyển về `/memfs/` và lý do được ghi log: việc ghi vẫn hoạt động nhưng không còn được lưu bền vững.',
     'Module helpers': 'Các hàm hỗ trợ của module',
     'The virtual filesystem: `mkdirTree`, `writeFile`, `readFile` and the rest.':
         'Hệ thống file ảo: `mkdirTree`, `writeFile`, `readFile` và các hàm khác.',
@@ -40,8 +40,8 @@ export default {
     'Per-runtime cheat sheet': 'Tóm tắt theo từng runtime',
     "`/opfs` throws; `/memfs` lasts for the tab's session.":
         '`/opfs` throw lỗi; `/memfs` tồn tại trong suốt phiên của tab.',
-    "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
-        '`/opfs` lưu bền vững trong bản build `mt`, hoặc chuyển về `/memfs`; `/memfs` tồn tại trong suốt phiên của tab.',
+    "`/opfs` persists in `mt` builds and in `st` ones with `-sJSPI`, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
+        '`/opfs` lưu bền vững trong bản build `mt` và trong bản build `st` có `-sJSPI`, hoặc chuyển về `/memfs`; `/memfs` tồn tại trong suốt phiên của tab.',
     '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
         '`m.FS` đọc và ghi ổ đĩa thật; `/memfs` là một thư mục trong bộ nhớ. `fsync` trên một file của ổ đĩa trả về khi hệ thống đã nhận dữ liệu, không ép ghi xuống đĩa.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':

@@ -1,5 +1,6 @@
 import { setCoercionModule, wrapModuleForCoercion } from './adapters/vector-coercion.js';
 import { patchModuleForExceptionDecode } from './adapters/exception-decode.js';
+import { answerWithPromises, atOnce } from './adapters/promise-calls.js';
 
 export function isObject(item) {
     return (item && typeof item === 'object' && !Array.isArray(item));
@@ -86,7 +87,7 @@ function replaceOnWriteFile(FS) {
     };
 }
 
-export function createBaseModule(Module, config, adapter) {
+export function createBaseModule(Module, config, adapter, finish = (mod) => mod) {
     return new Promise((resolve, reject) => {
         const locateFile = buildLocateFile(config, adapter);
         const dataPath = adapter.getDataPath ? adapter.getDataPath() : '/crossbind';
@@ -119,20 +120,17 @@ export function createBaseModule(Module, config, adapter) {
             unmount() {},
             toArray(vector) {
                 if (Array.isArray(vector)) return vector;
-                const len = vector.size();
-                const output = new Array(len);
-                for (let i = 0; i < len; i += 1) {
-                    output[i] = vector.get(i);
-                }
-                return output;
+                return atOnce(() => Array.from({ length: vector.size() }, (_, i) => vector.get(i)));
             },
             toVector(classOrName, array = []) {
                 const VectorClass = typeof classOrName === 'string' ? m[classOrName] : classOrName;
-                const vector = new VectorClass();
-                array.forEach((item) => {
-                    vector.push_back(item);
+                return atOnce(() => {
+                    const vector = new VectorClass();
+                    array.forEach((item) => {
+                        vector.push_back(item);
+                    });
+                    return vector;
                 });
-                return vector;
             },
         };
 
@@ -152,10 +150,20 @@ export function createBaseModule(Module, config, adapter) {
         Module(m).then(async (mod) => {
             if (mod.FS) replaceOnWriteFile(mod.FS);
             if (adapter.onModuleReady) await adapter.onModuleReady(mod, config);
-            if (config.onRuntimeInitialized) config.onRuntimeInitialized(mod);
-            return mod;
+            const made = finish(mod);
+            if (config.onRuntimeInitialized) config.onRuntimeInitialized(made);
+            return made;
         }).then(resolve).catch(reject);
     });
+}
+
+// Direct (non-worker) mode: wrap the module so plain-array arguments coerce to embind vectors like they do in worker mode.
+// Narrow wrapper — only the module's own calls, leaving HEAP*/FS/returned objects raw (see wrapModuleForCoercion).
+function directModule(m) {
+    setCoercionModule(m);
+    // Instance/static methods stay raw in direct mode, so the decode has to land on the class prototypes themselves.
+    patchModuleForExceptionDecode(m);
+    return wrapModuleForCoercion(m, m.crossbindWait && answerWithPromises(m));
 }
 
 export function createInitCrossbind({
@@ -163,8 +171,8 @@ export function createInitCrossbind({
 }) {
     let crossbindPromise;
 
-    function createModule(config) {
-        return createBaseModule(Module, config, adapter);
+    function createModule(config, finish) {
+        return createBaseModule(Module, config, adapter, finish);
     }
 
     if (worker && worker.isWorkerScope) {
@@ -179,16 +187,7 @@ export function createInitCrossbind({
         if (worker && config.useWorker && !worker.isWorkerScope) {
             crossbindPromise = worker.initWithWorker(config, userConfig);
         } else {
-            // Direct (non-worker) mode: wrap the module so plain-array arguments coerce to
-            // embind vectors like they do in worker mode. Narrow wrapper — only the module's
-            // own calls, leaving HEAP*/FS/returned objects raw (see wrapModuleForCoercion).
-            crossbindPromise = createModule(config).then((m) => {
-                setCoercionModule(m);
-                // Instance/static methods stay raw in direct mode, so the decode has to
-                // land on the class prototypes themselves.
-                patchModuleForExceptionDecode(m);
-                return wrapModuleForCoercion(m);
-            });
+            crossbindPromise = createModule(config, directModule);
         }
 
         return crossbindPromise;

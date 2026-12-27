@@ -233,3 +233,29 @@ const code = await runToEnd(async () => {
 console.log('command ended', code);
 JS
 ```
+
+## A third call that waits for one Rust lock ends the module
+
+In a WebAssembly build without threads that is linked with `-sJSPI`, calls that wait overlap as threads do, but Rust's
+standard library knows one thread there and keeps one parker for it, in a static that nothing outside can swap. A
+`RwLock`, `Once`, `OnceLock` or `LazyLock` parks a call that has to wait for it. One can be parked; a second beside it
+finds the parker taken, and std ends the module with
+`fatal runtime error: tried to drop node in intrusive list., aborting`. So one call that holds such a lock while it
+waits and one that wants it are right, and a third is not. `Mutex` and `Condvar` do not use the parker: five and three
+calls were right.
+
+- Seen: 2026-12-27, in Chromium 161, Firefox 162 and WebKit 27.2.
+- Check: put the function below in `e2e/web-vite/src/native/geo_surface.rs`, import it in `src/App.vue`, build, and call
+  `await Promise.all([30, 30, 30].map((ms) => holdDoor(ms)))` there after `await initHull()`. The module ends with the
+  error above; with two calls it answers `0,0`.
+- Remove when the three calls answer.
+
+```rust
+extern "C" { fn emscripten_sleep(ms: u32); }
+static DOOR: std::sync::RwLock<i32> = std::sync::RwLock::new(0);
+pub fn hold_door(ms: u32) -> i32 {
+    let door = DOOR.write().unwrap();
+    unsafe { emscripten_sleep(ms) };
+    *door
+}
+```

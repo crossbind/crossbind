@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from 'vue'
 import { initNative, Native } from './native/native.h'
+import { Waiting } from './native/waiting.h'
+import { RemoteRaster } from '../../web-vanilla/src/remote/remote_raster.h'
 // Rust package import: same proxy-module shape as the .h flow, served by the vite plugin.
 import { initNative as initRustDemo, RustyCounter, Gauge, doubleIt, greet, parseEven, tag } from '@crossbind/embind-rust-demo'
 import * as confRust from '@crossbind/conformance-rust'
@@ -58,7 +60,10 @@ const message = ref("compiling ...")
 const rust = ref("rust: compiling ...")
 const conf = ref("conformance: running ...")
 
-initNative().then(async () => {
+initNative({ fs: { opfs: true } }).then(async (m) => {
+    // e2e/crossbind.spec.cjs calls these.
+    Object.assign(globalThis, { m, Waiting, RemoteRaster, root: await m.getDefaultPath() });
+
     // await keeps this correct in both modes: with a worker every binding (including `new`,
     // via comlink's construct support) returns a Promise.
     message.value = await Native.sample();

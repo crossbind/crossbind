@@ -266,6 +266,7 @@ worker.
 | modal | 強制回應：強制回應視窗 |
 | mount | 掛載 |
 | multithreaded, single-threaded | 多執行緒，單執行緒 |
+| mutex | 互斥鎖 |
 | namespace (XML) | 命名空間 |
 | native | 原生 |
 | native view | 原生檢視 |

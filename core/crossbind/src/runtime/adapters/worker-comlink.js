@@ -25,7 +25,19 @@ let nextEmbindId = 1;
 const HANDLES = '__crossbindHandles';
 let remoteModule = null;
 
-const lifetime = createHandleLifetime();
+// The page waits for every answer, so C++ can wait too in what it asks for. A module linked with -sJSPI has a way to let it.
+let letWait = (fn, call) => call();
+
+const lifetime = createHandleLifetime({ destroy: (value) => letWait(value.delete, () => value.delete()) });
+
+const waitingCalls = {
+    apply: (fn, self, args) => lifetime.holdDuring(letWait(fn, () => Reflect.apply(fn, self, args)), [self, ...args]),
+    construct(Class, args, newTarget) {
+        const made = letWait(Class, () => Reflect.construct(Class, args, newTarget));
+        // Comlink marks what a constructor gives as an object that stays here; the object of a promise needs its own.
+        return made instanceof Promise ? lifetime.holdDuring(made.then(Comlink.proxy), args) : made;
+    },
+};
 
 function registerEmbindObject(obj) {
     return lifetime.register(embindRegistry, nextEmbindId++, obj);
@@ -34,7 +46,7 @@ function registerEmbindObject(obj) {
 const RELEASE = '__crossbindRelease';
 
 function releaseEmbindObjects(ids) {
-    lifetime.release(embindRegistry, ids);
+    return lifetime.release(embindRegistry, ids);
 }
 
 // Comlink answers every member with a remote one: JSON.stringify and String() called toJSON and Symbol.toPrimitive
@@ -70,6 +82,7 @@ function handleFor(id) {
             // Comlink tests this symbol before cloning an unrecognized argument.
             // A remote member proxy would incorrectly mark a stale handle as a new proxy.
             if (prop === Comlink.proxyMarker) return undefined;
+            if (prop === Symbol.asyncDispose) return () => target.delete();
             return Object.hasOwn(LOCAL_MEMBERS, prop) ? LOCAL_MEMBERS[prop] : target[prop];
         },
     });
@@ -150,16 +163,18 @@ Comlink.transferHandlers.set('embindVector', {
             && typeof obj.delete === 'function';
     },
     serialize(obj) {
-        const len = obj.size();
+        // The raw vector answers at once.
+        const vector = unwrapCoercionProxy(obj);
+        const len = vector.size();
         const elements = new Array(len);
         for (let i = 0; i < len; i++) {
-            const elem = obj.get(i);
+            const elem = vector.get(i);
             elements[i] = elem !== null && typeof elem === 'object'
                 ? { __comlinkProxy: true, __embindId: registerEmbindObject(elem) }
                 : elem;
         }
         // The main thread gets the array alone, so nothing can reach a vector the call handed over any more.
-        lifetime.freeIfOwned(unwrapCoercionProxy(obj));
+        lifetime.freeIfOwned(vector);
         return [elements, []];
     },
     deserialize(elements) {
@@ -331,7 +346,8 @@ export function moduleRoot(m) {
     Object.values(m).forEach((value) => {
         if (value !== null && typeof value === 'object') lifetime.moduleObjects.add(value);
     });
-    return wrapWithVectorCoercion(m);
+    letWait = m.crossbindWait ?? ((fn, call) => call());
+    return wrapWithVectorCoercion(m, undefined, waitingCalls);
 }
 
 export function adoptModule(remote) {
