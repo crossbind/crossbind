@@ -17,11 +17,12 @@ export default {
     'Choose access': '접근 권한 선택',
     'Check the account and return address. For a new app, allow editing only apps created through this connection. For an existing app, choose read or edit. Reading includes source code.':
         '계정과 돌아갈 주소를 확인하세요. 새 앱을 만들 때는 이 연결로 만든 앱만 편집할 수 있도록 허용하세요. 기존 앱은 읽기 또는 편집을 선택하세요. 읽기 권한에는 소스 코드가 포함됩니다.',
-    'Preview sharing and Android packaging need separate approval. Anyone with a preview link can read the source for 15 minutes. Keep secrets out of the app.':
-        '미리 보기 공유와 Android 패키지 준비는 각각 승인이 필요합니다. 미리 보기 링크가 있는 사람은 누구나 15분 동안 소스 코드를 읽을 수 있습니다. 앱에 기밀 정보를 넣지 마세요.',
+    'Who can open an app': '앱을 열 수 있는 사람',
+    'No link opens an app to someone who is signed out. You open it in crossbind Lab, or in a browser on its page in crossbind Cloud, which the members of its organization can open too. Android packaging needs separate approval.':
+        '로그인하지 않은 사람은 어떤 링크로도 앱을 열 수 없습니다. 앱은 crossbind Lab에서 열거나, 브라우저에서 crossbind Cloud의 앱 페이지로 엽니다. 이 페이지는 조직 구성원도 열 수 있습니다. Android 패키지 준비에는 별도의 승인이 필요합니다.',
     'Try a request': '요청 예시',
-    'Create an offline shopping list with checkboxes. Ask me before sharing a preview.':
-        '오프라인에서 사용할 수 있는 체크박스가 있는 쇼핑 목록을 만들어 줘. 미리 보기를 공유하기 전에 나에게 물어봐.',
+    'Create an offline shopping list with checkboxes, then open it in crossbind Lab.':
+        '오프라인에서 사용할 수 있는 체크박스가 있는 쇼핑 목록을 만든 다음 crossbind Lab에서 열어 줘.',
     'List the apps you can access. Summarize the latest version of my shopping list without editing it.':
         '접근할 수 있는 앱 목록을 보여 줘. 내 쇼핑 목록의 최신 버전을 수정하지 말고 요약해 줘.',
     'Available tools': '사용 가능한 도구',
@@ -32,7 +33,6 @@ export default {
     'Account usage': '계정 사용량',
     'Create apps': '앱 만들기',
     'Edit apps': '앱 편집',
-    'Share previews': '미리 보기 공유',
     'Prepare Android packages': 'Android 패키지 준비',
     'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
         '권한에 따라 사용할 수 있는 도구가 달라집니다. 계정 사용량을 보려면 모든 앱에 접근할 수 있어야 합니다. Android 패키지 준비 기능이 활성화되어 있으면 앱에 직접 서명하거나, 채팅에서 Google Play로 보내 crossbind가 서명하게 할 수 있습니다.',

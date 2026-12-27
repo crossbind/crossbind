@@ -17,11 +17,12 @@ export default {
     'Choose access': 'Choisir les accès',
     'Check the account and return address. For a new app, allow editing only apps created through this connection. For an existing app, choose read or edit. Reading includes source code.':
         'Vérifiez le compte et l’adresse de retour. Pour une nouvelle application, limitez la modification aux applications créées via cette connexion. Pour une application existante, choisissez la lecture ou la modification. La lecture inclut le code source.',
-    'Preview sharing and Android packaging need separate approval. Anyone with a preview link can read the source for 15 minutes. Keep secrets out of the app.':
-        'Le partage d’aperçus et la préparation de paquets Android nécessitent des autorisations distinctes. Toute personne disposant du lien d’aperçu peut lire le code source pendant 15 minutes. N’incluez aucun secret dans l’application.',
+    'Who can open an app': 'Qui peut ouvrir une application',
+    'No link opens an app to someone who is signed out. You open it in crossbind Lab, or in a browser on its page in crossbind Cloud, which the members of its organization can open too. Android packaging needs separate approval.':
+        'Aucun lien n’ouvre une application à une personne non connectée. Vous l’ouvrez dans crossbind Lab, ou dans un navigateur sur sa page de crossbind Cloud, que les membres de son organisation peuvent ouvrir aussi. La préparation de paquets Android nécessite une autorisation distincte.',
     'Try a request': 'Essayer une demande',
-    'Create an offline shopping list with checkboxes. Ask me before sharing a preview.':
-        'Crée une liste de courses hors ligne avec des cases à cocher. Demande-moi confirmation avant de partager un aperçu.',
+    'Create an offline shopping list with checkboxes, then open it in crossbind Lab.':
+        'Crée une liste de courses hors ligne avec des cases à cocher, puis ouvre-la dans crossbind Lab.',
     'List the apps you can access. Summarize the latest version of my shopping list without editing it.':
         'Liste les applications auxquelles tu as accès. Résume la dernière version de ma liste de courses sans la modifier.',
     'Available tools': 'Outils disponibles',
@@ -32,7 +33,6 @@ export default {
     'Account usage': 'Utilisation du compte',
     'Create apps': 'Créer des applications',
     'Edit apps': 'Modifier les applications',
-    'Share previews': 'Partager des aperçus',
     'Prepare Android packages': 'Préparer des paquets Android',
     'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
         'Les outils dépendent de vos autorisations. Consulter l’utilisation du compte nécessite l’accès à toutes les applications. Si la préparation de paquets Android est activée, vous signez vous-même l’application, ou vous l’envoyez sur Google Play depuis le chat et crossbind la signe.',

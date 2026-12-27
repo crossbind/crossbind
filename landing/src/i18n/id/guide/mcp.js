@@ -17,11 +17,12 @@ export default {
     'Choose access': 'Pilih akses',
     'Check the account and return address. For a new app, allow editing only apps created through this connection. For an existing app, choose read or edit. Reading includes source code.':
         'Periksa akun dan alamat pengembalian. Untuk aplikasi baru, izinkan pengeditan hanya pada aplikasi yang dibuat melalui koneksi ini. Untuk aplikasi yang sudah ada, pilih akses baca atau edit. Akses baca mencakup kode sumber.',
-    'Preview sharing and Android packaging need separate approval. Anyone with a preview link can read the source for 15 minutes. Keep secrets out of the app.':
-        'Berbagi pratinjau dan menyiapkan paket Android memerlukan izin terpisah. Siapa pun yang memiliki tautan pratinjau dapat membaca kode sumber selama 15 menit. Jangan simpan informasi rahasia dalam aplikasi.',
+    'Who can open an app': 'Siapa yang dapat membuka aplikasi',
+    'No link opens an app to someone who is signed out. You open it in crossbind Lab, or in a browser on its page in crossbind Cloud, which the members of its organization can open too. Android packaging needs separate approval.':
+        'Tidak ada tautan yang membuka aplikasi bagi orang yang belum masuk. Anda membukanya di crossbind Lab, atau di browser pada halamannya di crossbind Cloud, yang juga dapat dibuka anggota organisasinya. Menyiapkan paket Android memerlukan izin terpisah.',
     'Try a request': 'Coba permintaan',
-    'Create an offline shopping list with checkboxes. Ask me before sharing a preview.':
-        'Buat daftar belanja luring dengan kotak centang. Tanyakan kepada saya sebelum membagikan pratinjau.',
+    'Create an offline shopping list with checkboxes, then open it in crossbind Lab.':
+        'Buat daftar belanja luring dengan kotak centang, lalu buka di crossbind Lab.',
     'List the apps you can access. Summarize the latest version of my shopping list without editing it.':
         'Tampilkan daftar aplikasi yang bisa kamu akses. Ringkas versi terbaru daftar belanja saya tanpa mengubahnya.',
     'Available tools': 'Alat yang tersedia',
@@ -32,7 +33,6 @@ export default {
     'Account usage': 'Penggunaan akun',
     'Create apps': 'Membuat aplikasi',
     'Edit apps': 'Mengedit aplikasi',
-    'Share previews': 'Berbagi pratinjau',
     'Prepare Android packages': 'Menyiapkan paket Android',
     'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
         'Alat yang tersedia bergantung pada izin Anda. Melihat penggunaan akun memerlukan akses ke semua aplikasi. Jika pengemasan Android diaktifkan, Anda menandatangani aplikasi sendiri, atau mengirimnya ke Google Play dari chat dan crossbind yang menandatanganinya.',

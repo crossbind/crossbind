@@ -17,11 +17,12 @@ export default {
     'Choose access': 'اختيار صلاحيات الوصول',
     'Check the account and return address. For a new app, allow editing only apps created through this connection. For an existing app, choose read or edit. Reading includes source code.':
         'تحقّق من الحساب وعنوان العودة. لإنشاء تطبيق جديد، اسمح بتعديل التطبيقات التي أُنشئت عبر هذا الاتصال فقط. للتطبيقات الموجودة، اختر القراءة أو التعديل. تشمل القراءة الشيفرة المصدرية.',
-    'Preview sharing and Android packaging need separate approval. Anyone with a preview link can read the source for 15 minutes. Keep secrets out of the app.':
-        'تحتاج مشاركة المعاينات وإعداد حزم Android إلى إذنين منفصلين. يمكن لأي شخص يملك رابط المعاينة قراءة الشيفرة المصدرية لمدة 15 دقيقة. لا تضع معلومات سرية في التطبيق.',
+    'Who can open an app': 'من يمكنه فتح التطبيق',
+    'No link opens an app to someone who is signed out. You open it in crossbind Lab, or in a browser on its page in crossbind Cloud, which the members of its organization can open too. Android packaging needs separate approval.':
+        'لا يفتح أي رابط تطبيقًا لشخص لم يسجّل الدخول. تفتح التطبيق في crossbind Lab، أو في المتصفح من صفحته في crossbind Cloud التي يمكن لأعضاء مؤسسته فتحها أيضًا. يحتاج إعداد حزم Android إلى إذن منفصل.',
     'Try a request': 'جرّب طلبًا',
-    'Create an offline shopping list with checkboxes. Ask me before sharing a preview.':
-        'أنشئ قائمة تسوّق تعمل دون اتصال وتحتوي على مربعات اختيار. اسألني قبل مشاركة المعاينة.',
+    'Create an offline shopping list with checkboxes, then open it in crossbind Lab.':
+        'أنشئ قائمة تسوّق تعمل دون اتصال وتحتوي على مربعات اختيار، ثم افتحها في crossbind Lab.',
     'List the apps you can access. Summarize the latest version of my shopping list without editing it.':
         'اعرض التطبيقات التي يمكنك الوصول إليها. لخّص أحدث إصدار من قائمة التسوّق الخاصة بي دون تعديلها.',
     'Available tools': 'الأدوات المتاحة',
@@ -32,7 +33,6 @@ export default {
     'Account usage': 'استخدام الحساب',
     'Create apps': 'إنشاء التطبيقات',
     'Edit apps': 'تعديل التطبيقات',
-    'Share previews': 'مشاركة المعاينات',
     'Prepare Android packages': 'إعداد حزم Android',
     'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
         'تعتمد الأدوات على صلاحياتك. يتطلب عرض استخدام الحساب الوصول إلى جميع التطبيقات. عند تفعيل إعداد حزم Android، يمكنك توقيع التطبيق بنفسك، أو إرساله إلى Google Play من المحادثة ليوقّعه crossbind.',

@@ -17,11 +17,12 @@ export default {
     'Choose access': 'Chọn quyền truy cập',
     'Check the account and return address. For a new app, allow editing only apps created through this connection. For an existing app, choose read or edit. Reading includes source code.':
         'Kiểm tra tài khoản và địa chỉ chuyển hướng về. Với ứng dụng mới, chỉ cho phép chỉnh sửa những ứng dụng tạo qua kết nối này. Với ứng dụng hiện có, chọn quyền đọc hoặc chỉnh sửa. Quyền đọc bao gồm cả mã nguồn.',
-    'Preview sharing and Android packaging need separate approval. Anyone with a preview link can read the source for 15 minutes. Keep secrets out of the app.':
-        'Bạn cần cấp quyền riêng cho việc chia sẻ bản xem trước và chuẩn bị gói Android. Bất kỳ ai có liên kết xem trước đều có thể đọc mã nguồn trong 15 phút. Đừng lưu thông tin bí mật trong ứng dụng.',
+    'Who can open an app': 'Ai có thể mở ứng dụng',
+    'No link opens an app to someone who is signed out. You open it in crossbind Lab, or in a browser on its page in crossbind Cloud, which the members of its organization can open too. Android packaging needs separate approval.':
+        'Không liên kết nào mở ứng dụng cho người chưa đăng nhập. Bạn mở ứng dụng trong crossbind Lab, hoặc trong trình duyệt tại trang của ứng dụng trên crossbind Cloud, nơi các thành viên trong tổ chức cũng mở được. Bạn cần cấp quyền riêng cho việc chuẩn bị gói Android.',
     'Try a request': 'Thử gửi yêu cầu',
-    'Create an offline shopping list with checkboxes. Ask me before sharing a preview.':
-        'Tạo danh sách mua sắm dùng được khi ngoại tuyến, có ô đánh dấu. Hỏi tôi trước khi chia sẻ bản xem trước.',
+    'Create an offline shopping list with checkboxes, then open it in crossbind Lab.':
+        'Tạo danh sách mua sắm dùng được khi ngoại tuyến, có ô đánh dấu, rồi mở trong crossbind Lab.',
     'List the apps you can access. Summarize the latest version of my shopping list without editing it.':
         'Liệt kê các ứng dụng bạn có thể truy cập. Tóm tắt phiên bản mới nhất của danh sách mua sắm của tôi mà không chỉnh sửa.',
     'Available tools': 'Công cụ có sẵn',
@@ -32,7 +33,6 @@ export default {
     'Account usage': 'Mức sử dụng tài khoản',
     'Create apps': 'Tạo ứng dụng',
     'Edit apps': 'Chỉnh sửa ứng dụng',
-    'Share previews': 'Chia sẻ bản xem trước',
     'Prepare Android packages': 'Chuẩn bị gói Android',
     'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
         'Các công cụ phụ thuộc vào quyền bạn cấp. Để xem mức sử dụng tài khoản, cần có quyền truy cập tất cả ứng dụng. Nếu tính năng chuẩn bị gói Android được bật, bạn tự ký ứng dụng, hoặc gửi ứng dụng lên Google Play từ cuộc trò chuyện để crossbind ký.',

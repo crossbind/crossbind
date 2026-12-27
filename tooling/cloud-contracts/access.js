@@ -6,7 +6,6 @@ export const WORKFLOW = /^[\w.-]+\/[\w.-]+\/\.github\/workflows\/[\w.-]+\.ya?ml@
 export const callback = 'https://chatgpt.com/connector_platform_oauth_redirect';
 export const client = 'crossbind-chatgpt';
 export const studioScopes = ['apps:read', 'apps:write', 'apps:create', 'apps:build'];
-export const assistantScopes = [...studioScopes, 'apps:share'];
 export const deviceGrant = 'urn:ietf:params:oauth:grant-type:device_code';
 export const workflowGrant = 'urn:ietf:params:oauth:grant-type:jwt-bearer';
 export const grants = ['authorization_code', 'refresh_token'];
@@ -24,5 +23,4 @@ export const authMetadata = (issuer) => ({
     ...authorizationServer(issuer, issuer),
     device_authorization_endpoint: issuer + '/oauth/device_authorization',
     grant_types_supported: [...grants, deviceGrant, workflowGrant],
-    scopes_supported: assistantScopes,
 });
