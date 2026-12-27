@@ -58,6 +58,8 @@ export default {
     'Release builds': 'Build rilis',
     "The C++ compiles inside the app's own build, so a release build needs no extra step:":
         'C++ dikompilasi di dalam build aplikasi itu sendiri, sehingga build rilis tidak memerlukan langkah tambahan:',
+    'A React Native CLI project from create-crossbind has no Android release key, and a device installs no unsigned app. Until you [add your key](https://reactnative.dev/docs/signed-apk-android), try the build with `npx react-native run-android --mode deviceTest`.':
+        'Proyek React Native CLI dari create-crossbind tidak memiliki kunci rilis Android, dan perangkat tidak memasang aplikasi yang tidak ditandatangani. Sebelum Anda [menambahkan kunci Anda](https://reactnative.dev/docs/signed-apk-android), coba build dengan `npx react-native run-android --mode deviceTest`.',
     Limits: 'Batasan',
     'React Native 0.81 or newer: on an older one the generated bridges stop compiling, with errors about `facebook::jsi::UUID` or `getRuntimeData`.':
         'React Native 0.81 atau yang lebih baru: pada versi yang lebih lama, bridge yang dihasilkan gagal dikompilasi, dengan kesalahan tentang `facebook::jsi::UUID` atau `getRuntimeData`.',

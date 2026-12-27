@@ -58,6 +58,8 @@ export default {
     'Release builds': 'Compilaciones de producción',
     "The C++ compiles inside the app's own build, so a release build needs no extra step:":
         'El C++ se compila dentro de la propia compilación de la app, así que una compilación de producción no necesita ningún paso adicional:',
+    'A React Native CLI project from create-crossbind has no Android release key, and a device installs no unsigned app. Until you [add your key](https://reactnative.dev/docs/signed-apk-android), try the build with `npx react-native run-android --mode deviceTest`.':
+        'Un proyecto de React Native CLI creado con create-crossbind no tiene clave de producción para Android, y un dispositivo no instala una app sin firmar. Hasta que [añadas tu clave](https://reactnative.dev/docs/signed-apk-android), prueba la compilación con `npx react-native run-android --mode deviceTest`.',
     Limits: 'Límites',
     'React Native 0.81 or newer: on an older one the generated bridges stop compiling, with errors about `facebook::jsi::UUID` or `getRuntimeData`.':
         'React Native 0.81 o posterior: con uno anterior, los puentes generados dejan de compilar, con errores sobre `facebook::jsi::UUID` o `getRuntimeData`.',
