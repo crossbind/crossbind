@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { dialog, events } from '@crossbind/extension-app/page';
+import { app, dialog, events } from '@crossbind/extension-app/page';
 import { writeText } from '@crossbind/extension-clipboard/page';
 import { actions, sheet } from '@crossbind/extension-native-ui/page';
 import {
@@ -10,7 +10,7 @@ import { setFile } from '@crossbind/learn/src/project.js';
 import { SAMPLES } from '@crossbind/learn/src/samples.js';
 import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
-import { takePicture } from './camera.js';
+import { isSnap, takePicture } from './camera.js';
 import { DEVICE_STEPS, isDeviceStep, namesOf } from './device.js';
 import { i18n, t } from './i18n/index.js';
 import { usePages } from './pages.js';
@@ -44,7 +44,9 @@ const sampleOf = (id) => LEARN_SAMPLES.find((sample) => sample.id === id);
 // into a form of one field, or picked of a menu, null where they cancelled; and a rhythm played (rhythm.js). The run's
 // end closes a form or a menu that is up.
 const PERFORMED = Object.freeze({
-    camera: (made, ended) => takePicture({ mediaDevices: navigator.mediaDevices, make: (tag) => document.createElement(tag), ended }),
+    camera: (made, ended) => takePicture({
+        mediaDevices: navigator.mediaDevices, make: (tag) => document.createElement(tag), ended, isInSnap: async () => isSnap(await app.paths()),
+    }),
     'dialog.message': async ({ message }) => { await dialog.message({ message }); },
     'clipboard.writeText': async ({ text }) => { await writeText(text); },
     'sheet.present': async ({ title, input }, signal) => {

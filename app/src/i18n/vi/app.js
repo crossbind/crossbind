@@ -77,6 +77,8 @@ export default {
     'Finish signing in on the page that opened.': 'Hãy hoàn tất đăng nhập trên trang vừa mở.',
     'Start again': 'Bắt đầu lại',
     'This device has no camera.': 'Thiết bị này không có máy ảnh.',
+    'No camera found. If this computer has one, run this in a terminal and open crossbind Lab again: {command}':
+        'Không tìm thấy máy ảnh. Nếu máy tính này có máy ảnh, hãy chạy lệnh này trong terminal rồi mở lại crossbind Lab: {command}',
     'The camera is off for crossbind Lab in the system’s settings.':
         'Máy ảnh đang tắt với crossbind Lab trong phần cài đặt của hệ thống.',
     'The camera gave no picture.': 'Máy ảnh không cho hình nào.',

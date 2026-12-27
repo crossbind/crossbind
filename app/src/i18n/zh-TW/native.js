@@ -7,6 +7,9 @@ export default {
     '{list}, {item}': '{list}、{item}',
     'Allow “{project}” to use {things}?': '要允許「{project}」使用{things}嗎？',
     "It is a preview of your project. You can change this in the preview's menu.": '這是你的專案的預覽。你可以在預覽選單中變更。',
+    '“{project}” cannot use {things} yet.': '「{project}」還不能使用{things}。',
+    'To turn this on for crossbind Lab, run this in a terminal and open crossbind Lab again:':
+        '要為 crossbind Lab 開啟此權限，請在終端機中執行以下指令，然後重新開啟 crossbind Lab：',
     'Nothing asked yet.': '尚無要求。',
     Reload: '重新載入',
     'Permissions…': '權限…',

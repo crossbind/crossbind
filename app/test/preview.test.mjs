@@ -47,7 +47,7 @@ const withProjects = (cloud) => ({
         ios: APPLE,
         windows: { sources: ['native/windows.cpp', 'native/loopback.cpp'], libraries: ['advapi32', 'bcrypt', 'comctl32', 'ws2_32'] },
         linux: {
-            sources: ['native/linux.cpp', 'native/loopback.cpp'],
+            sources: ['native/linux.cpp', 'native/loopback.cpp', 'native/snap.cpp'],
             packages: [
                 'amd64 libsecret-1-dev_0.20.5-2_amd64.deb eeecfa21bbc8f8e06ccbdaab98a50afb633f174e489399c41c409277c9be8765',
                 'amd64 libsecret-1-0_0.20.5-2_amd64.deb 60bd53073b4d76ce67f2990eaf1e9b9c5279349a17d7a2bae0c2f9976f4ce58a',

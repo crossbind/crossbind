@@ -75,6 +75,8 @@ export default {
     'Finish signing in on the page that opened.': '请在打开的页面上完成登录。',
     'Start again': '重新开始',
     'This device has no camera.': '此设备没有相机。',
+    'No camera found. If this computer has one, run this in a terminal and open crossbind Lab again: {command}':
+        '未找到相机。如果这台电脑有相机，请在终端中运行以下命令，然后重新打开 crossbind Lab：{command}',
     'The camera is off for crossbind Lab in the system’s settings.': '系统设置中已关闭 crossbind Lab 的相机权限。',
     'The camera gave no picture.': '相机没有返回画面。',
     '{name} was signed out.': '{name} 已退出登录。',

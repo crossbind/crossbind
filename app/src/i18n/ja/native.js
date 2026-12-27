@@ -8,6 +8,9 @@ export default {
     'Allow “{project}” to use {things}?': '“{project}”に{things}の使用を許可しますか？',
     "It is a preview of your project. You can change this in the preview's menu.":
         'これはあなたのプロジェクトのプレビューです。プレビューのメニューで変更できます。',
+    '“{project}” cannot use {things} yet.': '“{project}”はまだ{things}を使用できません。',
+    'To turn this on for crossbind Lab, run this in a terminal and open crossbind Lab again:':
+        'crossbind Lab でこれをオンにするには、ターミナルで次を実行し、crossbind Lab を開き直してください:',
     'Nothing asked yet.': 'まだ要求はありません。',
     Reload: '再読み込み',
     'Permissions…': '権限…',

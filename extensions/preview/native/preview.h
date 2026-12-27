@@ -181,6 +181,10 @@ void listenToMenu();
 // requests.cpp: what a page asks to use and the files dropped on it, by the page's role, as the holder of the host's
 // page-permissions and page-drops.
 void addPageRequests(crossbind::Registry &registry);
+#if defined(__linux__) && !defined(__ANDROID__)
+// snap.cpp: in a snap, a project's page refused the camera or the microphone its user has not connected is told how to.
+void addSnapHooks(crossbind::Registry &registry);
+#endif
 
 // consents.cpp: the camera, the microphone and the location a project's page asks for, which its user allows at the
 // app's own question or not, for the preview the extension serves: its origin's URL, the origin's name its answers are

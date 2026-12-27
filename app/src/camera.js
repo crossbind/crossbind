@@ -8,6 +8,9 @@ import { ENDED } from './relay.js';
 
 export const MOST = Object.freeze({ width: 640, height: 480 });
 export const NO_CAMERA = msg('This device has no camera.');
+// A snap sees no camera until its user connects it: the web view then answers as on a computer without one.
+export const NO_CAMERA_IN_SNAP = msg('No camera found. If this computer has one, run this in a terminal and open crossbind Lab again: {command}');
+export const ALLOW_IN_SNAP = 'sudo snap connect crossbind-lab:camera';
 export const CAMERA_OFF = msg('The camera is off for crossbind Lab in the system’s settings.');
 export const NO_PICTURE = msg('The camera gave no picture.');
 // How long a camera has for its first frame: the slowest measured came 1.5 s after the stream, this Mac's FaceTime
@@ -18,6 +21,8 @@ export const FRAME_MS = 10000;
 // other cameras measured gave a lit first frame. So the picture is the frame 1 s after the first, about 2.5 s after the
 // stream on a cold camera: by the time alone, never by the picture's light, which the page does not read.
 export const LIGHT_MS = 1000;
+// How long after a drawing that drew nothing the next one comes.
+const AGAIN_MS = 100;
 // What a web view answers where there is no camera: Chromium's NotFoundError, WebKitGTK's OverconstrainedError.
 const NONE = new Set(['NotFoundError', 'OverconstrainedError']);
 
@@ -26,8 +31,11 @@ export function sizeOf(width, height) {
     return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }
 
-function wordsOf(error) {
-    if (NONE.has(error?.name)) return t(NO_CAMERA);
+// snapd mounts a snap there, by the folder of the app's own files (app.paths()).
+export const isSnap = ({ resources }) => resources.startsWith('/snap/');
+
+async function wordsOf(error, isInSnap) {
+    if (NONE.has(error?.name)) return await isInSnap() ? t(NO_CAMERA_IN_SNAP, { command: ALLOW_IN_SNAP }) : t(NO_CAMERA);
     if (error?.name === 'NotAllowedError') return t(CAMERA_OFF);
     return error?.message || String(error);
 }
@@ -56,6 +64,20 @@ function firstFrame(video) {
     return Promise.race([shown, late]).finally(() => clearTimeout(timer));
 }
 
+const waited = (ms, ended) => untilEnded(new Promise((done) => { setTimeout(done, ms); }), ended);
+
+// The video's frame as RGBA bytes, drawn again while the canvas stays transparent, which no camera's frame is: on a slow
+// computer WebKitGTK told of a first frame and drew nothing of it 1 s later.
+async function bytesOf(video, context, { width, height }, ended) {
+    for (let left = FRAME_MS; left > 0; left -= AGAIN_MS) {
+        context.drawImage(video, 0, 0, width, height);
+        const { data } = context.getImageData(0, 0, width, height);
+        if (data[3] > 0) return data;
+        await waited(AGAIN_MS, ended);
+    }
+    throw new Error(t(NO_PICTURE));
+}
+
 async function drawn(stream, make, ended) {
     const video = make('video');
     video.muted = true;
@@ -63,14 +85,13 @@ async function drawn(stream, make, ended) {
     video.srcObject = stream;
     try {
         await untilEnded(firstFrame(video), ended);
-        await untilEnded(new Promise((done) => { setTimeout(done, LIGHT_MS); }), ended);
+        await waited(LIGHT_MS, ended);
         const { width, height } = sizeOf(video.videoWidth, video.videoHeight);
         const canvas = make('canvas');
         canvas.width = width;
         canvas.height = height;
         const context = canvas.getContext('2d', { willReadFrequently: true });
-        context.drawImage(video, 0, 0, width, height);
-        const { data } = context.getImageData(0, 0, width, height);
+        const data = await bytesOf(video, context, { width, height }, ended);
         return { width, height, data: new Uint8Array(data.buffer, data.byteOffset, data.byteLength) };
     } finally {
         video.pause();
@@ -79,14 +100,14 @@ async function drawn(stream, make, ended) {
 }
 
 // One picture of the camera: `mediaDevices` the page's, `make(tag)` an element of the page's document, `ended` a signal
-// that aborts as the run ends.
-export async function takePicture({ mediaDevices, make, ended }) {
+// that aborts as the run ends, `isInSnap()` whether the app runs from a snap.
+export async function takePicture({ mediaDevices, make, ended, isInSnap = async () => false }) {
     if (!mediaDevices?.getUserMedia) throw new Error(t(NO_CAMERA));
     let stream;
     try {
         stream = await mediaDevices.getUserMedia({ video: true });
     } catch (error) {
-        throw new Error(wordsOf(error), { cause: error });
+        throw new Error(await wordsOf(error, isInSnap), { cause: error });
     }
     const stop = () => stream.getTracks().forEach((track) => track.stop());
     ended.addEventListener('abort', stop, { once: true });

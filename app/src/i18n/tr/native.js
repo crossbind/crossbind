@@ -8,6 +8,9 @@ export default {
     'Allow “{project}” to use {things}?': '“{project}” şunları kullansın mı: {things}?',
     "It is a preview of your project. You can change this in the preview's menu.":
         'Bu, projenizin bir önizlemesidir. Bunu önizlemenin menüsünden değiştirebilirsiniz.',
+    '“{project}” cannot use {things} yet.': '“{project}” henüz şunları kullanamıyor: {things}.',
+    'To turn this on for crossbind Lab, run this in a terminal and open crossbind Lab again:':
+        'Bunu crossbind Lab için açmak üzere terminalde şunu çalıştırın ve crossbind Lab uygulamasını yeniden açın:',
     'Nothing asked yet.': 'Henüz izin istenmedi.',
     Reload: 'Yeniden yükle',
     'Permissions…': 'İzinler…',

@@ -8,6 +8,9 @@ export default {
     'Allow “{project}” to use {things}?': '«{project}» запрашивает доступ: {things}. Разрешить?',
     "It is a preview of your project. You can change this in the preview's menu.":
         'Это предпросмотр вашего проекта. Изменить решение можно в меню предпросмотра.',
+    '“{project}” cannot use {things} yet.': '«{project}» пока не имеет доступа: {things}.',
+    'To turn this on for crossbind Lab, run this in a terminal and open crossbind Lab again:':
+        'Чтобы включить этот доступ для crossbind Lab, выполните это в терминале и откройте crossbind Lab снова:',
     'Nothing asked yet.': 'Запросов ещё не было.',
     Reload: 'Перезагрузить',
     'Permissions…': 'Разрешения…',

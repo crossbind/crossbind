@@ -66,7 +66,7 @@ export default function preview({ cloud = 'production', snapshots, projects = tr
             macos: apple,
             ios: apple,
             windows: { sources: ['native/windows.cpp', 'native/loopback.cpp'], libraries: ['advapi32', 'bcrypt', 'comctl32', 'ws2_32'] },
-            linux: { sources: ['native/linux.cpp', 'native/loopback.cpp'], packages: LIBSECRET, libraries: ['secret-1'], depends: ['libsecret-1-0'] },
+            linux: { sources: ['native/linux.cpp', 'native/loopback.cpp', 'native/snap.cpp'], packages: LIBSECRET, libraries: ['secret-1'], depends: ['libsecret-1-0'] },
             android: {
                 sources: ['native/android.cpp'],
                 java: 'native/android',

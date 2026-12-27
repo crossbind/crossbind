@@ -78,6 +78,8 @@ export default {
     'Finish signing in on the page that opened.': 'Açılan sayfada oturum açmayı tamamlayın.',
     'Start again': 'Yeniden başlat',
     'This device has no camera.': 'Bu cihazda kamera yok.',
+    'No camera found. If this computer has one, run this in a terminal and open crossbind Lab again: {command}':
+        'Kamera bulunamadı. Bu bilgisayarda kamera varsa terminalde şunu çalıştırıp crossbind Lab uygulamasını yeniden açın: {command}',
     'The camera is off for crossbind Lab in the system’s settings.':
         'Sistem ayarlarında crossbind Lab için kamera kapalı.',
     'The camera gave no picture.': 'Kamera görüntü vermedi.',
