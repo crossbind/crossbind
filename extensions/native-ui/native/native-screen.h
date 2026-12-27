@@ -7,6 +7,12 @@ static UIColor *accentColor(const Value &options) {
     }];
 }
 
+// A bar keeps the direction the app started in, where its host follows the app's language.
+static void followDirection(UIView *bar, UIView *host) {
+    bar.semanticContentAttribute = host.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft
+        ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
+}
+
 // Shared by page controls and full-screen native roots.
 static void configureHeading(UINavigationBar *bar, id target, const Value &options) {
     bar.tintColor = accentColor(options);
@@ -71,8 +77,10 @@ static void configureTabs(UITabBar *tabs, const Value &options) {
     }
     return self;
 }
-- (void)configure:(const Value &)options {
+- (void)configure:(const Value &)options host:(UIView *)host {
     bars = options;
+    followDirection(bar, host);
+    followDirection(tabs, host);
     configureHeading(bar, self, bars);
     tabs.hidden = bars["tabs"].asArray().empty();
     tabHeight.active = tabs.hidden;
@@ -125,7 +133,7 @@ static void screenCommand(WKWebView *page, const std::string &method, Call call)
         screen = [CBNativeScreen new];
         screen->owner = call;
         screen->hasList = opts["hasList"].asBool();
-        [screen configure:opts];
+        [screen configure:opts host:host];
         [host addSubview:screen];
         [NSLayoutConstraint activateConstraints:@[
             [screen.topAnchor constraintEqualToAnchor:host.topAnchor],
@@ -150,6 +158,6 @@ static void screenCommand(WKWebView *page, const std::string &method, Call call)
         screen.hidden = !opts["visible"].asBool();
         if (screen.hidden) [screen endEditing:YES];
         else [host bringSubviewToFront:screen];
-    } else [screen configure:opts];
+    } else [screen configure:opts host:host];
     call.resolve();
 }

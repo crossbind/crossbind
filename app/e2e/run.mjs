@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import {
     existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync,
 } from 'node:fs';
+import { tmpdir } from 'node:os';
 import {
     basename, join, relative, resolve,
 } from 'node:path';
@@ -28,6 +29,7 @@ import { LINK_SCHEME } from './links.mjs';
 import { captureWindow } from './mac-window.mjs';
 import { waysTable } from './probe.mjs';
 import { standIn } from './stand-in.mjs';
+import { chosenSideIn } from './tab-side.mjs';
 import {
     CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT, TEST_ID, WAYS,
 } from './test-build.mjs';
@@ -562,6 +564,20 @@ function tabsOnScreen() {
     if (platform !== 'android') return null;
     return screenOf(adb).filter((node) => node.package === TEST_ID && node.class === 'android.widget.RadioButton').map(({ text, checked }) => ({ text, isSelected: checked === 'true' }));
 }
+// The side of a phone's screen its chosen tab is on.
+async function chosenSide() {
+    if (platform === 'ios') {
+        const file = join(tmpdir(), `${TEST_ID}-tabs.bmp`);
+        await execAsync('xcrun', ['simctl', 'io', device, 'screenshot', '--type=bmp', file], { timeout: SHOT_MS });
+        const side = chosenSideIn(readFileSync(file));
+        rmSync(file);
+        return side;
+    }
+    const nodes = screenOf(adb);
+    const chosen = nodes.find((node) => node.package === TEST_ID && node.class === 'android.widget.RadioButton' && node.checked === 'true');
+    const [, , width] = nodes[0].bounds.match(/\d+/g).map(Number);
+    return chosen && (Number(centerOf(chosen)[0]) < width / 2 ? 'left' : 'right');
+}
 // A phone's app sent to the background and brought back as its user does: Home or another app, then the app's icon,
 // which brings back the task it started. The run starts an Android app's task by crossbind's intent, which names the
 // activity alone, and brings it back by the same: the icon's would start a second activity in that task where the
@@ -1044,6 +1060,7 @@ try {
             cameraQuestion,
             native: answerNative,
             tabs: () => ({ tabs: tabsOnScreen() }),
+            chosenSide: async () => ({ side: await chosenSide() }),
             awayAndBack,
             backsToLeave,
             shot: screenshot,

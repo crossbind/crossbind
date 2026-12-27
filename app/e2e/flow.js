@@ -314,6 +314,9 @@ async function checkLanguages() {
             const up = await toRun('tabs');
             return (!up.tabs || up.tabs.map(({ text }) => text).join() === names) && up;
         }, CONTROL_MS, `the tabs' words in ${code}`) : { tabs: null };
+        // Settings is the last tab, which a right-to-left language has on the left.
+        const lastSide = document.documentElement.dir === 'rtl' ? 'left' : 'right';
+        if (IS_PHONE) await waitFor(async () => (await toRun('chosenSide')).side === lastSide, CONTROL_MS, `Settings' tab on the ${lastSide} in ${code}`);
         const row = [...area().querySelectorAll('.rows button.row')].find((each) => each.querySelector('.main').textContent === name);
         const box = area().querySelector('.crumb button').getBoundingClientRect();
         shown[code] = {

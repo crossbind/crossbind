@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.res.Configuration;
+import android.os.LocaleList;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -39,6 +40,7 @@ final class HistoryGesture implements OnBackAnimationCallback {
     private String own;
     private boolean resting;
     private int night;
+    private LocaleList locales;
 
     private int priority() {
         // Beside back.take's, so that of the two the newest hears Back.
@@ -47,6 +49,10 @@ final class HistoryGesture implements OnBackAnimationCallback {
 
     private static int night(View view) {
         return view.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+    }
+
+    private static LocaleList locales(View view) {
+        return view.getResources().getConfiguration().getLocales();
     }
 
     // The newest preview that does not rest owns the system's back callback.
@@ -139,6 +145,7 @@ final class HistoryGesture implements OnBackAnimationCallback {
         back.captureId = captureId;
         back.own = own;
         back.night = night(page);
+        back.locales = locales(page);
         if (captureId != 0) back.pendingCover = snapshot;
         OnBackInvokedDispatcher dispatcher = activity.getOnBackInvokedDispatcher();
         HistoryGesture covered = top(stack);
@@ -168,7 +175,7 @@ final class HistoryGesture implements OnBackAnimationCallback {
         boolean fits = previous.getParent() == null
             ? previous.getLayoutParams().width == area.getWidth() && previous.getLayoutParams().height == area.getHeight()
             : previous.getWidth() == area.getWidth() && previous.getHeight() == area.getHeight();
-        if (ValueAnimator.areAnimatorsEnabled() && !keyboard() && night == night(page) && (activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0
+        if (ValueAnimator.areAnimatorsEnabled() && !keyboard() && night == night(page) && locales.equals(locales(page)) && (activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0
                 && fits) {
             // A gesture may arrive before the matching cover, or without one.
             mountPreview();
