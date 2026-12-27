@@ -3,8 +3,8 @@ export default {
     Privacy: '隱私權',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'crossbind.dev、Playground 和 crossbind cloud 會保存你的哪些資料、保存多久、如何刪除，以及用於發布的 Google 登入資訊保存在哪裡。',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.":
-        'crossbind.dev 不做任何流量分析，也不設定追蹤 Cookie。Playground 和 crossbind cloud 只保存運作和防止濫用所需的資料：登入後你的電子郵件地址，你的 GitHub id 和名稱，或 Apple 或 Google 為你提供的 id；你的用量；以及你以快照形式上傳的專案 Web 建置產物。不保存 GitHub 或 Google 權杖，也不保存任何付款資訊。Apple 權杖會加密保存，僅用於終止你的「使用 Apple 登入」。CLI 用於發布到 Google Play 的 Google 登入資訊會留在你自己的電腦上；從聊天中上傳時會另外登入，只使用一次，crossbind cloud 不會保存。最後修改於 2026年12月27日。',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, the apps you make with an assistant, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.":
+        'crossbind.dev 不做任何流量分析，也不設定追蹤 Cookie。Playground 和 crossbind cloud 只保存運作和防止濫用所需的資料：登入後你的電子郵件地址，你的 GitHub id 和名稱，或 Apple 或 Google 為你提供的 id；你的用量；你用助理建立的應用程式；以及你以快照形式上傳的專案 Web 建置產物。不保存 GitHub 或 Google 權杖，也不保存任何付款資訊。Apple 權杖會加密保存，僅用於終止你的「使用 Apple 登入」。CLI 用於發布到 Google Play 的 Google 登入資訊會留在你自己的電腦上；從聊天中上傳時會另外登入，只使用一次，crossbind cloud 不會保存。最後修改於 2026年12月27日。',
     'This site': '本網站',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         '這些頁面是由 Cloudflare 提供的靜態檔案。你的瀏覽器會在本機儲存空間中保存你的主題，以及你在 Playground 和教學中對範例所做的修改；這些資料都不會離開你的瀏覽器。',
@@ -29,6 +29,12 @@ export default {
         '`crossbind app preview` 執行期間，crossbind cloud 會把它的工作階段保存在你帳號的清單中，供你自己的裝置使用：專案名稱、由名稱和資料夾產生的 id、開發伺服器在你網路上的位址，以及讓裝置與它配對的金鑰。只有登入你帳號的 crossbind 應用程式能讀取這些資料。停止預覽會刪除它的工作階段；沒有停止就結束的工作階段（例如電腦進入睡眠時）會在十分鐘內從你的裝置清單中移除，並在一天內刪除。',
     "`crossbind app preview --cloud` uploads your project's web build to crossbind cloud as a snapshot, which the crossbind app signed in to your account opens from anywhere: its files, kept at Cloudflare (R2), with the project's name, an id made from its name and folder, and the key that pairs a device with it. Only the crossbind app signed in to your account reads them. A snapshot is kept for 30 days after its last upload; a new upload replaces it, and removing it, in the crossbind app or with `crossbind app preview --cloud --remove`, or deleting your account, deletes it at once. Its files are looked at only to answer a report of abuse.":
         '`crossbind app preview --cloud` 會把你專案的 Web 建置產物以快照的形式上傳到 crossbind cloud，登入你帳號的 crossbind 應用程式可以在任何地方開啟它：快照的檔案保存在 Cloudflare（R2），同時保存專案名稱、由名稱和資料夾產生的 id，以及讓裝置與它配對的金鑰。只有登入你帳號的 crossbind 應用程式能讀取這些資料。快照會在最後一次上傳後保留 30 天；新的上傳會取代它，而在 crossbind 應用程式中或用 `crossbind app preview --cloud --remove` 移除它，或刪除你的帳號，都會立即刪除它。只有在處理濫用檢舉時，才會查看快照的檔案。',
+    "An app that you make with an assistant connected to crossbind cloud, or on crossbind cloud's own pages, is kept there: the source of every version you save, its name, its store texts and a note of what changed, with who saved each version and when. It is kept until the app, or the account that owns its workspace, is deleted. The members of that workspace can read it, and so can an assistant you let read it.":
+        '你用連線到 crossbind cloud 的助理，或直接在 crossbind cloud 的頁面上建立的應用程式，會保存在 crossbind cloud 中：每個已儲存版本的原始碼、應用程式名稱、商店文案和變更說明，以及每個版本由誰在何時儲存。這些內容會一直保留，直到該應用程式或其工作區所屬的帳號被刪除。該工作區的成員可以讀取這些內容，你允許讀取的助理也可以。',
+    "A connected assistant reads or changes only what you allow. crossbind cloud keeps which assistant it is, what you allowed and its tokens, as hashes, until you disconnect it or the connection ends, 30 days after you made it. What the assistant reads from your apps, their source included, also reaches the company that runs it, under that company's own privacy policy.":
+        '已連線的助理只能讀取或變更你允許的內容。crossbind cloud 會保存它是哪個助理、你允許了什麼，以及它的權杖（以雜湊值保存），直到你中斷連線，或連線在建立 30 天後結束。助理從你的應用程式中讀取的內容，包括原始碼，也會傳到營運該助理的公司，並適用該公司自己的隱私權政策。',
+    'Anyone with the link of a preview you share can open the app and read its source, for 15 minutes or until you stop the preview. A version you open in the crossbind app is kept as a snapshot is, for your account alone, and deleting the app deletes it too.':
+        '任何持有你所分享預覽連結的人，都能在 15 分鐘內或在你停止預覽之前開啟應用程式並查看其原始碼。你在 crossbind 應用程式中開啟的版本會像快照一樣保存，僅供你的帳號使用；刪除你建立的應用程式時，它也會一併刪除。',
     "Your account's sign-ins": '你帳號的登入方式',
     "Your account is crossbind's own. You sign in to it, on its page at [api.crossbind.dev/login](https://api.crossbind.dev/login), with an Apple ID, a Google account, a GitHub account or more than one of them: one of each can be linked to it, and one unlinked as long as another is left. A passkey you add, or a code sent to your email address, signs in too.":
         '你的帳號是 crossbind 自己的帳號。你可以在它的頁面 [api.crossbind.dev/login](https://api.crossbind.dev/login) 上用 Apple 帳號、Google 帳號、GitHub 帳號或其中多個登入：每種各可以連結一個，只要還留下另一個，就可以取消其中一個的連結。你新增的通行密鑰（passkey），或寄到你電子郵件地址的驗證碼，也可以登入。',
@@ -103,6 +109,14 @@ export default {
         '直到預覽停止；沒有停止就結束時，會在十分鐘內移除，並在一天內刪除',
     "A snapshot: your project's web build, its name and id, the key that pairs a device":
         '快照：專案的 Web 建置產物、名稱和 id、讓裝置配對的金鑰',
+    'An app you make with an assistant: the source of each version, its name, store texts and notes': '你用助理建立的應用程式：每個版本的原始碼、名稱、商店文案和說明',
+    'Until the app, or the account that owns its workspace, is deleted': '直到該應用程式或其工作區所屬的帳號被刪除',
+    'A preview you share of such an app': '你分享的這類應用程式預覽',
+    '15 minutes, or until you stop it': '15 分鐘，或直到你停止它',
+    'An assistant you connect: which one, what you allowed, and its tokens as hashes': '你連線的助理：是哪個助理、你允許的內容，以及它的權杖（以雜湊值保存）',
+    'Until you disconnect it, or 30 days': '直到你中斷連線，或 30 天',
+    "A workspace's activity: who did what, and when": '工作區的活動記錄：誰在何時做了什麼',
+    '90 days': '90 天',
     '30 days after its last upload, or until a new upload replaces it or you remove it': '最後一次上傳後 30 天，或直到新的上傳取代它或你移除它',
     "The CLI's Google sign-in for Google Play": 'CLI 用於 Google Play 的 Google 登入資訊',
     "In your machine's keychain alone, until you end it": '只保存在你電腦的鑰匙圈中，直到你終止它',
