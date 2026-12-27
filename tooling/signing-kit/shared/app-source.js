@@ -2,6 +2,8 @@
 // through Vite, a shell, a template compiler or a native build hook.
 export const names = ['index.html', 'style.css', 'main.js'];
 export const offlinePolicy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; form-action 'none'; base-uri 'none'";
+// Without allow-forms Chromium never tells an app of its own form's submit; the policy's form-action still sends none.
+export const appSandbox = 'allow-scripts allow-forms';
 
 // The sandbox receives a snapshot, never a reference to the outer storage.
 // A capture always starts empty. Only live previews need a slot for saved state.
@@ -37,7 +39,7 @@ export function isolatedDocument(files, icon, keepsState = Boolean(icon)) {
     const splash = icon ? `<div id="splash"><img width="104" height="104" alt="" src="${icon}"></div>` : '';
     return `<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8">
 <title>App preview</title><style>body{margin:0}iframe{display:block;width:100%;height:100dvh;border:0}#splash{position:fixed;inset:0;display:grid;place-items:center;background:white}</style>
-<iframe title="App" sandbox="allow-scripts" referrerpolicy="no-referrer" data-page="${html}"></iframe>${splash}
+<iframe title="App" sandbox="${appSandbox}" referrerpolicy="no-referrer" data-page="${html}"></iframe>${splash}
 <script>
 const frame=document.querySelector('iframe'),slot='crossbind.state.v1';
 let state='[]';
