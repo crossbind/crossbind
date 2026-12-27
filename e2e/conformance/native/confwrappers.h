@@ -1,6 +1,7 @@
 #ifndef _CROSSBIND_CONFORMANCE_CONFWRAPPERS_H
 #define _CROSSBIND_CONFORMANCE_CONFWRAPPERS_H
 
+#include <functional>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -88,6 +89,24 @@ public:
 
 private:
     std::unique_ptr<ConfWrapLeaf> leaf;
+};
+
+// A constructor that takes a std::function or a std::shared_ptr<const T> has no conversion from JavaScript, so a call of
+// it throws; the class builds and its other constructors work.
+class ConfWrapStep {
+public:
+    explicit ConfWrapStep(int by) : next([by](int value) { return value + by; }) {}
+    ConfWrapStep(std::function<int(int)> step, int times) : next([step, times](int value) {
+        for (int i = 0; i < times; ++i) value = step(value);
+        return value;
+    }) {}
+    ConfWrapStep(std::shared_ptr<const ConfWrapLeaf> leaf, int by, int less) : next([leaf, by, less](int value) {
+        return value + leaf->doubled() * by - less;
+    }) {}
+    int from(int value) const { return next(value); }
+
+private:
+    std::function<int(int)> next;
 };
 
 class ConfWrapBuilder {
