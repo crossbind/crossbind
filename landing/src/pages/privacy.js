@@ -1,8 +1,8 @@
 import { DISCUSSIONS_URL, PRIVACY_EMAIL } from '../data.js';
 
 // /privacy/: what crossbind.dev, the playground and crossbind cloud keep, for how long, and how to
-// delete it, and what the CLI does with a Google sign-in for Google Play (extensions/google-play/),
-// which Google asks the policy its consent screen links to say. Every period here is one the code enforces; change
+// delete it, and what the CLI (extensions/google-play/) and crossbind cloud, for a chat, do with a Google sign-in for
+// Google Play, which Google asks the policy its consent screen links to say. Every period here is one the code enforces; change
 // them together.
 
 export default {
@@ -10,7 +10,7 @@ export default {
     slug: 'privacy',
     title: 'Privacy',
     description: 'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.',
-    lede: "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.",
+    lede: "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.",
     section: 'Privacy',
     path: '/privacy',
     href: '/privacy/',
@@ -76,6 +76,8 @@ export default {
                 'To end it, remove crossbind under Your connections to third-party apps & services, on the Security page of your Google Account, or run `crossbind config delete GOOGLE_PLAY_SIGN_IN` in a project that uses Google Play to remove the stored sign-in from this machine. Earlier versions used the keychain entries `crossbind google-play` and `crossbind google play`. Delete those entries too if you have them.',
                 'To publish to App Store Connect, the CLI uses the account Xcode is signed in to, or an App Store Connect API key you give it, which stays on your machine.',
                 "To publish to GitHub Releases, the CLI uses the token you give it in `GH_TOKEN` or `GITHUB_TOKEN`, or the sign-in of the GitHub CLI, only for a release you publish: to find or make the release of your app's version, upload its files and put it out. It keeps no token of its own and passes none to your app's build.",
+                "You can also send an app that you made with an assistant connected to crossbind cloud to Google Play from the chat, through crossbind cloud. You sign in with your Google account on Google's own page, which asks for the same one permission. crossbind cloud uses the token it gets for that upload alone, to put the bundle on your app's internal testing track. It never stores the token and asks for no lasting access; the token expires within the hour.",
+                "crossbind cloud makes such an app's upload key and signs with it. It keeps the key encrypted, to sign the next versions you send. You can download the key or remove it on the app's Publish page, and deleting the app or your account deletes it.",
             ],
         },
 
@@ -96,7 +98,7 @@ export default {
                 ['A sign-in unlinked from an account with build minutes this month', 'Until the month ends'],
                 ['A first sign-in waiting for your answer', 'Ten minutes, in your browser alone'],
                 ["Apple's token of your last sign-in, encrypted", 'Until you unlink it or delete your account'],
-                ["Google's tokens", 'None: each goes unused and expires within the hour'],
+                ["Google's tokens", 'None: each expires within the hour'],
                 ['A code sent to your email address, as a hash, with the address', 'It works ten minutes, and is deleted within a day'],
                 ['How many emails an address got and a network asked for, under a hash', 'Up to 31 days'],
                 ['An email address that a team invites', 'Up to two days; if the invitation is accepted, until a day after the member leaves the team'],
@@ -106,7 +108,9 @@ export default {
                 ['Tokens of the CLI and the crossbind app, as hashes', 'Until you sign out, or 90 days unused'],
                 ["A preview's session: the project's name and id, the dev server's address, the key that pairs a device", 'Until the preview stops; within ten minutes if it ends without stopping, and deleted within a day'],
                 ["A snapshot: your project's web build, its name and id, the key that pairs a device", '30 days after its last upload, or until a new upload replaces it or you remove it'],
-                ['Your Google sign-in for Google Play', "In your machine's keychain alone, until you end it"],
+                ["The CLI's Google sign-in for Google Play", "In your machine's keychain alone, until you end it"],
+                ['The upload key of an app you send to Google Play from a chat, encrypted', 'Until you remove it, or delete the app or your account'],
+                ["What you sent to Google Play from a chat: the app's ID and version, when, and how it ended", 'Until you delete the app or your account'],
                 ['Cloud build minutes per month and image', 'The current month and the three before it'],
                 ['Files on your cloud runner', 'Until it stops, a minute after your last step'],
                 ['Service logs: what happened, with your account id or network', 'Seven days, at Cloudflare'],

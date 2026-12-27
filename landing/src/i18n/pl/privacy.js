@@ -3,8 +3,8 @@ export default {
     Privacy: 'Prywatność',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'Co crossbind.dev, Piaskownica i crossbind cloud przechowują o Tobie, jak długo, jak to usunąć i gdzie pozostaje logowanie Google używane do publikowania.',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
-        'crossbind.dev nie używa narzędzi analitycznych i nie ustawia śledzących plików cookie. Piaskownica i crossbind cloud przechowują to, czego potrzebują do działania i powstrzymywania nadużyć: po zalogowaniu Twój adres e-mail, identyfikator i nazwę w serwisie GitHub albo identyfikator nadany Ci przez Apple lub Google, informacje o tym, w jakim zakresie z nich korzystasz, oraz webową kompilację projektu, którą przesyłasz jako migawkę. Żadnego tokenu GitHub ani Google, żadnych danych płatniczych. Token Apple jest przechowywany w postaci zaszyfrowanej, wyłącznie po to, by zakończyć Twoje logowanie przez Apple. Logowanie Google do publikowania w sklepie Google Play pozostaje na Twojej maszynie. Ostatnia zmiana: 24 grudnia 2026.',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.":
+        'crossbind.dev nie używa narzędzi analitycznych i nie ustawia śledzących plików cookie. Piaskownica i crossbind cloud przechowują to, czego potrzebują do działania i powstrzymywania nadużyć: po zalogowaniu Twój adres e-mail, identyfikator i nazwę w serwisie GitHub albo identyfikator nadany Ci przez Apple lub Google, informacje o tym, w jakim zakresie z nich korzystasz, oraz webową kompilację projektu, którą przesyłasz jako migawkę. Żadnego tokenu GitHub ani Google, żadnych danych płatniczych. Token Apple jest przechowywany w postaci zaszyfrowanej, wyłącznie po to, by zakończyć Twoje logowanie przez Apple. Logowanie Google, którego CLI używa do publikowania w sklepie Google Play, pozostaje na Twojej maszynie; przesyłanie z czatu korzysta z własnego logowania tylko raz, a crossbind cloud go nie przechowuje. Ostatnia zmiana: 27 grudnia 2026.',
     'This site': 'Ta witryna',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         'Strony to pliki statyczne udostępniane przez firmę Cloudflare. Twoja przeglądarka przechowuje wybrany motyw oraz Twoje zmiany w przykładach w Piaskownicy i samouczku w swoim magazynie lokalnym (local storage); nic z tego nie opuszcza przeglądarki.',
@@ -62,6 +62,10 @@ export default {
         'Aby publikować w serwisie App Store Connect, CLI używa konta zalogowanego w środowisku Xcode albo przekazanego mu klucza API App Store Connect, który pozostaje na Twojej maszynie.',
     "To publish to GitHub Releases, the CLI uses the token you give it in `GH_TOKEN` or `GITHUB_TOKEN`, or the sign-in of the GitHub CLI, only for a release you publish: to find or make the release of your app's version, upload its files and put it out. It keeps no token of its own and passes none to your app's build.":
         'Aby publikować w GitHub Releases, CLI używa tokenu przekazanego w `GH_TOKEN` lub `GITHUB_TOKEN` albo logowania w GitHub CLI, tylko do publikowanego przez Ciebie wydania: aby znaleźć lub utworzyć wydanie wersji Twojej aplikacji, przesłać jego pliki i je opublikować. Nie przechowuje własnego tokenu i nie przekazuje żadnego do budowania Twojej aplikacji.',
+    "You can also send an app that you made with an assistant connected to crossbind cloud to Google Play from the chat, through crossbind cloud. You sign in with your Google account on Google's own page, which asks for the same one permission. crossbind cloud uses the token it gets for that upload alone, to put the bundle on your app's internal testing track. It never stores the token and asks for no lasting access; the token expires within the hour.":
+        'Aplikację utworzoną z asystentem połączonym z crossbind cloud możesz też wysłać do sklepu Google Play z czatu, za pośrednictwem crossbind cloud. Logujesz się swoim kontem Google na własnej stronie Google, która prosi o to samo jedno uprawnienie. crossbind cloud używa otrzymanego tokena tylko do tego przesłania, aby umieścić bundle na ścieżce testów wewnętrznych Twojej aplikacji. Nigdy nie zapisuje tokena i nie prosi o stały dostęp; token wygasa w ciągu godziny.',
+    "crossbind cloud makes such an app's upload key and signs with it. It keeps the key encrypted, to sign the next versions you send. You can download the key or remove it on the app's Publish page, and deleting the app or your account deletes it.":
+        'crossbind cloud tworzy klucz przesyłania takiej aplikacji i nim ją podpisuje. Przechowuje klucz w postaci zaszyfrowanej, aby podpisywać kolejne wersje, które wyślesz. Klucz możesz pobrać lub usunąć na stronie Publish aplikacji, a usunięcie aplikacji lub konta usuwa także klucz.',
     'How long it stays': 'Jak długo dane są przechowywane',
     What: 'Co',
     Kept: 'Jak długo',
@@ -84,7 +88,7 @@ export default {
     'Ten minutes, in your browser alone': 'Dziesięć minut, tylko w Twojej przeglądarce',
     "Apple's token of your last sign-in, encrypted": 'Token Apple z Twojego ostatniego logowania, zaszyfrowany',
     "Google's tokens": 'Tokeny Google',
-    'None: each goes unused and expires within the hour': 'Wcale: każdy pozostaje nieużywany i wygasa w ciągu godziny',
+    'None: each expires within the hour': 'Wcale: każdy wygasa w ciągu godziny',
     "A device's sign-in code, with what asked and its country":
         'Kod logowania urządzenia wraz z informacją, co wysłało prośbę, i krajem',
     'It works ten minutes, and is deleted within a day': 'Działa dziesięć minut i jest usuwany w ciągu doby',
@@ -103,9 +107,15 @@ export default {
         'Migawka: webowa kompilacja Twojego projektu, nazwa i identyfikator projektu, klucz parujący urządzenie',
     '30 days after its last upload, or until a new upload replaces it or you remove it':
         '30 dni od ostatniego przesłania albo do zastąpienia jej nowym przesłaniem lub usunięcia przez Ciebie',
-    'Your Google sign-in for Google Play': 'Twoje logowanie Google do sklepu Google Play',
+    "The CLI's Google sign-in for Google Play": 'Logowanie Google używane przez CLI do sklepu Google Play',
     "In your machine's keychain alone, until you end it":
         'Tylko w magazynie poświadczeń Twojej maszyny, do czasu, aż je zakończysz',
+    'The upload key of an app you send to Google Play from a chat, encrypted':
+        'Klucz przesyłania aplikacji wysyłanej do sklepu Google Play z czatu, zaszyfrowany',
+    'Until you remove it, or delete the app or your account': 'Do usunięcia klucza, aplikacji lub konta',
+    "What you sent to Google Play from a chat: the app's ID and version, when, and how it ended":
+        'Co wysłano do sklepu Google Play z czatu: identyfikator i wersja aplikacji, kiedy i z jakim wynikiem',
+    'Until you delete the app or your account': 'Do usunięcia aplikacji lub konta',
     'Cloud build minutes per month and image': 'Minuty budowania w chmurze dla każdego miesiąca i obrazu',
     'The current month and the three before it': 'Bieżący miesiąc i trzy poprzednie',
     'Files on your cloud runner': 'Pliki na Twoim runnerze w chmurze',

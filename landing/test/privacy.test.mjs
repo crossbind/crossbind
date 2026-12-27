@@ -98,6 +98,13 @@ test('names how long a snapshot is kept after its last upload, when its files ar
     assert.ok(text.includes('removing it, in the crossbind app or with `crossbind app preview --cloud --remove`, or deleting your account, deletes it at once'));
 });
 
+test('names what crossbind cloud does with a Google sign-in from a chat, and the upload key it keeps', () => {
+    assert.ok(text.includes('It never stores the token and asks for no lasting access; the token expires within the hour'));
+    assert.ok(text.includes('It keeps the key encrypted') && text.includes("You can download the key or remove it on the app's Publish page"));
+    assert.ok(text.includes('["The upload key of an app you send to Google Play from a chat, encrypted","Until you remove it, or delete the app or your account"]'));
+    assert.ok(text.includes('["Google\'s tokens","None: each expires within the hour"]'));
+});
+
 test("names the one permission the CLI's Google Play sign-in asks for, and the keychain entry it keeps", () => {
     assert.equal(googlePlay().settings.GOOGLE_PLAY_SIGN_IN.isSecret, true);
     assert.ok(text.includes(`(\`${PLAY_SCOPE.split('/').at(-1)}\`)`));

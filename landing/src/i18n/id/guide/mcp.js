@@ -34,8 +34,8 @@ export default {
     'Edit apps': 'Mengedit aplikasi',
     'Share previews': 'Berbagi pratinjau',
     'Prepare Android packages': 'Menyiapkan paket Android',
-    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself.':
-        'Alat yang tersedia bergantung pada izin Anda. Melihat penggunaan akun memerlukan akses ke semua aplikasi. Jika pengemasan Android diaktifkan, Anda sendiri yang menandatangani aplikasi.',
+    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
+        'Alat yang tersedia bergantung pada izin Anda. Melihat penggunaan akun memerlukan akses ke semua aplikasi. Jika pengemasan Android diaktifkan, Anda menandatangani aplikasi sendiri, atau mengirimnya ke Google Play dari chat dan crossbind yang menandatanganinya.',
     'To change access, disconnect the assistant in [Connected assistants](https://cloud.crossbind.dev/connect) and reconnect.':
         'Untuk mengubah akses, putuskan koneksi asisten di [Connected assistants](https://cloud.crossbind.dev/connect) lalu hubungkan kembali.',
 };

@@ -3,8 +3,8 @@ export default {
     Privacy: 'Gizlilik',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         "crossbind.dev, deneme alanı ve crossbind cloud'un sizinle ilgili neyi, ne kadar süre tuttuğu, bunu nasıl sileceğiniz ve yayınlama için açılan bir Google oturumunun nerede kaldığı.",
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
-        "crossbind.dev'de analitik yoktur ve izleme çerezi kullanılmaz. Deneme alanı ve crossbind cloud yalnızca çalışmak ve kötüye kullanımı durdurmak için gerekeni tutar: oturum açtığınızda e-posta adresiniz, GitHub kimliğiniz ve adınız ya da Apple'ın veya Google'ın size verdiği kimlik, ne kadar kullandığınız ve anlık görüntü olarak yüklediğiniz bir projenin web derlemesi. GitHub ya da Google belirteci yok, ödeme bilgisi yok. Apple'ın belirteci şifreli tutulur ve yalnızca Apple ile oturum açmanızı sona erdirmek için kullanılır. Google Play'de yayınlamak için açtığınız Google oturumu kendi makinenizde kalır. Son değişiklik: 24 Aralık 2026.",
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.":
+        "crossbind.dev'de analitik yoktur ve izleme çerezi kullanılmaz. Deneme alanı ve crossbind cloud yalnızca çalışmak ve kötüye kullanımı durdurmak için gerekeni tutar: oturum açtığınızda e-posta adresiniz, GitHub kimliğiniz ve adınız ya da Apple'ın veya Google'ın size verdiği kimlik, ne kadar kullandığınız ve anlık görüntü olarak yüklediğiniz bir projenin web derlemesi. GitHub ya da Google belirteci yok, ödeme bilgisi yok. Apple'ın belirteci şifreli tutulur ve yalnızca Apple ile oturum açmanızı sona erdirmek için kullanılır. CLI'ın Google Play'de yayınlamak için kullandığı Google oturumu kendi makinenizde kalır; sohbetten yapılan bir yükleme kendi oturumunu bir kez kullanır ve crossbind cloud bunu saklamaz. Son değişiklik: 27 Aralık 2026.",
     'This site': 'Bu site',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         "Sayfalar, Cloudflare'in sunduğu statik dosyalardır. Tarayıcınız temanızı ve deneme alanı ile öğreticideki örneklerde yaptığınız değişiklikleri kendi yerel depolamasında tutar; bunların hiçbiri tarayıcınızdan çıkmaz.",
@@ -62,6 +62,10 @@ export default {
         "CLI, App Store Connect'te yayınlamak için Xcode'un oturum açtığı hesabı ya da ona verdiğiniz ve makinenizde kalan bir App Store Connect API anahtarını kullanır.",
     "To publish to GitHub Releases, the CLI uses the token you give it in `GH_TOKEN` or `GITHUB_TOKEN`, or the sign-in of the GitHub CLI, only for a release you publish: to find or make the release of your app's version, upload its files and put it out. It keeps no token of its own and passes none to your app's build.":
         "CLI, GitHub Releases'da yayınlamak için `GH_TOKEN` ya da `GITHUB_TOKEN` içinde verdiğiniz belirteci veya GitHub CLI'ın oturumunu yalnızca sizin yayınladığınız bir sürüm için kullanır: uygulamanızın sürümüne ait GitHub release'ini bulmak ya da oluşturmak, dosyalarını yüklemek ve yayına almak için. Kendine ait bir belirteç tutmaz ve uygulamanızın derlemesine hiçbir belirteç aktarmaz.",
+    "You can also send an app that you made with an assistant connected to crossbind cloud to Google Play from the chat, through crossbind cloud. You sign in with your Google account on Google's own page, which asks for the same one permission. crossbind cloud uses the token it gets for that upload alone, to put the bundle on your app's internal testing track. It never stores the token and asks for no lasting access; the token expires within the hour.":
+        "crossbind cloud'a bağlı bir asistanla yaptığınız uygulamayı, sohbetten crossbind cloud üzerinden Google Play'e de gönderebilirsiniz. Google'ın kendi sayfasında Google hesabınızla oturum açarsınız; sayfa aynı tek izni ister. crossbind cloud aldığı belirteci yalnızca bu yükleme için, bundle'ı uygulamanızın dahili test kanalına koymak üzere kullanır. Belirteci hiçbir zaman saklamaz ve kalıcı erişim istemez; belirteç bir saat içinde geçerliliğini yitirir.",
+    "crossbind cloud makes such an app's upload key and signs with it. It keeps the key encrypted, to sign the next versions you send. You can download the key or remove it on the app's Publish page, and deleting the app or your account deletes it.":
+        'crossbind cloud böyle bir uygulamanın yükleme anahtarını oluşturur ve uygulamayı onunla imzalar. Göndereceğiniz sonraki sürümleri de imzalamak için anahtarı şifreli tutar. Anahtarı uygulamanın Publish sayfasından indirebilir veya kaldırabilirsiniz; uygulamayı ya da hesabınızı silerseniz anahtar da silinir.',
     'How long it stays': 'Ne kadar süre kalır',
     What: 'Ne',
     Kept: 'Saklama süresi',
@@ -84,8 +88,7 @@ export default {
     'Ten minutes, in your browser alone': 'On dakika, yalnızca tarayıcınızda',
     "Apple's token of your last sign-in, encrypted": 'Son oturum açmanızın Apple belirteci, şifreli',
     "Google's tokens": "Google'ın belirteçleri",
-    'None: each goes unused and expires within the hour':
-        'Tutulmaz: her biri kullanılmaz ve bir saat içinde geçerliliğini yitirir',
+    'None: each expires within the hour': 'Tutulmaz: her biri bir saat içinde geçerliliğini yitirir',
     "A device's sign-in code, with what asked and its country":
         'Bir cihazın oturum açma kodu, neyin istediği ve ülkesiyle birlikte',
     'It works ten minutes, and is deleted within a day': 'On dakika geçerlidir ve bir gün içinde silinir',
@@ -104,9 +107,15 @@ export default {
         'Bir anlık görüntü: projenizin web derlemesi, adı ve kimliği, bir cihazı eşleştiren anahtar',
     '30 days after its last upload, or until a new upload replaces it or you remove it':
         'Son yüklemesinden sonra 30 gün ya da yeni bir yükleme yerini alana veya siz kaldırana kadar',
-    'Your Google sign-in for Google Play': 'Google Play için Google oturumunuz',
+    "The CLI's Google sign-in for Google Play": "CLI'ın Google Play için Google oturumu",
     "In your machine's keychain alone, until you end it":
         'Yalnızca makinenizin anahtar zincirinde, siz sona erdirene kadar',
+    'The upload key of an app you send to Google Play from a chat, encrypted':
+        "Sohbetten Google Play'e gönderdiğiniz uygulamanın yükleme anahtarı, şifreli",
+    'Until you remove it, or delete the app or your account': 'Siz kaldırana ya da uygulamayı veya hesabınızı silene kadar',
+    "What you sent to Google Play from a chat: the app's ID and version, when, and how it ended":
+        "Sohbetten Google Play'e gönderdikleriniz: uygulamanın kimliği ve sürümü, ne zaman gönderildiği ve sonucu",
+    'Until you delete the app or your account': 'Uygulamayı ya da hesabınızı silene kadar',
     'Cloud build minutes per month and image': 'Ay ve imaj başına bulut derleme dakikaları',
     'The current month and the three before it': 'İçinde bulunulan ay ve ondan önceki üç ay',
     'Files on your cloud runner': 'Bulut çalıştırıcınızdaki dosyalar',

@@ -34,8 +34,8 @@ export default {
     'Edit apps': 'تعديل التطبيقات',
     'Share previews': 'مشاركة المعاينات',
     'Prepare Android packages': 'إعداد حزم Android',
-    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself.':
-        'تعتمد الأدوات على صلاحياتك. يتطلب عرض استخدام الحساب الوصول إلى جميع التطبيقات. عند تفعيل إعداد حزم Android، تتولى توقيع التطبيق بنفسك.',
+    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
+        'تعتمد الأدوات على صلاحياتك. يتطلب عرض استخدام الحساب الوصول إلى جميع التطبيقات. عند تفعيل إعداد حزم Android، يمكنك توقيع التطبيق بنفسك، أو إرساله إلى Google Play من المحادثة ليوقّعه crossbind.',
     'To change access, disconnect the assistant in [Connected assistants](https://cloud.crossbind.dev/connect) and reconnect.':
         'لتغيير الصلاحيات، افصل المساعد من صفحة [Connected assistants](https://cloud.crossbind.dev/connect) ثم أعد توصيله.',
 };

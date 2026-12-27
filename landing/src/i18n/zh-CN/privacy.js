@@ -3,8 +3,8 @@ export default {
     Privacy: '隐私',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'crossbind.dev、演练场和 crossbind cloud 会保存你的哪些信息、保存多久、如何删除，以及用于发布的 Google 登录凭据保存在哪里。',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
-        'crossbind.dev 不做任何统计分析，也不设置跟踪 Cookie。演练场和 crossbind cloud 只保存运行和防止滥用所需的信息：登录后你的电子邮件地址，你的 GitHub id 和用户名，或 Apple 或 Google 为你提供的 id；你的用量；以及你作为快照上传的项目 Web 构建产物。不保存 GitHub 或 Google 令牌，也不保存任何支付信息。Apple 令牌会加密保存，仅用于终止你的“通过 Apple 登录”。用于发布到 Google Play 的 Google 登录凭据保留在你自己的机器上。最后修改于 2026年12月24日。',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.":
+        'crossbind.dev 不做任何统计分析，也不设置跟踪 Cookie。演练场和 crossbind cloud 只保存运行和防止滥用所需的信息：登录后你的电子邮件地址，你的 GitHub id 和用户名，或 Apple 或 Google 为你提供的 id；你的用量；以及你作为快照上传的项目 Web 构建产物。不保存 GitHub 或 Google 令牌，也不保存任何支付信息。Apple 令牌会加密保存，仅用于终止你的“通过 Apple 登录”。CLI 用于发布到 Google Play 的 Google 登录凭据保留在你自己的机器上；从聊天中上传时会单独登录，只用一次，crossbind cloud 不会保存。最后修改于 2026年12月27日。',
     'This site': '本站',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         '这些页面是由 Cloudflare 提供的静态文件。你的浏览器会在本地存储中保存你的主题，以及你在演练场和教程中对示例所做的修改；这些数据都不会离开你的浏览器。',
@@ -61,6 +61,10 @@ export default {
         '为了发布到 App Store Connect，CLI 会使用 Xcode 已登录的账号，或你提供的 App Store Connect API 密钥，该密钥保留在你的机器上。',
     "To publish to GitHub Releases, the CLI uses the token you give it in `GH_TOKEN` or `GITHUB_TOKEN`, or the sign-in of the GitHub CLI, only for a release you publish: to find or make the release of your app's version, upload its files and put it out. It keeps no token of its own and passes none to your app's build.":
         '为了发布到 GitHub Releases，CLI 会使用你通过 `GH_TOKEN` 或 `GITHUB_TOKEN` 提供的令牌，或 GitHub CLI 的登录凭据，而且只用于你发布的版本：查找或创建与应用版本对应的 release，上传其文件并发布。它不保存自己的令牌，也不会把令牌传给你的应用构建。',
+    "You can also send an app that you made with an assistant connected to crossbind cloud to Google Play from the chat, through crossbind cloud. You sign in with your Google account on Google's own page, which asks for the same one permission. crossbind cloud uses the token it gets for that upload alone, to put the bundle on your app's internal testing track. It never stores the token and asks for no lasting access; the token expires within the hour.":
+        '你还可以在聊天中，通过 crossbind cloud，把用已连接到 crossbind cloud 的助手制作的应用发送到 Google Play。你在 Google 自己的页面上用你的 Google 账号登录，该页面只请求同样的那一项权限。crossbind cloud 仅将获得的令牌用于这一次上传，把 bundle 放到你的应用的内部测试轨道上。它从不保存令牌，也不请求长期访问权限；令牌会在一小时内过期。',
+    "crossbind cloud makes such an app's upload key and signs with it. It keeps the key encrypted, to sign the next versions you send. You can download the key or remove it on the app's Publish page, and deleting the app or your account deletes it.":
+        'crossbind cloud 会为这类应用生成上传密钥，并用它签名。密钥会加密保存，用于为你之后发送的版本签名。你可以在应用的 Publish 页面下载或移除该密钥；删除应用或你的账号时，密钥也会一并删除。',
     'How long it stays': '保留多久',
     What: '内容',
     Kept: '保留时长',
@@ -82,7 +86,7 @@ export default {
     'Ten minutes, in your browser alone': '十分钟，仅在你的浏览器中',
     "Apple's token of your last sign-in, encrypted": '你最近一次登录的 Apple 令牌（加密）',
     "Google's tokens": 'Google 令牌',
-    'None: each goes unused and expires within the hour': '不保留：每个令牌都不会被使用，并在一小时内过期',
+    'None: each expires within the hour': '不保留：每个令牌都会在一小时内过期',
     "A device's sign-in code, with what asked and its country": '设备的登录验证码，以及请求方及其国家',
     'It works ten minutes, and is deleted within a day': '有效期十分钟，一天内删除',
     'What the crossbind app asked, while you sign it in': '登录期间 crossbind 应用请求的信息',
@@ -98,8 +102,13 @@ export default {
     "A snapshot: your project's web build, its name and id, the key that pairs a device":
         '快照：项目的 Web 构建产物、名称和 id、用于配对设备的密钥',
     '30 days after its last upload, or until a new upload replaces it or you remove it': '最后一次上传后 30 天，或直到被新的上传替换或被你移除',
-    'Your Google sign-in for Google Play': '用于 Google Play 的 Google 登录凭据',
+    "The CLI's Google sign-in for Google Play": 'CLI 用于 Google Play 的 Google 登录凭据',
     "In your machine's keychain alone, until you end it": '仅保存在你机器的钥匙串中，直到你终止它',
+    'The upload key of an app you send to Google Play from a chat, encrypted': '从聊天中发送到 Google Play 的应用的上传密钥（加密）',
+    'Until you remove it, or delete the app or your account': '直到你移除它，或删除应用或账号',
+    "What you sent to Google Play from a chat: the app's ID and version, when, and how it ended":
+        '从聊天中发送到 Google Play 的记录：应用的 ID 和版本、时间以及结果',
+    'Until you delete the app or your account': '直到你删除应用或账号',
     'Cloud build minutes per month and image': '按月份和镜像统计的云构建时长',
     'The current month and the three before it': '当月及之前的三个月',
     'Files on your cloud runner': '云运行器上的文件',

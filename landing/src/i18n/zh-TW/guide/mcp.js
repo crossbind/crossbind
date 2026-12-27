@@ -34,8 +34,8 @@ export default {
     'Edit apps': '編輯應用程式',
     'Share previews': '分享預覽',
     'Prepare Android packages': '準備 Android 套件',
-    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself.':
-        '可用的工具取決於你的權限。查看帳號用量需要所有應用程式的存取權。啟用 Android 打包功能後，你必須自行簽署應用程式。',
+    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
+        '可用的工具取決於你的權限。查看帳號用量需要所有應用程式的存取權。啟用 Android 打包功能後，你可以自行簽署應用程式，也可以從聊天中將它傳送到 Google Play，由 crossbind 簽署。',
     'To change access, disconnect the assistant in [Connected assistants](https://cloud.crossbind.dev/connect) and reconnect.':
         '如要變更存取權限，請在 [Connected assistants](https://cloud.crossbind.dev/connect) 中中斷助理的連線，然後重新連線。',
 };

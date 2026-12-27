@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { assistantScopes, authMetadata, authorizationServer, protectedResource, registration, roles, scopes, studioScopes } from '../access.js';
 import { DEVICE_CODE, POLL_WORDS, VERIFIER, deviceLabel } from '../account.js';
 import { handoffView } from '../handoff.js';
-import { appTools, assistantTools, tools, versions } from '../mcp.js';
+import { appTools, assistantTools, PLAY_SCREEN, tools, versions } from '../mcp.js';
 import { isPlainPath } from '../snapshots.js';
 import { openApi } from '../openapi.js';
 
@@ -33,6 +33,13 @@ test('MCP tools have unique names, closed input schemas and known scopes', () =>
         assert.ok(required.every((name) => Object.hasOwn(properties, name)), tool.name);
         assert.ok(scope === null || (tool.securitySchemes ? studioScopes : scopes).includes(scope), tool.name);
     }
+});
+
+test('one tool shows the Google Play screen, and the one that starts an upload is for that screen alone', () => {
+    const uiOf = Object.fromEntries(assistantTools.filter(({ tool }) => tool._meta).map(({ tool }) => [tool.name, tool._meta.ui]));
+    assert.deepEqual(uiOf, { send_to_google_play: { resourceUri: PLAY_SCREEN }, start_google_play_upload: { visibility: ['app'] } });
+    const { annotations } = appTools.find(({ tool }) => tool.name === 'send_to_google_play').tool;
+    assert.deepEqual([annotations.readOnlyHint, annotations.openWorldHint], [true, false]);
 });
 
 test('OpenAPI exposes the same app inputs, roles and GitHub assertion exchange', () => {

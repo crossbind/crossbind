@@ -34,8 +34,8 @@ export default {
     'Edit apps': 'Chỉnh sửa ứng dụng',
     'Share previews': 'Chia sẻ bản xem trước',
     'Prepare Android packages': 'Chuẩn bị gói Android',
-    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself.':
-        'Các công cụ phụ thuộc vào quyền bạn cấp. Để xem mức sử dụng tài khoản, cần có quyền truy cập tất cả ứng dụng. Nếu tính năng chuẩn bị gói Android được bật, bạn tự ký ứng dụng.',
+    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
+        'Các công cụ phụ thuộc vào quyền bạn cấp. Để xem mức sử dụng tài khoản, cần có quyền truy cập tất cả ứng dụng. Nếu tính năng chuẩn bị gói Android được bật, bạn tự ký ứng dụng, hoặc gửi ứng dụng lên Google Play từ cuộc trò chuyện để crossbind ký.',
     'To change access, disconnect the assistant in [Connected assistants](https://cloud.crossbind.dev/connect) and reconnect.':
         'Để thay đổi quyền truy cập, ngắt kết nối trợ lý trong [Connected assistants](https://cloud.crossbind.dev/connect) rồi kết nối lại.',
 };

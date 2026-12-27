@@ -34,8 +34,8 @@ export default {
     'Edit apps': 'Modifier les applications',
     'Share previews': 'Partager des aperçus',
     'Prepare Android packages': 'Préparer des paquets Android',
-    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself.':
-        'Les outils dépendent de vos autorisations. Consulter l’utilisation du compte nécessite l’accès à toutes les applications. Si la préparation de paquets Android est activée, vous signez vous-même l’application.',
+    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
+        'Les outils dépendent de vos autorisations. Consulter l’utilisation du compte nécessite l’accès à toutes les applications. Si la préparation de paquets Android est activée, vous signez vous-même l’application, ou vous l’envoyez sur Google Play depuis le chat et crossbind la signe.',
     'To change access, disconnect the assistant in [Connected assistants](https://cloud.crossbind.dev/connect) and reconnect.':
         'Pour modifier les accès, déconnectez l’assistant dans [Connected assistants](https://cloud.crossbind.dev/connect), puis reconnectez-le.',
 };

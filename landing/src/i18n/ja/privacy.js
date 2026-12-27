@@ -3,8 +3,8 @@ export default {
     Privacy: 'プライバシー',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'crossbind.dev、プレイグラウンド、crossbind cloud が保存する利用者の情報、その保存期間と削除方法、そして公開用の Google サインインの保存場所。',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
-        'crossbind.dev はアクセス解析を使わず、トラッキング Cookie も設定しません。プレイグラウンドと crossbind cloud が保存するのは、動作と不正利用の防止に必要なものだけです。サインイン後のメールアドレス、GitHub の ID と名前、または Apple か Google が発行する ID、利用量、そしてスナップショットとしてアップロードされたプロジェクトの Web ビルドです。GitHub と Google のトークン、支払い情報は保存しません。Apple のトークンは暗号化して保存し、Apple でのサインインを終了するためだけに使います。Google Play への公開用の Google サインインは、利用者のマシンに保存されます。最終更新日：2026年12月24日。',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.":
+        'crossbind.dev はアクセス解析を使わず、トラッキング Cookie も設定しません。プレイグラウンドと crossbind cloud が保存するのは、動作と不正利用の防止に必要なものだけです。サインイン後のメールアドレス、GitHub の ID と名前、または Apple か Google が発行する ID、利用量、そしてスナップショットとしてアップロードされたプロジェクトの Web ビルドです。GitHub と Google のトークン、支払い情報は保存しません。Apple のトークンは暗号化して保存し、Apple でのサインインを終了するためだけに使います。CLI が Google Play への公開に使う Google サインインは、利用者のマシンに保存されます。チャットからのアップロードは専用のサインインを一度だけ使い、crossbind cloud はそれを保存しません。最終更新日：2026年12月27日。',
     'This site': 'このサイト',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         'ページは Cloudflare が配信する静的ファイルです。テーマの設定と、プレイグラウンドやチュートリアルでのサンプルの編集内容は、ブラウザーのローカルストレージに保存され、ブラウザーの外には送られません。',
@@ -61,6 +61,10 @@ export default {
         'App Store Connect に公開する場合、CLI は Xcode がサインインしているアカウント、または指定された App Store Connect API キーを使います。キーは手元のマシンから出ません。',
     "To publish to GitHub Releases, the CLI uses the token you give it in `GH_TOKEN` or `GITHUB_TOKEN`, or the sign-in of the GitHub CLI, only for a release you publish: to find or make the release of your app's version, upload its files and put it out. It keeps no token of its own and passes none to your app's build.":
         'GitHub Releases に公開する場合、CLI は `GH_TOKEN` か `GITHUB_TOKEN` で渡されたトークン、または GitHub CLI のサインインを、利用者が公開するリリースのためだけに使います。アプリのバージョンのリリースを探すか作成し、ファイルをアップロードして公開します。独自のトークンは保存せず、アプリのビルドにも渡しません。',
+    "You can also send an app that you made with an assistant connected to crossbind cloud to Google Play from the chat, through crossbind cloud. You sign in with your Google account on Google's own page, which asks for the same one permission. crossbind cloud uses the token it gets for that upload alone, to put the bundle on your app's internal testing track. It never stores the token and asks for no lasting access; the token expires within the hour.":
+        'crossbind cloud に接続したアシスタントで作成したアプリは、チャットから crossbind cloud を通して Google Play に送ることもできます。Google 自身のページで Google アカウントにサインインし、求められる権限は同じ 1 つだけです。crossbind cloud は受け取ったトークンをそのアップロードにのみ使い、アプリの内部テストトラックにバンドルを配置します。トークンを保存することも、継続的なアクセスを求めることもなく、トークンは 1 時間以内に失効します。',
+    "crossbind cloud makes such an app's upload key and signs with it. It keeps the key encrypted, to sign the next versions you send. You can download the key or remove it on the app's Publish page, and deleting the app or your account deletes it.":
+        'crossbind cloud は、そのアプリのアップロード鍵を作成し、その鍵で署名します。以後に送るバージョンにも署名できるよう、鍵を暗号化して保存します。鍵はアプリの Publish ページでダウンロードまたは削除でき、アプリまたはアカウントを削除すると鍵も削除されます。',
     'How long it stays': '情報の保存期間',
     What: '対象',
     Kept: '保存期間',
@@ -82,7 +86,7 @@ export default {
     'Ten minutes, in your browser alone': '10 分間、ブラウザーの中だけ',
     "Apple's token of your last sign-in, encrypted": '最後のサインインの Apple のトークン（暗号化）',
     "Google's tokens": 'Google のトークン',
-    'None: each goes unused and expires within the hour': '保存しません（使わずに 1 時間以内に失効します）',
+    'None: each expires within the hour': '保存しません（1 時間以内に失効します）',
     "A device's sign-in code, with what asked and its country": 'デバイスのサインインコードと、要求元とその国',
     'It works ten minutes, and is deleted within a day': '有効期間は 10 分で、1 日以内に削除',
     'What the crossbind app asked, while you sign it in': 'サインイン中に crossbind アプリが要求した内容',
@@ -99,8 +103,13 @@ export default {
         'スナップショット：プロジェクトの Web ビルド、その名前と ID、デバイスとペアリングするための鍵',
     '30 days after its last upload, or until a new upload replaces it or you remove it':
         '最後のアップロードから 30 日間、または新しいアップロードで置き換わるか、削除するまで',
-    'Your Google sign-in for Google Play': 'Google Play 用の Google サインイン',
+    "The CLI's Google sign-in for Google Play": 'CLI が Google Play に使う Google サインイン',
     "In your machine's keychain alone, until you end it": '連携をやめるまで、マシンのキーチェーンにのみ',
+    'The upload key of an app you send to Google Play from a chat, encrypted': 'チャットから Google Play に送るアプリのアップロード鍵（暗号化）',
+    'Until you remove it, or delete the app or your account': '鍵を削除するか、アプリまたはアカウントを削除するまで',
+    "What you sent to Google Play from a chat: the app's ID and version, when, and how it ended":
+        'チャットから Google Play に送った内容：アプリの ID とバージョン、日時、結果',
+    'Until you delete the app or your account': 'アプリまたはアカウントを削除するまで',
     'Cloud build minutes per month and image': '月とイメージごとのクラウドビルドの利用時間',
     'The current month and the three before it': '当月とその前の 3 か月',
     'Files on your cloud runner': 'クラウドランナー上のファイル',
