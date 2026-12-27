@@ -2,36 +2,42 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { apiVersionOf, dataOf, LIBRARY } from './native.js';
+import { assertBinary, cpuOf, desktop, libraryOf } from './desktop.js';
+import { apiVersionOf, dataOf } from './native.js';
 
 export const ADDON = path.join(import.meta.dirname, '..', 'addons', 'crossbind');
 export const FOLDER = 'addons/crossbind';
 export const GDEXTENSION = 'bin/crossbind.gdextension';
-// A library's file ending, by platform: macOS alone so far.
-const ENDINGS = { macos: 'dylib' };
 // crossbind's platform of the machine it runs on, where the editor runs.
-export const HOST = { darwin: 'macos' }[process.platform];
+export const HOST = { darwin: 'macos', win32: 'windows', linux: 'linux' }[process.platform];
 
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 // The .gdextension's feature tags: Godot's name of the platform is crossbind's.
-export const tagOf = ({ platform, buildType }) => `${platform}.${buildType}`;
+export const tagOf = (target) => [target.platform, target.buildType, cpuOf(target)].filter(Boolean).join('.');
 
 // A name known in advance, but for the host's debug library, which its content names once built, so that the editor
 // reloads it.
-export const libraryNameOf = (target, hash) => `libcrossbind.${tagOf(target)}${hash ? `.${hash}` : ''}.${ENDINGS[target.platform]}`;
+export const libraryNameOf = (target, hash) => `libcrossbind.${tagOf(target)}${hash ? `.${hash}` : ''}.${desktop(target.platform).ending}`;
 
-// One library per platform and build type, of the targets built so far: a Mac's holds both kinds of Mac, as Godot's
-// macOS template does.
+// Each feature tag has a library of its own. Only the macOS tag joins two machines.
 export function libraries({ work, targets, run, host = HOST }) {
     const slices = new Map();
-    for (const target of targets.filter(({ files }) => Object.keys(files ?? {}).includes(LIBRARY))) {
+    for (const target of targets) {
+        const library = libraryOf(target.platform);
+        if (!Object.hasOwn(target.files ?? {}, library)) continue;
         const tag = tagOf(target);
-        slices.set(tag, { target, files: [...(slices.get(tag)?.files ?? []), path.join(target.work, LIBRARY)] });
+        slices.set(tag, { target, files: [...(slices.get(tag)?.files ?? []), path.join(target.work, library)] });
     }
     return [...slices.entries()].map(([tag, { target, files }]) => {
-        const file = path.join(work, `${tag}.${ENDINGS[target.platform]}`);
-        run(['lipo', '-create', ...files, '-output', file]);
+        let [file] = files;
+        if (target.platform === 'macos') {
+            file = path.join(work, `${tag}.dylib`);
+            run(['lipo', '-create', ...files, '-output', file]);
+        } else {
+            if (files.length > 1) throw new Error(`crossbind: duplicate Godot library for ${tag}.`);
+            assertBinary(target, file, 'library');
+        }
         const hash = target.buildType === 'debug' && target.platform === host ? sha256(fs.readFileSync(file)).slice(0, 16) : undefined;
         return { tag, file, name: libraryNameOf(target, hash) };
     });
@@ -64,7 +70,10 @@ export function folderFiles({ work, targets, run, godot, data, host = HOST }) {
     if (!built.length) return { ...gitignore, ...plugin };
     const extension = path.join(work, 'crossbind.gdextension');
     const names = Object.fromEntries(built.map(({ tag, name }) => [tag, name]));
-    fs.writeFileSync(extension, gdextension({ api: apiVersionOf(godot), targets, names }));
+    // A Mac editor tries to open a missing dylib as a bundle and aborts (Godot 4.6.1). While cross-compiling,
+    // advertise the editor's debug library only once it exists.
+    const listed = targets.filter(target => target.platform !== host || target.buildType !== 'debug' || names[tagOf(target)]);
+    fs.writeFileSync(extension, gdextension({ api: apiVersionOf(godot), targets: listed, names }));
     const { files } = dataOf(data);
     const ignore = path.join(work, 'gdignore');
     if (files.length) fs.writeFileSync(ignore, '');

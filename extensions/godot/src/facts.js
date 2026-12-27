@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { cpuOf, GODOT_ARCHS } from './desktop.js';
 
-// Godot's names of a Mac's architectures, by crossbind's machines.
-export const GODOT_ARCHS = { arm64: 'arm64', x64: 'x86_64' };
 const MINIMUMS = { arm64: 'application/min_macos_version_arm64', x64: 'application/min_macos_version_x86_64' };
 const SANDBOX = 'codesign/entitlements/app_sandbox/enabled';
 const AD_HOC = 1;
@@ -75,6 +74,20 @@ export function macosFacts({ project, preset, settings, ...asked }) {
         isSandboxed: options[SANDBOX],
         isSigned: isSigned(options),
         minimumSystem: archsOf(options).map((arch) => options[MINIMUMS[arch]]).reduce((low, one) => (isLower(one, low) ? one : low)),
+    };
+}
+
+export function desktopFacts({ project, preset, platform, archs, name }) {
+    const cpu = cpuOf({ platform, arch: archs[0] });
+    const selected = preset.options['binary_format/architecture'] ?? 'x86_64';
+    if (archs.length !== 1 || selected !== cpu) {
+        throw new Error(`crossbind: Godot preset ${preset.name} has binary_format/architecture ${selected}, expected ${cpu} for ${platform}.`);
+    }
+    if (!name || /[<>:"/\\|?*]/.test(name) || ['.', '..'].includes(name)) throw new Error(`crossbind: invalid Godot executable name ${name}.`);
+    return {
+        name: project.name, version: versionOf(project.version),
+        executable: `${name}.${platform === 'windows' ? 'exe' : cpu}`,
+        icon: fileOf(project.root, project.icon),
     };
 }
 

@@ -2,9 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseConfig } from './configFile.js';
-
-// Godot's names of the platforms crossbind exports to, as a preset's platform says them.
-export const GODOT_PLATFORMS = { macos: 'macOS' };
+import { desktop } from './desktop.js';
 
 const readConfig = (file) => parseConfig(fs.readFileSync(file, 'utf8'));
 
@@ -35,7 +33,7 @@ export function presetsOf(root) {
 
 // The platform's only preset, or the one the config names where there are more.
 export function presetFor(root, platform, named = {}) {
-    const godotName = GODOT_PLATFORMS[platform];
+    const godotName = desktop(platform).name;
     const all = presetsOf(root).filter((preset) => preset.platform === godotName);
     const names = all.map(({ name }) => name).join(', ');
     if (named[platform]) {

@@ -73,7 +73,7 @@ function fakeRun(calls) {
 function contextOf(program, calls, extra = {}) {
     return {
         platform: 'macos', buildType: 'release', targets: [{ arch: 'arm64' }, { arch: 'x64' }], number: null, needs: {},
-        product: { name: 'Crossbind Spike' }, project: { root: game }, outDir: 'dist', settings: { GODOT: program },
+        product: { name: 'Crossbind Spike' }, project: { root: game, name: 'spike' }, outDir: 'dist', settings: { GODOT: program },
         work: upath.join(game, '.crossbind', 'work'), run: fakeRun(calls), log: () => {}, ...extra,
     };
 }
@@ -101,6 +101,7 @@ after=true
 
 test('exports with the platform\'s only preset, and asks for a name where it has more', () => {
     writeFiles(game, { 'export_presets.cfg': presetText(0, 'Windows', '', 'Windows Desktop') + presetText(1, 'Direct') });
+    expect(presetFor(game, 'windows').name).toBe('Windows');
     expect(presetFor(game, 'macos')).toMatchObject({ name: 'Direct', options: { 'application/bundle_identifier': 'dev.crossbind.game' } });
     writeFiles(game, { 'export_presets.cfg': presetText(0, 'Direct') + presetText(1, 'Store') });
     expect(() => presetFor(game, 'macos')).toThrow("as godot({ presets: { macos: 'Direct' } })");
@@ -224,12 +225,33 @@ test.skipIf(isWindows)('finds Godot on the PATH, and names the fix where the edi
     expect(() => editorFor({ settings: { GODOT: program }, run: fakeRun(calls), platform: 'macos', project })).toThrow("Editor > Manage Export Templates");
 });
 
-test('is the godot output of macOS, with this machine\'s Godot and a setting that names it', () => {
+test('finds Godot on a Windows PATH by its executable suffix', () => {
+    const tools = upath.join(root, 'tools');
+    writeFiles(tools, { 'godot4.exe': '' });
+    expect(upath.toUnix(findGodot([game, tools].join(';'), 'win32'))).toBe(upath.join(tools, 'godot4.exe'));
+});
+
+test.skipIf(isWindows)('looks for the template of the requested build and CPU, even when exporting from another host', () => {
+    const program = fakeGodot();
+    const options = { settings: { GODOT: program }, run: fakeRun([]), project: projectOf(game), arch: 'x64', buildType: 'release' };
+    expect(() => editorFor({ ...options, platform: 'windows' })).toThrow('windows_release_x86_64.exe');
+    writeFiles(root, { 'tools/editor_data/export_templates/4.7.2.stable/windows_release_x86_64.exe': '' });
+    expect(editorFor({ ...options, platform: 'windows' }).program).toBe(program);
+    expect(() => editorFor({ ...options, platform: 'windows', buildType: 'debug' })).toThrow('windows_debug_x86_64.exe');
+    expect(() => editorFor({ ...options, platform: 'linux', arch: 'arm64' })).toThrow('linux_release.arm64');
+});
+
+test('offers a universal Mac app and x64 desktop apps with their own platform toolchains', () => {
     const extension = godot();
     const outputs = outputsOf([extension]);
     expect(outputFor(outputs, { output: 'godot', platform: 'macos', arch: 'arm64', machine: { name: 'arm64' } })).toBeDefined();
-    expect(outputFor(outputs, { output: 'godot', platform: 'linux', arch: 'x64', machine: { name: 'x64' } })).toBeUndefined();
-    expect(extension.outputs.godot.image()).toBeNull();
+    for (const platform of ['windows', 'linux']) {
+        const desktop = outputFor(outputs, { output: 'godot', platform, arch: 'x64' });
+        expect(desktop.forms[platform]).toEqual(['app']);
+        expect(desktop.image({ platform })).toBeUndefined();
+        expect(outputFor(outputs, { output: 'godot', platform, arch: 'arm64' })).toBeUndefined();
+    }
+    expect(extension.outputs.godot.image({ platform: 'macos' })).toBeNull();
     expect(Object.keys(extension.settings)).toEqual(['XCODE_DEVELOPMENT_TEAM', 'GODOT']);
     const facts = extension.outputs.godot.product.facts({ project: { root: game }, platform: 'macos', settings: {}, needs: {}, number: null,
         targets: [{ arch: 'arm64' }, { arch: 'x64' }] });
@@ -328,7 +350,7 @@ test('builds one machine\'s library with the core\'s project inside its own, onc
         return argv[0] === 'python3' ? 'Python 3.9.6\n' : '';
     };
     const work = upath.join(root, 'work');
-    const context = { project: { root: game }, buildType: 'debug', data: {}, env: { GDAL_DATA: '_CROSSBIND_DATA_PATH_/gdal' }, work, run,
+    const context = { project: { root: game }, platform: 'macos', arch: 'arm64', buildType: 'debug', data: {}, env: { GDAL_DATA: '_CROSSBIND_DATA_PATH_/gdal' }, work, run,
         source: '/core/cmake', args: ['-DPROJECT_NAME=godot', '-DBUILD_TYPE=STATIC'], toolchain: { cmake: {} } };
     expect(extensionOutput().build(context)).toEqual({ 'libcrossbind.dylib': {} });
     expect(calls.map((argv) => argv[0])).toEqual(['python3', 'cmake', 'make']);
@@ -339,6 +361,11 @@ test('builds one machine\'s library with the core\'s project inside its own, onc
     expect(args).toEqual(expect.arrayContaining(['-DCROSSBIND_CMAKE=/core/cmake', '-DGODOTCPP_API_VERSION=4.7', '-DGODOTCPP_TARGET=template_debug',
         '-DGODOTCPP_USE_HOT_RELOAD=ON']));
     expect(fs.readFileSync(upath.join(work, 'crossbind-godot-data.cpp'), 'utf8')).toContain('{"GDAL_DATA", "_CROSSBIND_DATA_PATH_/gdal"}');
+    for (const [platform, file] of [['windows', 'libcrossbind.dll'], ['linux', 'libcrossbind.so']]) {
+        calls.length = 0;
+        expect(extensionOutput().build({ ...context, platform, arch: 'x64' })).toEqual({ [file]: {} });
+        expect(calls[1]).toContain(`-DCROSSBIND_GODOT_FILE=${file}`);
+    }
     const old = (argv) => (argv[0] === 'python3' ? 'Python 3.3.7\n' : '');
     expect(() => extensionOutput().build({ ...context, run: old }))
         .toThrow('Python 3.4 or later, which this machine lacks: install Python 3 and build again. python3 says: Python 3.3.7');
@@ -372,6 +399,141 @@ test('joins each build type\'s Macs into one library, named in advance but for t
     expect(again[0].name).not.toBe(built[0].name);
     expect(again[1].name).toBe(built[1].name);
     expect(libraries({ work, targets: targets.map((target) => ({ ...target, files: [] })), run: lipo, host: 'macos' })).toEqual([]);
+});
+
+// The COFF and ELF fields identifying a DLL and a shared object.
+function desktopBytes(platform, arch, library = true) {
+    const bytes = Buffer.alloc(128);
+    if (platform === 'windows') {
+        bytes.write('MZ');
+        bytes.writeUInt32LE(64, 60);
+        bytes.write('PE\0\0', 64);
+        bytes.writeUInt16LE(arch === 'x64' ? 0x8664 : 0xaa64, 68);
+        bytes.writeUInt16LE(library ? 0x2002 : 2, 86);
+    } else {
+        bytes.write('\x7fELF\x02\x01');
+        bytes.writeUInt16LE(library ? 3 : 2, 16);
+        bytes.writeUInt16LE(arch === 'x64' ? 62 : 183, 18);
+    }
+    return bytes;
+}
+
+function desktopTarget(platform, arch, buildType) {
+    const work = upath.join(root, 'outputs', platform, buildType, arch);
+    const file = platform === 'windows' ? 'libcrossbind.dll' : 'libcrossbind.so';
+    fs.mkdirSync(work, { recursive: true });
+    fs.writeFileSync(upath.join(work, file), desktopBytes(platform, arch));
+    return { platform, arch, buildType, work, files: { [file]: {} } };
+}
+
+test('keeps each Windows and Linux library beside the universal Mac libraries across partial rebuilds', () => {
+    const work = upath.join(root, 'folder');
+    fs.mkdirSync(work);
+    const windows = desktopTarget('windows', 'x64', 'release');
+    const linux = desktopTarget('linux', 'x64', 'release');
+    const targets = [...builtTargets(), windows, linux, desktopTarget('linux', 'arm64', 'release'), desktopTarget('windows', 'x64', 'debug')];
+    const run = (args) => {
+        expect(args[0]).toBe('lipo');
+        expect(args.slice(2, -2).every(file => file.endsWith('.dylib'))).toBe(true);
+        lipo(args);
+    };
+    const options = { work, targets, run, godot: '4.6', data: {}, host: 'macos' };
+    const files = folderFiles(options);
+    const names = ['windows.release.x86_64.dll', 'linux.release.x86_64.so', 'linux.release.arm64.so', 'windows.debug.x86_64.dll'];
+    const descriptor = () => parseConfig(fs.readFileSync(upath.join(work, 'crossbind.gdextension'), 'utf8')).libraries;
+    const listed = descriptor();
+    expect(Object.keys(listed)).toHaveLength(6);
+    for (const name of names) {
+        expect(Object.values(files)).toContain(`bin/libcrossbind.${name}`);
+        expect(listed[name.slice(0, name.lastIndexOf('.'))]).toBe(`res://addons/crossbind/bin/libcrossbind.${name}`);
+    }
+    expect(libraries({ work, targets: [targets.at(-1)], host: 'windows' })[0].name).toMatch(/^libcrossbind\.windows\.debug\.x86_64\.[0-9a-f]{16}\.dll$/);
+    linux.files = [];
+    expect(Object.values(folderFiles(options))).not.toContain('bin/libcrossbind.linux.release.x86_64.so');
+    expect(descriptor()).toEqual(listed);
+    for (const target of targets.filter(one => one.platform === 'macos')) target.files = [];
+    folderFiles(options);
+    expect(descriptor()).not.toHaveProperty(['macos.debug']);
+    expect(descriptor()['windows.release.x86_64']).toBe(listed['windows.release.x86_64']);
+});
+
+test('refuses to label an unsupported CPU, a wrong machine or a broken file as a Godot library', () => {
+    const check = (target) => libraries({ targets: [target], work: root });
+    for (const platform of ['windows', 'linux']) {
+        const target = desktopTarget(platform, 'x64', 'release');
+        expect(() => libraries({ targets: [target, target], work: root })).toThrow('duplicate Godot library');
+        expect(() => check({ ...target, arch: 'other' })).toThrow('other');
+        expect(() => check({ ...target, arch: 'arm64' })).toThrow(`${platform} arm64`);
+        fs.writeFileSync(upath.join(target.work, Object.keys(target.files)[0]), desktopBytes(platform, 'x64', false));
+        expect(() => check(target)).toThrow(`${platform} x64`);
+        writeFiles(target.work, { [Object.keys(target.files)[0]]: 'broken' });
+        expect(() => check(target)).toThrow(`${platform} x64`);
+    }
+});
+
+test('rejects a preset for a different machine before compiling and keeps Apple options out of desktop facts', () => {
+    const options = { platform: 'linux', project: { root: game, name: 'spike' }, targets: [{ arch: 'x64' }] };
+    const facts = () => extensionOutput().product.facts(options);
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'PC', 'binary_format/architecture="arm64"', 'Linux') });
+    expect(facts).toThrow('binary_format/architecture');
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'PC', '', 'Linux') });
+    expect(facts()).toMatchObject({ name: 'Crossbind "Spike"', version: '1.2.3', executable: 'spike.x86_64' });
+    expect(facts()).not.toHaveProperty('team');
+    expect(facts()).not.toHaveProperty('minimumSystem');
+    expect(() => extensionOutput().product.facts({ ...options, project: { root: game, name: '../other' } })).toThrow('invalid Godot executable name');
+});
+
+test.skipIf(isWindows).each([
+    ['linux', 'Linux', 'linux_release.x86_64', 'spike.linux-x64', 'spike.x86_64', 'so'],
+    ['windows', 'Windows Desktop', 'windows_release_x86_64.exe', 'spike.win32-x64', 'spike.exe', 'dll'],
+])('exports %s to an app folder with the executable, PCK and matching extension', (platform, display, template, name, executable, ending) => {
+    const program = fakeGodot();
+    const target = desktopTarget(platform, 'x64', 'release');
+    const library = `libcrossbind.${platform}.release.x86_64.${ending}`;
+    writeFiles(root, { [`tools/editor_data/export_templates/4.7.2.stable/${template}`]: 'template' });
+    writeFiles(game, {
+        'export_presets.cfg': presetText(0, 'PC', 'binary_format/architecture="x86_64"', display),
+        'addons/crossbind/bin/crossbind.gdextension': gdextension({ api: '4.7', targets: [target] }),
+    });
+    const from = upath.join(game, 'addons/crossbind/bin', library);
+    fs.writeFileSync(from, desktopBytes(platform, 'x64'));
+    const calls = [];
+    const context = contextOf(program, calls, { platform, targets: [target] });
+    context.product = extensionOutput().product.facts(context);
+    expect(context.product.executable).toBe(executable);
+    const app = upath.join(context.work, 'export', name);
+    let missing = 'pck';
+    context.run = (argv, options) => {
+        if (!argv.includes('--export-release')) return fakeRun(calls)(argv, options);
+        expect(argv.slice(-2).map(upath.toUnix)).toEqual(['PC', upath.join(app, executable)]);
+        expect(options.env.CROSSBIND_GODOT_OVERRIDES).toBe('{}');
+        fs.writeFileSync(argv.at(-1), desktopBytes(platform, missing === 'arch' ? 'arm64' : 'x64', false));
+        if (missing !== 'pck') writeFiles(app, { 'spike.pck': 'PCK' });
+        if (missing !== 'library') fs.copyFileSync(from, upath.join(app, library));
+    };
+    const assemble = () => extensionOutput().assemble(context);
+    expect(() => extensionOutput().assemble({ ...context, data: { '/input': 'table.csv' } })).toThrow('enable crossbind');
+    expect(assemble).toThrow('spike.pck');
+    missing = 'library';
+    expect(assemble).toThrow(library);
+    missing = 'arch';
+    expect(assemble).toThrow(`${platform} x64`);
+    missing = null;
+    expect(Object.values(assemble())).toEqual([{ name, form: 'app', arch: 'x64' }]);
+    expect(fs.readdirSync(app).sort()).toEqual([executable, 'spike.pck', library].sort());
+    if (platform === 'linux') expect(fs.statSync(upath.join(app, executable)).mode & 0o111).toBe(0o111);
+    calls.length = 0;
+    assemble();
+    expect(calls.map(({ argv }) => argv[0])).toEqual(['--version']);
+    if (platform === 'linux') {
+        fs.chmodSync(upath.join(app, executable), 0o644);
+        assemble();
+        expect(fs.statSync(upath.join(app, executable)).mode & 0o111).toBe(0o111);
+    }
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'PC', 'binary_format/embed_pck=true', display) });
+    missing = 'pck';
+    assemble();
+    expect(fs.readdirSync(app).sort()).toEqual([executable, library].sort());
 });
 
 test('lists every target of the config in the .gdextension from the start, built or not, for the project\'s API', () => {

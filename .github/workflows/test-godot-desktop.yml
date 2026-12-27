@@ -1,0 +1,102 @@
+name: Godot desktop exports
+on:
+    workflow_dispatch:
+    push:
+        branches: [test/godot/desktop-exports]
+        paths:
+            - .github/workflows/test-godot-desktop.yml
+            - extensions/godot/**
+            - core/crossbind/**
+
+permissions:
+    contents: read
+
+jobs:
+    export:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 30
+        strategy:
+            fail-fast: false
+            matrix:
+                profile: [debug, release]
+        env:
+            CROSSBIND_RUNNER: docker
+            PROFILE: ${{ matrix.profile }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+            - run: pnpm install --frozen-lockfile
+            - name: Check the Godot output provider
+              run: pnpm --filter crossbind exec vitest run test/godotOutput.test.js
+            - name: Verify the official editor and x64 export templates
+              shell: bash
+              run: |
+                  set -eu
+                  mkdir -p "$RUNNER_TEMP/godot"
+                  cd "$RUNNER_TEMP/godot"
+                  url=https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable
+                  curl -fsSL --retry 3 "${url}_linux.x86_64.zip" -o editor.zip
+                  curl -fsSL --retry 3 "${url}_export_templates.tpz" -o templates.tpz
+                  echo 'a76fd0fe1d44a2dd6c065b6f7b434ad75f5593c07bda3d3017f8304f2d069acbcf0f39cb5d0976f0434b56e9ea852032ddbcbdb7e0ce1c75a47e1dacb6794bd7  editor.zip' | sha512sum -c -
+                  echo 'd80001711c07973b1fd3e88077ba99644e19db7c9e52627e16f38a2937879f809f94dbd8493936fb8204908bbc57a521d41173dce5208061fe4c99772490c541  templates.tpz' | sha512sum -c -
+                  unzip -q editor.zip
+                  touch _sc_
+                  templates=editor_data/export_templates/4.6.1.stable
+                  mkdir -p "$templates"
+                  unzip -qj templates.tpz "templates/linux_${PROFILE}.x86_64" "templates/windows_${PROFILE}_x86_64*.exe" templates/version.txt -d "$templates"
+                  echo "CROSSBIND_GODOT=$PWD/Godot_v4.6.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+            - name: Export x64 games with the project data and GDExtension
+              working-directory: extensions/godot/test/desktop
+              shell: bash
+              run: |
+                  node ../../../../core/crossbind/src/cli.js build -o godot -p linux,windows -b "$PROFILE"
+                  suffix=""
+                  if [[ "$PROFILE" == debug ]]; then suffix=.debug; fi
+                  echo "SUFFIX=$suffix" >> "$GITHUB_ENV"
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: windows-${{ matrix.profile }}
+                  path: extensions/godot/test/desktop/dist/godot-probe.win32-x64${{ env.SUFFIX }}/
+                  if-no-files-found: error
+                  retention-days: 1
+            - name: Load the Linux export outside the project
+              shell: bash
+              run: |
+                  cp -R "extensions/godot/test/desktop/dist/godot-probe.linux-x64$SUFFIX" "$RUNNER_TEMP/game"
+                  cd "$RUNNER_TEMP"
+                  timeout 60 game/godot-probe.x86_64 --headless --quit-after 120 --log-file "$PWD/game.log"
+                  grep -F 'CrossbindProbe.add(17, 25) = 42' game.log
+                  grep -F 'CrossbindProbe.read_data() = 42' game.log
+    windows:
+        needs: export
+        if: ${{ !cancelled() }}
+        runs-on: windows-2025
+        timeout-minutes: 8
+        strategy:
+            fail-fast: false
+            matrix:
+                profile: [debug, release]
+        steps:
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: windows-${{ matrix.profile }}
+                  path: game
+            - name: Load the DLL and data on Windows without the project or editor
+              shell: pwsh
+              run: |
+                  $log = Join-Path $PWD 'game.log'
+                  $game = Start-Process -FilePath .\game\godot-probe.exe -ArgumentList '--headless', '--quit-after', '120', '--log-file', $log -PassThru -NoNewWindow
+                  if (-not $game.WaitForExit(60000)) {
+                      $game.Kill()
+                      throw 'Godot timed out'
+                  }
+                  if (Test-Path $log) { Get-Content $log }
+                  if ($game.ExitCode -ne 0) { throw "Godot failed with exit code $($game.ExitCode)" }
+                  foreach ($marker in 'CrossbindProbe.add(17, 25) = 42', 'CrossbindProbe.read_data() = 42') {
+                      if (-not (Select-String -Path $log -SimpleMatch $marker -Quiet)) { throw "Missing $marker" }
+                  }

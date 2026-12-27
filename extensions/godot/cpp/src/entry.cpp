@@ -98,7 +98,14 @@ void set_env(const std::string &p_data) {
             value.replace(at, std::strlen(DATA_PATH), p_data);
         }
         const char *had = std::getenv(env->name);
-        setenv(env->name, value.c_str(), had != nullptr && std::string(had).rfind(root, 0) == 0);
+        if (had && std::string(had).rfind(root, 0) != 0) {
+            continue;
+        }
+#ifdef _WIN32
+        _putenv_s(env->name, value.c_str());
+#else
+        setenv(env->name, value.c_str(), 1);
+#endif
     }
 }
 
