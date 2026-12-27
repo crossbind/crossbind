@@ -178,6 +178,16 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
 }
 @end
 
+// UIKit measures its tabs before they know their room for the home indicator, and not again.
+@interface CBTabBar : UITabBar
+@end
+@implementation CBTabBar
+- (void)safeAreaInsetsDidChange {
+    [super safeAreaInsetsDidChange];
+    [self invalidateIntrinsicContentSize];
+}
+@end
+
 // One container per scene. The host still owns the WKWebView and its delegates.
 // Constraints leave the original full viewport alone until the page asks for bars.
 @interface CBUIFrame : UIView <UITabBarDelegate> {
@@ -265,6 +275,7 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
     if (!options["title"].asString().empty()) {
         bar = [UINavigationBar new];
         bar.translatesAutoresizingMaskIntoConstraints = NO;
+        followDirection(bar, self);
         configureHeading(bar, self, options);
         [self addSubview:bar];
         [NSLayoutConstraint activateConstraints:@[
@@ -274,9 +285,10 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
         ]];
     }
     if (!options["tabs"].asArray().empty()) {
-        tabs = [UITabBar new];
+        tabs = [CBTabBar new];
         tabs.delegate = self;
         tabs.translatesAutoresizingMaskIntoConstraints = NO;
+        followDirection(tabs, self);
         configureTabs(tabs, options);
         [self addSubview:tabs];
         [NSLayoutConstraint activateConstraints:@[

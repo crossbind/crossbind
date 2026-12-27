@@ -5,11 +5,16 @@
     std::optional<Call> stream;
     UIView *preview;
     UIUserInterfaceStyle style;
+    NSString *language;
     BOOL resting;
 }
 @end
 @implementation CBHistoryEntry
 @end
+
+static NSString *shownLanguage() {
+    return NSLocale.preferredLanguages.firstObject;
+}
 
 static UIView *editingView(UIView *view) {
     if (view.isFirstResponder) return view;
@@ -88,7 +93,6 @@ static UIView *editingView(UIView *view) {
         web = page;
         originalGestures = page.allowsBackForwardNavigationGestures;
         page.allowsBackForwardNavigationGestures = NO;
-        sign = host.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft ? -1 : 1;
         edge = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(pan:)];
         edge.maximumNumberOfTouches = 1;
         edge.delegate = self;
@@ -98,6 +102,7 @@ static UIView *editingView(UIView *view) {
     entry->stream = call;
     entry->preview = snapshot;
     entry->style = host.traitCollection.userInterfaceStyle;
+    entry->language = shownLanguage();
     snapshot.userInteractionEnabled = NO;
     snapshot.accessibilityElementsHidden = YES;
     [entries addObject:entry];
@@ -109,6 +114,7 @@ static UIView *editingView(UIView *view) {
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldReceiveTouch:(UITouch *)touch {
     CGPoint point = [touch locationInView:gesture.view];
     CGRect area = screenArea(web);
+    sign = gesture.view.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft ? -1 : 1;
     CGFloat inset = sign < 0 ? CGRectGetMaxX(area) - point.x : point.x - CGRectGetMinX(area);
     if (inset > 22 || !CGRectContainsPoint(area, point)) return NO;
     if (returning) [self reset];
@@ -138,7 +144,7 @@ static UIView *editingView(UIView *view) {
         active = self.top;
         if (!active) return;
         if (CGSizeEqualToSize(active->preview.bounds.size, area.size) && active->style == host.traitCollection.userInterfaceStyle
-            && !UIAccessibilityIsReduceMotionEnabled()) {
+            && [active->language isEqualToString:shownLanguage()] && !UIAccessibilityIsReduceMotionEnabled()) {
             front = [host resizableSnapshotViewFromRect:area afterScreenUpdates:NO withCapInsets:UIEdgeInsetsZero];
             if (front) {
                 front.accessibilityElementsHidden = YES;
