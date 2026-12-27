@@ -153,7 +153,7 @@ std::optional<std::string> readFrom(int peer) {
         const int polled = left > 0 ? poll(&ready, 1, left) : 0;
         if (polled < 0 && errno == EINTR) continue;
         if (polled <= 0) return std::nullopt;
-        const ssize_t got = read(peer, chunk, sizeof chunk);
+        const ssize_t got = recv(peer, chunk, sizeof chunk, 0);
         if (got == 0) return bytes;
         if (got < 0 && errno == EINTR) continue;
         if (got < 0) return std::nullopt;
@@ -260,7 +260,8 @@ bool handOver(const std::string &bytes, Deadline deadline) {
                 polled = poll(&ready, 1, millisecondsUntil(deadline));
             } while (polled < 0 && errno == EINTR);
             char answer = 0;
-            isTaken = polled > 0 && read(instance, &answer, 1) == 1 && answer == TAKEN;
+            // recv, as a snap's confinement takes read for one of the socket's file, which it refuses once the peer closed.
+            isTaken = polled > 0 && recv(instance, &answer, 1, 0) == 1 && answer == TAKEN;
         }
     }
     close(instance);
