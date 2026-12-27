@@ -50,7 +50,10 @@ function windows(work, run) {
     for (const file of ['host/probe.h', 'producer.cpp', 'producer.rs']) stage(path.join(abi, file), path.join(work, file));
     for (const file of ['probe.def', 'windows.sh']) stage(path.join(root, file), path.join(work, file));
     fs.mkdirSync(path.join(work, 'CrossbindProbe/Binaries/Win64'), { recursive: true });
-    run('docker', ['run', '--rm', '--network=none', '--pull=never',
+    // On Linux the bind mount keeps the runner's UID. The private mkdtemp directory is
+    // inaccessible to the image's default user. Keep it private and run as its owner.
+    const owner = process.platform === 'linux' ? ['--user', `${process.getuid()}:${process.getgid()}`] : [];
+    run('docker', ['run', '--rm', '--network=none', '--pull=never', ...owner,
         '--mount', `type=image,source=${rust},target=/rust,readonly`,
         '--mount', `type=bind,source=${work},target=/probe`, '-w', '/probe', image, 'sh', 'windows.sh']);
     for (const file of [...libraries, 'host.exe']) {
