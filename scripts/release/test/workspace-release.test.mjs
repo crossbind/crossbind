@@ -70,7 +70,11 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 423);
+    assert.equal(packages.length, 425);
+    assert.equal(packages.find(({ name }) => name === '@crossbind/extension-openxr').buildKind, 'linux');
+    assert.ok(packages.find(({ name }) => name === '@crossbind/extension-xr').publishLocalDependencies.includes('@crossbind/core-app-page'));
+    assert.ok(packages.find(({ name }) => name === 'create-crossbind').publishLocalDependencies.includes('@crossbind/extension-xr'));
+    assert.ok(!packages.some(({ name }) => name === '@crossbind/example-web-threejs-vr'));
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-mobile'));
     assert.ok(packages.find(({ name }) => name === '@crossbind/extension-firebase').publishLocalDependencies.includes('@crossbind/core-mobile'));
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-app-page'));
