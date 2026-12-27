@@ -16,7 +16,8 @@ test('conformance: every documented C++/Rust feature on this leg', async ({ page
     await expect(page.locator('#conf')).toHaveText(/^CONFORMANCE (\d+)\/\1( \([a-z]+: \d+(, [a-z]+: \d+)*\))?$/, { timeout: 20000 })
 });
 
-test('curl transfers go through fetch in the worker', async ({ page }) => {
+// What curl reports from the worker, and what is right when it waits for fetch or, `blocking`, with a synchronous request.
+async function expectCurlReport(page, { blocking }) {
     const { startCurlProbeServer, expectedCurlReport } = await import('../../config/curl-probe-server.mjs');
     const server = await startCurlProbeServer();
     try {
@@ -25,11 +26,25 @@ test('curl transfers go through fetch in the worker', async ({ page }) => {
             const { CurlProbe } = await globalThis.initNative({ path: './dist' });
             return CurlProbe.run(url, deadUrl);
         }, [server.url, server.deadUrl]);
-        // The browser runtime defaults to useWorker, where curl blocks on a synchronous request.
-        expect(report).toBe(expectedCurlReport({ blocking: true }))
+        expect(report).toBe(expectedCurlReport({ blocking }))
     } finally {
         await server.close();
     }
+}
+
+test('curl transfers go through fetch in the worker', async ({ page }) => {
+    await expectCurlReport(page, { blocking: false })
+});
+
+test('curl holds the worker for a transfer in a browser without JSPI', async ({ page }) => {
+    await page.addInitScript(() => {
+        const { Worker } = globalThis;
+        globalThis.Worker = function worker(url) {
+            const script = `delete WebAssembly.Suspending; delete WebAssembly.promising; importScripts('${new URL(url, location.href)}');`;
+            return new Worker(URL.createObjectURL(new Blob([script], { type: 'text/javascript' })));
+        };
+    });
+    await expectCurlReport(page, { blocking: true })
 });
 
 // What GDAL reads in the worker from `source(server)`, a dataset name and its configuration options.
