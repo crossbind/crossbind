@@ -37,8 +37,8 @@ COPY --chmod=755 retry-network.sh /usr/local/bin/crossbind-retry-network
 # Built here rather than fetched: no upstream ships a binary of the fork.
 FROM os AS swig
 
-ARG SWIG_REV=d1ad8a01efb8712b16047134f5c70703ce4f0009
-ARG SWIG_SHA256=8ec28db09b5b84fe132b8113c75173ed84df5ce3719e7b4dc52066042cd4f7b2
+ARG SWIG_REV=3cd2c178eb55b16f16effdf433d1fe58d045b785
+ARG SWIG_SHA256=503962c6a491eded21d2c277d229078cf72c8f51f0f7ee40ebaa2fd30f1a3c52
 
 RUN apt-get update && apt-get install -y --no-install-recommends automake bison libbison-dev libpcre2-dev
 WORKDIR /src
