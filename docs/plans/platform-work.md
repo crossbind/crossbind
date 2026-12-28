@@ -2,7 +2,29 @@
 
 [Yürütme planı ve ajan sırası](platform-expansion.md) · [33 teslim kaleminin doğrulama tablosu](platform-expansion.md#hedeflerin-doğrulama-durumu) · [8 ortak iş](#ortak-işler)
 
-Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Onuncu turda çevrimdışı oyun ve paket kontrolleri genişletildi, watchOS arşivi düzeltildi. On birinci turda üç uzantı bağımsız paketler olarak sınandı. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Onuncu turda çevrimdışı oyun ve paket kontrolleri genişletildi, watchOS arşivi düzeltildi. On birinci turda üç uzantı bağımsız paketler olarak sınandı. On ikinci turda dört yeni paketle beş çıktı aynı projede üretildi. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+
+## On ikinci tur
+
+[12 paralel görev](platform-expansion.md#on-ikinci-turda-görev-devri) P04–P06 ile D01 ve D02’yi kapsadı. Dört yeni paketi sınamak için 34 yerel paket arşivi ve kilit dosyasındaki 72 üçüncü taraf paketi çevrimdışı kuruldu. [Referanstaki dört yapılandırma](../../landing/src/reference/pages/config/crossbind-config.js) değiştirilmeden çalıştı. Beş çıktı ayrı bir projede tek komutla da üretildi. npm yayını, imzalama ve mağaza işlemi yapılmadı.
+
+| İş | Denenen davranış | Kalan doğrulama |
+|---|---|---|
+| K0 | [Ortak sayfa araçları](../../core/crossbind/src/kit/page.js) yalnız seçilen dosyaları kopyalıyor. [Sayfa seçimi](../../core/crossbind/src/page/build.js) her çıktının kendi aracını buluyor. Açık bir `page` seçimi öncelikli. `crossbind doctor` dört bağımsız aracı buldu. Yalnız Obsidian yeniden derlendiğinde Figma çıktısı değişmedi. | Aynı klasörü isteyen iki eklentiye ayrı çıktı adı verilmeli. |
+| P04 | [VS Code](../../extensions/vscode/index.js) yerel modül ve web için ayrı VSIX üretti. Linux ARM64’te VS Code 1.151.1’in Node ve web worker uzantı süreçlerinde komut ikişer kez çalıştı. macOS ARM64’te 1.121.0 CLI ile yalıtılmış kurulum, Electron’un Node kipinde çalıştırma ve kaldırma geçti. Aynı WASI SDK 35 ve `vsce` 4.1.1 ile web VSIX’leri bayt düzeyinde eşleşti. | Betikler ve yerel modül önceden derleniyor. macOS editör süreci, vscode.dev ve Marketplace denenmedi. |
+| P05 | [Figma](../../extensions/figma/index.js) arayüzdeki tek işarete Wasm baytlarını yerleştirdi. Özel bir alt dizindeki HTML ve değişen Wasm ile sonuç 42’den −8’e geçti. C++ derleyicisi bulunamadığında önceki çıktı korundu. | Ana betik ve arayüz mesajları Node VM’de sınandı. Figma’ya kurulum bekliyor. |
+| P06 | [Obsidian](../../extensions/obsidian/index.js) manifest kimliğine göre bir eklenti klasörü üretti. Hazır modül ve asenkron üretici denendi. Bozuk modül geçerli çıktıyı değiştirmedi. | Komutlar ve olaylar örnek kasada sınandı. Gerçek uygulama bekliyor. Kimlik değiştirilirse önceki klasör korunur. |
+| D01, D02 | [TV paketi](../../extensions/tv/index.js) imzasız Tizen WGT ve webOS IPK üretti. İki arşivdeki sayfalarda C++ ve Rust bağlamaları 42 döndürdü. Boş Tizen uygulama son eki ve seçilmiş Wasm dosyasını dışlayan webOS ayarı reddedildi. | Sayfa arşivden çıkarılıp Node VM’de çalıştırıldı. Tizen imzası ve iki fiziksel TV bekliyor. |
+
+Çekirdekte 4.240 test geçti ve 2 test atlandı. [48 dosyadan oluşan platform matrisinde](../../scripts/ci/platform-tests.mjs) 219 testin 218’i macOS’ta geçti. Linux glibc isteyen tek test, dört ZIP testiyle birlikte ağsız Linux ARM64 ve emüle x64 konuklarında da geçti. macOS üzerinde Docker ile `pnpm run ci:linux:build`, Node içe aktarma kancalarının geliştirme ve üretim testleri ve seçili CLI örnekleri geçti. Depodaki tüm grafik arayüz testleri çalıştırılmadı.
+
+Yerelde 55 iş akışı testi, 265 sürüm testi ve 4.461 site testi geçti. İngilizce ve 15 çeviride toplam 4.669 sayfanın bağlantıları doğrulandı. `pnpm run check` geçti. Ajan testlerinde 6 mevcut TODO kaldı. Dağıtım çıktısı bulunmayan 12 paketin K4 kuralı değerlendirilemedi. Bu kayıt uzak CI sonucu içermez.
+
+### On ikinci turu tekrarlama
+
+- `pnpm install --frozen-lockfile` sonrasında [platform iş akışındaki](../../.github/workflows/test-platforms.yml) araçları hazırla. `pnpm --filter crossbind exec vitest run test/kitPage.test.js test/pageContract.test.js` ile ortak işlevleri ve araç seçimini denetle.
+- Wasm derleyicisi hazırken `node --test e2e/platform-web/figma/figma.test.mjs e2e/platform-web/obsidian/obsidian.test.mjs` çalıştır. `node e2e/platform-web/bindings/run.mjs` sonrasında webOS TV profiliyle `TV_BINDINGS=1 node --test --test-concurrency=1 e2e/platform-web/tv/*.test.mjs` çalıştır.
+- Ana makine için `e2e/backend-nodejs-native` derlendikten sonra `vsce` ve Wasm derleyicisi PATH üzerindeyken `node e2e/platform-vscode/package.mjs` ve `node --test e2e/platform-vscode/extension.test.mjs` çalıştır. Gerçek ortamlar için [macOS CLI](../../e2e/platform-vscode/verify-macos.mjs) ve [yalıtılmış Linux süreçleri](../../e2e/platform-vscode/verify-linux.mjs) ayrı doğrulanır.
 
 ## On birinci tur
 

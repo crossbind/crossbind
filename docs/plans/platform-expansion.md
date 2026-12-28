@@ -1,8 +1,10 @@
 # crossbind için 30 hedefin paralel uygulama planı
 
-28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On bir tur · 12 paralel alt ajan ve ana ajan
+28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On iki tur · 12 paralel alt ajan ve ana ajan
 
-**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On birinci turda](platform-work.md#on-birinci-tur) QuickJS, Fastly ve tarayıcı uzantıları üç bağımsız pakete taşındı. Yerel paketler ayrı tüketici projelerinde sınandı. Bun ve Deno girişleri macOS ve Linux’ta çalıştı. Windows adımları eklendi. Paketler npm’e yayımlanmadı.
+**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On ikinci turda](platform-work.md#on-ikinci-tur) Figma, Obsidian, VS Code ve TV için dört isteğe bağlı paket eklendi. Aynı proje dört sayfayı ayrı kaynaklardan okuyarak beş çıktı üretti. VS Code uzantısı Linux’ta iki gerçek uzantı sürecinde çalıştı. Figma, Obsidian ve televizyonlar için gerçek uygulama veya cihaz testleri bekliyor.
+
+[On birinci turda](platform-work.md#on-birinci-tur) QuickJS, Fastly ve tarayıcı uzantıları üç bağımsız pakete taşındı. Yerel paketler ayrı tüketici projelerinde sınandı. Bun ve Deno girişleri macOS ve Linux’ta çalıştı. Windows adımları eklendi. Paketler npm’e yayımlanmadı.
 
 [Onuncu turda](platform-work.md#onuncu-tur) taşınan Steam paketinin bütünlüğünü, Linux’ta iki oyun profilini ve Android AAB’sini mağaza hesabı kullanmadan denetledik. watchOS ARM64 cihaz arşivinde C++ ve Rust aynı minimum sürümü hedefliyor.
 
@@ -207,6 +209,25 @@ G06 için yedinci turdaki oturum engeli sürüyor. Hesap, mağaza, imza, lisansl
 
 F, G ve L referans çevirilerini beşer dil olarak paylaşır. Üç paket projeye ayrı eklenir. CLI’nin varsayılan bağımlılık kümesi değişmez.
 
+### On ikinci turda görev devri
+
+[Dört paket ve beş çıktı](platform-work.md#on-ikinci-tur) için 12 alt ajan aynı worktree’de çalıştı. Ana ajan bağımlılıkları bağladı, birden fazla sayfa üreten projelerde araç seçimini düzeltti ve sonuçları birlikte sınadı. CLI yalnız projenin seçtiği paketleri kullanır.
+
+| Ajan | Hedef | Görev |
+|---|---|---|
+| A | K0 | Dosya seçimini, sayfa kopyalamayı ve Wasm gömmeyi `crossbind/kit` içinde paylaş. |
+| B | P05 | Figma bildirimini ve arayüzde çalışan Wasm modülünü paketle. |
+| C | P06 | Obsidian dosyalarını doğrulanmış eklenti kimliğinin adını taşıyan klasörde topla. |
+| D | P04 | VS Code masaüstü ve web betiklerini ayrı VSIX dosyalarına koy. |
+| E | D01, D02 | Tizen ve webOS için iki çıktı sunan TV paketini hazırla. |
+| F | K0 | Dört yapılandırma örneğini ve ortak yardımcıları 16 dilde belgele. |
+| G | K0 | Dört paketi kataloğa ekle ve her bağlantının kendi bölümüne gittiğini doğrula. |
+| H | K0 | 48 test dosyasını derleyici ve araç gereksinimlerine göre işlere dağıt. |
+| I | P04–P06, D01, D02 | Yerel arşivleri ayrı bir projeye kur. Referans örneklerini tek tek ve beş çıktıyı birlikte çalıştır. |
+| J | P04 | VSIX dosyalarını Linux uzantı süreçlerinde ve macOS’ta yalıtılmış CLI profiliyle dene. |
+| K | K0 | Sürüm planında paketlerin sınıflandırmasını ve CLI bağımlılıklarını kontrol et. |
+| L | K0 | Farklı sayfa kaynaklarını, dosya yenilemeyi ve başarısız derlemede önceki çıktının korunmasını bağımsız sına. |
+
 ## Ortak teknik kararlar
 
 1. **Sözleşme 13 ile başla.** [Hedef seçimi](../../core/crossbind/src/config/targets.js) projenin listelediği platformları ekleyebiliyor. Farklı makine, SDK veya ABI gerekiyorsa `platform` kullan. Yeni ürün için `outputs`, dosya dönüşümü için `packager`, mağaza için `publisher` kullan. Bun ve Deno'da önce var olan çıktıları çalıştır. İhtiyaç ortaya çıkarsa adaptör ekle.
@@ -263,17 +284,17 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 | P01 Chrome | macOS | wasm32 | — | Wasm | Wasm | MV3 | `chrome()` ile ZIP | Yeniden başlatma ve Wasm onarımı | Yerel |
 | P02 Firefox | macOS | wasm32 | — | Wasm | Wasm | Gecko | `firefox()` ile eklenti ve kaynak ZIP’leri | Temiz derlemede aynı JS ve Wasm | Geçici kurulum |
 | P03 Safari | macOS, iOS | wasm32 | — | Wasm | — | JavaScriptCore | `safari()` ile macOS ve iOS uygulamaları | macOS’ta betik testi | İmza bekliyor |
-| P04 VS Code | Linux, macOS ve web | ARM64, wasm32 | 1.85.0 | Web | Native | Node | İki VSIX | Linux’ta Node ve web çalışanı, macOS’ta CLI kurulumu | Yerel |
-| P05 Figma | macOS | wasm32 | — | Wasm | — | Node VM | Manifest ve iframe | API taklidi | Figma bekliyor |
-| P06 Obsidian | macOS | wasm32 | 1.0.0 | Wasm | — | Node VM | Manifest ve betik | Kasa taklidi | Obsidian bekliyor |
+| P04 VS Code | Linux, macOS ve web | ARM64, wasm32 | 1.85.0 | Web | Native | Node | `vscode()` ile iki VSIX | Linux’ta Node ve web worker, macOS’ta CLI kurulumu | Yerel |
+| P05 Figma | macOS | wasm32 | — | Wasm | — | Node VM | `figma()` ile manifest, betik ve arayüz | API taklidi | Figma bekliyor |
+| P06 Obsidian | macOS | wasm32 | 1.0.0 | Wasm | — | Node VM | `obsidian()` ile eklenti klasörü | Kasa taklidi | Obsidian bekliyor |
 | P07 UXP | macOS | ARM64 | — | Node-API | Node-API | Node | Yerel eklenti | Photoshop dışında | Adobe SDK ve CCX bekliyor |
 
 ### Cihazlar ve sistemler
 
 | İş ve ortam | İşletim sistemi | Mimari | Minimum | C++ | Rust | JS | Paket | Çalıştırma | Dağıtım |
 |---|---|---|---|---|---|---|---|---|---|
-| D01 Samsung TV | Tizen | wasm32 | — | Wasm | Wasm | Node VM | İmzasız WGT | Arşivdeki sayfa | TV ve imza bekliyor |
-| D02 LG TV | webOS | wasm32 | — | Wasm | Wasm | Node VM | IPK | Arşivdeki sayfa | TV bekliyor |
+| D01 Samsung TV | Tizen | wasm32 | — | Wasm | Wasm | Node VM | `tizen()` ile imzasız WGT | Arşivdeki sayfa | TV ve imza bekliyor |
+| D02 LG TV | webOS | wasm32 | — | Wasm | Wasm | Node VM | `webos()` ile IPK | Arşivdeki sayfa | TV bekliyor |
 | D03 TV | Android | ARMv7, ARM64 | API 31 | JNI | — | WebView mesajı | APK ve AAB | Android TV API 36 ARM64 emülatörü | Test anahtarı |
 | D04 Vision Pro | visionOS | ARM64 | 27.3 | C ABI | C ABI | WKWebView | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
 | D05 Apple TV | tvOS | ARM64 | 27.3 | C ABI | C ABI | QuickJS | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
