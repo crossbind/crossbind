@@ -7,6 +7,7 @@ on:
             - .github/workflows/test-godot-android.yml
             - e2e/platform-godot-android/**
             - extensions/godot/**
+            - extensions/google-play/**
             - core/crossbind/test/godotAndroidOutput.test.js
     push:
         branches: [test/godot/android-x64]
@@ -14,6 +15,7 @@ on:
             - .github/workflows/test-godot-android.yml
             - e2e/platform-godot-android/**
             - extensions/godot/**
+            - extensions/google-play/**
             - core/crossbind/**
 
 permissions:
