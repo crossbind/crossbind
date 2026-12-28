@@ -18,8 +18,8 @@ export default {
     "Godot / OpenXR": "Godot / OpenXR",
     "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK, or an app bundle for Google Play. XR on Android requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
         "Ative o plugin do crossbind, o OpenXR e os shaders de XR. O Android usa uma predefinição do Gradle e um APK ARM64, ou um app bundle para o Google Play. A XR no Android requer o Godot 4.6 ou posterior. Quest e Pico podem compartilhar um APK. Para usar recursos específicos do fabricante, instale o OpenXR Vendors e escolha um fabricante por predefinição.",
-    "`devices` takes `quest`, `pico`, `androidxr` and `steamvr`, and has all of them by default. On Android XR, `passthrough: true` needs `openxr/environment_blend_mode=2` in `project.godot` in place of `openxr/extensions/meta/passthrough`.":
-        "`devices` aceita `quest`, `pico`, `androidxr` e `steamvr`, e contém todos por padrão. No Android XR, `passthrough: true` precisa de `openxr/environment_blend_mode=2` no `project.godot` em vez de `openxr/extensions/meta/passthrough`.",
+    "`devices` takes `quest`, `pico`, `androidxr` and `steamvr`, and has all of them by default. On Android XR, `passthrough: true` needs no setting in `project.godot`: the game turns passthrough on with `environment_blend_mode`.":
+        "`devices` aceita `quest`, `pico`, `androidxr` e `steamvr`, e contém todos por padrão. No Android XR, `passthrough: true` não precisa de nenhuma configuração no `project.godot`: o jogo ativa o passthrough com `environment_blend_mode`.",
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         'Consulte as [opções de exportação do Godot](/reference/config/crossbind-config/#godot).',
 };
