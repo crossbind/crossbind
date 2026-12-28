@@ -203,7 +203,8 @@ func _switch_time() -> void:
 	for index in 2:
 		hands.buzz(index, 0.6)
 	if is_stopped:
-		board.show_task(Levels.ALL[level].title, Levels.ALL[level].goal + "\nThe same squeeze lets time go.")
+		_fire(INF) # one that came only later would break the word "clear"
+		board.show_task(Levels.ALL[level].title, Levels.ALL[level].goal + "\nYour arm reaches what you point at.\nThe same squeeze lets time go.")
 
 
 func _process(delta: float) -> void:
@@ -222,6 +223,9 @@ func _process(delta: float) -> void:
 	_owed = 0.0
 	var flow: float = debris.stats.flow
 	hands.reach_share = 1.0 - smoothstep(0.0, 0.1, flow) if state == State.RUNNING else 0.0
+	hands.targets = _targets() if is_stopped else PackedVector3Array()
+	for index in 2:
+		hands.sides[index].is_holding = core.is_holding(index)
 	hands.update(delta, energy)
 	for index in 2:
 		var side := hands.sides[index]
@@ -233,6 +237,15 @@ func _process(delta: float) -> void:
 	sounds.update(flow, delta)
 	board.show_numbers(debris.stats, quality.step_ms, quality.fps)
 	core.begin(delta)
+
+
+func _targets() -> PackedVector3Array:
+	var out: PackedVector3Array = debris.core.threats()
+	var bullets: PackedFloat32Array = debris.core.bullets()
+	for i in range(0, bullets.size(), 16):
+		if bullets[i + 14] < 0.5: # not spent
+			out.append(Vector3(bullets[i + 3], bullets[i + 7], bullets[i + 11]))
+	return out
 
 
 # The first frames: nothing of the scene moves yet.
@@ -261,9 +274,7 @@ func _advance(delta: float, passed: float) -> void:
 
 func _run(delta: float, passed: float) -> void:
 	var core := debris.core
-	while not _shots.is_empty() and _shots[0][1] <= scene_seconds:
-		var shot := Stage.shot_of(_shots.pop_front()[0])
-		core.fire(shot[0], shot[1], BULLET_SPEED)
+	_fire(scene_seconds)
 	for blast in _blasts:
 		if is_instance_valid(blast):
 			blast.advance(passed)
@@ -285,6 +296,12 @@ func _run(delta: float, passed: float) -> void:
 
 
 var _settled := 0.0
+
+
+func _fire(until: float) -> void:
+	while not _shots.is_empty() and _shots[0][1] <= until:
+		var shot := Stage.shot_of(_shots.pop_front()[0])
+		debris.core.fire(shot[0], shot[1], BULLET_SPEED)
 
 
 func _settle(passed: float) -> void:

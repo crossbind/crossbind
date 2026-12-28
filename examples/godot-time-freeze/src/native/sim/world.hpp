@@ -68,6 +68,7 @@ public:
     // 1 runs, 0 stands still; the world slides to it.
     void setFlow(float target);
     void setHand(int side, const Hand& hand);
+    bool isHolding(int side) const;
     // Fewer pieces with full collisions, down to 500; the rest only meet the room.
     void setSolidLimit(int pieces);
     Crumbs& crumbs();

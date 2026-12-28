@@ -37,6 +37,7 @@ struct World::Impl final : JPH::ContactListener {
         float threat = 0;
         bool isLoose = false;
         bool isLight = false;
+        bool isHarmless = false; // the player was told that this one misses
     };
     struct Bullet : Mover {
         float speed = 0;
@@ -88,12 +89,14 @@ struct World::Impl final : JPH::ContactListener {
     void moveGrip(int side, float seconds);
     Mover* nearest(Vec3 to);
     Vec3 leavingVelocity(const Mover& mover) const;
-    Vec3 aimed(const Bullet& bullet, int* plate = nullptr) const;
+    Vec3 aimed(const Bullet& bullet) const;
     void findThreats();
     void lookAhead(Bullet& bullet) const;
     float missDistance(const Placed& goal, Vec3 from, Vec3 velocity) const;
 
     void OnContactAdded(const JPH::Body& a, const JPH::Body& b, const JPH::ContactManifold& manifold, JPH::ContactSettings& settings) override;
+    void OnContactPersisted(const JPH::Body& a, const JPH::Body& b, const JPH::ContactManifold& manifold, JPH::ContactSettings& settings) override;
+    bool isBulletInGlass(JPH::uint64 one, JPH::uint64 two) const;
 
     Config config;
     JPH::TempAllocatorImplWithMallocFallback memory{24 * 1024 * 1024};
