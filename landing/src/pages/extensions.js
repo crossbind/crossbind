@@ -104,6 +104,7 @@ export const EXTENSION_ROWS = [
     row('defold', 'Package C++ and Rust static libraries as Defold native extensions for macOS arm64', { isAdded: true }),
     row('cocos', 'Package a native Cocos Creator plugin and install it in a macOS export', { isAdded: true }),
     row('steam-deck', 'Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview', { isAdded: true }),
+    row('quest', 'An Android app in a window on Meta Quest headsets', { isAdded: true }),
     row('openxr', 'OpenXR for Godot exports and native Android and Windows apps', { isAdded: true }),
     row('fastly', 'Build Fastly Compute packages from C++, Rust or WebAssembly', { isAdded: true }),
     row('lambda', 'Package native Node.js functions for AWS Lambda on Linux', { isAdded: true }),

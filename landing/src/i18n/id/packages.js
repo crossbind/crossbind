@@ -14,6 +14,8 @@ export default {
         'Teks clipboard sistem, dibaca dan ditulis kapan pun sistem mengizinkan aplikasi.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Mengirim snap aplikasi Linux ke Snap Store, kepada penguji terlebih dahulu lalu kepada semua orang.',
+    "An Android app in a window on Meta Quest headsets.":
+        "Aplikasi Android di dalam jendela pada headset Meta Quest.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         'Snap aplikasi Linux, dengan isolasi ketat, untuk Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":

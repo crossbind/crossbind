@@ -1,5 +1,7 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (China), keyed by its English: its rows and what search reads.
 export default {
+    "An Android app in a window on Meta Quest headsets":
+        "在 Meta Quest 头显的窗口中运行的 Android 应用",
     "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
         "为 macOS 构建 Photoshop UXP 混合插件，或在 Node.js 中测试其原生代码",
     "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":

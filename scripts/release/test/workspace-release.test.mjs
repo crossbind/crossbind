@@ -70,7 +70,7 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 448);
+    assert.equal(packages.length, 449);
     const cli = packages.find(({ name }) => name === 'crossbind');
     const integrations = {
         'android-tv': ['extension-app'],

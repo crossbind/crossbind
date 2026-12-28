@@ -14,6 +14,8 @@ export default {
         'Текст системного буфера обмена: чтение и запись, когда система разрешает это приложению.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Отправляет snap-пакеты приложения для Linux в Snap Store, сначала тестировщикам, затем всем.',
+    "An Android app in a window on Meta Quest headsets.":
+        "Приложение Android в окне на шлемах Meta Quest.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         'Snap приложения для Linux со строгой изоляцией, для Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":

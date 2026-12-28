@@ -14,6 +14,8 @@ export default {
         '시스템 클립보드의 텍스트. 시스템이 앱에 허용할 때마다 읽고 씁니다.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Linux 앱의 snap을 Snap Store로 보내 먼저 테스터에게, 그다음 모두에게 출시합니다.',
+    "An Android app in a window on Meta Quest headsets.":
+        "Meta Quest 헤드셋의 창에서 열리는 Android 앱.",
     "A Linux app's snap, strictly confined, for the Snap Store.": 'Snap Store를 위한, 엄격하게 격리된 Linux 앱의 snap.',
     "Puts a desktop app's installers and update on a GitHub release.": '데스크톱 앱의 설치 파일과 업데이트를 GitHub 릴리스에 올립니다.',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':

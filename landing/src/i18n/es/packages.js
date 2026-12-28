@@ -14,6 +14,8 @@ export default {
         'El texto del portapapeles del sistema, leído y escrito siempre que el sistema se lo permita a una app.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Envía los snaps de una app de Linux a la Snap Store, primero para quienes la prueban y luego para todo el mundo.',
+    "An Android app in a window on Meta Quest headsets.":
+        "Una aplicación Android en una ventana en los visores Meta Quest.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         'El snap de una app de Linux, con confinamiento estricto, para la Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":

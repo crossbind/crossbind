@@ -84,6 +84,34 @@ await globalThis.Crossbind.initNative();
 const session = await XR.start({ backend: 'native' });
 session.render(new Scene().add(new Box({ onSelect: () => session.end() })));`,
         },
+        { type: 'h2', id: 'quest', text: 'An app in a window on Quest' },
+        {
+            type: 'p',
+            text: 'Quest shows an Android app in a window that its user moves and resizes. Add the extension to a [crossbind app](/guide/apps/). The same APK still runs on phones:',
+        },
+        { type: 'code', file: 'shell', code: `npm install @crossbind/extension-quest${suffix}` },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `import app from '@crossbind/extension-app';
+import quest from '@crossbind/extension-quest';
+
+export default {
+    output: 'app',
+    platforms: ['android'],
+    extensions: [app({ id: 'dev.example.app' }), quest()],
+};`,
+        },
+        { type: 'code', file: 'shell', code: `npx crossbind build -p android
+npx crossbind app open -p android` },
+        {
+            type: 'p',
+            text: 'The window opens at 1024 × 640 dp. `quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` sets another size and the least it shrinks to. A window is 320 to 1600 dp wide and 500 to 960 dp high. Check the page at 800 × 500 dp too, the size Meta VR Glasses open the default window at.',
+        },
+        {
+            type: 'p',
+            text: 'Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta\'s store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.',
+        },
         { type: 'h2', id: 'godot', text: 'Godot' },
         {
             type: 'p',

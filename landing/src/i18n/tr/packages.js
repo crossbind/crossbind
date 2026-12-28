@@ -14,6 +14,8 @@ export default {
         'Sistem panosundaki metin; sistem bir uygulamaya izin verdiği her an okunur ve yazılır.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         "Bir Linux uygulamasının snap'lerini Snap Store'a, önce test kullanıcılarına, sonra herkese gönderir.",
+    "An Android app in a window on Meta Quest headsets.":
+        "Meta Quest gözlüklerinde pencerede açılan bir Android uygulaması.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         "Bir Linux uygulamasının Snap Store için sıkı yalıtılmış snap'i.",
     "Puts a desktop app's installers and update on a GitHub release.":

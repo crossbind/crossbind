@@ -14,6 +14,14 @@ export default {
         "في [Signal lights](https://github.com/crossbind/crossbind/tree/main/examples/app-openxr)، اضغط على الزناد لإضاءة كل مكعّب. اضبط `VITE_XR_FEATURES=1` لتجربة تتبّع اليدين ورؤية المحيط الخارجي.",
     "In a [crossbind app](/guide/apps/), add the native OpenXR extension. Wait for `initNative()` before starting the [scene](/reference/js/xr/). Check head tracking, selection and exit on a headset with an active OpenXR runtime.":
         "أضف امتداد OpenXR الأصلي إلى [تطبيق crossbind](/guide/apps/). انتظر اكتمال `initNative()` قبل بدء [المشهد](/reference/js/xr/). اختبر تتبّع حركة الرأس والاختيار والخروج على نظارة تعمل فيها بيئة تشغيل OpenXR.",
+    "An app in a window on Quest":
+        "تطبيق في نافذة على Quest",
+    "Quest shows an Android app in a window that its user moves and resizes. Add the extension to a [crossbind app](/guide/apps/). The same APK still runs on phones:":
+        "يعرض Quest تطبيق Android في نافذة يحرّكها المستخدم ويغيّر حجمها. أضِف الامتداد إلى [تطبيق crossbind](/guide/apps/). ويظل ملف APK نفسه يعمل على الهواتف:",
+    "The window opens at 1024 × 640 dp. `quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` sets another size and the least it shrinks to. A window is 320 to 1600 dp wide and 500 to 960 dp high. Check the page at 800 × 500 dp too, the size Meta VR Glasses open the default window at.":
+        "تُفتح النافذة بحجم 1024 × 640 dp. ويحدّد `quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` حجمًا آخر وأصغر حجم تتقلص إليه. يتراوح عرض النافذة بين 320 و1600 dp وارتفاعها بين 500 و960 dp. اختبر الصفحة أيضًا بحجم 800 × 500 dp، وهو الحجم الذي تفتح به Meta VR Glasses النافذة الافتراضية.",
+    "Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta's store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.":
+        "لا توجد خدمات Google على Quest: الامتدادات المبنية عليها، مثل `admob`, `firebase-messaging` و`in-app-review`، لا تعمل هناك. ويحذّر البناء من كل إذن لا يقبل متجر Meta أي تطبيق يطلبه. للتطبيق إما نافذة وإما مشهد VR، لذلك لا يجتمع `quest()` مع `openxr()`.",
     "Godot": "Godot",
     "For the [Godot example](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr), install Docker, Godot 4.8 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.":
         "لتشغيل [مثال Godot](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr)، ثبّت Docker وGodot 4.8 وقوالب التصدير المطابقة. لنظارات Quest أو Pico، اضبط Android SDK وJDK 17 في Godot. لاستخدام SteamVR، أنشئ نسخة لنظام Windows أو Linux.",

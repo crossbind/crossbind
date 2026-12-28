@@ -13,6 +13,8 @@ export default {
     "The system clipboard's text, read and written whenever the system lets an app.": '系統剪貼簿中的文字，只要系統允許應用程式存取，就能讀取和寫入。',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         '把 Linux 應用程式的 snap 送到 Snap Store，先提供給測試人員，再提供給所有人。',
+    "An Android app in a window on Meta Quest headsets.":
+        "在 Meta Quest 頭戴裝置的視窗中執行的 Android 應用程式。",
     "A Linux app's snap, strictly confined, for the Snap Store.": 'Linux 應用程式的 snap，嚴格隔離，用於 Snap Store。',
     "Puts a desktop app's installers and update on a GitHub release.": '把桌面應用程式的安裝程式和更新放到 GitHub release 上。',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':

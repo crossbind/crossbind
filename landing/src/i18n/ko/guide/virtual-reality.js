@@ -13,6 +13,14 @@ export default {
         "[Signal lights](https://github.com/crossbind/crossbind/tree/main/examples/app-openxr)에서 트리거를 당겨 각 큐브에 불을 켜세요. 손 추적과 패스스루를 사용해 보려면 `VITE_XR_FEATURES=1`로 설정하세요.",
     "In a [crossbind app](/guide/apps/), add the native OpenXR extension. Wait for `initNative()` before starting the [scene](/reference/js/xr/). Check head tracking, selection and exit on a headset with an active OpenXR runtime.":
         "[crossbind 앱](/guide/apps/)에 네이티브 OpenXR 확장 프로그램을 추가하세요. `initNative()`가 완료된 후 [장면](/reference/js/xr/)을 시작합니다. OpenXR 런타임이 활성화된 헤드셋에서 머리 추적, 선택, 종료를 확인하세요.",
+    "An app in a window on Quest":
+        "Quest의 창에서 여는 앱",
+    "Quest shows an Android app in a window that its user moves and resizes. Add the extension to a [crossbind app](/guide/apps/). The same APK still runs on phones:":
+        "Quest는 사용자가 옮기고 크기를 바꿀 수 있는 창에 Android 앱을 표시합니다. [crossbind 앱](/guide/apps/)에 확장 프로그램을 추가하세요. 같은 APK가 휴대전화에서도 그대로 실행됩니다.",
+    "The window opens at 1024 × 640 dp. `quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` sets another size and the least it shrinks to. A window is 320 to 1600 dp wide and 500 to 960 dp high. Check the page at 800 × 500 dp too, the size Meta VR Glasses open the default window at.":
+        "창은 1024 × 640 dp로 열립니다. `quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })`로 다른 크기와 줄일 수 있는 최소 크기를 지정합니다. 창의 너비는 320~1600 dp, 높이는 500~960 dp입니다. Meta VR Glasses는 기본 창을 800 × 500 dp로 열므로 이 크기에서도 페이지를 확인하세요.",
+    "Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta's store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.":
+        "Quest에는 Google 서비스가 없습니다. `admob`, `firebase-messaging`, `in-app-review`처럼 이를 기반으로 하는 확장 프로그램은 동작하지 않습니다. Meta 스토어가 앱에 허용하지 않는 권한마다 빌드가 경고합니다. 앱에는 창이나 VR 장면 중 하나만 있으므로 `quest()`는 `openxr()`와 함께 쓰지 않습니다.",
     "Godot": "Godot",
     "For the [Godot example](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr), install Docker, Godot 4.8 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.":
         "[Godot 예제](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr)를 실행하려면 Docker, Godot 4.8 및 해당 버전의 내보내기 템플릿을 설치하세요. Quest 또는 Pico의 경우 Godot에서 Android SDK와 JDK 17을 설정합니다. SteamVR의 경우 Windows 또는 Linux용으로 빌드하세요.",

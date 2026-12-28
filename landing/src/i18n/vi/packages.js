@@ -14,6 +14,8 @@ export default {
         'Văn bản trong clipboard của hệ thống, đọc và ghi bất cứ khi nào hệ thống cho phép ứng dụng.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Gửi các snap của một ứng dụng Linux lên Snap Store, tới người kiểm thử trước rồi tới mọi người.',
+    "An Android app in a window on Meta Quest headsets.":
+        "Ứng dụng Android trong cửa sổ trên kính Meta Quest.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         'Snap của một ứng dụng Linux, được cách ly nghiêm ngặt, cho Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":
