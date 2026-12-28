@@ -87,14 +87,21 @@ function checkPython(run) {
     if (!(Number(said.match(PYTHON)?.[1]) >= PYTHON_MINOR)) throw new Error(`${NO_PYTHON} python3 says: ${said.trim()}`);
 }
 
+export function profileOf(root, buildProfile) {
+    const file = path.resolve(root, buildProfile);
+    if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) throw new Error(`crossbind: godot({ buildProfile: '${buildProfile}' }) names no file: ${file} is not there.`);
+    return file;
+}
+
 // Without native code the core gives no CMake project, and the game needs no library. The editor loads the debug one,
 // which Godot reloads in place.
-export function buildLibrary(context) {
+export function buildLibrary(context, buildProfile) {
     const { source, args, project, buildType, data, env, work, run } = context;
     if (!args) return [];
     const library = libraryOf(context.platform);
     checkPython(run);
     const api = apiVersionOf(projectOf(project.root).godot);
+    const profile = buildProfile && profileOf(project.root, buildProfile);
     fs.mkdirSync(work, { recursive: true });
     fs.writeFileSync(`${work}/${DATA_SOURCE}`, dataSource(dataOf(data), env));
     fs.rmSync(`${work}/${library}`, { force: true });
@@ -107,7 +114,8 @@ export function buildLibrary(context) {
         // Only the extension goes into the APK. The Godot template need not supply a matching libc++_shared.so.
         args: [...args, ...(context.platform === 'android' ? ['-DANDROID_STL=c++_static'] : []),
             '-DBUILD_TYPE=SHARED', `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${library}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
-            `-DGODOTCPP_API_VERSION=${api}`, `-DGODOTCPP_TARGET=template_${buildType}`, `-DGODOTCPP_USE_HOT_RELOAD=${buildType === 'debug' ? 'ON' : 'OFF'}`],
+            `-DGODOTCPP_API_VERSION=${api}`, `-DGODOTCPP_TARGET=template_${buildType}`, `-DGODOTCPP_USE_HOT_RELOAD=${buildType === 'debug' ? 'ON' : 'OFF'}`,
+            ...(profile ? [`-DGODOTCPP_BUILD_PROFILE=${profile}`] : [])],
     });
     return { [library]: {} };
 }

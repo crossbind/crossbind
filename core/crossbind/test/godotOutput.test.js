@@ -393,6 +393,27 @@ test('builds one machine\'s library with the core\'s project inside its own, onc
     expect(() => extensionOutput().build({ ...context, run: missing })).toThrow('which this machine lacks');
 });
 
+test('trims godot-cpp to the build profile the project names, and builds again when the profile changes', () => {
+    const calls = [];
+    const run = (argv) => {
+        calls.push(argv);
+        return argv[0] === 'python3' ? 'Python 3.9.6\n' : '';
+    };
+    const context = { project: { root: game }, platform: 'macos', arch: 'arm64', buildType: 'debug', data: {}, env: {}, work: upath.join(root, 'work'), run,
+        source: '/core/cmake', args: ['-DPROJECT_NAME=godot'], toolchain: { cmake: {} } };
+    const spec = godot({ buildProfile: 'godot/profile.json' }).outputs.godot;
+    const profile = upath.join(game, 'godot/profile.json');
+    expect(() => spec.build(context)).toThrow("crossbind: godot({ buildProfile: 'godot/profile.json' }) names no file");
+    writeFiles(game, { 'godot/profile.json': '{"enabled_classes":["Node"]}' });
+    spec.build(context);
+    expect(upath.toUnix(calls.find((argv) => argv[0] === 'cmake').find((arg) => arg.startsWith('-DGODOTCPP_BUILD_PROFILE=')))).toBe(`-DGODOTCPP_BUILD_PROFILE=${profile}`);
+    expect(spec.inputs({ project: { root: game } }).map(upath.toUnix)).toContain(profile);
+    calls.length = 0;
+    extensionOutput().build(context);
+    expect(calls.find((argv) => argv[0] === 'cmake').some((arg) => arg.includes('BUILD_PROFILE'))).toBe(false);
+    for (const buildProfile of [true, '']) expect(() => godot({ buildProfile })).toThrow('crossbind: godot({ buildProfile }) takes the path of a JSON file');
+});
+
 // lipo's stand-in: the slices' texts, joined.
 const lipo = (argv) => fs.writeFileSync(argv.at(-1), argv.slice(2, -2).map((file) => fs.readFileSync(file, 'utf8')).join('+'));
 function builtTargets() {
