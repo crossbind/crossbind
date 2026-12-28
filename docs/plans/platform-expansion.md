@@ -1,8 +1,10 @@
 # crossbind için 30 hedefin paralel uygulama planı
 
-28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On üç tur · 12 paralel alt ajan ve ana ajan
+28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On dört tur · 12 paralel alt ajan ve ana ajan
 
-**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On üçüncü turda](platform-work.md#on-üçüncü-tur) Lambda, Vercel, Raspberry Pi ve FreeBSD için dört isteğe bağlı paket eklendi. Linux işlevleri hem kaynak kodla hem hazır modülle çalıştı. Debian ARM64 ve FreeBSD x64 testleri geçti. Fiziksel Pi, AWS ve Vercel üzerinde doğrulama bekliyor.
+**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On dördüncü turda](platform-work.md#on-dördüncü-tur) Android TV, Wear OS, visionOS, tvOS ve watchOS için beş isteğe bağlı paket eklendi. Android tarafında iki APK ve iki AAB üretildi. Üç Apple platformu için cihaz ve simülatör uygulamalarıyla bunların yerel arşivleri derlendi. Apple hedeflerinde çalıştırma ve tüm hedeflerde fiziksel cihaz testleri bekliyor.
+
+[On üçüncü turda](platform-work.md#on-üçüncü-tur) Lambda, Vercel, Raspberry Pi ve FreeBSD için dört isteğe bağlı paket eklendi. Linux işlevleri hem kaynak kodla hem hazır modülle çalıştı. Debian ARM64 ve FreeBSD x64 testleri geçti. Fiziksel Pi, AWS ve Vercel üzerinde doğrulama bekliyor.
 
 [On ikinci turda](platform-work.md#on-ikinci-tur) Figma, Obsidian, VS Code ve TV için dört isteğe bağlı paket eklendi. Aynı proje dört sayfayı ayrı kaynaklardan okuyarak beş çıktı üretti. VS Code uzantısı Linux’ta iki gerçek uzantı sürecinde çalıştı. Figma, Obsidian ve televizyonlar için gerçek uygulama veya cihaz testleri bekliyor.
 
@@ -249,6 +251,25 @@ F, G ve L referans çevirilerini beşer dil olarak paylaşır. Üç paket projey
 | K | R03, R04, D09, D11 | Paket arşivlerini boş bir projeye çevrimdışı kur. Referanstaki örnekleri değiştirmeden çalıştır. |
 | L | K0 | Yeni testleri mevcut işlere dağıt. Paketlerin sürüm planına girdiğini doğrula. |
 
+### On dördüncü turda görev devri
+
+[TV, saat ve Vision Pro paketleri](platform-work.md#on-dördüncü-tur) için 12 alt ajan aynı worktree’de çalıştı. Ana ajan paketleri bağladı, Android testlerinin CLI çıktısına ait anahtarı seçmesini sağladı ve ortak kontrolleri yürüttü.
+
+| Ajan | Hedef | Görev |
+|---|---|---|
+| A | D04, D05, D08 | Üç Apple paketinin cihaz ve simülatör hedeflerini, SDK seçimini ve ön denetimlerini tanımla. |
+| B | D04, D05, D08 | Projenin kendi SwiftUI kaynaklarını, C++ kodunu ve isteğe bağlı Rust kitaplığını imzasız uygulamaya bağla. |
+| C | D04, D05, D08 | Apple arşiv derleyicisini ortak pakete taşı. Mimariyi, platformu ve minimum sürümü doğrula. |
+| D | D03, D07 | Android ana kaynak dizini ve seçilen JNI dosyalarından APK ve AAB üret. |
+| E | D03, D07 | SDK, NDK, Gradle ve Hermes kontrollerini paylaş. Önbellekteki arşivleri ve lisansları denetle. |
+| F | D03, D07 | Android TV ve Wear OS için iki ayrı paket hazırla. Her paketin doğru mimarileri seçtiğini sına. |
+| G | D03, D07 | CLI ile derle. İmzaları, ikili dosyaları, kaynak yenilemeyi ve başarısız derlemede önceki çıktıları kontrol et. |
+| H | D04, D05, D08 | Altı SwiftUI hedefinde kullanıcı uygulamasını ve WebKit ile QuickJS örneklerini ayrı ayrı doğrula. |
+| I | K0 | Beş yapılandırmayı ve ortak SwiftUI örneğini 16 dilde belgele. |
+| J | K0 | Beş paketi kataloğa ekle. Çeviri ve bölüm bağlantılarını sına. |
+| K | D03–D05, D07, D08 | Yerel arşivleri boş bir projeye kur. Referanstaki örnekleri ve beş paketli ortak projeyi dene. |
+| L | K0 | Yeni testleri platform işlerine bağla, uygulama iş akışının dosya filtrelerini ve sürüm planını doğrula. |
+
 ## Ortak teknik kararlar
 
 1. **Sözleşme 13 ile başla.** [Hedef seçimi](../../core/crossbind/src/config/targets.js) projenin listelediği platformları ekleyebiliyor. Farklı makine, SDK veya ABI gerekiyorsa `platform` kullan. Yeni ürün için `outputs`, dosya dönüşümü için `packager`, mağaza için `publisher` kullan. Bun ve Deno'da önce var olan çıktıları çalıştır. İhtiyaç ortaya çıkarsa adaptör ekle.
@@ -316,12 +337,12 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 |---|---|---|---|---|---|---|---|---|---|
 | D01 Samsung TV | Tizen | wasm32 | — | Wasm | Wasm | Node VM | `tizen()` ile imzasız WGT | Arşivdeki sayfa | TV ve imza bekliyor |
 | D02 LG TV | webOS | wasm32 | — | Wasm | Wasm | Node VM | `webos()` ile IPK | Arşivdeki sayfa | TV bekliyor |
-| D03 TV | Android | ARMv7, ARM64 | API 31 | JNI | — | WebView mesajı | APK ve AAB | Android TV API 36 ARM64 emülatörü | Test anahtarı |
-| D04 Vision Pro | visionOS | ARM64 | 27.3 | C ABI | C ABI | WKWebView | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
-| D05 Apple TV | tvOS | ARM64 | 27.3 | C ABI | C ABI | QuickJS | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
+| D03 TV | Android | ARMv7, ARM64 | API 31 | JNI | — | WebView mesajı | `androidTV()` ile APK ve AAB | Android TV API 36 ARM64 emülatörü | Test anahtarı |
+| D04 Vision Pro | visionOS | ARM64 | 26.0 ve 27.3 | C ABI | C ABI | Örnekte WKWebView | `visionos()` ile iki uygulama ve iki arşiv | Ortak kod iOS’ta | İmzasız |
+| D05 Apple TV | tvOS | ARM64 | 26.0 ve 27.3 | C ABI | C ABI | Örnekte QuickJS | `tvos()` ile iki uygulama ve iki arşiv | Ortak kod iOS’ta | İmzasız |
 | D06 HarmonyOS NEXT | OHOS | ARM64 | — | Mac’te Node-API | OHOS arşivi | ArkTS alt kümesi | CMake projesi | Mac’te Node | Huawei SDK ve HAP bekliyor |
-| D07 Saat | Wear OS | ARM64, x64 | API 33 | JNI | — | Hermes | APK ve AAB | Wear OS 4 ARM64 emülatörü | Test anahtarı |
-| D08 Apple Watch | watchOS | ARM64, ayrıca arm64_32 arşivi | Arşivde ARM64 26.0, arm64_32 11.5 | C ABI | C ABI | QuickJS | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
+| D07 Saat | Wear OS | ARM64, x64 | API 33 | JNI | — | Hermes | `wearOS()` ile APK ve AAB | Wear OS 4 ARM64 emülatörü | Test anahtarı |
+| D08 Apple Watch | watchOS | ARM64, ayrıca arm64_32 arşivi | ARM64 cihazda 26.0, arm64_32 arşivinde 11.5 | C ABI | C ABI | Örnekte QuickJS | `watchos()` ile iki uygulama ve iki arşiv | Ortak kod iOS’ta | İmzasız |
 | D09 Raspberry Pi | Linux GNU | ARM64 | — | — | — | Yerel sayfa | DEB, isteğe bağlı labwc dosyası | Debian 13, Weston ve labwc, yükseltme ve kaldırma | Fiziksel Pi bekliyor |
 | D10 Steam Deck | Linux | x64 | — | Godot | — | — | Salt okunur oyun ve başlatıcı | Ağsız QEMU’da iki profil ve paket onarımı | Deck donanımı bekliyor |
 | D11 FreeBSD | FreeBSD 14.4 | x64 | — | Clang ve sabit sürümlü SWIG | Yerel rustc | Node 26.15.1 | CLI ve Node-API | Ağsız QEMU konuğu | Yerel ve çapraz derleme |
