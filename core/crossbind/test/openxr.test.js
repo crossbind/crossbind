@@ -30,7 +30,7 @@ test('the Godot XR example exports for desktop and generic Android without a ven
     }
 });
 
-test.each([['quest', 'meta'], ['pico', 'pico']])('Pulse selects only the %s vendor for its Android export', async (device, vendor) => {
+test.each([['quest', 'meta'], ['pico', 'pico'], ['androidxr', 'androidxr']])('Pulse selects only the %s vendor for its Android export', async (device, vendor) => {
     const optionsOf = await pulseExport(device);
     const project = { ...projectOf(root), root: makeRoot() };
     try {
@@ -40,7 +40,7 @@ test.each([['quest', 'meta'], ['pico', 'pico']])('Pulse selects only the %s vend
         expect(optionsOf(context)).toEqual({
             'xr_features/xr_mode': 1,
             [`xr_features/enable_${vendor}_plugin`]: true,
-            [`${vendor}_xr_features/hand_tracking`]: 1,
+            ...(vendor === 'androidxr' ? { 'gradle_build/min_sdk': '34' } : { [`${vendor}_xr_features/hand_tracking`]: 1 }),
             ...(vendor === 'meta' && { 'meta_xr_features/passthrough': 1 }),
         });
     } finally {

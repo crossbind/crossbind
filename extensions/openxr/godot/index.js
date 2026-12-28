@@ -9,7 +9,8 @@ const VENDORS = ['meta', 'pico', 'khronos', 'lynx', 'magicleap', 'androidxr'];
 const VENDOR_PLUGIN = 'addons/godotopenxrvendors/plugin.gdextension';
 // Godot's xr/openxr/environment_blend_mode.
 const OPAQUE = 0;
-const ALPHA = 2;
+// The lowest Android API that Google takes for Android XR.
+const ANDROID_XR_SDK = 34;
 const toggle = vendor => `xr_features/enable_${vendor}_plugin`;
 
 export function checkedGodotOptions(requested = {}) {
@@ -92,14 +93,16 @@ export function godotOverrides(context, options) {
     }
     const vendor = androidVendor(context, options);
     const { handTracking, passthrough } = options;
-    // Pico and Meta both use the vendor add-on's XR_FB_passthrough extension. Android XR blends the room in itself.
-    if (passthrough !== undefined && vendor === 'androidxr') requireSetting('openxr/environment_blend_mode', passthrough ? ALPHA : OPAQUE, OPAQUE);
-    else if (passthrough !== undefined) requireSetting('openxr/extensions/meta/passthrough', passthrough);
+    const isAndroidXr = vendor === 'androidxr';
+    // Pico and Meta both use the vendor add-on's XR_FB_passthrough extension. On Android XR a game needs none to blend the room in.
+    if (passthrough !== undefined && !isAndroidXr) requireSetting('openxr/extensions/meta/passthrough', passthrough);
+    else if (passthrough === false) requireSetting('openxr/environment_blend_mode', OPAQUE, OPAQUE);
     const overrides = { 'xr_features/xr_mode': 1 };
     if (vendor) overrides[toggle(vendor)] = true;
+    if (isAndroidXr && Number(preset.options['gradle_build/min_sdk'] ?? 0) < ANDROID_XR_SDK) overrides['gradle_build/min_sdk'] = `${ANDROID_XR_SDK}`;
     // In OpenXR Vendors, 1 means optional on Meta and low frequency for Pico hands.
     // Preserve an explicit required or high frequency preset choice (2). Android XR's manifest follows the project's setting.
-    if (handTracking && vendor !== 'androidxr') {
+    if (handTracking && !isAndroidXr) {
         const key = `${vendor}_xr_features/hand_tracking`;
         overrides[key] = preset.options[key] === 2 ? 2 : 1;
     }

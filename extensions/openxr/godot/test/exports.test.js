@@ -116,17 +116,18 @@ test('one vendor per preset, including Pico hands without Meta manifest flags', 
     assert.throws(() => overrides(pico), /multiple OpenXR vendors/);
 });
 
-test('Android XR takes its own vendor plugin, hands from the project and passthrough as a blend mode', t => {
+test('Android XR takes its own vendor plugin and minimum SDK, hands from the project and passthrough from the game', t => {
     const headset = context(t, 'android', { plugin: true });
     const request = { devices: ['androidxr'], handTracking: true, passthrough: true };
     headset.config.xr['openxr/extensions/hand_tracking'] = true;
-    assert.throws(() => overrides(headset, request), /openxr\/environment_blend_mode=2/);
-    headset.config.xr['openxr/environment_blend_mode'] = 2;
-    const expected = { 'xr_features/xr_mode': 1, 'xr_features/enable_androidxr_plugin': true };
+    const expected = { 'xr_features/xr_mode': 1, 'xr_features/enable_androidxr_plugin': true, 'gradle_build/min_sdk': '34' };
     assert.deepEqual(overrides(headset, request), expected);
+    headset.preset.options['gradle_build/min_sdk'] = '33';
+    assert.deepEqual(overrides(headset, request), expected);
+    headset.preset.options['gradle_build/min_sdk'] = '35';
+    assert.equal('gradle_build/min_sdk' in overrides(headset, request), false);
+    headset.config.xr['openxr/environment_blend_mode'] = 2;
     assert.throws(() => overrides(headset, { ...request, passthrough: false }), /openxr\/environment_blend_mode=0/);
-    delete headset.config.xr['openxr/environment_blend_mode'];
-    assert.deepEqual(overrides(headset, { ...request, passthrough: false }), expected);
     headset.preset.options['xr_features/enable_meta_plugin'] = true;
     assert.throws(() => overrides(headset, request), /selects meta, which does not match openxr\(\) devices androidxr/);
 });
