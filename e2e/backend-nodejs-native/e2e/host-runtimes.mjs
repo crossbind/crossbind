@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { name } from '../addon.mjs';
+import hostPlatform from './host-platform.mjs';
 
 export function exercise({ platform, arch, runtime, docker }) {
     const paths = docker ? path.posix : path;
@@ -54,5 +55,5 @@ export function exercise({ platform, arch, runtime, docker }) {
 }
 
 if (import.meta.main) {
-    for (const runtime of ['bun', 'deno']) exercise({ platform: process.platform, arch: process.arch, runtime });
+    for (const runtime of ['bun', 'deno']) exercise({ platform: hostPlatform(runtime), arch: process.arch, runtime });
 }

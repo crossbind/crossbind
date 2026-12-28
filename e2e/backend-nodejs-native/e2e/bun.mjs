@@ -14,3 +14,11 @@ for (const runtime of ['node', 'bun']) {
         console.log(out.trim());
     }
 }
+
+// Bun resolves the same header, local Rust and cargo: imports the Node entry uses.
+const output = execFileSync('bun', [
+    'run', '--no-install', '--preload', './dist/node/napi.register.mjs', 'src/index.mjs',
+], { cwd, encoding: 'utf8', stdio: 'pipe', timeout: 300000 });
+const summary = output.match(/^CONFORMANCE (\d+)\/\1\b.*$/m);
+assert.ok(summary, output);
+console.log('ok: Bun native imports:', summary[0]);

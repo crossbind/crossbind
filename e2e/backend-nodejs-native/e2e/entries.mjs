@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { name } from '../addon.mjs';
+import hostPlatform from './host-platform.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const native = path.resolve(import.meta.dirname, '../dist');
@@ -97,14 +98,9 @@ export function entries({ platform, arch, runtime, docker, stage }) {
         fs.mkdirSync(path.join(work, 'app'));
         fs.renameSync(path.join(work, 'node_modules/fixture/dist'), path.join(work, 'app/dist'));
         const hooks = run('imports.mjs', permissions(app), true);
-        if (hooks.status !== 0 && !deno) {
-            assert.match(hooks.stderr, /Export named 'registerHooks' not found in module 'node:module'/);
-            console.log(`${platform}-${arch}: Bun passed both TypeScript entries, Node import hooks unavailable`);
-        } else {
-            assert.equal(hooks.status, 0, hooks.stderr);
-            assert.equal(hooks.stdout.trim(), 'hooks 42');
-            console.log(`${platform}-${arch}: ${runtime} passed both TypeScript entries and native import hooks`);
-        }
+        assert.equal(hooks.status, 0, hooks.stderr);
+        assert.equal(hooks.stdout.trim(), 'hooks 42');
+        console.log(`${platform}-${arch}: ${runtime} passed both TypeScript entries and native import hooks`);
     } finally {
         fs.rmSync(work, { recursive: true, force: true });
     }
@@ -113,5 +109,5 @@ export function entries({ platform, arch, runtime, docker, stage }) {
 if (import.meta.main) {
     const stage = path.join(root, '.chatgpt/validation/bun-deno');
     fs.mkdirSync(stage, { recursive: true });
-    for (const runtime of ['bun', 'deno']) entries({ platform: process.platform, arch: process.arch, runtime, stage });
+    for (const runtime of ['bun', 'deno']) entries({ platform: hostPlatform(runtime), arch: process.arch, runtime, stage });
 }

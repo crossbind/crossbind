@@ -79,6 +79,36 @@ describe('writeImportManifest', () => {
 });
 
 describe('writeImportHooks', () => {
+    test.skipIf(spawnSync('bun', ['--version']).status !== 0)('preloads live header and crate exports in Bun without the source files', () => {
+        const header = write('src/native/demo.h');
+        const crate = write('.crossbind/rust-crates/semver.rs');
+        writeBuild(
+            [bound('src/native/demo.h', ['Native', 'ANSWER']), { file: crate, names: [{ local: 'Version', wire: 'semver_Version' }] }],
+            new Map([[header, { specifiers: ['@demo/header.h'] }], [crate, { specifiers: ['cargo:semver'] }]]),
+        );
+        fs.unlinkSync(header);
+        fs.unlinkSync(crate);
+        const run = (source) => {
+            const file = write('src/app.mjs', source);
+            return spawnSync('bun', ['run', '--no-install', '--preload', './dist/node/wasm.register.mjs', file], { cwd: work, encoding: 'utf8' });
+        };
+        const result = run([
+            "import { Native, initNative } from './native/demo.h';",
+            "import { ANSWER } from '@demo/header.h';",
+            "import { Version } from 'cargo:semver';",
+            'if (Native !== null || Version !== null) throw new Error("Expected uninitialized bindings");',
+            'await initNative();',
+            'console.log(Native.sample(), ANSWER, Version.name);',
+        ].join('\n'));
+        expect(result.status, result.stderr).toBe(0);
+        expect(result.stdout.trim()).toBe('J3 42 SemverVersion');
+        for (const specifier of ['./native/unbound.h', 'cargo:missing']) {
+            const failure = run(`import '${specifier}';`);
+            expect(failure.status).not.toBe(0);
+            expect(failure.stderr).toContain('is not bound by the last crossbind build');
+        }
+    });
+
     test('lets an app import a header by relative path and a package header by its specifier', () => {
         write('src/native/native.h');
         write('pkg/include/Matrix.h');
