@@ -143,7 +143,7 @@ test.skipIf(process.platform === 'win32')('doctor warns about old release templa
 
 test('the stock bundle exporter is opt-in and never silently drops Android XR requirements', async () => {
     expect(() => godot({ androidBundle: 'false' })).toThrow('takes a boolean');
-    expect(godot().outputs.godot.forms.android).toEqual(['apk']);
+    expect(godot().outputs.godot.runsOn({ platform, arch: 'x64' })).toBe(false);
     const context = fixture();
     const xr = openxr();
     context.given = { 'godot:export': [{ name: xr.name, value: xr.gives['godot:export'] }] };

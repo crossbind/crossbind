@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { hasKey } from './androidSigner.js';
 import { cpuOf, GODOT_ARCHS } from './platform.js';
 
 const MINIMUMS = { arm64: 'application/min_macos_version_arm64', x64: 'application/min_macos_version_x86_64' };
@@ -81,21 +82,35 @@ function assertName(name) {
     if (!name || /[<>:"/\\|?*]/.test(name) || ['.', '..'].includes(name)) throw new Error(`crossbind: invalid Godot executable name ${name}.`);
 }
 
-export function androidExport({ preset, archs, number }) {
+// The file an Android export makes: what a store asks for, else what the preset says.
+const FORMATS = ['apk', 'aab'];
+export const formOf = ({ preset, forms = [] }) => FORMATS.find((form) => forms.includes(form)) ?? FORMATS[preset.options['gradle_build/export_format'] ?? 0];
+
+// The options crossbind sets over the preset's.
+export function androidExport({ preset, archs, number, forms, needs = {} }) {
     const { options } = preset;
     if (archs.length !== 1 || archs[0] !== 'arm64' || options['architectures/arm64-v8a'] === false
         || ['armeabi-v7a', 'x86', 'x86_64'].some((abi) => options[`architectures/${abi}`])) {
         throw new Error(`crossbind: select only arm64-v8a in Godot's Android export preset ${preset.name}.`);
     }
-    if ((options['gradle_build/export_format'] ?? 0) !== 0 || options['apk_expansion/enable']) {
-        throw new Error(`crossbind: select Export APK without APK expansion in Godot's Android export preset ${preset.name}.`);
+    if (options['apk_expansion/enable']) {
+        throw new Error(`crossbind: export without APK expansion in Godot's Android export preset ${preset.name}.`);
     }
-    return number != null && number !== (options['version/code'] ?? 1) ? { 'version/code': number } : {};
+    const form = formOf({ preset, forms });
+    if (form === 'aab' && !options['gradle_build/use_gradle_build']) {
+        throw new Error(`crossbind: an app bundle needs the Android build template and Use Gradle Build enabled in Godot's Android export preset ${preset.name}, or godot({ androidBundle: true }) with the stock template.`);
+    }
+    const format = FORMATS.indexOf(form);
+    return {
+        ...(number != null && number !== (options['version/code'] ?? 1) && { 'version/code': number }),
+        ...(format !== (options['gradle_build/export_format'] ?? 0) && { 'gradle_build/export_format': format }),
+        ...(needs.isSigned && options['package/signed'] === false && { 'package/signed': true }),
+    };
 }
 
-export function androidFacts({ project, preset, name, archs, number }) {
+export function androidFacts({ project, preset, settings, buildType, name, ...asked }) {
     assertName(name);
-    const options = { ...preset.options, ...androidExport({ preset, archs, number }) };
+    const options = { ...preset.options, ...androidExport({ preset, ...asked }) };
     // EditorExportPlatformAndroid::get_valid_basename strips non-identifiers and leading digits.
     const basename = (project.name ?? '').toLowerCase().replace(/[^a-z0-9_]/g, '').replace(/^\d+/, '') || 'noname';
     return {
@@ -103,7 +118,7 @@ export function androidFacts({ project, preset, name, archs, number }) {
         id: (options['package/unique_name'] ?? 'com.example.$genname').replaceAll('$genname', basename),
         version: options['version/name'] || versionOf(project.version),
         number: options['version/code'] ?? 1,
-        isSigned: options['package/signed'] ?? true,
+        isSigned: (options['package/signed'] ?? true) && hasKey({ project, preset, settings, buildType }),
         icon: fileOf(project.root, options['launcher_icons/main_192x192'] || project.icon),
     };
 }
@@ -134,4 +149,9 @@ export const macosSetIn = {
     icon: `application/icon ${PRESET}, or application/config/icon in Project Settings`,
     category: `application/app_category ${PRESET}`,
     version: `application/short_version ${PRESET}, or application/config/version in Project Settings`,
+};
+
+export const androidSetIn = {
+    id: "package/unique_name in the project's Android export preset, in Godot's Project > Export",
+    isSigned: "keystore/release in the project's Android export preset, or this machine's key with crossbind key create android",
 };

@@ -5,7 +5,8 @@ import { makeRoot, writeFiles } from './libraryTree.js';
 import godot from '../../../extensions/godot/index.js';
 import { parseConfig } from '../../../extensions/godot/src/configFile.js';
 import { editorFor, findGodot, programOf, templatesOf, versionOf } from '../../../extensions/godot/src/editor.js';
-import { exportOf, isLower, macosFacts } from '../../../extensions/godot/src/facts.js';
+import { androidSigner } from '../../../extensions/godot/src/androidSigner.js';
+import { androidExport, androidFacts, exportOf, formOf, isLower, macosFacts } from '../../../extensions/godot/src/facts.js';
 import { folderFiles, gdextension, libraries } from '../../../extensions/godot/src/folder.js';
 import { apiVersionOf, apiVersions, dataOf, dataSource } from '../../../extensions/godot/src/native.js';
 import godotOutput from '../../../extensions/godot/src/output.js';
@@ -758,25 +759,79 @@ test.skipIf(isWindows).each([
     expect(fs.readdirSync(app).sort()).toEqual([executable, library].sort());
 });
 
-test('offers an arm64 APK, reads Android facts from the selected preset and rejects unsupported formats and ABIs', () => {
+test('offers an arm64 APK and a bundle, reads Android facts from the selected preset and rejects unsupported options and ABIs', () => {
     const outputs = outputsOf([godot({ presets: { android: 'Quest' } })]);
     const target = { output: 'godot', platform: 'android', arch: 'arm64' };
     expect(outputFor(outputs, { ...target, arch: 'x64' })).toBeUndefined();
     const spec = outputFor(outputs, target);
-    expect(spec.forms.android).toEqual(['apk']);
+    expect(spec.forms.android).toEqual(['aab', 'apk']);
     expect(spec.image(target)).toBeUndefined();
-    const facts = (options, number) => {
+    const facts = (options, asked) => {
         writeFiles(game, { 'export_presets.cfg': presetText(0, 'Pico', '', 'Android') + presetText(1, 'Quest', options, 'Android') });
-        return spec.product.facts({ project: { root: game, name: 'spike' }, platform: 'android', targets: [target], number });
+        return spec.product.facts({ project: { root: game, name: 'spike' }, platform: 'android', buildType: 'debug', targets: [target], settings: {}, ...asked });
     };
     expect(facts('')).toMatchObject({ id: 'com.example.crossbindspike', name: 'Crossbind "Spike"', version: '1.2.3', number: 1, isSigned: true });
-    expect(facts('package/unique_name="dev.crossbind.game"\nversion/code=5\nversion/name="1.4"\npackage/signed=false', 9))
+    expect(facts('package/unique_name="dev.crossbind.game"\nversion/code=5\nversion/name="1.4"\npackage/signed=false', { number: 9 }))
         .toMatchObject({ id: 'dev.crossbind.game', version: '1.4', number: 9, isSigned: false });
     for (const abi of ['arm64-v8a=false', 'x86=true', 'x86_64=true', 'armeabi-v7a=true']) {
         expect(() => facts('architectures/' + abi)).toThrow('select only arm64-v8a');
     }
-    expect(() => facts('gradle_build/export_format=1')).toThrow('Export APK');
-    expect(() => facts('apk_expansion/enable=true')).toThrow('Export APK');
+    expect(() => facts('apk_expansion/enable=true')).toThrow('without APK expansion');
+    expect(() => facts('gradle_build/export_format=1')).toThrow('Use Gradle Build');
+    expect(() => facts('', { forms: ['aab'] })).toThrow('Use Gradle Build');
+    expect(facts('gradle_build/use_gradle_build=true', { forms: ['aab'] }).isSigned).toBe(true);
+});
+
+test('takes the format a store asks for over the preset\'s, and signs for it', () => {
+    const over = (options, asked) => {
+        const preset = { name: 'Quest', options };
+        return [formOf({ preset, ...asked }), androidExport({ preset, archs: ['arm64'], ...asked })];
+    };
+    const gradle = { 'gradle_build/use_gradle_build': true };
+    const bundled = { ...gradle, 'gradle_build/export_format': 1 };
+    expect(over({})).toEqual(['apk', {}]);
+    expect(over(bundled)).toEqual(['aab', {}]);
+    expect(over(bundled, { forms: ['apk'] })).toEqual(['apk', { 'gradle_build/export_format': 0 }]);
+    expect(over({ ...gradle, 'package/signed': false }, { forms: ['aab'], number: 7, needs: { isSigned: true } }))
+        .toEqual(['aab', { 'version/code': 7, 'gradle_build/export_format': 1, 'package/signed': true }]);
+});
+
+test("a release is signed with Godot's own key, else with crossbind's upload key", () => {
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'Quest', '', 'Android') });
+    const settings = { ANDROID_KEYSTORE: '/keys/upload.p12', ANDROID_KEY_ALIAS: 'upload', ANDROID_KEYSTORE_PASSWORD: 'secret' };
+    const signed = (given = settings, buildType = 'release') => {
+        const context = { project: projectOf(game), preset: presetFor(game, 'android'), settings: given, buildType };
+        return { ...androidSigner(context), isSigned: androidFacts({ ...context, name: 'spike', archs: ['arm64'] }).isSigned };
+    };
+    expect(signed()).toEqual({
+        env: { GODOT_ANDROID_KEYSTORE_RELEASE_PATH: '/keys/upload.p12', GODOT_ANDROID_KEYSTORE_RELEASE_USER: 'upload' },
+        secrets: { GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: 'secret' }, isSigned: true,
+    });
+    expect(signed({})).toEqual({ isSigned: false });
+    expect(signed({ ANDROID_KEYSTORE: '/keys/upload.p12' })).toEqual({ isSigned: false });
+    expect(signed({}, 'debug')).toEqual({ isSigned: true });
+    expect(() => signed({ ...settings, ANDROID_KEY_PASSWORD: 'another' })).toThrow('one password');
+
+    writeFiles(game, { '.godot/export_credentials.cfg': '[preset.0]\n\nscript_encryption_key=""\n\n[preset.0.options]\n\nkeystore/release="/own.jks"\n' });
+    expect(signed()).toEqual({ isSigned: true });
+    fs.rmSync(upath.join(game, '.godot'), { recursive: true });
+    vi.stubEnv('GODOT_ANDROID_KEYSTORE_RELEASE_PATH', '/ci.jks');
+    try {
+        expect(signed()).toEqual({ isSigned: true });
+    } finally {
+        vi.unstubAllEnvs();
+    }
+});
+
+test('a terminal is asked for the upload key a store needs', async () => {
+    const { ask, setIn } = outputFor(outputsOf([godot()]), { output: 'godot', platform: 'android', arch: 'arm64' }).product;
+    const terminal = { askYesNo: vi.fn(async () => false) };
+    expect(await ask.isSigned({ platform: 'android', terminal, settings: {} })).toEqual({});
+    expect(terminal.askYesNo).toHaveBeenCalledOnce();
+    expect(await ask.isSigned({ platform: 'macos', terminal, settings: {} })).toEqual({});
+    expect(terminal.askYesNo).toHaveBeenCalledOnce();
+    expect(setIn({ platform: 'android' }).isSigned).toContain('crossbind key create android');
+    expect(godot().extensions.map(({ name }) => name)).toEqual(['android-key']);
 });
 
 test.skipIf(isWindows)('exports an Android GDExtension inside a single APK, inspecting its ABI and files even on signed rebuilds', () => {
@@ -835,6 +890,44 @@ test.skipIf(isWindows)('exports an Android GDExtension inside a single APK, insp
     expect(Object.values(assemble())[0].name).toBe(name);
     fs.writeFileSync(upath.join(target.work, 'libcrossbind.so'), desktopBytes('android', 'x64'));
     expect(() => libraries({ targets: [target] })).toThrow('android arm64 library');
+});
+
+test.skipIf(isWindows)('exports the bundle a store asks for, signed with the upload key, and inspects it', () => {
+    const program = fakeGodot();
+    const target = desktopTarget('android', 'arm64', 'release');
+    const library = 'libcrossbind.android.release.arm64.so';
+    writeFiles(game, {
+        'export_presets.cfg': presetText(0, 'Quest', 'gradle_build/use_gradle_build=true', 'Android'),
+        'android/build/build.gradle': 'installed',
+        'addons/crossbind/plugin.cfg': '[plugin]\n',
+        'addons/crossbind/bin/crossbind.gdextension': gdextension({ api: '4.7', targets: [target] }),
+    });
+    fs.writeFileSync(upath.join(game, 'addons/crossbind/bin', library), desktopBytes('android', 'arm64'));
+    const calls = [];
+    const settings = { GODOT: program, ANDROID_KEYSTORE: '/keys/upload.p12', ANDROID_KEY_ALIAS: 'upload', ANDROID_KEYSTORE_PASSWORD: 'secret' };
+    const context = contextOf(program, calls, { platform: 'android', targets: [target], number: 7, forms: ['aab'], needs: { isSigned: true }, settings });
+    const name = 'spike.android-arm64.aab';
+    const bundle = upath.join(context.work, 'export', name);
+    const entries = ['base/manifest/AndroidManifest.xml', 'base/lib/arm64-v8a/libgodot_android.so', `base/lib/arm64-v8a/${library}`];
+    let missing;
+    let exported;
+    context.run = (argv, opts) => {
+        if (argv[0] === 'unzip') {
+            expect(upath.toUnix(argv[2])).toBe(bundle);
+            return entries.filter((file) => file !== missing).join('\n');
+        }
+        if (!argv.includes('--export-release')) return fakeRun(calls)(argv, opts);
+        exported = { argv, ...opts };
+        fs.writeFileSync(bundle, 'aab');
+    };
+    const assemble = () => extensionOutput().assemble(context);
+    expect(Object.values(assemble())).toEqual([{ name, form: 'aab', arch: 'arm64' }]);
+    expect(upath.toUnix(exported.argv.at(-1))).toBe(bundle);
+    expect(exported.argv.join(' ')).not.toContain('secret');
+    expect(exported.env.GODOT_ANDROID_KEYSTORE_RELEASE_PATH).toBe('/keys/upload.p12');
+    expect(exported.secrets).toEqual({ GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: 'secret' });
+    expect(JSON.parse(exported.env.CROSSBIND_GODOT_OVERRIDES)).toEqual({ 'version/code': 7, 'gradle_build/export_format': 1 });
+    for (missing of entries) expect(assemble).toThrow(`exported an AAB without ${missing}`);
 });
 
 test.skipIf(isWindows)('passes godot:export overrides to the plugin, caches them and rejects conflicts', () => {
