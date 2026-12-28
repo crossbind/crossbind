@@ -31,6 +31,8 @@ const spawnSync = vi.fn((program, args, options) => {
         apple.devices = apple.devices.map((device) => ({ ...device, pairing: 'paired', developerMode: 'enabled' }));
         return { status: 0, stdout: 'Paired with device\n', stderr: '' };
     }
+    if (program === 'xcrun' && args[2] === 'info') return { status: 0, stdout: JSON.stringify({ result: { apps: apple.apps } }), stderr: 'Apps installed:\n' };
+    if (program === 'xcrun' && args[2] === 'uninstall') return { status: 0, stdout: 'App uninstalled.\n', stderr: '' };
     if (program === 'xcrun' && args[2] === 'install') return apple.install ?? { status: 0, stdout: 'App installed\n', stderr: '' };
     if (program === 'ioreg') return { status: 0, stdout: apple.usb ? IOREG_XML : '', stderr: '' };
     if (program === 'plutil' && args[0] === '-convert') {
@@ -63,7 +65,7 @@ vi.mock('node:os', async (importOriginal) => {
 });
 
 const {
-    buildForIosDevice, connectedIosDevice, iosDeviceAddress, iosDeviceAppEnv, iosDeviceOption, iosDevServer, default: openOnIosDevice,
+    buildForIosDevice, connectedIosDevice, iosDeviceAddress, iosDeviceAppEnv, iosDeviceOption, iosDevServer, removeFromIosDevice, default: openOnIosDevice,
 } = await import('../../../extensions/app/src/actions/iosDevice.js');
 
 const DEVICE = { name: "Ada's iPhone", udid: PHONE.udid, isWired: true };
@@ -79,7 +81,7 @@ beforeEach(() => {
     state.config.paths.build = build;
     Object.assign(apple, {
         calls: [], builds: [], devices: [{ ...PHONE }], usb: null, route: 'en0', interfaces: {}, install: null, build: null, teams: null, launched: null,
-        plutilError: null,
+        plutilError: null, apps: [],
     });
     team.id = 'ABCDE12345';
 });
@@ -257,6 +259,13 @@ describe("an iOS app's build for the device", () => {
         expect(app).toBe(`${build}/xcode/Debug-iphoneos/demo.app`);
     });
 
+    test('is a release build where one is asked for', () => {
+        const app = buildForIosDevice('/p/demo-ios', DEVICE, 'Release');
+
+        expect(apple.builds.at(-1).join(' ')).toContain('-configuration Release -sdk iphoneos');
+        expect(app).toBe(`${build}/xcode/Release-iphoneos/demo.app`);
+    });
+
     test('needs a team, and names those Xcode is signed in to, free ones among them', () => {
         team.id = '';
         apple.teams = {
@@ -280,7 +289,7 @@ describe("an iOS app's build for the device", () => {
 
 describe('an iOS app opened on the iPhone', () => {
     test('installs, then launches with its console and its environment, as the app its Info.plist names', () => {
-        const { child } = openOnIosDevice('/x/demo.app', { env: iosDeviceAppEnv('169.254.115.27', 5173, '/'), device: DEVICE });
+        const { child, device } = openOnIosDevice('/x/demo.app', { env: iosDeviceAppEnv('169.254.115.27', 5173, '/'), device: DEVICE });
 
         expect(apple.calls).toContainEqual(['xcrun', 'devicectl', 'device', 'install', 'app', '--device', PHONE.udid, '/x/demo.app']);
         expect(spawn).toHaveBeenLastCalledWith('xcrun', [
@@ -288,6 +297,17 @@ describe('an iOS app opened on the iPhone', () => {
             '--environment-variables', '{"CROSSBIND_APP_URL":"http://localhost:5173/","CROSSBIND_APP_DEV_SERVER":"169.254.115.27:5173"}', 'com.example.demo',
         ], expect.anything());
         expect(child).toBe(apple.launched);
+        expect(device).toBe(PHONE.udid);
+    });
+
+    test('is removed with its data where the iPhone has it, and left where it has not, as devicectl fails there', () => {
+        const uninstalls = () => apple.calls.filter((call) => call[3] === 'uninstall');
+        removeFromIosDevice(DEVICE, 'com.example.demo');
+        expect(uninstalls()).toEqual([]);
+
+        apple.apps = [{ bundleIdentifier: 'com.example.demo' }];
+        removeFromIosDevice(DEVICE, 'com.example.demo');
+        expect(uninstalls()).toEqual([['xcrun', 'devicectl', 'device', 'uninstall', 'app', '--device', PHONE.udid, 'com.example.demo']]);
     });
 
     test('names the fix where the install fails on a locked phone, or with a profile that leaves it out', () => {
@@ -296,6 +316,16 @@ describe('an iOS app opened on the iPhone', () => {
 
         apple.install = { status: 1, stdout: '', stderr: 'Failed to install embedded profile for com.example.demo : 0xe8008012 (This provisioning profile cannot be installed on this device.)\n' };
         expect(() => openOnIosDevice('/x/demo.app', { device: DEVICE })).toThrow("the app's profile leaves Ada's iPhone out");
+    });
+
+    test('names the fix where the phone is locked as the app launches, and stays so', () => {
+        const write = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+        openOnIosDevice('/x/demo.app', { device: DEVICE });
+
+        apple.launched.stderr.emit('data', 'ERROR: The application failed to launch.\n  Unable to launch com.example.demo because the device was not, or could not be, unlocked.\n');
+
+        expect(write.mock.calls.flat().join('')).toBe("crossbind: unlock Ada's iPhone, and run again.\n");
+        write.mockRestore();
     });
 
     test("names the trust a free team's app waits for, where the phone refuses to launch it", () => {

@@ -22,8 +22,8 @@ export default {
     Commands: '命令',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         '提供页面服务、打开应用并监视更改。重新构建失败时，上一个可用的版本会保持打开。',
-    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
-        '构建 `crossbind build -p ios` 或 `-p android` 生成的项目，然后在 iOS Simulator 或已连接的 Android 设备上打开应用，使用应用自带的页面，不启动开发服务器。页面的控制台输出会显示在终端中，应用结束时命令也随之结束。',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator, on an iPhone or iPad with `-a device`, or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        '构建 `crossbind build -p ios` 或 `-p android` 生成的项目，然后在 iOS Simulator、iPhone 或 iPad（使用 `-a device`）或已连接的 Android 设备上打开应用，使用应用自带的页面，不启动开发服务器。页面的控制台输出会显示在终端中，应用结束时命令也随之结束。',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         '运行 `crossbind app preview` 在 crossbind 应用中打开预览。使用 `--cloud` 获得云预览。',
     'List the key types. Use `crossbind key create <name>` to generate a key.':

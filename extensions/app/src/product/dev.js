@@ -61,11 +61,16 @@ const desktop = ({ platform, start }) => ({
     open: ({ file, url }) => start([`${file}/${appLayout({ platform: ({ macos: 'darwin', windows: 'win32' })[platform] ?? platform }).executable}`], { env: pageAt(url) }),
 });
 
-export default async function open(context) {
-    const { platform, arch, options: { device, port, host }, dev } = context;
+// Whether the app opens on an iPhone or iPad, not in the Simulator.
+export function isOnIosDevice({ platform, arch, options: { device } }) {
     if (device && platform !== 'ios') throw new Error('crossbind: --device is one of several iPhones and iPads, and goes with -p ios. An Android app opens on the attached device, which ANDROID_SERIAL picks among several.');
+    return platform === 'ios' && (arch === 'device' || Boolean(device));
+}
+
+export default async function open(context) {
+    const { platform, arch, options: { port, host }, dev } = context;
+    const isPhone = isOnIosDevice(context);
     if (arch && platform === 'android') throw new Error('crossbind: an Android app opens on the attached device, and is built for it: leave -a out.');
-    const isPhone = platform === 'ios' && (arch === 'device' || device);
     const way = ({ ios: isPhone ? iphone : simulator, android }[platform] ?? desktop)(context);
     console.log('To preview in a browser, switch to crossbind app dev --web.');
     return dev({

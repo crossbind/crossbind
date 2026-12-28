@@ -23,8 +23,8 @@ export default {
     Commands: 'Komutlar',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'Sayfayı sunar, uygulamayı açar ve değişiklikleri izler. Başarısız bir yeniden derleme, çalışan son sürümü açık bırakır.',
-    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
-        "`crossbind build -p ios` ya da `-p android` komutunun yazdığı projeyi derler ve uygulamayı iOS Simulator'da ya da bağlı Android cihazda, geliştirme sunucusu olmadan kendi sayfasıyla açar. Sayfanın konsolu terminalde görünür ve komut, uygulama kapanınca biter.",
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator, on an iPhone or iPad with `-a device`, or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        "`crossbind build -p ios` ya da `-p android` komutunun yazdığı projeyi derler ve uygulamayı iOS Simulator'da, `-a device` ile bir iPhone ya da iPad'de veya bağlı Android cihazda, geliştirme sunucusu olmadan kendi sayfasıyla açar. Sayfanın konsolu terminalde görünür ve komut, uygulama kapanınca biter.",
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         'Bir önizlemeyi crossbind uygulamasında açmak için `crossbind app preview` çalıştırın. Bulut önizlemesi için `--cloud` kullanın.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':

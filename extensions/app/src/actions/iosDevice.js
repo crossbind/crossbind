@@ -3,6 +3,7 @@ import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { appId, EXEC_MAX_BUFFER, appConfig } from '../crossbind.js';
 import { appTeam } from './buildApp.js';
+import { bundleIdOf } from './iosSimulator.js';
 import { xcodebuild, xcodeTeams } from './xcodebuild.js';
 
 // How much of what devicectl says as it launches the app is read for a failure; the app's own output follows it.
@@ -19,7 +20,7 @@ const developerModeFix = (name) => `Developer Mode is off on ${name}: turn it on
 
 // What a failed install or launch on the device means, in devicectl's words, and what the developer does about it.
 const FIXES = [
-    { pattern: /device was still locked|device is currently locked/i, fix: ({ name }) => `unlock ${name}, and run again.` },
+    { pattern: /device was still locked|device is currently locked|device was not, or could not be, unlocked/i, fix: ({ name }) => `unlock ${name}, and run again.` },
     { pattern: /developer mode is not enabled/i, fix: ({ name }) => developerModeFix(name) },
     {
         pattern: /0xe8008012|provisioning profile cannot be installed on this device/i,
@@ -179,16 +180,22 @@ export function teamOfPhone() {
 // Builds an iOS app's Xcode project for the device, signed for the app's team by Xcode, which registers the device and
 // the bundle id with the team and makes the profile as it needs, and returns the app. xcodebuild takes a destination
 // only with a scheme, which Xcode makes of the project's target.
-export function buildForIosDevice(project, device) {
+export function buildForIosDevice(project, device, configuration = 'Debug') {
     const { name } = appConfig().general;
     const team = teamOfPhone();
     const products = `${appConfig().paths.build}/xcode`;
     fs.mkdirSync(products, { recursive: true });
     xcodebuild(`the build for ${device.name}`, [
-        '-project', `${project}/${name}.xcodeproj`, '-scheme', name, '-configuration', 'Debug', '-sdk', 'iphoneos', '-destination', `id=${device.udid}`,
+        '-project', `${project}/${name}.xcodeproj`, '-scheme', name, '-configuration', configuration, '-sdk', 'iphoneos', '-destination', `id=${device.udid}`,
         '-allowProvisioningUpdates', '-allowProvisioningDeviceRegistration', `SYMROOT=${products}`, 'build',
     ], { log: `${products}/device.log`, facts: { team, id: appId(appConfig()) } });
-    return `${products}/Debug-iphoneos/${name}.app`;
+    return `${products}/${configuration}-iphoneos/${name}.app`;
+}
+
+// Removes the app of `id`, with its data, where the device has it.
+export function removeFromIosDevice(device, id) {
+    const { apps } = JSON.parse(devicectl(['device', 'info', 'apps', '--device', device.udid, '--bundle-id', id, '--json-output', '-'], device)).result;
+    if (apps.length > 0) devicectl(['device', 'uninstall', 'app', '--device', device.udid, id], device);
 }
 
 // Installs an iOS app on the device and opens it with `env` in its environment. The process returned is devicectl,
@@ -196,7 +203,7 @@ export function buildForIosDevice(project, device) {
 // too. A launch the phone refuses, as one that waits for the developer's trust, names its fix.
 export default function openOnIosDevice(app, { env = {}, stdio = 'pipe', device } = {}) {
     devicectl(['device', 'install', 'app', '--device', device.udid, app], device);
-    const bundleId = tool('plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', `${app}/Info.plist`]).trim();
+    const bundleId = bundleIdOf(app);
     const [input, output, errors] = typeof stdio === 'string' ? [stdio, stdio, stdio] : stdio;
     const child = spawn('xcrun', [
         'devicectl', 'device', 'process', 'launch', '--device', device.udid, '--console', '--terminate-existing',
@@ -212,5 +219,5 @@ export default function openOnIosDevice(app, { env = {}, stdio = 'pipe', device 
         if (fix) process.stderr.write(`crossbind: ${fix.fix(device)}\n`);
         if (fix || LAUNCHED.test(said) || said.length > SAID_LIMIT) said = null;
     });
-    return { child, close: () => child.kill() };
+    return { child, device: device.udid, close: () => child.kill() };
 }

@@ -22,8 +22,8 @@ export default {
     Commands: '명령',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         '페이지를 제공하고, 앱을 열고, 변경을 감시합니다. 다시 빌드하다 실패해도 마지막으로 동작한 버전을 열어 둡니다.',
-    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
-        '`crossbind build -p ios` 또는 `-p android`가 작성한 프로젝트를 빌드하고, 개발 서버 없이 앱 자체 페이지로 iOS 시뮬레이터나 연결된 Android 기기에서 앱을 엽니다. 페이지의 콘솔은 터미널에 표시되고, 앱이 끝나면 명령도 끝납니다.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator, on an iPhone or iPad with `-a device`, or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        '`crossbind build -p ios` 또는 `-p android`가 작성한 프로젝트를 빌드하고, 개발 서버 없이 앱 자체 페이지로 iOS 시뮬레이터, iPhone이나 iPad(`-a device` 사용) 또는 연결된 Android 기기에서 앱을 엽니다. 페이지의 콘솔은 터미널에 표시되고, 앱이 끝나면 명령도 끝납니다.',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         '`crossbind app preview`를 실행하면 crossbind 앱에서 미리 보기가 열립니다. 클라우드 미리 보기에는 `--cloud`를 쓰세요.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':

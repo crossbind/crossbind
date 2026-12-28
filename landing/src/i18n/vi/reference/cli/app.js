@@ -23,8 +23,8 @@ export default {
     Commands: 'Lệnh',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'Phục vụ trang, mở ứng dụng và theo dõi thay đổi. Một lần build lại thất bại vẫn giữ phiên bản hoạt động gần nhất được mở.',
-    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
-        'Build dự án mà `crossbind build -p ios` hoặc `-p android` đã ghi rồi mở ứng dụng trong iOS Simulator hoặc trên thiết bị Android đang kết nối, với trang riêng của nó và không có dev server. Console của trang hiển thị trong terminal, và lệnh kết thúc khi ứng dụng kết thúc.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator, on an iPhone or iPad with `-a device`, or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        'Build dự án mà `crossbind build -p ios` hoặc `-p android` đã ghi rồi mở ứng dụng trong iOS Simulator, trên iPhone hoặc iPad với `-a device`, hoặc trên thiết bị Android đang kết nối, với trang riêng của nó và không có dev server. Console của trang hiển thị trong terminal, và lệnh kết thúc khi ứng dụng kết thúc.',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         'Chạy `crossbind app preview` để mở bản xem trước trong ứng dụng crossbind. Dùng `--cloud` cho bản xem trước trên cloud.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
