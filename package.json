@@ -112,6 +112,8 @@
         "prepare": "node scripts/hooks/install.mjs"
     },
     "devDependencies": {
+        "@crossbind/core-mobile": "workspace:^",
+        "@crossbind/extension-android-tv": "workspace:^",
         "@crossbind/extension-fastly": "workspace:^",
         "@crossbind/extension-figma": "workspace:^",
         "@crossbind/extension-freebsd": "workspace:^",
@@ -120,8 +122,12 @@
         "@crossbind/extension-quickjs": "workspace:^",
         "@crossbind/extension-raspberry-pi": "workspace:^",
         "@crossbind/extension-tv": "workspace:^",
+        "@crossbind/extension-tvos": "workspace:^",
         "@crossbind/extension-vercel": "workspace:^",
+        "@crossbind/extension-visionos": "workspace:^",
         "@crossbind/extension-vscode": "workspace:^",
+        "@crossbind/extension-watchos": "workspace:^",
+        "@crossbind/extension-wear-os": "workspace:^",
         "@crossbind/extension-web-extension": "workspace:^",
         "cross-spawn": "^7.1.2",
         "crossbind": "workspace:^",

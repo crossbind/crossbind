@@ -97,6 +97,35 @@ export default {
         'При `source: null` webOS использует страницу, выбранную в `page`. Перечислите файлы в `files` и опустите `exclude` в `appinfo.json`.',
     'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
         'Для неподписанного виджета Tizen нужны `zip` и `unzip`. Для пакета IPK под webOS нужны `ares-package` и профиль `tv` в `ares-config`. Выполните `npx crossbind build`, чтобы создать оба архива.',
+    'Android TV / Wear OS': 'Android TV / Wear OS',
+    'For Android TV and Wear OS, set `ANDROID_HOME` to an SDK with platform 36, Build Tools 37.0.0 and NDK 30.0.16248370. Install JDK 17 or later and Gradle 9.8.1. Gradle runs offline and needs its dependencies cached. Check the tools with `npx crossbind doctor`.':
+        'Для Android TV и Wear OS укажите в `ANDROID_HOME` путь к SDK с платформой 36, Build Tools 37.0.0 и NDK 30.0.16248370. Установите JDK 17 или новее и Gradle 9.8.1. Gradle работает без сети, поэтому зависимости должны быть в кеше. Проверьте инструменты командой `npx crossbind doctor`.',
+    'Under `main`, supply `AndroidManifest.xml`, `java/`, `res/` and any `assets/`. Use the Java namespace as `id`. List JNI sources in `cpp` and extra headers in `headers`. The default `library` name is `screen`.':
+        'Поместите в `main` файл `AndroidManifest.xml`, каталоги `java/` и `res/` и при необходимости `assets/`. В качестве `id` используйте пространство имён Java. Перечислите исходные файлы JNI в `cpp`, а дополнительные заголовки в `headers`. Имя `library` по умолчанию — `screen`.',
+    'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
+        'Выберите `arm64` один раз для сборки под оба ABI. Для каждого варианта в `dist/` создаются файлы `<name>-<output>.apk` и `<name>-<output>.aab`, подписанные отладочным ключом для тестирования.',
+    'Android TV': 'Android TV',
+    'The [Android TV extension](/extensions/android-tv/) builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.':
+        '[Расширение Android TV](/extensions/android-tv/) собирает приложение для ARMv7 и ARM64 начиная с API 31. В манифесте укажите `android.software.leanback` как обязательную возможность, а `android.hardware.touchscreen` как необязательную. Объявите активность с категорией `LEANBACK_LAUNCHER` и баннер.',
+    'Wear OS': 'Wear OS',
+    'The [Wear OS extension](/extensions/wear-os/) builds for ARM64 and x64 from API 33. Require `android.hardware.type.watch` in the manifest, declare a `LAUNCHER` activity and set `com.google.android.wearable.standalone` to `true`.':
+        '[Расширение Wear OS](/extensions/wear-os/) собирает приложение для ARM64 и x64 начиная с API 33. В манифесте укажите `android.hardware.type.watch` как обязательную возможность, объявите активность с категорией `LAUNCHER` и задайте для `com.google.android.wearable.standalone` значение `true`.',
+    SwiftUI: 'SwiftUI',
+    'On a Mac, install Xcode, the selected SDKs and XcodeGen. For all three platforms, call `swiftui()` once. List `swift` files, the `cpp` source and the bridging `header` relative to `root`. Use `headers` for extra headers and `resources` for files to copy to the bundle root.':
+        'На Mac установите Xcode, выбранные SDK и XcodeGen. Вызовите `swiftui()` один раз для всех трёх платформ. Укажите файлы `swift`, исходный файл `cpp` и связующий заголовок `header` относительно `root`. В `headers` перечислите дополнительные заголовки, а в `resources` файлы для копирования в корень пакета приложения.',
+    'Optionally set `rust` to a `no_std` crate directory with a `Cargo.lock` file. Its object must have no unresolved symbols. Install Rust nightly with `rust-src` and select the toolchain with `CROSSBIND_APPLE_RUST_TOOLCHAIN`.':
+        'При желании укажите в `rust` каталог крейта `no_std` с файлом `Cargo.lock`. В объектном файле не должно быть неразрешённых символов. Установите Rust nightly с `rust-src` и выберите набор инструментов через `CROSSBIND_APPLE_RUST_TOOLCHAIN`.',
+    'Run `npx crossbind build` to write an unsigned `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. The minimum OS version defaults to the installed SDK version. Set `deployment` to change it.':
+        'Запустите `npx crossbind build`, чтобы записать неподписанное приложение `Counter.app` и архив `lib<sdk>-arm64.a` в `dist/<platform>/<arch>/`. По умолчанию минимальная версия ОС совпадает с версией установленного SDK. Измените её с помощью `deployment`.',
+    visionOS: 'visionOS',
+    'The [visionOS extension](/extensions/visionos/) uses `xros` for the device and `xrsimulator` for the simulator.':
+        '[Расширение visionOS](/extensions/visionos/) использует `xros` для устройства и `xrsimulator` для симулятора.',
+    tvOS: 'tvOS',
+    'The [tvOS extension](/extensions/tvos/) uses `appletvos` for Apple TV and `appletvsimulator` for the simulator.':
+        '[Расширение tvOS](/extensions/tvos/) использует `appletvos` для Apple TV и `appletvsimulator` для симулятора.',
+    watchOS: 'watchOS',
+    'The [watchOS extension](/extensions/watchos/) uses `watchos` for Apple Watch and `watchsimulator` for the simulator. ARM64 device builds require watchOS 26.0 or later.':
+        '[Расширение watchOS](/extensions/watchos/) использует `watchos` для Apple Watch и `watchsimulator` для симулятора. Для сборки под устройства ARM64 требуется watchOS 26.0 или новее.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         'Установите [расширение Godot](/extensions/godot/) и соответствующие шаблоны экспорта. Включите плагин crossbind в Godot. Для Gradle и [OpenXR](/reference/js/xr/#godot) оставьте `godot()`, чтобы экспортировать APK для ARM64.',

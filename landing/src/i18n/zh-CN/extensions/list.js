@@ -1,5 +1,14 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (China), keyed by its English: its rows and what search reads.
 export default {
+    "Build Android TV APKs and app bundles with native C++ libraries": "为 Android TV 构建包含原生 C++ 库的 APK 和应用包",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "为 Wear OS 构建包含原生 C++ 库和 Hermes 的 APK 和应用包",
+    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
+        "为 tvOS 设备和模拟器构建未签名的 SwiftUI 应用和原生静态库",
+    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
+        "为 visionOS 设备和模拟器构建未签名的 SwiftUI 应用和原生静态库",
+    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
+        "为 watchOS 设备和模拟器构建未签名的 SwiftUI 应用和原生静态库",
     "Package native Node.js functions for AWS Lambda on Linux": "为 Linux 上的 AWS Lambda 打包原生 Node.js 函数",
     "Package Linux Node.js functions for Vercel Build Output API v3":
         "按 Vercel Build Output API v3 格式打包适用于 Linux 的 Node.js 函数",

@@ -17,6 +17,10 @@ test('the platform matrix runs every discovered group once with its prerequisite
     const runners = Object.fromEntries(jobs);
     assert.ok(files.includes('e2e/platform-apple/check.mjs'));
     for (const [file, group] of [
+        ['core/mobile/test/apple-archive.test.js', 'darwin'],
+        ['core/mobile/test/swiftui.test.js', 'darwin'],
+        ['extensions/android-tv/test/package.test.js', 'portable'],
+        ['extensions/app/test/devices.test.js', 'portable'],
         ['extensions/figma/test/package.test.js', 'web'],
         ['extensions/freebsd/test/package.test.js', 'portable'],
         ['extensions/lambda/test/package.test.js', 'native'],
@@ -24,8 +28,12 @@ test('the platform matrix runs every discovered group once with its prerequisite
         ['extensions/quickjs/test/source.test.mjs', 'darwin'],
         ['extensions/raspberry-pi/test/package.test.js', 'portable'],
         ['extensions/tv/test/package.test.js', 'web'],
+        ['extensions/tvos/test/package.test.js', 'darwin'],
         ['extensions/vercel/test/package.test.js', 'native'],
+        ['extensions/visionos/test/package.test.js', 'darwin'],
         ['extensions/vscode/test/package.test.js', 'native'],
+        ['extensions/watchos/test/package.test.js', 'darwin'],
+        ['extensions/wear-os/test/package.test.js', 'portable'],
         ['extensions/web-extension/test/package.test.js', 'web'],
         ['e2e/platform-fastly/fastly.test.mjs', 'portable'],
         ['e2e/platform-lambda/prebuilt.test.mjs', 'native'],

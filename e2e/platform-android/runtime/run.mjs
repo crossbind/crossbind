@@ -1,11 +1,11 @@
-// node e2e/platform-android/runtime/run.mjs <tv|wear> <APK from ../run.mjs>
+// node e2e/platform-android/runtime/run.mjs <tv|wear> <APK from ../run.mjs or ../cli.mjs>
 // Set ANDROID_SERIAL to crossbind_runtime, crossbind_runtime_<target> or crossbind_runtime_16k.
 // Use a round Wear OS profile for crossbind_runtime_wear. Test activities stay off screen.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
-import { join, sep } from 'node:path';
-import { verifyProfile } from './profile.mjs';
+import { join } from 'node:path';
+import { fixtureKey, verifyProfile } from './profile.mjs';
 
 const [target, file] = process.argv.slice(2);
 const { ANDROID_SERIAL: serial, ANDROID_HOME, ANDROID_SDK_ROOT } = process.env;
@@ -13,7 +13,8 @@ if (!['tv', 'wear'].includes(target) || !file) throw new Error('Pass tv or wear 
 if (!/^emulator-\d+$/.test(serial)) throw new Error('Select the isolated emulator with ANDROID_SERIAL.');
 const root = join(import.meta.dirname, '..');
 const apk = realpathSync(file);
-assert.ok(apk.startsWith(join(root, 'dist', target + '-')) && apk.endsWith(sep + 'app-debug.apk'));
+const key = fixtureKey(root, target, apk);
+assert.equal(realpathSync(key), key, 'Expected a local fixture debug key');
 const sdk = ANDROID_HOME || ANDROID_SDK_ROOT;
 if (!sdk) throw new Error('Set ANDROID_HOME to the Android SDK.');
 const tools = join(sdk, 'build-tools/37.0.0');
@@ -50,7 +51,7 @@ tool('aapt2', 'link', '-I', platform, '--manifest', 'AndroidManifest.xml', '--mi
     '--target-sdk-version', '36', '-o', 'check.apk');
 run('zip', '-q', 'check.apk', 'classes.dex');
 tool('zipalign', '4', 'check.apk', 'aligned.apk');
-tool('apksigner', 'sign', '--ks', join(root, '.gradle/android/debug.keystore'), '--ks-pass', 'pass:android',
+tool('apksigner', 'sign', '--ks', key, '--ks-pass', 'pass:android',
     '--out', 'signed.apk', 'aligned.apk');
 const signer = path => tool('apksigner', 'verify', '--print-certs', path).match(/certificate SHA-256 digest: (\w+)/)[1];
 assert.equal(signer(apk), signer('signed.apk'), 'Expected the local fixture debug certificate');

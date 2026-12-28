@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
 export default {
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "Membuat APK dan app bundle Android TV dengan pustaka native C++",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "Membuat APK dan app bundle Wear OS dengan pustaka native C++ dan Hermes",
+    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
+        "Membangun aplikasi SwiftUI tanpa tanda tangan dan arsip native untuk perangkat dan simulator tvOS",
+    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
+        "Membangun aplikasi SwiftUI tanpa tanda tangan dan arsip native untuk perangkat dan simulator visionOS",
+    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
+        "Membangun aplikasi SwiftUI tanpa tanda tangan dan arsip native untuk perangkat dan simulator watchOS",
     "Package native Node.js functions for AWS Lambda on Linux":
         "Mengemas fungsi native Node.js untuk AWS Lambda di Linux",
     "Package Linux Node.js functions for Vercel Build Output API v3":

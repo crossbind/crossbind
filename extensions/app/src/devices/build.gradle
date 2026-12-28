@@ -4,7 +4,7 @@ plugins {
 
 def watch = providers.gradleProperty('wear').isPresent()
 android {
-    namespace watch ? 'dev.crossbind.wear' : 'dev.crossbind.tv'
+    namespace providers.gradleProperty('deviceAppId').get()
     compileSdk 36
     ndkVersion '30.0.16248370'
 
@@ -22,9 +22,7 @@ android {
 
 dependencies {
     if (watch) {
-        // Match the annotation runtime in the app's verified offline dependency graph.
         implementation 'androidx.annotation:annotation:1.8.1'
-        // Hermes initializes fbjni's Java classes as the loader opens the native libraries.
         implementation("com.facebook.hermes:hermes-android:${providers.gradleProperty('wear').get()}") {
             attributes {
                 attribute(com.android.build.api.attributes.BuildTypeAttr.ATTRIBUTE, objects.named(com.android.build.api.attributes.BuildTypeAttr, 'release'))

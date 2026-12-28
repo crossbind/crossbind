@@ -37,7 +37,7 @@ test('doctor reports every unavailable SDK and the configured Rust toolchain bef
         assert.equal(result.status, 1, result.stderr);
         for (const platform of config.platforms) {
             for (const { sdk } of Object.values(descriptor(platform).platform.machines)) {
-                assert.ok(result.stdout.includes('swiftui: Cannot run xcrun --sdk ' + sdk + ' '), result.stdout);
+                assert.ok(result.stdout.includes(platform + ': Cannot run xcrun --sdk ' + sdk + ' '), result.stdout);
             }
         }
         assert.match(result.stdout, /DEVELOPER_DIR/);
@@ -72,7 +72,7 @@ test('missing configured sources stop the build before a local tool or cached bu
         { cpp: 'absent.cpp' }, { headers: ['missing.hpp'] }, { rust: 'absent-rust' },
     ]) {
         const extension = swiftUI(import.meta.dirname, { cpp: 'probe.cpp', rust: 'rust', ...sources }).at(-1);
-        assert.throws(() => extension.outputs.swiftui.inputs({}), /Missing SwiftUI input/);
+        assert.throws(() => extension.outputs.swiftui.inputs({}), /Missing or unsafe SwiftUI input/);
     }
 });
 
@@ -84,7 +84,7 @@ test('the CLI cache tracks both native implementations and the selected JS bridg
             platform, work, machine: descriptor(platform).platform.machines.device, run: () => compiler,
         });
         const watch = inputs('watchos', 'first');
-        for (const dependency of ['probe.cpp', 'probe.h', 'rust', 'Engine.swift', 'engine.c']) {
+        for (const dependency of ['probe.cpp', 'probe.h', 'rust/probe.rs', 'rust/Cargo.toml', 'rust/Cargo.lock', 'Engine.swift', 'engine.c']) {
             assert.ok(watch.includes(join(import.meta.dirname, dependency)));
         }
         assert.ok(watch.includes(stamp));

@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "Tạo tệp APK và gói ứng dụng cho Android TV với thư viện C++ gốc",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "Tạo tệp APK và gói ứng dụng cho Wear OS với thư viện C++ gốc và Hermes",
+    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
+        "Tạo ứng dụng SwiftUI chưa ký và thư viện tĩnh gốc cho thiết bị và trình mô phỏng tvOS",
+    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
+        "Tạo ứng dụng SwiftUI chưa ký và thư viện tĩnh gốc cho thiết bị và trình mô phỏng visionOS",
+    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
+        "Tạo ứng dụng SwiftUI chưa ký và thư viện tĩnh gốc cho thiết bị và trình mô phỏng watchOS",
     "Package native Node.js functions for AWS Lambda on Linux":
         "Đóng gói các hàm Node.js dùng mã máy cho AWS Lambda trên Linux",
     "Package Linux Node.js functions for Vercel Build Output API v3":

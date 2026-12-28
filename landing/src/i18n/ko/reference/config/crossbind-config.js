@@ -95,6 +95,35 @@ export default {
         '`source: null`로 설정하면 webOS에서 `page`로 선택한 페이지를 다시 사용합니다. 파일은 `files`에 나열하고 `appinfo.json`에서 `exclude`를 생략하세요.',
     'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
         '서명하지 않은 Tizen 위젯을 만들려면 `zip` 및 `unzip` 명령이 필요합니다. webOS IPK에는 `ares-package` 명령과 `ares-config` 도구의 `tv` 프로필이 필요합니다. `npx crossbind build` 명령을 실행해 두 아카이브를 모두 만드세요.',
+    'Android TV / Wear OS': 'Android TV / Wear OS',
+    'For Android TV and Wear OS, set `ANDROID_HOME` to an SDK with platform 36, Build Tools 37.0.0 and NDK 30.0.16248370. Install JDK 17 or later and Gradle 9.8.1. Gradle runs offline and needs its dependencies cached. Check the tools with `npx crossbind doctor`.':
+        'Android TV와 Wear OS에서는 플랫폼 36, Build Tools 37.0.0, NDK 30.0.16248370이 포함된 SDK 경로로 `ANDROID_HOME`을 설정하세요. JDK 17 이상과 Gradle 9.8.1을 설치하세요. Gradle은 오프라인으로 실행되므로 종속 항목이 캐시에 있어야 합니다. `npx crossbind doctor`로 도구를 확인하세요.',
+    'Under `main`, supply `AndroidManifest.xml`, `java/`, `res/` and any `assets/`. Use the Java namespace as `id`. List JNI sources in `cpp` and extra headers in `headers`. The default `library` name is `screen`.':
+        '`main` 아래에 `AndroidManifest.xml`, `java/`, `res/`을 두고 필요한 경우 `assets/`도 포함하세요. Java 네임스페이스를 `id`로 사용하세요. JNI 소스는 `cpp`에, 추가 헤더는 `headers`에 나열하세요. `library`의 기본 이름은 `screen`입니다.',
+    'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
+        '`arm64`을 한 번 선택하면 두 ABI용으로 모두 빌드됩니다. 각 출력은 `dist/`에 테스트용 디버그 키로 서명한 `<name>-<output>.apk` 및 `<name>-<output>.aab` 파일을 생성합니다.',
+    'Android TV': 'Android TV',
+    'The [Android TV extension](/extensions/android-tv/) builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.':
+        '[Android TV 확장](/extensions/android-tv/)은 API 31 이상에서 ARMv7과 ARM64용으로 빌드합니다. 매니페스트에서 `android.software.leanback`은 필수로, `android.hardware.touchscreen`은 선택 사항으로 설정하세요. `LEANBACK_LAUNCHER` 카테고리가 있는 활동과 배너를 선언하세요.',
+    'Wear OS': 'Wear OS',
+    'The [Wear OS extension](/extensions/wear-os/) builds for ARM64 and x64 from API 33. Require `android.hardware.type.watch` in the manifest, declare a `LAUNCHER` activity and set `com.google.android.wearable.standalone` to `true`.':
+        '[Wear OS 확장](/extensions/wear-os/)은 API 33 이상에서 ARM64와 x64용으로 빌드합니다. 매니페스트에서 `android.hardware.type.watch`을 필수로 설정하고, `LAUNCHER` 카테고리가 있는 활동을 선언하고, `com.google.android.wearable.standalone`을 `true`로 설정하세요.',
+    SwiftUI: 'SwiftUI',
+    'On a Mac, install Xcode, the selected SDKs and XcodeGen. For all three platforms, call `swiftui()` once. List `swift` files, the `cpp` source and the bridging `header` relative to `root`. Use `headers` for extra headers and `resources` for files to copy to the bundle root.':
+        'Mac에 Xcode, 선택한 SDK와 XcodeGen을 설치하세요. 세 플랫폼에 대해 `swiftui()`를 한 번만 호출하세요. `swift` 파일, `cpp` 소스 및 `header` 브리징 헤더의 경로를 `root` 기준으로 지정하세요. 추가 헤더는 `headers`에, 앱 번들 루트로 복사할 파일은 `resources`에 지정하세요.',
+    'Optionally set `rust` to a `no_std` crate directory with a `Cargo.lock` file. Its object must have no unresolved symbols. Install Rust nightly with `rust-src` and select the toolchain with `CROSSBIND_APPLE_RUST_TOOLCHAIN`.':
+        '필요한 경우 `rust`에 `Cargo.lock` 파일이 포함된 `no_std` 크레이트 디렉터리를 지정하세요. 해당 오브젝트 파일에 미해결 심볼이 없어야 합니다. Rust nightly와 `rust-src`를 설치하고 `CROSSBIND_APPLE_RUST_TOOLCHAIN`으로 도구 모음을 선택하세요.',
+    'Run `npx crossbind build` to write an unsigned `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. The minimum OS version defaults to the installed SDK version. Set `deployment` to change it.':
+        '`npx crossbind build`를 실행하면 서명되지 않은 `Counter.app` 앱과 `lib<sdk>-arm64.a` 아카이브가 `dist/<platform>/<arch>/`에 생성됩니다. 기본 최소 OS 버전은 설치된 SDK 버전입니다. 변경하려면 `deployment`를 설정하세요.',
+    visionOS: 'visionOS',
+    'The [visionOS extension](/extensions/visionos/) uses `xros` for the device and `xrsimulator` for the simulator.':
+        '[visionOS 확장](/extensions/visionos/)은 기기에 `xros`, 시뮬레이터에 `xrsimulator`를 사용합니다.',
+    tvOS: 'tvOS',
+    'The [tvOS extension](/extensions/tvos/) uses `appletvos` for Apple TV and `appletvsimulator` for the simulator.':
+        '[tvOS 확장](/extensions/tvos/)은 Apple TV에 `appletvos`, 시뮬레이터에 `appletvsimulator`를 사용합니다.',
+    watchOS: 'watchOS',
+    'The [watchOS extension](/extensions/watchos/) uses `watchos` for Apple Watch and `watchsimulator` for the simulator. ARM64 device builds require watchOS 26.0 or later.':
+        '[watchOS 확장](/extensions/watchos/)은 Apple Watch에 `watchos`, 시뮬레이터에 `watchsimulator`를 사용합니다. ARM64 기기용 빌드에는 watchOS 26.0 이상이 필요합니다.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '[Godot 확장](/extensions/godot/)과 버전에 맞는 내보내기 템플릿을 설치합니다. Godot에서 crossbind 플러그인을 활성화합니다. Gradle과 [OpenXR](/reference/js/xr/#godot)을 사용하는 경우 `godot()`을 그대로 두면 ARM64 APK를 내보낼 수 있습니다.',

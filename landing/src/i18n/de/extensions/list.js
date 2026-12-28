@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in German, keyed by its English: its rows and what search reads.
 export default {
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "Erstellt APKs und App Bundles mit nativen C++-Bibliotheken für Android TV",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "Erstellt APKs und App Bundles mit nativen C++-Bibliotheken und Hermes für Wear OS",
+    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
+        "Erstellt unsignierte SwiftUI-Apps und native Bibliotheksarchive für Geräte und Simulatoren mit tvOS",
+    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
+        "Erstellt unsignierte SwiftUI-Apps und native Bibliotheksarchive für Geräte und Simulatoren mit visionOS",
+    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
+        "Erstellt unsignierte SwiftUI-Apps und native Bibliotheksarchive für Geräte und Simulatoren mit watchOS",
     "Package native Node.js functions for AWS Lambda on Linux":
         "Verpackt native Node.js-Funktionen für AWS Lambda unter Linux",
     "Package Linux Node.js functions for Vercel Build Output API v3":

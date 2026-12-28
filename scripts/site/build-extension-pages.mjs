@@ -55,8 +55,13 @@ function bringersIn(root) {
         .map((manifest) => ({ name: manifest.name, dependencies: Object.keys(manifest.dependencies ?? {}) }));
 }
 
-// These extensions only supply a part when the app names at least one activity or shortcut.
-const examples = { activities: { types: ['com.example.edit'] }, shortcuts: { items: [{ type: 'new', title: 'New' }] } };
+// Give each factory the options it needs to describe its role, without building a project or loading its SDK.
+const examples = {
+    activities: { types: ['com.example.edit'] },
+    shortcuts: { items: [{ type: 'new', title: 'New' }] },
+    'android-tv': { id: 'org.example.tv', cpp: ['bridge.cpp'] },
+    'wear-os': { id: 'org.example.wear', cpp: ['bridge.cpp'] },
+};
 
 async function extensionIn(root, name) {
     const manifest = JSON.parse(fs.readFileSync(path.join(root, 'extensions', name, 'package.json'), 'utf8'));

@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Korean, keyed by its English: its rows and what search reads.
 export default {
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "네이티브 C++ 라이브러리를 포함한 Android TV용 APK와 앱 번들을 빌드합니다",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "네이티브 C++ 라이브러리와 Hermes를 포함한 Wear OS용 APK와 앱 번들을 빌드합니다",
+    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
+        "tvOS 기기와 시뮬레이터용으로 서명되지 않은 SwiftUI 앱과 네이티브 아카이브를 빌드합니다",
+    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
+        "visionOS 기기와 시뮬레이터용으로 서명되지 않은 SwiftUI 앱과 네이티브 아카이브를 빌드합니다",
+    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
+        "watchOS 기기와 시뮬레이터용으로 서명되지 않은 SwiftUI 앱과 네이티브 아카이브를 빌드합니다",
     "Package native Node.js functions for AWS Lambda on Linux": "Linux의 AWS Lambda용 네이티브 Node.js 함수를 패키징합니다",
     "Package Linux Node.js functions for Vercel Build Output API v3":
         "Linux용 Node.js 함수를 Vercel Build Output API v3 형식으로 패키징합니다",

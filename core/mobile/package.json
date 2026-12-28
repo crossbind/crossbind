@@ -11,11 +11,14 @@
     ],
     "exports": {
         ".": "./index.js",
-        "./page": "./page.js"
+        "./page": "./page.js",
+        "./swiftui": "./swiftui/index.js",
+        "./swiftui/archive": "./swiftui/archive.js"
     },
     "files": [
         "index.js",
         "page.js",
+        "swiftui",
         "Mobile.swift",
         "verification.xml"
     ],

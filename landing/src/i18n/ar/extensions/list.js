@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Arabic, keyed by its English: its rows and what search reads.
 export default {
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "ينشئ ملفات APK وحزم تطبيقات لنظام Android TV مع مكتبات أصلية بلغة C++",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "ينشئ ملفات APK وحزم تطبيقات لنظام Wear OS مع مكتبات أصلية بلغة C++ ومحرك Hermes",
+    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
+        "ينشئ تطبيقات SwiftUI غير موقّعة وأرشيفات للمكتبات الأصلية لأجهزة tvOS ومحاكياتها",
+    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
+        "ينشئ تطبيقات SwiftUI غير موقّعة وأرشيفات للمكتبات الأصلية لأجهزة visionOS ومحاكياتها",
+    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
+        "ينشئ تطبيقات SwiftUI غير موقّعة وأرشيفات للمكتبات الأصلية لأجهزة watchOS ومحاكياتها",
     "Package native Node.js functions for AWS Lambda on Linux":
         "يحزّم دوال Node.js الأصلية لنظام Linux لتشغيلها على AWS Lambda",
     "Package Linux Node.js functions for Vercel Build Output API v3":

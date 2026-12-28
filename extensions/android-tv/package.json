@@ -1,0 +1,36 @@
+{
+    "name": "@crossbind/extension-android-tv",
+    "version": "2.0.0-beta.93",
+    "description": "Build Android TV APKs and app bundles with native C++ libraries.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/android-tv#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js"
+    ],
+    "crossbind": {
+        "category": "integrations"
+    },
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
+    "dependencies": {
+        "@crossbind/extension-app": "workspace:^"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "integration",
+        "output",
+        "android",
+        "android-tv",
+        "leanback"
+    ]
+}

@@ -94,6 +94,35 @@ export default {
         '設定 `source: null` 後，webOS 會重複使用 `page` 選取的頁面。請在 `files` 中列出資源，並省略 `appinfo.json` 中的 `exclude`。',
     'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
         '未簽署的 Tizen 小工具需要 `zip` 和 `unzip`。webOS 的 IPK 套件需要 `ares-package` 和 `ares-config` 中的 `tv` 設定檔。執行 `npx crossbind build` 即可建立兩個封存檔。',
+    'Android TV / Wear OS': 'Android TV / Wear OS',
+    'For Android TV and Wear OS, set `ANDROID_HOME` to an SDK with platform 36, Build Tools 37.0.0 and NDK 30.0.16248370. Install JDK 17 or later and Gradle 9.8.1. Gradle runs offline and needs its dependencies cached. Check the tools with `npx crossbind doctor`.':
+        '若要為 Android TV 和 Wear OS 建置，請將 `ANDROID_HOME` 設為包含平台 36、Build Tools 37.0.0 和 NDK 30.0.16248370 的 SDK 路徑。安裝 JDK 17 以上版本和 Gradle 9.8.1。Gradle 會離線執行，因此必須先快取相依套件。使用 `npx crossbind doctor` 檢查工具。',
+    'Under `main`, supply `AndroidManifest.xml`, `java/`, `res/` and any `assets/`. Use the Java namespace as `id`. List JNI sources in `cpp` and extra headers in `headers`. The default `library` name is `screen`.':
+        '在 `main` 下提供 `AndroidManifest.xml`、`java/`、`res/` 和選用的 `assets/`。使用 Java 命名空間作為 `id`。在 `cpp` 中列出 JNI 原始碼檔，在 `headers` 中列出其他標頭檔。`library` 的預設名稱為 `screen`。',
+    'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
+        '只要選取一次 `arm64` 即可為兩種 ABI 建置應用程式。每個輸出都會在 `dist/` 下產生 `<name>-<output>.apk` 和 `<name>-<output>.aab`，並使用偵錯金鑰簽署，以供測試。',
+    'Android TV': 'Android TV',
+    'The [Android TV extension](/extensions/android-tv/) builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.':
+        '[Android TV 擴充套件](/extensions/android-tv/)為 API 31 以上版本的 ARMv7 和 ARM64 裝置建置應用程式。在資訊清單中將 `android.software.leanback` 設為必要，將 `android.hardware.touchscreen` 設為選用。宣告一個具有 `LEANBACK_LAUNCHER` 類別的 Activity 和一張橫幅。',
+    'Wear OS': 'Wear OS',
+    'The [Wear OS extension](/extensions/wear-os/) builds for ARM64 and x64 from API 33. Require `android.hardware.type.watch` in the manifest, declare a `LAUNCHER` activity and set `com.google.android.wearable.standalone` to `true`.':
+        '[Wear OS 擴充套件](/extensions/wear-os/)為 API 33 以上版本的 ARM64 和 x64 裝置建置應用程式。在資訊清單中將 `android.hardware.type.watch` 設為必要，宣告一個具有 `LAUNCHER` 類別的 Activity，並將 `com.google.android.wearable.standalone` 設為 `true`。',
+    SwiftUI: 'SwiftUI',
+    'On a Mac, install Xcode, the selected SDKs and XcodeGen. For all three platforms, call `swiftui()` once. List `swift` files, the `cpp` source and the bridging `header` relative to `root`. Use `headers` for extra headers and `resources` for files to copy to the bundle root.':
+        '在 Mac 上安裝 Xcode、所選的 SDK 和 XcodeGen。三個平台只需呼叫一次 `swiftui()`。使用相對於 `root` 的路徑指定 `swift` 檔案、`cpp` 原始碼檔和 `header` 橋接標頭檔。在 `headers` 中列出其他標頭檔，在 `resources` 中列出要複製到應用程式套件根目錄的檔案。',
+    'Optionally set `rust` to a `no_std` crate directory with a `Cargo.lock` file. Its object must have no unresolved symbols. Install Rust nightly with `rust-src` and select the toolchain with `CROSSBIND_APPLE_RUST_TOOLCHAIN`.':
+        '可將 `rust` 設為包含 `Cargo.lock` 檔案的 `no_std` crate 目錄。目的檔中不得含有未解析的符號。請安裝 Rust nightly 和 `rust-src`，並使用 `CROSSBIND_APPLE_RUST_TOOLCHAIN` 選擇工具鏈。',
+    'Run `npx crossbind build` to write an unsigned `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. The minimum OS version defaults to the installed SDK version. Set `deployment` to change it.':
+        '執行 `npx crossbind build` 即可將未簽署的應用程式 `Counter.app` 和靜態函式庫 `lib<sdk>-arm64.a` 寫入 `dist/<platform>/<arch>/`。最低作業系統版本預設為已安裝的 SDK 版本。設定 `deployment` 即可變更此版本。',
+    visionOS: 'visionOS',
+    'The [visionOS extension](/extensions/visionos/) uses `xros` for the device and `xrsimulator` for the simulator.':
+        '[visionOS 擴充套件](/extensions/visionos/)在實機使用 `xros`，在模擬器使用 `xrsimulator`。',
+    tvOS: 'tvOS',
+    'The [tvOS extension](/extensions/tvos/) uses `appletvos` for Apple TV and `appletvsimulator` for the simulator.':
+        '[tvOS 擴充套件](/extensions/tvos/)在 Apple TV 使用 `appletvos`，在模擬器使用 `appletvsimulator`。',
+    watchOS: 'watchOS',
+    'The [watchOS extension](/extensions/watchos/) uses `watchos` for Apple Watch and `watchsimulator` for the simulator. ARM64 device builds require watchOS 26.0 or later.':
+        '[watchOS 擴充套件](/extensions/watchos/)在 Apple Watch 使用 `watchos`，在模擬器使用 `watchsimulator`。為 ARM64 實機建置時需要 watchOS 26.0 以上版本。',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '安裝 [Godot 擴充套件](/extensions/godot/)和相符的匯出範本。在 Godot 中啟用 crossbind 外掛程式。使用 Gradle 和 [OpenXR](/reference/js/xr/#godot) 時，保留 `godot()` 即可匯出 ARM64 APK。',

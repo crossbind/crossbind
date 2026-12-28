@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Japanese, keyed by its English: its rows and what search reads.
 export default {
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "ネイティブ C++ ライブラリを含む Android TV 向け APK とアプリバンドルをビルドします",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "ネイティブ C++ ライブラリと Hermes を含む Wear OS 向け APK とアプリバンドルをビルドします",
+    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
+        "tvOS の実機とシミュレーター向けに未署名の SwiftUI アプリとネイティブアーカイブをビルドします",
+    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
+        "visionOS の実機とシミュレーター向けに未署名の SwiftUI アプリとネイティブアーカイブをビルドします",
+    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
+        "watchOS の実機とシミュレーター向けに未署名の SwiftUI アプリとネイティブアーカイブをビルドします",
     "Package native Node.js functions for AWS Lambda on Linux": "Linux 上の AWS Lambda 向けに Node.js のネイティブ関数をパッケージ化します",
     "Package Linux Node.js functions for Vercel Build Output API v3":
         "Linux 向けの Node.js 関数を Vercel Build Output API v3 形式でパッケージ化します",

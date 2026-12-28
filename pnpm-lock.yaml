@@ -65,6 +65,12 @@ importers:
 
   .:
     devDependencies:
+      '@crossbind/core-mobile':
+        specifier: workspace:^
+        version: link:core/mobile
+      '@crossbind/extension-android-tv':
+        specifier: workspace:^
+        version: link:extensions/android-tv
       '@crossbind/extension-fastly':
         specifier: workspace:^
         version: link:extensions/fastly
@@ -89,12 +95,24 @@ importers:
       '@crossbind/extension-tv':
         specifier: workspace:^
         version: link:extensions/tv
+      '@crossbind/extension-tvos':
+        specifier: workspace:^
+        version: link:extensions/tvos
       '@crossbind/extension-vercel':
         specifier: workspace:^
         version: link:extensions/vercel
+      '@crossbind/extension-visionos':
+        specifier: workspace:^
+        version: link:extensions/visionos
       '@crossbind/extension-vscode':
         specifier: workspace:^
         version: link:extensions/vscode
+      '@crossbind/extension-watchos':
+        specifier: workspace:^
+        version: link:extensions/watchos
+      '@crossbind/extension-wear-os':
+        specifier: workspace:^
+        version: link:extensions/wear-os
       '@crossbind/extension-web-extension':
         specifier: workspace:^
         version: link:extensions/web-extension
@@ -3026,6 +3044,15 @@ importers:
 
   extensions/android-key: {}
 
+  extensions/android-tv:
+    dependencies:
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../app
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/app:
     dependencies:
       '@crossbind/core-account':
@@ -3037,6 +3064,9 @@ importers:
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../../core/embind-jsi
+      '@crossbind/extension-android':
+        specifier: workspace:^
+        version: link:../android
       '@crossbind/extension-android-key':
         specifier: workspace:^
         version: link:../android-key
@@ -8736,6 +8766,15 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/tvos:
+    dependencies:
+      '@crossbind/core-mobile':
+        specifier: workspace:^
+        version: link:../../core/mobile
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/updater:
     dependencies:
       '@crossbind/core-app-page':
@@ -8751,6 +8790,15 @@ importers:
       '@crossbind/extension-node-addon':
         specifier: workspace:^
         version: link:../node-addon
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/visionos:
+    dependencies:
+      '@crossbind/core-mobile':
+        specifier: workspace:^
+        version: link:../../core/mobile
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -8804,6 +8852,24 @@ importers:
       terser:
         specifier: ^5.51.4
         version: 5.51.4
+
+  extensions/watchos:
+    dependencies:
+      '@crossbind/core-mobile':
+        specifier: workspace:^
+        version: link:../../core/mobile
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/wear-os:
+    dependencies:
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../app
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/web-extension:
     dependencies:

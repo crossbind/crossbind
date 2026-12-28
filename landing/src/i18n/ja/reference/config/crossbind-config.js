@@ -95,6 +95,35 @@ export default {
         '`source: null` を指定すると、webOS は `page` で選択したページを再利用します。アセットを `files` に列挙し、`appinfo.json` の `exclude` は省略します。',
     'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
         '未署名の Tizen ウィジェットには `zip` と `unzip` が必要です。webOS の IPK には `ares-package` と `ares-config` の `tv` プロファイルが必要です。`npx crossbind build` を実行すると両方のアーカイブが作成されます。',
+    'Android TV / Wear OS': 'Android TV / Wear OS',
+    'For Android TV and Wear OS, set `ANDROID_HOME` to an SDK with platform 36, Build Tools 37.0.0 and NDK 30.0.16248370. Install JDK 17 or later and Gradle 9.8.1. Gradle runs offline and needs its dependencies cached. Check the tools with `npx crossbind doctor`.':
+        'Android TV と Wear OS では、プラットフォーム 36、Build Tools 37.0.0、NDK 30.0.16248370 を含む SDK のパスを `ANDROID_HOME` に設定します。JDK 17 以降と Gradle 9.8.1 をインストールしてください。Gradle はオフラインで実行されるため、依存関係をあらかじめキャッシュしておく必要があります。`npx crossbind doctor` でツールを確認します。',
+    'Under `main`, supply `AndroidManifest.xml`, `java/`, `res/` and any `assets/`. Use the Java namespace as `id`. List JNI sources in `cpp` and extra headers in `headers`. The default `library` name is `screen`.':
+        '`main` の下に `AndroidManifest.xml`、`java/`、`res/` と、必要に応じて `assets/` を配置します。`id` には Java の名前空間を使います。JNI のソースファイルを `cpp` に、追加のヘッダーを `headers` に列挙します。`library` の既定の名前は `screen` です。',
+    'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
+        '`arm64` を一度選択すると、両方の ABI 向けにビルドされます。各出力では `dist/` に `<name>-<output>.apk` と `<name>-<output>.aab` が生成され、テスト用のデバッグ鍵で署名されます。',
+    'Android TV': 'Android TV',
+    'The [Android TV extension](/extensions/android-tv/) builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.':
+        '[Android TV 拡張機能](/extensions/android-tv/)は API 31 以降の ARMv7 と ARM64 向けにビルドします。マニフェストで `android.software.leanback` を必須、`android.hardware.touchscreen` を任意に設定し、`LEANBACK_LAUNCHER` カテゴリのアクティビティとバナーを宣言してください。',
+    'Wear OS': 'Wear OS',
+    'The [Wear OS extension](/extensions/wear-os/) builds for ARM64 and x64 from API 33. Require `android.hardware.type.watch` in the manifest, declare a `LAUNCHER` activity and set `com.google.android.wearable.standalone` to `true`.':
+        '[Wear OS 拡張機能](/extensions/wear-os/)は API 33 以降の ARM64 と x64 向けにビルドします。マニフェストで `android.hardware.type.watch` を必須にし、`LAUNCHER` カテゴリのアクティビティを宣言して、`com.google.android.wearable.standalone` を `true` に設定してください。',
+    SwiftUI: 'SwiftUI',
+    'On a Mac, install Xcode, the selected SDKs and XcodeGen. For all three platforms, call `swiftui()` once. List `swift` files, the `cpp` source and the bridging `header` relative to `root`. Use `headers` for extra headers and `resources` for files to copy to the bundle root.':
+        'Mac に Xcode、選択した SDK、XcodeGen をインストールします。3 つのプラットフォームに対して `swiftui()` を一度だけ呼び出します。`swift` のファイル、`cpp` のソース、`header` のブリッジヘッダーは `root` からの相対パスで指定します。追加のヘッダーは `headers` に、アプリバンドルのルートにコピーするファイルは `resources` に指定します。',
+    'Optionally set `rust` to a `no_std` crate directory with a `Cargo.lock` file. Its object must have no unresolved symbols. Install Rust nightly with `rust-src` and select the toolchain with `CROSSBIND_APPLE_RUST_TOOLCHAIN`.':
+        '必要に応じて、`Cargo.lock` を含む `no_std` クレートのディレクトリを `rust` に指定します。オブジェクトファイルには未解決のシンボルが残っていてはいけません。Rust nightly と `rust-src` をインストールし、`CROSSBIND_APPLE_RUST_TOOLCHAIN` でツールチェーンを選択してください。',
+    'Run `npx crossbind build` to write an unsigned `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. The minimum OS version defaults to the installed SDK version. Set `deployment` to change it.':
+        '`npx crossbind build` を実行すると、署名されていない `Counter.app` とアーカイブ `lib<sdk>-arm64.a` が `dist/<platform>/<arch>/` に書き込まれます。既定の最小 OS バージョンはインストール済みの SDK のバージョンです。変更するには `deployment` を設定します。',
+    visionOS: 'visionOS',
+    'The [visionOS extension](/extensions/visionos/) uses `xros` for the device and `xrsimulator` for the simulator.':
+        '[visionOS 拡張機能](/extensions/visionos/)は実機に `xros`、シミュレーターに `xrsimulator` を使います。',
+    tvOS: 'tvOS',
+    'The [tvOS extension](/extensions/tvos/) uses `appletvos` for Apple TV and `appletvsimulator` for the simulator.':
+        '[tvOS 拡張機能](/extensions/tvos/)は Apple TV に `appletvos`、シミュレーターに `appletvsimulator` を使います。',
+    watchOS: 'watchOS',
+    'The [watchOS extension](/extensions/watchos/) uses `watchos` for Apple Watch and `watchsimulator` for the simulator. ARM64 device builds require watchOS 26.0 or later.':
+        '[watchOS 拡張機能](/extensions/watchos/)は Apple Watch に `watchos`、シミュレーターに `watchsimulator` を使います。ARM64 実機向けのビルドには watchOS 26.0 以降が必要です。',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '[Godot 拡張機能](/extensions/godot/)と対応するエクスポートテンプレートをインストールし、Godot で crossbind プラグインを有効にします。Gradle と [OpenXR](/reference/js/xr/#godot) を使う場合は、`godot()` のままにして ARM64 用 APK をエクスポートします。',

@@ -1,4 +1,22 @@
 import assert from 'node:assert/strict';
+import { join, relative, sep } from 'node:path';
+
+// Only instrument an APK from this fixture, signed with its own debug key.
+// The direct Gradle run shares a key. Each isolated CLI project has its own.
+export function fixtureKey(root, target, apk) {
+    assert.ok(['tv', 'wear'].includes(target));
+    const [project, ...parts] = relative(join(root, 'dist'), apk).split(sep);
+    const output = target === 'tv' ? 'android-tv' : 'wear-os';
+    const path = parts.join('/');
+    if (new RegExp('^' + target + '-cli-[a-zA-Z0-9]{6}$').test(project)
+        && path === 'dist/screen-' + output + '.apk') {
+        return join(root, 'dist', project, '.crossbind/build/outputs', output,
+            'android-arm64-v8a-mt-release/.gradle/android/debug.keystore');
+    }
+    assert.ok(new RegExp('^' + target + '-[a-zA-Z0-9]{6}$').test(project)
+        && path === 'app/build/outputs/apk/debug/app-debug.apk', 'Expected an APK from the selected Android fixture');
+    return join(root, '.gradle/android/debug.keystore');
+}
 
 // The generic and 16 KB images exercise native code on both packages. Only count a
 // form-factor run when the system image itself declares the corresponding feature.

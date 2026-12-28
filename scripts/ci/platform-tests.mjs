@@ -4,6 +4,7 @@ import { spec } from 'node:test/reporters';
 
 // Run package tests alongside the fixtures that set up their compilers and packaging tools.
 const extensionGroups = {
+    'android-tv': 'portable',
     fastly: 'portable',
     figma: 'web',
     freebsd: 'portable',
@@ -12,8 +13,12 @@ const extensionGroups = {
     quickjs: 'darwin',
     'raspberry-pi': 'portable',
     tv: 'web',
+    tvos: 'darwin',
     vercel: 'native',
+    visionos: 'darwin',
     vscode: 'native',
+    watchos: 'darwin',
+    'wear-os': 'portable',
     'web-extension': 'web',
 };
 
@@ -21,6 +26,7 @@ const extensionGroups = {
 export function groupFor(file) {
     const [directory, platform] = file.split('/');
     if (directory === 'extensions') return extensionGroups[platform] ?? 'portable';
+    if (directory === 'core' && platform === 'mobile') return 'darwin';
     if (['platform-apple', 'platform-cocos', 'platform-defold', 'platform-quickjs', 'platform-steam', 'platform-unity'].includes(platform))
         return 'darwin';
     // Reuse the real plugin ZIP in test-platform-windows.yml before its artifact upload.
@@ -35,6 +41,8 @@ export function platformFiles() {
     const patterns = [
         'e2e/platform-*/**/*.test.mjs',
         'e2e/platform-apple/check.mjs',
+        'core/mobile/test/{apple-archive,swiftui*}.test.{js,mjs}',
+        'extensions/app/test/devices*.test.{js,mjs}',
         ...Object.keys(extensionGroups).map((name) => `extensions/${name}/test/**/*.test.{js,mjs}`),
     ];
     return fs

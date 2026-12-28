@@ -109,6 +109,11 @@ export const EXTENSION_ROWS = [
     row('obsidian', 'Package an Obsidian plugin with optional embedded WebAssembly', { isAdded: true }),
     row('vscode', 'Package VS Code extensions for the local desktop and web extension hosts', { isAdded: true }),
     row('tv', 'Package a web page for Samsung Tizen and LG webOS TVs', { isAdded: true }),
+    row('android-tv', 'Build Android TV APKs and app bundles with native C++ libraries', { isAdded: true }),
+    row('wear-os', 'Build Wear OS APKs and app bundles with native C++ libraries and Hermes', { isAdded: true }),
+    row('tvos', 'Build unsigned SwiftUI apps and native archives for tvOS devices and simulators', { isAdded: true }),
+    row('visionos', 'Build unsigned SwiftUI apps and native archives for visionOS devices and simulators', { isAdded: true }),
+    row('watchos', 'Build unsigned SwiftUI apps and native archives for watchOS devices and simulators', { isAdded: true }),
     row('raspberry-pi', 'Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi', { isAdded: true }),
     row('freebsd', 'Build FreeBSD amd64 executables and Node-API addons with Clang', { isAdded: true }),
 ];

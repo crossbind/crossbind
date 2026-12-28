@@ -1,6 +1,7 @@
 import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
+import androidTv from './android-tv.js';
 import app from './app.js';
 import appStore from './app-store.js';
 import back from './back.js';
@@ -53,10 +54,14 @@ import snap from './snap.js';
 import snapStore from './snap-store.js';
 import tarGz from './tar-gz.js';
 import tv from './tv.js';
+import tvos from './tvos.js';
 import updater from './updater.js';
 import vercel from './vercel.js';
+import visionos from './visionos.js';
 import vite from './vite.js';
 import vscode from './vscode.js';
+import watchos from './watchos.js';
+import wearOs from './wear-os.js';
 import webExtension from './web-extension.js';
 import webpack from './webpack.js';
 import zip from './zip.js';
@@ -110,6 +115,7 @@ export default {
     '/extensions/': { ...list, ...mobile.list },
     ...mobile.pages,
     '/extensions/activities/': activities,
+    '/extensions/android-tv/': androidTv,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,
     '/extensions/back/': back,
@@ -162,10 +168,14 @@ export default {
     '/extensions/snap-store/': snapStore,
     '/extensions/tar-gz/': tarGz,
     '/extensions/tv/': tv,
+    '/extensions/tvos/': tvos,
     '/extensions/updater/': updater,
     '/extensions/vercel/': vercel,
+    '/extensions/visionos/': visionos,
     '/extensions/vite/': vite,
     '/extensions/vscode/': vscode,
+    '/extensions/watchos/': watchos,
+    '/extensions/wear-os/': wearOs,
     '/extensions/web-extension/': webExtension,
     '/extensions/webpack/': webpack,
     '/extensions/zip/': zip,

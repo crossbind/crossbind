@@ -372,6 +372,195 @@ export default {
             type: 'p',
             text: 'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.',
         },
+        { type: 'h2', id: 'android-devices', text: 'Android TV / Wear OS' },
+        {
+            type: 'p',
+            text: 'For Android TV and Wear OS, set `ANDROID_HOME` to an SDK with platform 36, Build Tools 37.0.0 and NDK 30.0.16248370. Install JDK 17 or later and Gradle 9.8.1. Gradle runs offline and needs its dependencies cached. Check the tools with `npx crossbind doctor`.',
+        },
+        {
+            type: 'p',
+            text: 'Under `main`, supply `AndroidManifest.xml`, `java/`, `res/` and any `assets/`. Use the Java namespace as `id`. List JNI sources in `cpp` and extra headers in `headers`. The default `library` name is `screen`.',
+        },
+        {
+            type: 'p',
+            text: 'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.',
+        },
+        { type: 'h2', id: 'android-tv', text: 'Android TV' },
+        {
+            type: 'p',
+            text: 'The [Android TV extension](/extensions/android-tv/) builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import androidTV from '@crossbind/extension-android-tv';
+
+export default {
+    platforms: ['android'],
+    arch: 'arm64',
+    output: 'android-tv',
+    extensions: [
+        androidTV({
+            root: import.meta.dirname,
+            id: 'org.example.tv',
+            main: 'app/src/main',
+            cpp: ['bridge.cpp'],
+        }),
+    ],
+};`,
+        },
+        { type: 'h2', id: 'wear-os', text: 'Wear OS' },
+        {
+            type: 'p',
+            text: 'The [Wear OS extension](/extensions/wear-os/) builds for ARM64 and x64 from API 33. Require `android.hardware.type.watch` in the manifest, declare a `LAUNCHER` activity and set `com.google.android.wearable.standalone` to `true`.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import wearOS from '@crossbind/extension-wear-os';
+
+export default {
+    platforms: ['android'],
+    arch: 'arm64',
+    output: 'wear-os',
+    extensions: [
+        wearOS({
+            root: import.meta.dirname,
+            id: 'org.example.wear',
+            main: 'app/src/main',
+            cpp: ['bridge.cpp'],
+        }),
+    ],
+};`,
+        },
+        { type: 'h2', id: 'swiftui', text: 'SwiftUI' },
+        {
+            type: 'p',
+            text: 'On a Mac, install Xcode, the selected SDKs and XcodeGen. For all three platforms, call `swiftui()` once. List `swift` files, the `cpp` source and the bridging `header` relative to `root`. Use `headers` for extra headers and `resources` for files to copy to the bundle root.',
+        },
+        {
+            type: 'code',
+            file: 'counter.h',
+            code: `#ifndef EXAMPLE_COUNTER_H
+#define EXAMPLE_COUNTER_H
+
+#ifdef __cplusplus
+extern "C"
+#endif
+int twice(int value);
+
+#endif`,
+        },
+        {
+            type: 'code',
+            file: 'counter.cpp',
+            code: `#include "counter.h"
+
+int twice(int value) {
+    return value * 2;
+}`,
+        },
+        {
+            type: 'code',
+            file: 'Counter.swift',
+            code: `import SwiftUI
+
+@main
+struct CounterApp: App {
+    var body: some Scene {
+        WindowGroup { Text(String(twice(21))) }
+    }
+}`,
+        },
+        {
+            type: 'p',
+            text: 'Optionally set `rust` to a `no_std` crate directory with a `Cargo.lock` file. Its object must have no unresolved symbols. Install Rust nightly with `rust-src` and select the toolchain with `CROSSBIND_APPLE_RUST_TOOLCHAIN`.',
+        },
+        {
+            type: 'p',
+            text: 'Run `npx crossbind build` to write an unsigned `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. The minimum OS version defaults to the installed SDK version. Set `deployment` to change it.',
+        },
+        { type: 'h2', id: 'visionos', text: 'visionOS' },
+        {
+            type: 'p',
+            text: 'The [visionOS extension](/extensions/visionos/) uses `xros` for the device and `xrsimulator` for the simulator.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import visionos, { swiftui } from '@crossbind/extension-visionos';
+
+export default {
+    platforms: ['visionos'],
+    arch: ['device', 'simulator'],
+    output: 'swiftui',
+    extensions: [
+        visionos(),
+        swiftui({
+            root: import.meta.dirname,
+            id: 'org.example.Counter',
+            name: 'Counter',
+            swift: ['Counter.swift'],
+            cpp: 'counter.cpp',
+            header: 'counter.h',
+        }),
+    ],
+};`,
+        },
+        { type: 'h2', id: 'tvos', text: 'tvOS' },
+        {
+            type: 'p',
+            text: 'The [tvOS extension](/extensions/tvos/) uses `appletvos` for Apple TV and `appletvsimulator` for the simulator.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import tvos, { swiftui } from '@crossbind/extension-tvos';
+
+export default {
+    platforms: ['tvos'],
+    arch: ['device', 'simulator'],
+    output: 'swiftui',
+    extensions: [
+        tvos(),
+        swiftui({
+            root: import.meta.dirname,
+            id: 'org.example.Counter',
+            name: 'Counter',
+            swift: ['Counter.swift'],
+            cpp: 'counter.cpp',
+            header: 'counter.h',
+        }),
+    ],
+};`,
+        },
+        { type: 'h2', id: 'watchos', text: 'watchOS' },
+        {
+            type: 'p',
+            text: 'The [watchOS extension](/extensions/watchos/) uses `watchos` for Apple Watch and `watchsimulator` for the simulator. ARM64 device builds require watchOS 26.0 or later.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import watchos, { swiftui } from '@crossbind/extension-watchos';
+
+export default {
+    platforms: ['watchos'],
+    arch: ['device', 'simulator'],
+    output: 'swiftui',
+    extensions: [
+        watchos(),
+        swiftui({
+            root: import.meta.dirname,
+            id: 'org.example.Counter',
+            name: 'Counter',
+            swift: ['Counter.swift'],
+            cpp: 'counter.cpp',
+            header: 'counter.h',
+        }),
+    ],
+};`,
+        },
         { type: 'h2', id: 'godot', text: 'Godot' },
         {
             type: 'p',

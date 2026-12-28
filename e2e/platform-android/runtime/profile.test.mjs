@@ -1,6 +1,25 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { verifyProfile } from './profile.mjs';
+import { join } from 'node:path';
+import { fixtureKey, verifyProfile } from './profile.mjs';
+
+test('instrumentation selects the debug key only from the matching Gradle or CLI fixture', () => {
+    const root = import.meta.dirname;
+    for (const [target, output] of [['tv', 'android-tv'], ['wear', 'wear-os']]) {
+        const gradle = join(root, 'dist', target + '-a1B2c3', 'app/build/outputs/apk/debug/app-debug.apk');
+        assert.equal(fixtureKey(root, target, gradle), join(root, '.gradle/android/debug.keystore'));
+        const project = join(root, 'dist', target + '-cli-xYz123');
+        const apk = join(project, 'dist/screen-' + output + '.apk');
+        assert.equal(fixtureKey(root, target, apk), join(project, '.crossbind/build/outputs', output,
+            'android-arm64-v8a-mt-release/.gradle/android/debug.keystore'));
+        for (const invalid of [
+            join(root, 'dist', target + '-cli-xYz123', 'dist/app-debug.apk'),
+            apk.replace('screen-', 'other-'), apk.replace('xYz123', 'outside'),
+            apk.replace('.apk', '.aab'), gradle.replace('debug/app-debug', 'release/app-debug'),
+        ]) assert.throws(() => fixtureKey(root, target, invalid), /selected Android fixture/);
+        assert.throws(() => fixtureKey(root, target === 'wear' ? 'tv' : 'wear', apk), /selected Android fixture/);
+    }
+});
 
 const tv = "package: name='dev.crossbind.tv'\nminSdkVersion:'31'\nnative-code: 'arm64-v8a' 'armeabi-v7a'";
 const wear = "package: name='dev.crossbind.wear'\nminSdkVersion:'33'\nnative-code: 'arm64-v8a' 'x86_64'";

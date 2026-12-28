@@ -81,6 +81,18 @@ test('each optional output, platform and device packager links to its own config
     }
 });
 
+test('device targets are optional build integrations with searchable platform or output keywords', () => {
+    for (const id of ['android-tv', 'wear-os', 'tvos', 'visionos', 'watchos']) {
+        const row = ROWS.find((entry) => entry.id === id);
+        assert.equal(row.category, 'integrations', id);
+        assert.equal(row.role, 'integration', id);
+        assert.equal(row.platforms, null, id);
+        assert.equal(row.isAdded, true, id);
+        assert.ok(row.keywords.includes(id), id);
+        assert.ok(row.keywords.includes(id === 'android-tv' || id === 'wear-os' ? 'output' : 'platform'), id);
+    }
+});
+
 test('a row is one line of what the extension is, as a library\'s is', () => {
     for (const { id, summary } of ROWS) {
         assert.ok(summary.length <= 110, `${id} is too long for its row`);
