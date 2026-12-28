@@ -28,7 +28,7 @@
     "devDependencies": {
         "@preact/preset-vite": "2.10.6",
         "openpgp": "6.3.3",
-        "tar": "8.2.0",
+        "tar": "8.2.2",
         "vite": "8.4.6",
         "wrangler": "4.177.0"
     }
