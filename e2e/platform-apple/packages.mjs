@@ -38,7 +38,13 @@ function verify(platform, arch, title) {
     const binary = join(bundle, 'Counter');
     const archive = join(directory, 'lib' + sdk + '-arm64.a');
     verifyMachine(archive, target, 2);
-    assert.doesNotMatch(verifyMachine(binary, target), /LC_CODE_SIGNATURE/);
+    assert.equal(verifyMachine(binary, target).includes('LC_CODE_SIGNATURE'), arch === 'simulator');
+    if (arch === 'simulator') {
+        const signature = spawnSync('codesign', ['--display', '--verbose=2', binary], { encoding: 'utf8' });
+        assert.equal(signature.status, 0, signature.stderr);
+        assert.match(signature.stderr, /^Signature=adhoc$/m);
+        assert.doesNotMatch(signature.stderr, /^Authority=/m);
+    }
     assert.equal(existsSync(join(bundle, '_CodeSignature')), false);
     assert.equal(existsSync(join(bundle, 'embedded.mobileprovision')), false);
     const info = JSON.parse(run('plutil', '-convert', 'json', '-o', '-', join(bundle, 'Info.plist')));
@@ -68,10 +74,12 @@ const initial = readFileSync(asset, 'utf8');
 if (selected.length === config.platforms.length) invoke(['doctor']);
 for (const platform of selected) {
     const args = ['build', '-o', 'swiftui', '-p', platform];
-    assert.match(invoke(args), /Verified unsigned/);
+    const log = invoke(args);
+    assert.match(log, /Verified unsigned/);
+    assert.match(log, /Verified simulator/);
     for (const arch of config.arch) verify(platform, arch, initial);
     const before = snapshot();
-    assert.doesNotMatch(invoke(args), /Verified unsigned/, 'An unchanged SwiftUI target was rebuilt.');
+    assert.doesNotMatch(invoke(args), /Verified (unsigned|simulator)/, 'An unchanged SwiftUI target was rebuilt.');
     assert.deepEqual(snapshot(), before);
     console.log('PASS standalone SwiftUI device, simulator and cache', platform);
 }
@@ -80,7 +88,7 @@ const [platform] = selected;
 const args = ['build', '-o', 'swiftui', '-p', platform, '-a', 'simulator'];
 const updated = 'Double again';
 writeFileSync(asset, updated);
-assert.match(invoke(args), /Verified unsigned/);
+assert.match(invoke(args), /Verified simulator/);
 for (const name of selected) {
     verify(name, 'simulator', name === platform ? updated : initial);
     verify(name, 'device', initial);
@@ -94,4 +102,6 @@ assert.deepEqual(snapshot(), before);
 writeFileSync(source, original);
 invoke(args);
 verify(platform, 'simulator', updated);
+const cached = readdirSync(join(cwd, '.crossbind'), { recursive: true }).filter(file => file.endsWith('/Counter.app'));
+assert.equal(cached.length, selected.length * config.arch.length, 'Expected one cached bundle per target.');
 console.log('PASS selected SwiftUI resource update, failed C++ rebuild and recovery');

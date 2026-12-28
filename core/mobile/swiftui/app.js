@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, join, posix, relative } from 'node:path';
-import { copyPage } from 'crossbind/kit';
-import { buildArchive, outputDir, verifyMachine } from './archive.js';
+import { existsSync, mkdirSync, mkdtempDisposableSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join, posix, relative, resolve } from 'node:path';
+import { buildArchive, verifyMachine } from './archive.js';
+import { stageInputs } from './inputs.js';
 
 const schemes = {
     watchos: ['watchOS', 'WatchOS', 'WatchSimulator'],
@@ -14,13 +14,15 @@ const schemes = {
 export function project({ name, id, swift, resources, header, headers = [] }, target, platform) {
     // Swift's importer needs the same quoted include paths as the C++ archive.
     const includes = new Set([header, ...headers].map(file => posix.dirname('$(SRCROOT)/inputs/' + file)));
+    // ARM64 simulator executables need a local signature. The device app stays unsigned.
+    const signature = target.sdk.endsWith('simulator') ? '-adhoc_codesign' : '-no_adhoc_codesign';
     const settings = {
         PRODUCT_BUNDLE_IDENTIFIER: id, GENERATE_INFOPLIST_FILE: 'YES',
         MARKETING_VERSION: '1.0', CURRENT_PROJECT_VERSION: '1',
         CODE_SIGNING_ALLOWED: 'NO', CODE_SIGNING_REQUIRED: 'NO',
         SWIFT_VERSION: '5.0', SWIFT_OBJC_BRIDGING_HEADER: '$(SRCROOT)/inputs/' + header,
-        USER_HEADER_SEARCH_PATHS: ['$(inherited)', ...includes],
-        OTHER_LDFLAGS: '$(inherited) "$(SRCROOT)/' + basename(target.archive) + '" -lc++ -Xlinker -no_adhoc_codesign',
+        USER_HEADER_SEARCH_PATHS: ['$(inherited)', ...Array.from(includes, path => '"' + path + '"')],
+        OTHER_LDFLAGS: '$(inherited) "$(SRCROOT)/' + basename(target.archive) + '" -lc++ -Xlinker ' + signature,
     };
     if (platform === 'watchOS') settings.INFOPLIST_KEY_WKWatchOnly = 'YES';
     if (platform === 'visionOS') settings.INFOPLIST_KEY_UIApplicationSceneManifest_Generation = 'YES';
@@ -33,7 +35,7 @@ export function project({ name, id, swift, resources, header, headers = [] }, ta
 
 function compile(out, sdk, options, files) {
     const inputs = join(out, 'inputs');
-    copyPage(options.root, inputs, files);
+    stageInputs(options.root, inputs, files);
     const { name, cpp, header, headers, rust, deployment } = options;
     const target = buildArchive(out, sdk, 'arm64', deployment, {
         cpp: join(inputs, cpp), header: join(inputs, header), headers: headers.map(file => join(inputs, file)),
@@ -63,29 +65,26 @@ function compile(out, sdk, options, files) {
         assert.equal(info.WKWatchOnly, true);
     }
     const commands = verifyMachine(join(bundle, name), target);
-    assert.ok(!commands.includes('LC_CODE_SIGNATURE'), 'Expected an unsigned Apple executable.');
+    assert.equal(commands.includes('LC_CODE_SIGNATURE'), isSimulator, 'Unexpected linker signature for ' + sdk);
     for (const file of ['_CodeSignature', 'embedded.mobileprovision']) assert.ok(!existsSync(join(bundle, file)));
     for (const file of options.resources) assert.ok(existsSync(join(bundle, basename(file))), 'Missing SwiftUI resource ' + file);
     return { bundle, archive: target.archive };
 }
 
-// Retain the two verified products for crossbind's cache. DerivedData, staged
-// sources and Cargo's target directory belong to just this build attempt.
+// Each target has its own work folder. Replace only its verified pair after a
+// successful compile. DerivedData, sources and Cargo files are per-attempt.
 export function buildApp(work, sdk, options, files) {
-    const result = outputDir(work);
-    const scratch = join(result, 'build');
-    try {
-        mkdirSync(scratch);
-        const built = compile(scratch, sdk, options, files);
-        const bundle = join(result, basename(built.bundle));
-        const archive = join(result, basename(built.archive));
-        renameSync(built.bundle, bundle);
-        renameSync(built.archive, archive);
-        rmSync(scratch, { recursive: true });
-        console.log('Verified unsigned ' + relative(process.cwd(), bundle));
-        return { bundle, archive };
-    } catch (error) {
-        rmSync(result, { recursive: true, force: true });
-        throw error;
-    }
+    mkdirSync(work, { recursive: true });
+    using scratch = mkdtempDisposableSync(resolve(work, 'swiftui-'));
+    const built = compile(scratch.path, sdk, options, files);
+    const staged = join(scratch.path, 'products');
+    mkdirSync(staged);
+    for (const file of [built.bundle, built.archive]) renameSync(file, join(staged, basename(file)));
+    const result = resolve(work, 'swiftui');
+    rmSync(result, { recursive: true, force: true });
+    renameSync(staged, result);
+    const bundle = join(result, basename(built.bundle));
+    const kind = sdk.endsWith('simulator') ? 'simulator' : 'unsigned';
+    console.log('Verified ' + kind + ' ' + relative(process.cwd(), bundle));
+    return { bundle, archive: join(result, basename(built.archive)) };
 }

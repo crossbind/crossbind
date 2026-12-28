@@ -33,15 +33,12 @@ export function buildApps(selected, deployment, { work, ...sources } = {}) {
         const target = buildArchive(out, sdk, 'arm64', deployment, sources);
         const archive = isPage(name) ? target.archive : engineArchive(quickjs, sdk, target.triple, target.archive);
         const derived = join(out, 'DerivedData', name);
-        // An arm64 simulator launch uses the linker's local ad hoc signature.
-        // Device and build-only checks continue to require unsigned binaries.
-        const launching = Boolean(deployment) && sdk.endsWith('simulator');
+        const simulator = sdk.endsWith('simulator');
         execFileSync('xcodebuild', [
             '-quiet', '-jobs', '2', '-project', join(out, 'Probe.xcodeproj'), '-scheme', scheme, '-configuration', 'Release',
             '-destination', 'generic/platform=' + destination, '-sdk', sdk, '-derivedDataPath', derived,
             'ARCHS=' + target.arch, (target.os === 'ios' ? 'IPHONEOS' : target.os.toUpperCase()) + '_DEPLOYMENT_TARGET=' + target.version,
             'SWIFT_OBJC_BRIDGING_HEADER=' + join(import.meta.dirname, 'probe.h'), 'PROBE_ARCHIVE=' + archive,
-            ...(launching ? ['PROBE_SIGNATURE=-adhoc_codesign'] : []),
             'build',
         ], { cwd: out, stdio: 'inherit' });
         const bundle = join(derived, 'Build', 'Products', 'Release-' + sdk, scheme + '.app');
@@ -55,7 +52,7 @@ export function buildApps(selected, deployment, { work, ...sources } = {}) {
         }
         const binary = join(bundle, scheme);
         const headers = verifyMachine(binary, target);
-        assert.equal(headers.includes('LC_CODE_SIGNATURE'), launching);
+        assert.equal(headers.includes('LC_CODE_SIGNATURE'), simulator);
         assert.equal(existsSync(join(bundle, '_CodeSignature')), false);
         assert.equal(existsSync(join(bundle, 'embedded.mobileprovision')), false);
         assert.match(run('nm', '-U', binary), /\b[Tt] _crossbind_probe$/m);
@@ -79,7 +76,7 @@ export function buildApps(selected, deployment, { work, ...sources } = {}) {
             assert.match(calls, /\bbl\s+.*<_crossbind_rust_probe>/);
             assert.match(calls, /\bbl\s+.*<_JS_Call>/);
         }
-        console.log(`Verified ${launching ? 'simulator' : 'unsigned'} ${relative(process.cwd(), bundle)}`);
+        console.log(`Verified ${simulator ? 'simulator' : 'unsigned'} ${relative(process.cwd(), bundle)}`);
         return { bundle, archive: target.archive, id: info.CFBundleIdentifier, page: isPage(name) };
     }
     const built = [];

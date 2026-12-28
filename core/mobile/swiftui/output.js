@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { basename, dirname, isAbsolute, join } from 'node:path';
-import { checkFiles } from 'crossbind/kit';
+import { checkInputs } from './inputs.js';
 import { buildApp } from './app.js';
 import { rustTarget, rustToolchain, rustVendor } from './archive.js';
 import { platforms, runsOn, selectedSDKs, toolchain } from './platform.js';
@@ -42,13 +42,13 @@ function sources({ root, swift, cpp, header, headers, resources, rust }) {
     try {
         if (rust) {
             files.push(rust + '/Cargo.toml', rust + '/Cargo.lock');
-            checkFiles(root, files);
+            checkInputs(root, files);
             const crate = join(root, rust);
             for (const file of fs.globSync('**/*.rs', { cwd: crate, exclude: ['target/**', 'node_modules/**'] }).sort()) {
                 files.push(rust + '/' + file);
             }
         }
-        checkFiles(root, files);
+        checkInputs(root, files);
     } catch (cause) {
         throw new Error('Missing or unsafe SwiftUI input. ' + cause.message, { cause });
     }
@@ -118,8 +118,9 @@ export function swiftui(settings = {}) {
     const options = optionsFor(settings);
     const output = {
         runsOn,
+        // The simulator's ad hoc linker signature is not a distribution identity.
         product: { facts: () => ({ isSigned: false }) },
-        forms: Object.fromEntries(Object.keys(platforms).map(name => [name, ['unsigned-apple-app', 'apple-archive']])),
+        forms: Object.fromEntries(Object.keys(platforms).map(name => [name, ['unsigned-apple-app', 'apple-simulator-app', 'apple-archive']])),
         inputs(context) {
             const files = sources(options).map(file => join(options.root, file));
             const { work, machine, run } = context;
@@ -134,7 +135,8 @@ export function swiftui(settings = {}) {
         build({ work, machine, platform, arch }) {
             const { bundle, archive } = buildApp(work, machine.sdk, options, sources(options));
             const product = (file, form) => ({ name: [platform, arch, basename(file)].join('/'), arch, form });
-            return { [bundle]: product(bundle, 'unsigned-apple-app'), [archive]: product(archive, 'apple-archive') };
+            const form = arch === 'simulator' ? 'apple-simulator-app' : 'unsigned-apple-app';
+            return { [bundle]: product(bundle, form), [archive]: product(archive, 'apple-archive') };
         },
     };
     return {

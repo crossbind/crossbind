@@ -71,7 +71,7 @@ export function applePlatform(name, root) {
             const machines = selectedSDKs(name, config);
             if (!machines.length) return [{ fail: `Select device or simulator for ${name}.` }];
             if (process.platform !== 'darwin') return [{ fail: 'SwiftUI requires a macOS host with Xcode.' }];
-            // A simulator SDK suffices to build the unsigned product without a simulator runtime.
+            // A simulator SDK suffices to compile without a simulator runtime.
             return machines.map(([arch, sdk]) => {
                 try {
                     return { ok: `${sdk} SDK (${arch}) ${toolchain({ machine: { sdk } }).triple}` };

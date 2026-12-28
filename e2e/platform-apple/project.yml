@@ -10,6 +10,7 @@ settings:
     CODE_SIGNING_REQUIRED: NO
     SWIFT_VERSION: "5.0"
     PROBE_SIGNATURE: '-no_adhoc_codesign'
+    'PROBE_SIGNATURE[sdk=*simulator*]': '-adhoc_codesign'
     OTHER_LDFLAGS: '$(inherited) "$(PROBE_ARCHIVE)" -Xlinker $(PROBE_SIGNATURE)'
 targetTemplates:
   Embedded:

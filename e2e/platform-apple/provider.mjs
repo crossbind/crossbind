@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempDisposableSync, renameSync, rmSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import watchos, { swiftui } from '@crossbind/extension-watchos';
 import tvos from '@crossbind/extension-tvos';
@@ -27,11 +27,18 @@ export default function swiftUI(root, { cpp, rust, headers = [] }) {
             return [...inputs[vision ? 'page' : 'engine'](context), ...files.map(file => resolve(import.meta.dirname, file))];
         },
         build({ work, machine, platform, arch }) {
-            const [app] = buildApps([machine.sdk], undefined, { work, cpp: resolve(root, cpp), rust: resolve(root, rust) });
+            using scratch = mkdtempDisposableSync(join(work, 'probe-'));
+            const [app] = buildApps([machine.sdk], undefined, { work: scratch.path, cpp: resolve(root, cpp), rust: resolve(root, rust) });
+            // Keep the cached app and library, not the fixture's Cargo and DerivedData trees.
+            for (const file of [app.bundle, app.archive]) {
+                const dest = join(work, basename(file));
+                rmSync(dest, { recursive: true, force: true });
+                renameSync(file, dest);
+            }
             const product = (file, form) => ({ name: [platform, arch, basename(file)].join('/'), arch, form });
             return {
-                [app.bundle]: product(app.bundle, 'unsigned-apple-app'),
-                [app.archive]: product(app.archive, 'apple-archive'),
+                [basename(app.bundle)]: product(app.bundle, arch === 'simulator' ? 'apple-simulator-app' : 'unsigned-apple-app'),
+                [basename(app.archive)]: product(app.archive, 'apple-archive'),
             };
         },
     };

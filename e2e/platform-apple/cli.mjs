@@ -18,7 +18,7 @@ for (const platform of platforms) {
     const args = [cli, 'build', '-o', 'swiftui', '-p', platform];
     execFileSync(process.execPath, args, { cwd, stdio: 'inherit' });
     const repeated = execFileSync(process.execPath, args, { cwd, encoding: 'utf8' });
-    assert.doesNotMatch(repeated, /Verified unsigned/, 'Crossbind rebuilt an unchanged Apple app.');
+    assert.doesNotMatch(repeated, /Verified (unsigned|simulator)/, 'Crossbind rebuilt an unchanged Apple app.');
     const { machines } = config.extensions.find(item => item.name === platform).platform;
     for (const [arch, { sdk }] of Object.entries(machines)) {
         const directory = join(cwd, 'dist', platform, arch);
@@ -26,7 +26,7 @@ for (const platform of platforms) {
         const archive = join(directory, 'lib' + sdk + '-arm64.a');
         const binary = join(directory, schemes[platform] + '.app', schemes[platform]);
         verifyMachine(archive, target, 2);
-        assert.doesNotMatch(verifyMachine(binary, target), /LC_CODE_SIGNATURE/);
+        assert.equal(verifyMachine(binary, target).includes('LC_CODE_SIGNATURE'), arch === 'simulator');
         for (const file of [archive, binary]) {
             const symbols = run('nm', '-U', file);
             assert.match(symbols, /\b[Tt] _crossbind_probe$/m);
