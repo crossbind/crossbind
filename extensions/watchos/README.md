@@ -1,6 +1,6 @@
 # @crossbind/extension-watchos
 
-Build unsigned SwiftUI apps and native archives for watchOS devices and simulators.
+Build SwiftUI apps and native archives for watchOS devices and simulators.
 
 ## Use
 

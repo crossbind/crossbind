@@ -57,6 +57,7 @@ export default {
                 { name: '`stores`', text: 'List of store names to use by default for upload, release and store commands.' },
             ],
         },
+        { type: 'p', text: 'An explicit `page` applies to all page outputs. Omit it to let each static output use its own `source` alongside your bundler. In `files`, list exact relative paths with stable ASCII filenames and no spaces.' },
         { type: 'h2', id: 'export', text: 'Publishing' },
         { type: 'p', text: 'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).' },
         { type: 'h2', id: 'quickjs', text: 'QuickJS' },
@@ -100,6 +101,10 @@ print(doubleIt(21));`,
         },
         {
             type: 'p',
+            text: 'QuickJS runs queued promise jobs. Top-level `await` must finish without external events.',
+        },
+        {
+            type: 'p',
             text: 'Set `CROSSBIND_QUICKJS_CACHE` to an absolute directory outside `node_modules` to store the QuickJS source archive. The default is `~/.crossbind/cache/quickjs`.',
         },
         { type: 'h2', id: 'lambda', text: 'AWS Lambda' },
@@ -122,6 +127,10 @@ export default {
         {
             type: 'p',
             text: 'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.',
+        },
+        {
+            type: 'p',
+            text: 'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.',
         },
         {
             type: 'p',
@@ -168,6 +177,10 @@ export default function serve(request, response) {
             text: 'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.',
         },
         {
+            type: 'p',
+            text: 'In `piKiosk()`, use a synchronous `prepare(directory)` to edit only the listed copies.',
+        },
+        {
             type: 'code',
             file: 'crossbind.config.mjs',
             code: `import { piKiosk } from '@crossbind/extension-raspberry-pi';
@@ -205,6 +218,10 @@ export default {
             text: 'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.',
         },
         {
+            type: 'p',
+            text: 'The build downloads missing archives and checks their hashes before running `Fastly CLI 18.0.0` and, for C++, `WASI SDK 35`. Rust builds also fetch the `wasm32-wasip1` standard library.',
+        },
+        {
             type: 'code',
             file: 'fastly.toml',
             code: `manifest_version = 3
@@ -236,6 +253,10 @@ export default {
         {
             type: 'p',
             text: 'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.',
+        },
+        {
+            type: 'p',
+            text: 'Put `zip` on `PATH` for Chrome and Firefox. All three browsers use the offline profile. Set `connect-src \'self\'` and `script-src \'self\' \'wasm-unsafe-eval\'` exactly as shown.',
         },
         {
             type: 'code',
@@ -275,6 +296,10 @@ export default {
         {
             type: 'p',
             text: 'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.',
+        },
+        {
+            type: 'p',
+            text: 'All three extensions can edit the staged files and manifest in `prepare(directory, context, manifest)`. Return `{ files: [...] }` listing any new files.',
         },
         {
             type: 'code',
@@ -331,6 +356,10 @@ export default {
         {
             type: 'p',
             text: 'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.',
+        },
+        {
+            type: 'p',
+            text: 'Build on macOS or Linux with `@vscode/vsce` 4.1.1.',
         },
         {
             type: 'code',
@@ -399,10 +428,18 @@ export default {
             type: 'p',
             text: 'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.',
         },
+        {
+            type: 'p',
+            text: '`uxp-node` tests the native code in Node.js. Verify the plugin separately in Photoshop.',
+        },
         { type: 'h2', id: 'tv', text: 'Tizen TV / webOS TV' },
         {
             type: 'p',
             text: 'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.',
+        },
+        {
+            type: 'p',
+            text: 'Both outputs accept a custom `manifest` path. Return `{ files: [...] }` from `prepare(directory, context)` for generated assets. On Tizen, `archive` names the widget file.',
         },
         {
             type: 'code',
@@ -438,6 +475,10 @@ export default {
         },
         {
             type: 'p',
+            text: 'On macOS or Linux, run the command for your target once online. `prepare()` downloads the Gradle dependencies to `GRADLE_USER_HOME` (default `~/.gradle`).',
+        },
+        {
+            type: 'p',
             text: 'Under `main`, supply `AndroidManifest.xml`, `java/`, `res/` and any `assets/`. Use the Java namespace as `id`. List JNI sources in `cpp` and extra headers in `headers`. The default `library` name is `screen`.',
         },
         {
@@ -445,6 +486,11 @@ export default {
             text: 'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.',
         },
         { type: 'h2', id: 'android-tv', text: 'Android TV' },
+        {
+            type: 'code',
+            file: 'shell',
+            code: `node --input-type=module -e "import { prepare } from '@crossbind/extension-android-tv'; prepare()"`,
+        },
         {
             type: 'p',
             text: 'The [Android TV extension](/extensions/android-tv/) builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.',
@@ -469,6 +515,11 @@ export default {
 };`,
         },
         { type: 'h2', id: 'wear-os', text: 'Wear OS' },
+        {
+            type: 'code',
+            file: 'shell',
+            code: `node --input-type=module -e "import { prepare } from '@crossbind/extension-wear-os'; prepare()"`,
+        },
         {
             type: 'p',
             text: 'The [Wear OS extension](/extensions/wear-os/) builds for ARM64 and x64 from API 33. Require `android.hardware.type.watch` in the manifest, declare a `LAUNCHER` activity and set `com.google.android.wearable.standalone` to `true`.',
@@ -496,6 +547,10 @@ export default {
         {
             type: 'p',
             text: 'On a Mac, install Xcode, the selected SDKs and XcodeGen. For all three platforms, call `swiftui()` once. List `swift` files, the `cpp` source and the bridging `header` relative to `root`. Use `headers` for extra headers and `resources` for files to copy to the bundle root.',
+        },
+        {
+            type: 'p',
+            text: 'The minimum OS defaults to each SDK version. Setting `deployment` overrides it for all platforms. List individual files with unique basenames in `resources`.',
         },
         {
             type: 'code',
@@ -537,7 +592,7 @@ struct CounterApp: App {
         },
         {
             type: 'p',
-            text: 'Run `npx crossbind build` to write an unsigned `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. The minimum OS version defaults to the installed SDK version. Set `deployment` to change it.',
+            text: '`npx crossbind build` writes `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. Device apps are unsigned. Simulator apps use an ad hoc signature.',
         },
         { type: 'h2', id: 'visionos', text: 'visionOS' },
         {
@@ -626,6 +681,10 @@ export default {
             text: 'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.',
         },
         {
+            type: 'p',
+            text: 'Merge `dist/entry/` into an existing application module.',
+        },
+        {
             type: 'code',
             file: 'crossbind.config.mjs',
             code: `import harmonyos from '@crossbind/extension-harmonyos';
@@ -687,7 +746,15 @@ export default {
         },
         {
             type: 'p',
+            text: 'For an AAB, use Godot 4.6.3 with matching templates. The build requires `targetSdkVersion` of at least 36 and `compileSdkVersion` at least as high.',
+        },
+        {
+            type: 'p',
             text: 'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).',
+        },
+        {
+            type: 'p',
+            text: 'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.',
         },
         {
             type: 'p',
@@ -697,10 +764,18 @@ export default {
             type: 'p',
             text: 'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.',
         },
+        {
+            type: 'p',
+            text: 'Rust dependencies require an `arm64` simulator template. Use `-a device` to build just the device archive.',
+        },
         { type: 'h2', id: 'unity', text: 'Unity' },
         {
             type: 'p',
             text: 'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.',
+        },
+        {
+            type: 'p',
+            text: 'The package `displayName` defaults to `assembly`.',
         },
         {
             type: 'code',

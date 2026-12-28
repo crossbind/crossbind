@@ -18,12 +18,12 @@ export default {
         "ネイティブ C++ ライブラリを含む Android TV 向け APK とアプリバンドルをビルドします",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
         "ネイティブ C++ ライブラリと Hermes を含む Wear OS 向け APK とアプリバンドルをビルドします",
-    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
-        "tvOS の実機とシミュレーター向けに未署名の SwiftUI アプリとネイティブアーカイブをビルドします",
-    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
-        "visionOS の実機とシミュレーター向けに未署名の SwiftUI アプリとネイティブアーカイブをビルドします",
-    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
-        "watchOS の実機とシミュレーター向けに未署名の SwiftUI アプリとネイティブアーカイブをビルドします",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "tvOS の実機とシミュレーター向けに SwiftUI アプリとネイティブアーカイブをビルドします",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "visionOS の実機とシミュレーター向けに SwiftUI アプリとネイティブアーカイブをビルドします",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "watchOS の実機とシミュレーター向けに SwiftUI アプリとネイティブアーカイブをビルドします",
     "Package native Node.js functions for AWS Lambda on Linux": "Linux 上の AWS Lambda 向けに Node.js のネイティブ関数をパッケージ化します",
     "Package Linux Node.js functions for Vercel Build Output API v3":
         "Linux 向けの Node.js 関数を Vercel Build Output API v3 形式でパッケージ化します",
@@ -41,8 +41,8 @@ export default {
         "C++、Rust、WebAssembly から Fastly Compute パッケージをビルドします",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
         "QuickJS の実行ファイルで C++ または Rust のバインディングを使って JavaScript を実行します",
-    "Package Manifest V3 extensions for Chrome, Firefox and Safari":
-        "Chrome、Firefox、Safari 向けの Manifest V3 拡張機能をパッケージ化します",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "Chrome、Firefox、Safari 向けにポップアップとバックグラウンドワーカーを備えたオフライン用 Manifest V3 拡張機能をパッケージ化します",
     "OpenXR for Godot exports and native Android and Windows apps":
         "Godot のエクスポートと Android および Windows のネイティブアプリ向けの OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "アプリページ用のネイティブコントロール、フォーム、リストと React、Vue、Svelte のアダプター",

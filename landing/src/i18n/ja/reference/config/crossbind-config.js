@@ -44,6 +44,8 @@ export default {
         "複数のツールに設定ファイルがある場合に、ツールを名前で選びます。独自のビルドには、`['node', 'build.mjs']` のようなコマンドの配列を指定します。",
     'List of store names to use by default for upload, release and store commands.':
         'アップロード、リリース、ストアのコマンドがデフォルトで使うストア名のリスト。',
+    'An explicit `page` applies to all page outputs. Omit it to let each static output use its own `source` alongside your bundler. In `files`, list exact relative paths with stable ASCII filenames and no spaces.':
+        '明示した `page` はすべてのページ出力に適用されます。省略すると、バンドラーと併用しながら静的出力ごとに独自の `source` を使えます。`files` には空白を含まない固定の ASCII ファイル名で正確な相対パスを列挙します。',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         '出力の拡張機能は、何を作るかを宣言します。アプリの ID と表示オプションは [app()](/reference/app/window/) で設定します。ライブラリのアーカイブとレシピの詳細は [library](/reference/extension-api/libraries/) で設定します。',
     QuickJS: 'QuickJS',
@@ -51,6 +53,8 @@ export default {
         '[QuickJS 拡張機能](/extensions/quickjs/)を使って、リリース版の実行ファイルを macOS 上でビルドするか、Linux ARM64 向けにビルドします。Rust ファイル、`quickjs_api` 名前空間に宣言を記述した C++ ヘッダー、またはその両方を指定してください。この例では、Apple シリコン搭載の Mac で Rust を使います。',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'スクリプトは `42` を出力します。各スクリプトは独立したコンテキストで実行されます。C++ を使う場合は、`header` を `quickjs()` に追加し、ソースフォルダーを `nativeDir` に列挙します。',
+    'QuickJS runs queued promise jobs. Top-level `await` must finish without external events.':
+        'QuickJS はキューにある Promise ジョブを実行します。トップレベルの `await` は外部イベントなしで完了する必要があります。',
     'Set `CROSSBIND_QUICKJS_CACHE` to an absolute directory outside `node_modules` to store the QuickJS source archive. The default is `~/.crossbind/cache/quickjs`.':
         'QuickJS のソースアーカイブを保存するには、`CROSSBIND_QUICKJS_CACHE` に `node_modules` の外にあるディレクトリの絶対パスを指定します。既定のパスは `~/.crossbind/cache/quickjs` です。',
     'AWS Lambda': 'AWS Lambda',
@@ -58,6 +62,8 @@ export default {
         '[Lambda 拡張機能](/extensions/lambda/)は `index.mjs` をパッケージ化し、`index.handler` をエントリーポイントにします。別のソースファイルを使う場合は `handler` で指定します。[ソースからビルド](/guide/node/#functions)するには `prebuilt` を省略します。',
     'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
         'Lambda と Vercel の `prebuilt` にはプロジェクトルートからの相対パスでディレクトリを指定します。各 `{arch}` に `<name>.linux-<arch>.node` と `<name>.native.cjs` を置き、`data/` にファイルがあればそれも含めます。`<name>` はプロジェクト名に置き換えてください。',
+    'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
+        'どちらの出力でも、`runtimePackages` は直接依存するパッケージを、そのパッケージからの相対ファイルパスのリストに対応付けます。`__dirname` または `__filename` に依存するパッケージに使います。ビルド時に `package.json` が自動的に追加され、`{arch}` は対象の CPU アーキテクチャに置き換わります。',
     'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
         '仮想モジュール `crossbind/native` からバインディングをインポートできるのは、`prebuilt` でビルドしたハンドラーだけです。Node.js から直接読み込むことはできません。以下の例では `rustDouble` をエクスポートするアドオンを使います。',
     Vercel: 'Vercel',
@@ -66,12 +72,16 @@ export default {
     'Raspberry Pi': 'Raspberry Pi',
     'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
         '[Raspberry Pi 拡張機能](/extensions/raspberry-pi/)は Linux ARM64 用の全画面キオスクアプリを Debian パッケージとしてビルドします。`labwc: true` を指定すると設定の一部を別の `.labwc` ファイルに書き出し、自動起動の設定はそのままにします。既存アプリでバンドラーを使っている場合は、`piDeb()` を呼び出し、`without` を `["deb", "tar-gz"]` に設定します。',
+    'In `piKiosk()`, use a synchronous `prepare(directory)` to edit only the listed copies.':
+        '`piKiosk()` では同期関数 `prepare(directory)` を使い、指定したファイルのコピーだけを編集します。',
     FreeBSD: 'FreeBSD',
     'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
         '[FreeBSD 拡張機能](/extensions/freebsd/)は FreeBSD amd64 上で Clang を使います。クロスコンパイルするには `clang`、`clang++`、`ld.lld` に `PATH` を通してください。`CROSSBIND_FREEBSD_SYSROOT` または `sysroot` オプションに、展開した FreeBSD 14.4 amd64 のベースシステムの絶対パスを指定します。',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         '[Fastly 拡張機能](/extensions/fastly/)は HTTP ハンドラーをローカルでパッケージ化します。プロジェクト名は `fastly.toml` の名前と一致させてください。ビルド済みの Wasm モジュールを使う場合は、`_start` をエクスポートし、`fastly_http_resp.send_downstream` をインポートする必要があります。',
+    'The build downloads missing archives and checks their hashes before running `Fastly CLI 18.0.0` and, for C++, `WASI SDK 35`. Rust builds also fetch the `wasm32-wasip1` standard library.':
+        'ビルド時に不足しているアーカイブをダウンロードし、ハッシュを検証してから `Fastly CLI 18.0.0` を実行します。C++ では `WASI SDK 35` も実行し、Rust では `wasm32-wasip1` の標準ライブラリも取得します。',
     'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
         '`npx crossbind build` を実行すると `handler.tar.gz` が作成されます。ソースからビルドする場合は、`fastly-cpp` を選ぶと `main.cpp` が、`fastly-rust` を選ぶと `main.rs` と `Cargo.toml`、`Cargo.lock` が使われます。パスを変更するには `cpp` または `rust` を指定し、追加のソースファイルは `inputs` に列挙します。',
     '`fastly-rust` requires Rust 1.99.1. To change the cache directory from `~/.crossbind/cache/fastly`, set `CROSSBIND_FASTLY_CACHE` to an absolute path. With `CROSSBIND_FASTLY_OFFLINE=1`, missing archives stop the build and Cargo uses `--frozen`.':
@@ -79,8 +89,12 @@ export default {
     'Browser extensions': 'ブラウザー拡張機能',
     'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
         '[ブラウザー拡張機能パッケージ](/extensions/web-extension/)は、指定したファイルを `source` からコピーします。Manifest V3 のポップアップとサービスワーカーを含めてください。Firefox では、このワーカーをバックグラウンドスクリプトとして使います。拡張機能が実際に収集するデータを申告してください。',
+    'Put `zip` on `PATH` for Chrome and Firefox. All three browsers use the offline profile. Set `connect-src \'self\'` and `script-src \'self\' \'wasm-unsafe-eval\'` exactly as shown.':
+        'Chrome と Firefox では `PATH` に `zip` を追加します。3 つのブラウザーすべてでオフラインプロファイルを使用します。`connect-src \'self\'` と `script-src \'self\' \'wasm-unsafe-eval\'` は例のとおりに設定してください。',
     'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
         '`npx crossbind build` を実行すると、2 つの ZIP ファイルと Firefox 用のソースアーカイブが作成されます。Xcode をインストールした macOS では、`safari` もインポートし、`safari` を `output` に、次の呼び出しを `extensions` に追加します。プロジェクトのルートに 1024 × 1024 ピクセルの PNG ファイルを用意してください。macOS 用と iOS 用のアプリはいずれも未署名です。',
+    'All three extensions can edit the staged files and manifest in `prepare(directory, context, manifest)`. Return `{ files: [...] }` listing any new files.':
+        '3 つの拡張機能すべてで、`prepare(directory, context, manifest)` から作業用のファイルとマニフェストを編集できます。追加ファイルを列挙した `{ files: [...] }` を返します。',
     Figma: 'Figma',
     'The [Figma extension](/extensions/figma/) copies the listed files to `figma/`. Set `main` to `code.js` and `ui` to `ui.html` in `src/manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in the UI script.':
         '[Figma 拡張機能](/extensions/figma/)は指定されたファイルを `figma/` にコピーします。`src/manifest.json` で `main` を `code.js` に、`ui` を `ui.html` に設定します。UI スクリプトに `new Uint8Array([/* crossbind.wasm */])` を 1 回だけ挿入します。',
@@ -92,6 +106,8 @@ export default {
     'VS Code': 'VS Code',
     'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
         '[VS Code 拡張機能](/extensions/vscode/)は `PATH` にある `vsce` を使って 2 つの VSIX パッケージを作成します。まず `package.json` の `main` と `browser` で指定したスクリプトをバンドルします。各パッケージにはそれぞれのスクリプトと `files` の共通ファイルが入ります。追加のアセットは `host` または `web` に列挙します。',
+    'Build on macOS or Linux with `@vscode/vsce` 4.1.1.':
+        'macOS または Linux で `@vscode/vsce` 4.1.1 を使ってビルドします。',
     'Adobe UXP': 'Adobe UXP',
     'On macOS the [Adobe UXP extension](/extensions/uxp/) reads a Photoshop manifest v6. Set `host.app` to `PS`, `host.minVersion` to `24.2.0` or later, `requiredPermissions.enableAddon` to `true` and `addon.name` to `counter.uxpaddon`.':
         'macOS では [Adobe UXP 拡張機能](/extensions/uxp/)が Photoshop のマニフェスト v6 を読み込みます。`host.app` に `PS`、`host.minVersion` に `24.2.0` 以降のバージョン、`requiredPermissions.enableAddon` に `true`、`addon.name` に `counter.uxpaddon` を設定します。',
@@ -99,9 +115,13 @@ export default {
         '`files` でプラグイン内の各パスを `root` 配下のソースに対応付けます。`main` に `main.js` を指定し、`CROSSBIND_NODE_CHECK` が定義されている場合にのみ Node-API の登録処理を実行します。`npx crossbind build` を実行するとローカルテスト用の `dist/counter.node` が生成されます。Node のヘッダーが別の場所にある場合は `NODE_INCLUDE_DIR` を設定してください。',
     'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.':
         'Photoshop 用には `uxp` を選び、`UXP_HYBRID_SDK` に展開した SDK のパスを設定します。ビルド済みのファイルを使う場合は `cpp`、`headers`、`rust` を `prebuilt: "counter.uxpaddon"` に置き換えます。`dist/<id>/` のローカルプラグインには `mac/<arch>/counter.uxpaddon` が含まれます。`.ccx` のパッケージは別途作成します。',
+    '`uxp-node` tests the native code in Node.js. Verify the plugin separately in Photoshop.':
+        '`uxp-node` は Node.js でネイティブコードをテストします。プラグインは Photoshop で別途確認してください。',
     'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
     'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
         '[TV 拡張機能](/extensions/tv/)は同じページを Samsung と LG 向けにパッケージ化します。プロジェクトのルートに `config.xml`、`appinfo.json`、正方形の PNG 画像を置きます。両方のマニフェストで `index.html` と `icon.png` を参照します。',
+    'Both outputs accept a custom `manifest` path. Return `{ files: [...] }` from `prepare(directory, context)` for generated assets. On Tizen, `archive` names the widget file.':
+        'どちらの出力でも `manifest` に任意のパスを指定できます。生成したアセットは `prepare(directory, context)` から `{ files: [...] }` として返します。Tizen では `archive` でウィジェットのファイル名を指定します。',
     'With `source: null`, webOS reuses the page selected by `page`. List assets in `files` and omit `exclude` from `appinfo.json`.':
         '`source: null` を指定すると、webOS は `page` で選択したページを再利用します。アセットを `files` に列挙し、`appinfo.json` の `exclude` は省略します。',
     'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
@@ -109,6 +129,8 @@ export default {
     'Android TV / Wear OS': 'Android TV / Wear OS',
     'For Android TV and Wear OS, set `ANDROID_HOME` to an SDK with platform 36, Build Tools 37.0.0 and NDK 30.0.16248370. Install JDK 17 or later and Gradle 9.8.1. Gradle runs offline and needs its dependencies cached. Check the tools with `npx crossbind doctor`.':
         'Android TV と Wear OS では、プラットフォーム 36、Build Tools 37.0.0、NDK 30.0.16248370 を含む SDK のパスを `ANDROID_HOME` に設定します。JDK 17 以降と Gradle 9.8.1 をインストールしてください。Gradle はオフラインで実行されるため、依存関係をあらかじめキャッシュしておく必要があります。`npx crossbind doctor` でツールを確認します。',
+    'On macOS or Linux, run the command for your target once online. `prepare()` downloads the Gradle dependencies to `GRADLE_USER_HOME` (default `~/.gradle`).':
+        'macOS または Linux で対象のコマンドをオンラインで一度実行します。`prepare()` は Gradle の依存関係を `GRADLE_USER_HOME` (既定値 `~/.gradle`) にダウンロードします。',
     'Under `main`, supply `AndroidManifest.xml`, `java/`, `res/` and any `assets/`. Use the Java namespace as `id`. List JNI sources in `cpp` and extra headers in `headers`. The default `library` name is `screen`.':
         '`main` の下に `AndroidManifest.xml`、`java/`、`res/` と、必要に応じて `assets/` を配置します。`id` には Java の名前空間を使います。JNI のソースファイルを `cpp` に、追加のヘッダーを `headers` に列挙します。`library` の既定の名前は `screen` です。',
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
@@ -122,10 +144,12 @@ export default {
     SwiftUI: 'SwiftUI',
     'On a Mac, install Xcode, the selected SDKs and XcodeGen. For all three platforms, call `swiftui()` once. List `swift` files, the `cpp` source and the bridging `header` relative to `root`. Use `headers` for extra headers and `resources` for files to copy to the bundle root.':
         'Mac に Xcode、選択した SDK、XcodeGen をインストールします。3 つのプラットフォームに対して `swiftui()` を一度だけ呼び出します。`swift` のファイル、`cpp` のソース、`header` のブリッジヘッダーは `root` からの相対パスで指定します。追加のヘッダーは `headers` に、アプリバンドルのルートにコピーするファイルは `resources` に指定します。',
+    'The minimum OS defaults to each SDK version. Setting `deployment` overrides it for all platforms. List individual files with unique basenames in `resources`.':
+        'OS の最低バージョンは各 SDK のバージョンが既定値です。`deployment` は全プラットフォームに適用されます。`resources` にはファイル名が重複しない個別のファイルを指定します。',
     'Optionally set `rust` to a `no_std` crate directory with a `Cargo.lock` file. Its object must have no unresolved symbols. Install Rust nightly with `rust-src` and select the toolchain with `CROSSBIND_APPLE_RUST_TOOLCHAIN`.':
         '必要に応じて、`Cargo.lock` を含む `no_std` クレートのディレクトリを `rust` に指定します。オブジェクトファイルには未解決のシンボルが残っていてはいけません。Rust nightly と `rust-src` をインストールし、`CROSSBIND_APPLE_RUST_TOOLCHAIN` でツールチェーンを選択してください。',
-    'Run `npx crossbind build` to write an unsigned `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. The minimum OS version defaults to the installed SDK version. Set `deployment` to change it.':
-        '`npx crossbind build` を実行すると、署名されていない `Counter.app` とアーカイブ `lib<sdk>-arm64.a` が `dist/<platform>/<arch>/` に書き込まれます。既定の最小 OS バージョンはインストール済みの SDK のバージョンです。変更するには `deployment` を設定します。',
+    '`npx crossbind build` writes `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. Device apps are unsigned. Simulator apps use an ad hoc signature.':
+        '`npx crossbind build` は `dist/<platform>/<arch>/` に `Counter.app` と `lib<sdk>-arm64.a` を書き込みます。実機用アプリは未署名で、シミュレータ用アプリにはアドホック署名が付きます。',
     visionOS: 'visionOS',
     'The [visionOS extension](/extensions/visionos/) uses `xros` for the device and `xrsimulator` for the simulator.':
         '[visionOS 拡張機能](/extensions/visionos/)は実機に `xros`、シミュレーターに `xrsimulator` を使います。',
@@ -138,6 +162,8 @@ export default {
     'HarmonyOS NEXT': 'HarmonyOS NEXT',
     'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.':
         '[HarmonyOS 拡張機能](/extensions/harmonyos/)は SDK を使わずに `dist/entry/` に ARM64 モジュールを用意します。各モジュールのキーがネイティブライブラリ名になります。ArkTS で `libcounter.so` と `librustcounter.so` をインポートしてください。ブリッジは `CROSSBIND_HARMONY_NAME` でモジュール名を受け取ります。',
+    'Merge `dist/entry/` into an existing application module.':
+        '`dist/entry/` は既存のアプリモジュールに統合します。',
     'To build `dist/arm64-v8a/*.so`, select `harmonyos-native` and set `OHOS_NDK_HOME` to the SDK’s `openharmony/native` directory. Rust needs `aarch64-unknown-linux-ohos`. Set `OHOS_RUST_SYSROOT` for a custom sysroot. Build the HAP separately in DevEco Studio. The app needs a matching `libc++_shared.so` from the SDK.':
         '`dist/arm64-v8a/*.so` をビルドするには `harmonyos-native` を選び、`OHOS_NDK_HOME` に SDK の `openharmony/native` ディレクトリを指定します。Rust には `aarch64-unknown-linux-ohos` ターゲットが必要です。独自の sysroot を使う場合は `OHOS_RUST_SYSROOT` を設定してください。HAP は DevEco Studio で別途ビルドします。アプリには SDK に対応する `libc++_shared.so` を含めてください。',
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
@@ -151,15 +177,23 @@ export default {
         'JDK 17 と `python3` をインストールし、Build Tools 35 以降を含む SDK のパスを `ANDROID_HOME` に設定します。',
     'Debug builds and releases without an upload key produce an APK signed for testing. For a release APK and AAB, configure the [upload key](/guide/google-play/#upload-key) and set `BUNDLETOOL_CLASSPATH` to the bundletool JAR and its dependencies.':
         'デバッグビルドとアップロード鍵のないリリースビルドでは、テスト用に署名した APK が生成されます。リリース用の APK と AAB を生成するには、[アップロード鍵](/guide/google-play/#upload-key)を設定し、`BUNDLETOOL_CLASSPATH` に bundletool の JAR とその依存関係を指定します。',
+    'For an AAB, use Godot 4.6.3 with matching templates. The build requires `targetSdkVersion` of at least 36 and `compileSdkVersion` at least as high.':
+        'AAB には Godot 4.6.3 と対応するテンプレートを使用します。ビルドには 36 以上の `targetSdkVersion` と、それ以上の `compileSdkVersion` が必要です。',
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         '他のターゲットを選ぶには `platforms` を変更します。macOS ではデフォルトでユニバーサルビルドが生成されます。Windows と Linux では、プリセットごとに `binary_format/architecture` で CPU アーキテクチャを 1 つ選びます（`x86_64` または `arm64`）。',
+    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.':
+        'Linux と Windows の既定値は x64 です。ARM64 では `-a arm64` を指定し、プリセットの `binary_format/architecture` を `arm64` に設定します。',
     'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
         'Xcode をインストールした Mac で、iOS プリセットに `application/export_project_only=true` と `application/bundle_identifier` を設定します。実機向けビルドでは未署名の `.xcarchive` が、シミュレータ向けビルドでは未署名の `.app` が生成されます。',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'Godot 4.6.1 の iOS シミュレータ用テンプレートには `x86_64` のみが含まれます。`arm64` シミュレータには対応するテンプレートと GDExtension が必要です。',
+    'Rust dependencies require an `arm64` simulator template. Use `-a device` to build just the device archive.':
+        'Rust の依存関係には `arm64` シミュレータ用テンプレートが必要です。実機用のアーカイブだけをビルドするには `-a device` を使用します。',
     Unity: 'Unity',
     'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
         'macOS では、[Unity 拡張機能](/extensions/unity/)が Unity 6000.3 向けに C# スクリプトとネイティブライブラリをパッケージ化します。`libraries` の各キーがライブラリ名になります。C++ のソースファイル、単体の Rust ファイル、またはホストのアーキテクチャに合う `.dylib` を指定してください。',
+    'The package `displayName` defaults to `assembly`.':
+        'パッケージの `displayName` の既定値は `assembly` です。',
     'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
         '追加の C++ ヘッダーファイルは `headers` に、C# のテストは `tests` に列挙します。`npx crossbind build` を実行すると、アドホック署名を付けた `libcounter.dylib` を含む `dist/org.example.counter-1.0.0.tgz` が作成されます。パッケージ化に Unity Editor は不要です。',
     'Unreal Engine': 'Unreal Engine',

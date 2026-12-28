@@ -43,6 +43,8 @@ export default {
     "Choose a tool by name when several have config files. For a custom build give a command array such as `['node', 'build.mjs']`.":
         "有多個工具都有設定檔時，依名稱選擇一個工具。自訂建置請給出指令陣列，例如 `['node', 'build.mjs']`。",
     'List of store names to use by default for upload, release and store commands.': '上傳、發布和商店指令預設使用的商店名稱清單。',
+    'An explicit `page` applies to all page outputs. Omit it to let each static output use its own `source` alongside your bundler. In `files`, list exact relative paths with stable ASCII filenames and no spaces.':
+        '明確設定的 `page` 適用於所有頁面輸出。省略後，各靜態輸出可與打包工具並用，並使用各自的 `source`。在 `files` 中列出確切的相對路徑，使用不含空格的固定 ASCII 檔名。',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         '輸出擴充功能宣告它產生的內容。應用程式的身分和顯示選項在 [app()](/reference/app/window/) 上設定。函式庫的封存檔和配方細節在 [library](/reference/extension-api/libraries/) 上設定。',
     QuickJS: 'QuickJS',
@@ -50,6 +52,8 @@ export default {
         '使用 [QuickJS 擴充功能](/extensions/quickjs/)在 macOS 上建置發行版執行檔，也可以為 Linux ARM64 建置。請提供 Rust 檔案或在 `quickjs_api` 命名空間中包含宣告的 C++ 標頭檔，也可以同時提供兩者。本例在搭載 Apple 晶片的 Mac 上使用 Rust。',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         '指令碼會輸出 `42`。每個指令碼都有獨立的執行環境。若要使用 C++，請將 `header` 加入 `quickjs()`，並在 `nativeDir` 中列出原始碼資料夾。',
+    'QuickJS runs queued promise jobs. Top-level `await` must finish without external events.':
+        'QuickJS 會執行佇列中的 Promise 工作。頂層 `await` 必須能在沒有外部事件的情況下完成。',
     'Set `CROSSBIND_QUICKJS_CACHE` to an absolute directory outside `node_modules` to store the QuickJS source archive. The default is `~/.crossbind/cache/quickjs`.':
         '若要儲存 QuickJS 原始碼壓縮檔，請將 `CROSSBIND_QUICKJS_CACHE` 設為 `node_modules` 以外的目錄的絕對路徑。預設路徑為 `~/.crossbind/cache/quickjs`。',
     'AWS Lambda': 'AWS Lambda',
@@ -57,6 +61,8 @@ export default {
         '[Lambda 擴充套件](/extensions/lambda/)將 `index.mjs` 打包，進入點為 `index.handler`。用 `handler` 選擇其他原始檔。若要[從原始碼建置](/guide/node/#functions)，請省略 `prebuilt`。',
     'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
         '在 Lambda 和 Vercel 中，`prebuilt` 以相對於專案根目錄的路徑指定目錄。每個 `{arch}` 目錄都要包含 `<name>.linux-<arch>.node`、`<name>.native.cjs`，以及 `data/` 中的所有檔案（如有）。將 `<name>` 換成專案名稱。',
+    'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
+        '兩種輸出都透過 `runtimePackages` 將直接相依項目對應至相對於套件目錄的檔案清單。依賴 `__dirname` 或 `__filename` 的套件需使用此選項。建置時會自動納入 `package.json`，並將 `{arch}` 替換為目標 CPU 架構。',
     'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
         '只有使用 `prebuilt` 建置的處理函式才能從虛擬模組 `crossbind/native` 匯入綁定。Node.js 無法直接載入這個模組。以下範例使用會匯出 `rustDouble` 的原生附加元件。',
     Vercel: 'Vercel',
@@ -65,12 +71,16 @@ export default {
     'Raspberry Pi': 'Raspberry Pi',
     'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
         '[Raspberry Pi 擴充套件](/extensions/raspberry-pi/)將 Linux ARM64 全螢幕自助服務機應用程式建置成 Debian 套件。`labwc: true` 會將設定片段寫入獨立的 `.labwc` 檔案，並保留現有的自動啟動設定。如果應用程式已使用打包工具，請呼叫 `piDeb()` 並將 `without` 設為 `["deb", "tar-gz"]`。',
+    'In `piKiosk()`, use a synchronous `prepare(directory)` to edit only the listed copies.':
+        '在 `piKiosk()` 中使用同步函式 `prepare(directory)`，只修改清單中檔案的副本。',
     FreeBSD: 'FreeBSD',
     'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
         '[FreeBSD 擴充套件](/extensions/freebsd/)在 FreeBSD amd64 上使用 Clang。若要交叉編譯，請將 `clang`、`clang++` 和 `ld.lld` 加入 `PATH`。將 `CROSSBIND_FREEBSD_SYSROOT` 或 `sysroot` 選項設為解壓縮後的 FreeBSD 14.4 amd64 基礎系統的絕對路徑。',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         '[Fastly 擴充功能](/extensions/fastly/)會在本機封裝 HTTP 處理常式。請確認專案名稱與 `fastly.toml` 中的名稱一致。預先建置的 Wasm 模組必須匯出 `_start` 並匯入 `fastly_http_resp.send_downstream`。',
+    'The build downloads missing archives and checks their hashes before running `Fastly CLI 18.0.0` and, for C++, `WASI SDK 35`. Rust builds also fetch the `wasm32-wasip1` standard library.':
+        '建置時會下載缺少的壓縮檔並驗證雜湊值，然後執行 `Fastly CLI 18.0.0`。C++ 建置還會執行 `WASI SDK 35`，Rust 建置還會下載 `wasm32-wasip1` 標準函式庫。',
     'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
         '執行 `npx crossbind build` 即可產生 `handler.tar.gz`。從原始碼建置時，選擇 `fastly-cpp` 會使用 `main.cpp`，選擇 `fastly-rust` 則會同時使用 `main.rs`、`Cargo.toml` 和 `Cargo.lock`。可以透過 `cpp` 或 `rust` 覆寫預設路徑，並在 `inputs` 中列出其他原始碼檔案。',
     '`fastly-rust` requires Rust 1.99.1. To change the cache directory from `~/.crossbind/cache/fastly`, set `CROSSBIND_FASTLY_CACHE` to an absolute path. With `CROSSBIND_FASTLY_OFFLINE=1`, missing archives stop the build and Cargo uses `--frozen`.':
@@ -78,8 +88,12 @@ export default {
     'Browser extensions': '瀏覽器擴充功能',
     'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
         '[瀏覽器擴充功能套件](/extensions/web-extension/)會從 `source` 複製你列出的檔案。請納入符合 Manifest V3 規範的彈出視窗和 service worker。Firefox 會將這個 worker 當作背景指令碼使用。請聲明擴充功能實際收集的資料。',
+    'Put `zip` on `PATH` for Chrome and Firefox. All three browsers use the offline profile. Set `connect-src \'self\'` and `script-src \'self\' \'wasm-unsafe-eval\'` exactly as shown.':
+        '請為 Chrome 和 Firefox 將 `zip` 加入 `PATH`。三種瀏覽器都使用離線設定。請依照範例設定 `connect-src \'self\'` 和 `script-src \'self\' \'wasm-unsafe-eval\'`。',
     'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
         '執行 `npx crossbind build` 即可產生兩個 ZIP 檔和一個 Firefox 原始碼封存檔。若在已安裝 Xcode 的 macOS 上建置，還要匯入 `safari`，將 `safari` 加入 `output`，再將下列呼叫加入 `extensions`。請在專案根目錄放入一張 1024 × 1024 像素的 PNG 圖片。產生的 macOS 和 iOS 應用程式都尚未簽署。',
+    'All three extensions can edit the staged files and manifest in `prepare(directory, context, manifest)`. Return `{ files: [...] }` listing any new files.':
+        '三種擴充功能都可以在 `prepare(directory, context, manifest)` 中修改暫存檔案和資訊清單。傳回 `{ files: [...] }`，列出所有新增檔案。',
     Figma: 'Figma',
     'The [Figma extension](/extensions/figma/) copies the listed files to `figma/`. Set `main` to `code.js` and `ui` to `ui.html` in `src/manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in the UI script.':
         '[Figma 擴充功能](/extensions/figma/)會將列出的檔案複製到 `figma/`。在 `src/manifest.json` 中，將 `main` 設為 `code.js`，並將 `ui` 設為 `ui.html`。在介面指令碼中插入一次 `new Uint8Array([/* crossbind.wasm */])`。',
@@ -91,6 +105,8 @@ export default {
     'VS Code': 'VS Code',
     'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
         '[VS Code 擴充功能](/extensions/vscode/)會使用 `PATH` 中的 `vsce` 建立兩個 VSIX 套件。請先打包 `package.json` 中 `main` 和 `browser` 指定的指令碼。每個套件都包含各自的指令碼和 `files` 中的共用檔案。請在 `host` 或 `web` 中列出其他資源。',
+    'Build on macOS or Linux with `@vscode/vsce` 4.1.1.':
+        '請在 macOS 或 Linux 上使用 `@vscode/vsce` 4.1.1 建置。',
     'Adobe UXP': 'Adobe UXP',
     'On macOS the [Adobe UXP extension](/extensions/uxp/) reads a Photoshop manifest v6. Set `host.app` to `PS`, `host.minVersion` to `24.2.0` or later, `requiredPermissions.enableAddon` to `true` and `addon.name` to `counter.uxpaddon`.':
         '在 macOS 上，[Adobe UXP 擴充功能](/extensions/uxp/)會讀取 Photoshop v6 資訊清單。請將 `host.app` 設為 `PS`、`host.minVersion` 設為 `24.2.0` 或更新版本、`requiredPermissions.enableAddon` 設為 `true`、`addon.name` 設為 `counter.uxpaddon`。',
@@ -98,9 +114,13 @@ export default {
         '在 `files` 中，將每個外掛程式路徑對應到 `root` 下的原始檔。請將 `main` 設為 `main.js`，並只在定義了 `CROSSBIND_NODE_CHECK` 時註冊 Node-API 模組。執行 `npx crossbind build` 即可建立供本機測試的 `dist/counter.node`。若 Node 標頭檔位於其他目錄，請設定 `NODE_INCLUDE_DIR`。',
     'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.':
         '若要為 Photoshop 建置外掛程式，請選擇 `uxp`，並將 `UXP_HYBRID_SDK` 指向解壓縮後的 SDK。也可以用 `prebuilt: "counter.uxpaddon"` 取代 `cpp`、`headers` 和 `rust`。`dist/<id>/` 中的本機外掛程式包含 `mac/<arch>/counter.uxpaddon`。請另行封裝為 `.ccx`。',
+    '`uxp-node` tests the native code in Node.js. Verify the plugin separately in Photoshop.':
+        '`uxp-node` 會在 Node.js 中測試原生程式碼。請另行在 Photoshop 中驗證外掛程式。',
     'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
     'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
         '[電視擴充功能](/extensions/tv/)會將同一個頁面分別打包供三星和 LG 使用。請將 `config.xml`、`appinfo.json` 和一張正方形 PNG 圖片放在專案根目錄。兩份資訊清單都應參照 `index.html` 和 `icon.png`。',
+    'Both outputs accept a custom `manifest` path. Return `{ files: [...] }` from `prepare(directory, context)` for generated assets. On Tizen, `archive` names the widget file.':
+        '兩種輸出都可使用 `manifest` 自訂路徑。在 `prepare(directory, context)` 中傳回 `{ files: [...] }`，列出產生的資源。Tizen 使用 `archive` 指定小工具檔名。',
     'With `source: null`, webOS reuses the page selected by `page`. List assets in `files` and omit `exclude` from `appinfo.json`.':
         '設定 `source: null` 後，webOS 會重複使用 `page` 選取的頁面。請在 `files` 中列出資源，並省略 `appinfo.json` 中的 `exclude`。',
     'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
@@ -108,6 +128,8 @@ export default {
     'Android TV / Wear OS': 'Android TV / Wear OS',
     'For Android TV and Wear OS, set `ANDROID_HOME` to an SDK with platform 36, Build Tools 37.0.0 and NDK 30.0.16248370. Install JDK 17 or later and Gradle 9.8.1. Gradle runs offline and needs its dependencies cached. Check the tools with `npx crossbind doctor`.':
         '若要為 Android TV 和 Wear OS 建置，請將 `ANDROID_HOME` 設為包含平台 36、Build Tools 37.0.0 和 NDK 30.0.16248370 的 SDK 路徑。安裝 JDK 17 以上版本和 Gradle 9.8.1。Gradle 會離線執行，因此必須先快取相依套件。使用 `npx crossbind doctor` 檢查工具。',
+    'On macOS or Linux, run the command for your target once online. `prepare()` downloads the Gradle dependencies to `GRADLE_USER_HOME` (default `~/.gradle`).':
+        '在 macOS 或 Linux 上連網執行一次目標平台對應的指令。`prepare()` 會將 Gradle 相依項目下載到 `GRADLE_USER_HOME`（預設為 `~/.gradle`）。',
     'Under `main`, supply `AndroidManifest.xml`, `java/`, `res/` and any `assets/`. Use the Java namespace as `id`. List JNI sources in `cpp` and extra headers in `headers`. The default `library` name is `screen`.':
         '在 `main` 下提供 `AndroidManifest.xml`、`java/`、`res/` 和選用的 `assets/`。使用 Java 命名空間作為 `id`。在 `cpp` 中列出 JNI 原始碼檔，在 `headers` 中列出其他標頭檔。`library` 的預設名稱為 `screen`。',
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
@@ -121,10 +143,12 @@ export default {
     SwiftUI: 'SwiftUI',
     'On a Mac, install Xcode, the selected SDKs and XcodeGen. For all three platforms, call `swiftui()` once. List `swift` files, the `cpp` source and the bridging `header` relative to `root`. Use `headers` for extra headers and `resources` for files to copy to the bundle root.':
         '在 Mac 上安裝 Xcode、所選的 SDK 和 XcodeGen。三個平台只需呼叫一次 `swiftui()`。使用相對於 `root` 的路徑指定 `swift` 檔案、`cpp` 原始碼檔和 `header` 橋接標頭檔。在 `headers` 中列出其他標頭檔，在 `resources` 中列出要複製到應用程式套件根目錄的檔案。',
+    'The minimum OS defaults to each SDK version. Setting `deployment` overrides it for all platforms. List individual files with unique basenames in `resources`.':
+        '最低系統版本預設為各 SDK 的版本。`deployment` 會覆寫所有平台的預設值。請在 `resources` 中逐一列出檔名不重複的檔案。',
     'Optionally set `rust` to a `no_std` crate directory with a `Cargo.lock` file. Its object must have no unresolved symbols. Install Rust nightly with `rust-src` and select the toolchain with `CROSSBIND_APPLE_RUST_TOOLCHAIN`.':
         '可將 `rust` 設為包含 `Cargo.lock` 檔案的 `no_std` crate 目錄。目的檔中不得含有未解析的符號。請安裝 Rust nightly 和 `rust-src`，並使用 `CROSSBIND_APPLE_RUST_TOOLCHAIN` 選擇工具鏈。',
-    'Run `npx crossbind build` to write an unsigned `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. The minimum OS version defaults to the installed SDK version. Set `deployment` to change it.':
-        '執行 `npx crossbind build` 即可將未簽署的應用程式 `Counter.app` 和靜態函式庫 `lib<sdk>-arm64.a` 寫入 `dist/<platform>/<arch>/`。最低作業系統版本預設為已安裝的 SDK 版本。設定 `deployment` 即可變更此版本。',
+    '`npx crossbind build` writes `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. Device apps are unsigned. Simulator apps use an ad hoc signature.':
+        '`npx crossbind build` 會將 `Counter.app` 和 `lib<sdk>-arm64.a` 寫入 `dist/<platform>/<arch>/`。實機應用程式未簽署，模擬器應用程式使用臨時簽章。',
     visionOS: 'visionOS',
     'The [visionOS extension](/extensions/visionos/) uses `xros` for the device and `xrsimulator` for the simulator.':
         '[visionOS 擴充套件](/extensions/visionos/)在實機使用 `xros`，在模擬器使用 `xrsimulator`。',
@@ -137,6 +161,8 @@ export default {
     'HarmonyOS NEXT': 'HarmonyOS NEXT',
     'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.':
         '[HarmonyOS 擴充功能](/extensions/harmonyos/)無須 SDK 即可在 `dist/entry/` 中準備 ARM64 模組。每個模組的鍵決定原生程式庫的名稱。在 ArkTS 中匯入 `libcounter.so` 和 `librustcounter.so`。橋接程式碼會透過 `CROSSBIND_HARMONY_NAME` 取得模組名稱。',
+    'Merge `dist/entry/` into an existing application module.':
+        '將 `dist/entry/` 合併至現有應用程式模組中。',
     'To build `dist/arm64-v8a/*.so`, select `harmonyos-native` and set `OHOS_NDK_HOME` to the SDK’s `openharmony/native` directory. Rust needs `aarch64-unknown-linux-ohos`. Set `OHOS_RUST_SYSROOT` for a custom sysroot. Build the HAP separately in DevEco Studio. The app needs a matching `libc++_shared.so` from the SDK.':
         '若要建置 `dist/arm64-v8a/*.so`，請選擇 `harmonyos-native`，並將 `OHOS_NDK_HOME` 指向 SDK 的 `openharmony/native` 目錄。Rust 需要 `aarch64-unknown-linux-ohos` 目標。若使用自訂的 sysroot，請設定 `OHOS_RUST_SYSROOT`。請在 DevEco Studio 中另行建置 HAP。應用程式需包含與 SDK 相符的 `libc++_shared.so`。',
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
@@ -150,15 +176,23 @@ export default {
         '安裝 JDK 17 和 `python3`。將 `ANDROID_HOME` 指向包含 Build Tools 35 以上版本的 SDK。',
     'Debug builds and releases without an upload key produce an APK signed for testing. For a release APK and AAB, configure the [upload key](/guide/google-play/#upload-key) and set `BUNDLETOOL_CLASSPATH` to the bundletool JAR and its dependencies.':
         '偵錯組建和未設定上傳金鑰的發行組建會產生使用測試簽章的 APK。若要產生發行用的 APK 和 AAB，請設定[上傳金鑰](/guide/google-play/#upload-key)，並在 `BUNDLETOOL_CLASSPATH` 中指定 bundletool 的 JAR 檔案及其相依項目。',
+    'For an AAB, use Godot 4.6.3 with matching templates. The build requires `targetSdkVersion` of at least 36 and `compileSdkVersion` at least as high.':
+        '建置 AAB 時，請使用 Godot 4.6.3 及對應範本。建置要求 `targetSdkVersion` 至少為 36，且 `compileSdkVersion` 不低於該目標版本。',
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         '若要為其他目標建置，請修改 `platforms`。macOS 預設產生通用組建。在 Windows 和 Linux 上，每個預設組態透過 `binary_format/architecture` 選擇一種 CPU 架構（`x86_64` 或 `arm64`）。',
+    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.':
+        'Linux 和 Windows 預設使用 x64。如需 ARM64，請傳入 `-a arm64`，並在預設組合中將 `binary_format/architecture` 設為 `arm64`。',
     'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
         '在已安裝 Xcode 的 Mac 上，於 iOS 預設組態中設定 `application/export_project_only=true` 和 `application/bundle_identifier`。為實機建置會產生未簽署的 `.xcarchive`，為模擬器建置會產生未簽署的 `.app`。',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'Godot 4.6.1 的 iOS 模擬器範本僅包含 `x86_64`。`arm64` 模擬器需要相容的範本和 GDExtension。',
+    'Rust dependencies require an `arm64` simulator template. Use `-a device` to build just the device archive.':
+        'Rust 相依項目需要 `arm64` 模擬器範本。若只要建置裝置封存檔，請使用 `-a device`。',
     Unity: 'Unity',
     'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
         '在 macOS 上，[Unity 擴充功能](/extensions/unity/)會將 C# 指令碼和原生函式庫打包供 Unity 6000.3 使用。`libraries` 中的每個鍵代表一個函式庫名稱。請提供 C++ 原始碼檔、獨立的 Rust 檔案或符合主機架構的 `.dylib` 檔案。',
+    'The package `displayName` defaults to `assembly`.':
+        '套件的 `displayName` 預設為 `assembly`。',
     'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
         '在 `headers` 中列出額外的 C++ 標頭檔，在 `tests` 中列出 C# 測試。執行 `npx crossbind build` 即可建立 `dist/org.example.counter-1.0.0.tgz`，其中的 `libcounter.dylib` 帶有臨時簽章。打包時不需要 Unity Editor。',
     'Unreal Engine': 'Unreal Engine',

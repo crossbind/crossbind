@@ -1,6 +1,6 @@
 # @crossbind/extension-tvos
 
-Build unsigned SwiftUI apps and native archives for tvOS devices and simulators.
+Build SwiftUI apps and native archives for tvOS devices and simulators.
 
 ## Use
 

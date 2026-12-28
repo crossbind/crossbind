@@ -1,6 +1,6 @@
 # @crossbind/extension-web-extension
 
-Package Manifest V3 extensions for Chrome, Firefox and Safari.
+Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari.
 
 ## Use
 

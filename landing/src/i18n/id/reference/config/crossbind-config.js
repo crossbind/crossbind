@@ -46,6 +46,8 @@ export default {
         "Pilih alat berdasarkan nama jika beberapa alat memiliki file konfigurasi. Untuk build kustom, berikan array perintah seperti `['node', 'build.mjs']`.",
     'List of store names to use by default for upload, release and store commands.':
         'Daftar nama toko aplikasi yang digunakan secara default oleh perintah unggah, rilis, dan toko aplikasi.',
+    'An explicit `page` applies to all page outputs. Omit it to let each static output use its own `source` alongside your bundler. In `files`, list exact relative paths with stable ASCII filenames and no spaces.':
+        'Pengaturan `page` berlaku untuk semua keluaran halaman. Abaikan agar setiap keluaran statis memakai `source` sendiri bersama bundler. Di `files`, cantumkan jalur relatif yang tepat dengan nama berkas ASCII tetap tanpa spasi.',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'Ekstensi keluaran mendeklarasikan apa yang dihasilkannya. Atur identitas aplikasi dan opsi tampilan di [app()](/reference/app/window/). Atur arsip pustaka dan detail resep di [library](/reference/extension-api/libraries/).',
     QuickJS: 'QuickJS',
@@ -53,6 +55,8 @@ export default {
         'Gunakan [ekstensi QuickJS](/extensions/quickjs/) untuk membuat berkas eksekusi versi rilis di macOS atau untuk Linux ARM64. Sediakan berkas Rust, berkas header C++ dengan deklarasi dalam namespace `quickjs_api`, atau keduanya. Contoh ini menggunakan Rust di Mac dengan Apple silicon.',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'Skrip ini mencetak `42`. Setiap skrip berjalan dalam konteksnya sendiri. Untuk menggunakan C++, tambahkan `header` ke `quickjs()` dan cantumkan folder kode sumber di `nativeDir`.',
+    'QuickJS runs queued promise jobs. Top-level `await` must finish without external events.':
+        'QuickJS menjalankan tugas Promise dalam antrean. Pada tingkat teratas, `await` harus selesai tanpa peristiwa eksternal.',
     'Set `CROSSBIND_QUICKJS_CACHE` to an absolute directory outside `node_modules` to store the QuickJS source archive. The default is `~/.crossbind/cache/quickjs`.':
         'Untuk menyimpan arsip kode sumber QuickJS, isi `CROSSBIND_QUICKJS_CACHE` dengan jalur absolut ke direktori di luar `node_modules`. Jalur bawaannya adalah `~/.crossbind/cache/quickjs`.',
     'AWS Lambda': 'AWS Lambda',
@@ -60,6 +64,8 @@ export default {
         '[Ekstensi Lambda](/extensions/lambda/) mengemas `index.mjs` dengan titik masuk `index.handler`. Gunakan `handler` untuk memilih berkas sumber lain. Hilangkan `prebuilt` untuk [membangun dari kode sumber](/guide/node/#functions).',
     'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
         'Untuk Lambda dan Vercel, `prebuilt` menentukan direktori relatif terhadap direktori akar proyek. Untuk setiap `{arch}`, sertakan `<name>.linux-<arch>.node`, `<name>.native.cjs`, dan semua berkas dalam `data/` jika ada. Ganti `<name>` dengan nama proyek.',
+    'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
+        'Untuk kedua keluaran, `runtimePackages` memetakan dependensi langsung ke daftar berkas dengan jalur relatif terhadap paket. Gunakan untuk paket yang memerlukan `__dirname` atau `__filename`. Proses build otomatis menyertakan `package.json` dan mengganti `{arch}` dengan arsitektur CPU target.',
     'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
         'Hanya handler yang dibangun dengan `prebuilt` yang dapat mengimpor binding dari modul virtual `crossbind/native`. Node.js tidak dapat memuatnya secara langsung. Contoh berikut menggunakan addon yang mengekspor `rustDouble`.',
     Vercel: 'Vercel',
@@ -68,12 +74,16 @@ export default {
     'Raspberry Pi': 'Raspberry Pi',
     'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
         '[Ekstensi Raspberry Pi](/extensions/raspberry-pi/) membangun aplikasi kios layar penuh Linux ARM64 sebagai paket Debian. `labwc: true` menulis cuplikan konfigurasi ke berkas `.labwc` terpisah dan membiarkan pengaturan mulai otomatis tetap sama. Jika aplikasi Anda sudah memakai bundler, panggil `piDeb()` dan atur `without` ke `["deb", "tar-gz"]`.',
+    'In `piKiosk()`, use a synchronous `prepare(directory)` to edit only the listed copies.':
+        'Di `piKiosk()`, gunakan fungsi sinkron `prepare(directory)` untuk mengedit hanya salinan yang terdaftar.',
     FreeBSD: 'FreeBSD',
     'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
         '[Ekstensi FreeBSD](/extensions/freebsd/) menggunakan Clang di FreeBSD amd64. Untuk kompilasi silang, tambahkan `clang`, `clang++`, dan `ld.lld` ke `PATH`. Tetapkan jalur absolut ke sistem dasar FreeBSD 14.4 amd64 yang sudah diekstrak pada `CROSSBIND_FREEBSD_SYSROOT` atau opsi `sysroot`.',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         '[Ekstensi Fastly](/extensions/fastly/) mengemas handler HTTP secara lokal. Gunakan nama proyek yang sama dengan yang tercantum di `fastly.toml`. Modul Wasm yang sudah dikompilasi harus mengekspor `_start` dan mengimpor `fastly_http_resp.send_downstream`.',
+    'The build downloads missing archives and checks their hashes before running `Fastly CLI 18.0.0` and, for C++, `WASI SDK 35`. Rust builds also fetch the `wasm32-wasip1` standard library.':
+        'Proses build mengunduh arsip yang belum tersedia dan memeriksa hash sebelum menjalankan `Fastly CLI 18.0.0` serta `WASI SDK 35` untuk C++. Build Rust juga mengunduh pustaka standar `wasm32-wasip1`.',
     'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
         'Jalankan `npx crossbind build` untuk membuat `handler.tar.gz`. Untuk membangun dari kode sumber, pilih `fastly-cpp` jika menggunakan `main.cpp` atau `fastly-rust` jika menggunakan `main.rs` bersama `Cargo.toml` dan `Cargo.lock`. Gunakan `cpp` atau `rust` untuk mengubah jalur tersebut dan cantumkan berkas sumber tambahan di `inputs`.',
     '`fastly-rust` requires Rust 1.99.1. To change the cache directory from `~/.crossbind/cache/fastly`, set `CROSSBIND_FASTLY_CACHE` to an absolute path. With `CROSSBIND_FASTLY_OFFLINE=1`, missing archives stop the build and Cargo uses `--frozen`.':
@@ -81,8 +91,12 @@ export default {
     'Browser extensions': 'Ekstensi browser',
     'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
         '[Paket ekstensi browser](/extensions/web-extension/) menyalin berkas yang Anda cantumkan dari folder `source`. Sertakan popup dan service worker sesuai dengan Manifest V3. Firefox menggunakan service worker tersebut sebagai skrip latar belakang. Nyatakan data yang benar-benar dikumpulkan oleh ekstensi Anda.',
+    'Put `zip` on `PATH` for Chrome and Firefox. All three browsers use the offline profile. Set `connect-src \'self\'` and `script-src \'self\' \'wasm-unsafe-eval\'` exactly as shown.':
+        'Tambahkan `zip` ke `PATH` untuk Chrome dan Firefox. Ketiga peramban menggunakan profil luring. Atur `connect-src \'self\'` dan `script-src \'self\' \'wasm-unsafe-eval\'` persis seperti contoh.',
     'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
         'Jalankan `npx crossbind build` untuk membuat kedua berkas ZIP dan arsip kode sumber ekstensi Firefox. Di macOS dengan Xcode, impor juga `safari`, tambahkan `safari` ke `output`, lalu tambahkan pemanggilan berikut ke `extensions`. Letakkan gambar PNG berukuran 1024 × 1024 piksel di direktori utama proyek. Aplikasi macOS dan iOS yang dihasilkan belum ditandatangani.',
+    'All three extensions can edit the staged files and manifest in `prepare(directory, context, manifest)`. Return `{ files: [...] }` listing any new files.':
+        'Ketiga ekstensi dapat mengedit salinan berkas dan manifes di `prepare(directory, context, manifest)`. Kembalikan `{ files: [...] }` yang mencantumkan berkas baru.',
     Figma: 'Figma',
     'The [Figma extension](/extensions/figma/) copies the listed files to `figma/`. Set `main` to `code.js` and `ui` to `ui.html` in `src/manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in the UI script.':
         '[Ekstensi Figma](/extensions/figma/) menyalin file yang tercantum ke `figma/`. Di `src/manifest.json`, tetapkan `main` ke `code.js` dan `ui` ke `ui.html`. Sisipkan `new Uint8Array([/* crossbind.wasm */])` tepat satu kali dalam skrip antarmuka.',
@@ -94,6 +108,8 @@ export default {
     'VS Code': 'VS Code',
     'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
         '[Ekstensi VS Code](/extensions/vscode/) membuat dua paket VSIX dengan `vsce` yang tersedia di `PATH`. Bundel terlebih dahulu skrip yang ditentukan oleh `main` dan `browser` di `package.json`. Setiap paket menyertakan skrip masing-masing dan file bersama dari `files`. Cantumkan aset tambahan di `host` atau `web`.',
+    'Build on macOS or Linux with `@vscode/vsce` 4.1.1.':
+        'Jalankan build di macOS atau Linux dengan `@vscode/vsce` 4.1.1.',
     'Adobe UXP': 'Adobe UXP',
     'On macOS the [Adobe UXP extension](/extensions/uxp/) reads a Photoshop manifest v6. Set `host.app` to `PS`, `host.minVersion` to `24.2.0` or later, `requiredPermissions.enableAddon` to `true` and `addon.name` to `counter.uxpaddon`.':
         'Di macOS, [ekstensi Adobe UXP](/extensions/uxp/) membaca manifes Photoshop versi 6. Atur `host.app` ke `PS`, `host.minVersion` ke `24.2.0` atau versi yang lebih baru, `requiredPermissions.enableAddon` ke `true`, dan `addon.name` ke `counter.uxpaddon`.',
@@ -101,9 +117,13 @@ export default {
         'Petakan setiap jalur plugin di `files` ke berkas sumber di bawah `root`. Atur `main` ke `main.js`. Daftarkan modul Node-API hanya jika `CROSSBIND_NODE_CHECK` telah didefinisikan. Jalankan `npx crossbind build` untuk membuat `dist/counter.node` bagi pengujian lokal. Atur `NODE_INCLUDE_DIR` jika header Node berada di lokasi lain.',
     'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.':
         'Untuk Photoshop, pilih `uxp` dan arahkan `UXP_HYBRID_SDK` ke SDK yang telah diekstrak. Anda juga dapat mengganti `cpp`, `headers`, dan `rust` dengan `prebuilt: "counter.uxpaddon"`. Plugin lokal di `dist/<id>/` menyertakan `mac/<arch>/counter.uxpaddon`. Buat paket `.ccx` secara terpisah.',
+    '`uxp-node` tests the native code in Node.js. Verify the plugin separately in Photoshop.':
+        '`uxp-node` menguji kode native di Node.js. Uji plugin secara terpisah di Photoshop.',
     'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
     'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
         '[Ekstensi TV](/extensions/tv/) mengemas satu halaman untuk Samsung dan LG. Letakkan `config.xml`, `appinfo.json`, dan gambar PNG persegi di direktori utama proyek. Kedua manifes harus merujuk ke `index.html` dan `icon.png`.',
+    'Both outputs accept a custom `manifest` path. Return `{ files: [...] }` from `prepare(directory, context)` for generated assets. On Tizen, `archive` names the widget file.':
+        'Kedua keluaran menerima jalur `manifest` khusus. Kembalikan `{ files: [...] }` dari `prepare(directory, context)` untuk aset yang dihasilkan. Di Tizen, `archive` menentukan nama berkas widget.',
     'With `source: null`, webOS reuses the page selected by `page`. List assets in `files` and omit `exclude` from `appinfo.json`.':
         'Dengan `source: null`, webOS memakai kembali halaman yang dipilih di `page`. Cantumkan aset di `files` dan jangan sertakan `exclude` dalam `appinfo.json`.',
     'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
@@ -111,6 +131,8 @@ export default {
     'Android TV / Wear OS': 'Android TV / Wear OS',
     'For Android TV and Wear OS, set `ANDROID_HOME` to an SDK with platform 36, Build Tools 37.0.0 and NDK 30.0.16248370. Install JDK 17 or later and Gradle 9.8.1. Gradle runs offline and needs its dependencies cached. Check the tools with `npx crossbind doctor`.':
         'Untuk Android TV dan Wear OS, arahkan `ANDROID_HOME` ke SDK dengan platform 36, Build Tools 37.0.0, dan NDK 30.0.16248370. Instal JDK 17 atau yang lebih baru dan Gradle 9.8.1. Gradle berjalan secara luring dan memerlukan dependensinya di cache. Periksa alat dengan `npx crossbind doctor`.',
+    'On macOS or Linux, run the command for your target once online. `prepare()` downloads the Gradle dependencies to `GRADLE_USER_HOME` (default `~/.gradle`).':
+        'Di macOS atau Linux, jalankan perintah untuk target Anda sekali saat daring. `prepare()` mengunduh dependensi Gradle ke `GRADLE_USER_HOME` (bawaan `~/.gradle`).',
     'Under `main`, supply `AndroidManifest.xml`, `java/`, `res/` and any `assets/`. Use the Java namespace as `id`. List JNI sources in `cpp` and extra headers in `headers`. The default `library` name is `screen`.':
         'Di dalam `main`, sertakan `AndroidManifest.xml`, `java/`, `res/`, dan `assets/` jika ada. Gunakan namespace Java sebagai `id`. Cantumkan berkas sumber JNI di `cpp` dan header tambahan di `headers`. Nama bawaan untuk `library` adalah `screen`.',
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
@@ -124,10 +146,12 @@ export default {
     SwiftUI: 'SwiftUI',
     'On a Mac, install Xcode, the selected SDKs and XcodeGen. For all three platforms, call `swiftui()` once. List `swift` files, the `cpp` source and the bridging `header` relative to `root`. Use `headers` for extra headers and `resources` for files to copy to the bundle root.':
         'Di Mac, instal Xcode, SDK yang dipilih, dan XcodeGen. Panggil `swiftui()` sekali untuk ketiga platform. Tentukan berkas `swift`, sumber `cpp`, dan header penghubung `header` dengan jalur relatif terhadap `root`. Gunakan `headers` untuk header tambahan dan `resources` untuk berkas yang akan disalin ke direktori akar bundel aplikasi.',
+    'The minimum OS defaults to each SDK version. Setting `deployment` overrides it for all platforms. List individual files with unique basenames in `resources`.':
+        'Versi minimum sistem mengikuti versi masing-masing SDK. `deployment` mengubahnya untuk semua platform. Cantumkan berkas satu per satu dengan nama unik di `resources`.',
     'Optionally set `rust` to a `no_std` crate directory with a `Cargo.lock` file. Its object must have no unresolved symbols. Install Rust nightly with `rust-src` and select the toolchain with `CROSSBIND_APPLE_RUST_TOOLCHAIN`.':
         'Anda juga dapat mengatur `rust` ke direktori crate `no_std` dengan berkas `Cargo.lock`. Berkas objeknya tidak boleh memuat simbol yang belum terselesaikan. Instal Rust nightly dengan `rust-src` dan pilih rantai alat dengan `CROSSBIND_APPLE_RUST_TOOLCHAIN`.',
-    'Run `npx crossbind build` to write an unsigned `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. The minimum OS version defaults to the installed SDK version. Set `deployment` to change it.':
-        'Jalankan `npx crossbind build` untuk membuat `Counter.app` tanpa tanda tangan dan arsip `lib<sdk>-arm64.a` di `dist/<platform>/<arch>/`. Secara bawaan, versi minimum sistem operasi mengikuti versi SDK yang terinstal. Gunakan `deployment` untuk mengubahnya.',
+    '`npx crossbind build` writes `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. Device apps are unsigned. Simulator apps use an ad hoc signature.':
+        '`npx crossbind build` menulis `Counter.app` dan `lib<sdk>-arm64.a` di `dist/<platform>/<arch>/`. Aplikasi perangkat tanpa tanda tangan. Aplikasi simulator menggunakan tanda tangan ad hoc.',
     visionOS: 'visionOS',
     'The [visionOS extension](/extensions/visionos/) uses `xros` for the device and `xrsimulator` for the simulator.':
         '[Ekstensi visionOS](/extensions/visionos/) menggunakan `xros` untuk perangkat dan `xrsimulator` untuk simulator.',
@@ -140,6 +164,8 @@ export default {
     'HarmonyOS NEXT': 'HarmonyOS NEXT',
     'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.':
         '[Ekstensi HarmonyOS](/extensions/harmonyos/) menyiapkan modul ARM64 di `dist/entry/` tanpa SDK. Setiap kunci modul menentukan nama pustaka native. Impor `libcounter.so` dan `librustcounter.so` di ArkTS. Bridge menerima nama modul melalui `CROSSBIND_HARMONY_NAME`.',
+    'Merge `dist/entry/` into an existing application module.':
+        'Gabungkan `dist/entry/` ke modul aplikasi yang sudah ada.',
     'To build `dist/arm64-v8a/*.so`, select `harmonyos-native` and set `OHOS_NDK_HOME` to the SDK’s `openharmony/native` directory. Rust needs `aarch64-unknown-linux-ohos`. Set `OHOS_RUST_SYSROOT` for a custom sysroot. Build the HAP separately in DevEco Studio. The app needs a matching `libc++_shared.so` from the SDK.':
         'Untuk membangun `dist/arm64-v8a/*.so`, pilih `harmonyos-native` dan arahkan `OHOS_NDK_HOME` ke direktori `openharmony/native` di SDK. Rust memerlukan target `aarch64-unknown-linux-ohos`. Atur `OHOS_RUST_SYSROOT` jika Anda memakai sysroot khusus. Bangun HAP secara terpisah di DevEco Studio. Aplikasi harus menyertakan versi `libc++_shared.so` yang sesuai dengan SDK.',
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
@@ -153,15 +179,23 @@ export default {
         'Pasang JDK 17 dan `python3`. Arahkan `ANDROID_HOME` ke SDK dengan Build Tools 35 atau yang lebih baru.',
     'Debug builds and releases without an upload key produce an APK signed for testing. For a release APK and AAB, configure the [upload key](/guide/google-play/#upload-key) and set `BUNDLETOOL_CLASSPATH` to the bundletool JAR and its dependencies.':
         'Build debug dan rilis tanpa kunci unggahan menghasilkan APK yang ditandatangani untuk pengujian. Untuk menghasilkan APK dan AAB rilis, konfigurasikan [kunci unggahan](/guide/google-play/#upload-key) dan atur `BUNDLETOOL_CLASSPATH` agar menunjuk ke JAR bundletool beserta dependensinya.',
+    'For an AAB, use Godot 4.6.3 with matching templates. The build requires `targetSdkVersion` of at least 36 and `compileSdkVersion` at least as high.':
+        'Untuk AAB, gunakan Godot 4.6.3 dengan templat yang sesuai. Build memerlukan `targetSdkVersion` minimal 36 dan `compileSdkVersion` yang sama atau lebih tinggi.',
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         'Ubah `platforms` untuk target lain. Secara default, build macOS bersifat universal. Di Windows dan Linux, setiap preset memilih satu arsitektur CPU melalui `binary_format/architecture` (`x86_64` atau `arm64`).',
+    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.':
+        'Linux dan Windows memakai x64 secara bawaan. Untuk ARM64, berikan `-a arm64` dan atur `binary_format/architecture` ke `arm64` dalam preset.',
     'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
         'Di Mac dengan Xcode, atur `application/export_project_only=true` dan `application/bundle_identifier` di preset iOS. Build untuk perangkat menghasilkan `.xcarchive` tanpa tanda tangan dan build untuk simulator menghasilkan `.app` tanpa tanda tangan.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'Templat simulator iOS di Godot 4.6.1 hanya berisi `x86_64`. Simulator `arm64` memerlukan templat dan GDExtension yang kompatibel.',
+    'Rust dependencies require an `arm64` simulator template. Use `-a device` to build just the device archive.':
+        'Dependensi Rust memerlukan templat simulator `arm64`. Gunakan `-a device` untuk membuat arsip perangkat saja.',
     Unity: 'Unity',
     'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
         'Di macOS, [ekstensi Unity](/extensions/unity/) mengemas skrip C# dan pustaka native untuk Unity 6000.3. Setiap kunci dalam `libraries` menentukan nama pustaka. Sertakan file sumber C++, file Rust mandiri, atau file `.dylib` yang sesuai dengan arsitektur komputer Anda.',
+    'The package `displayName` defaults to `assembly`.':
+        'Nilai bawaan `displayName` paket adalah `assembly`.',
     'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
         'Cantumkan header C++ tambahan dalam `headers` dan pengujian C# dalam `tests`. Jalankan `npx crossbind build` untuk membuat `dist/org.example.counter-1.0.0.tgz` yang berisi `libcounter.dylib` dengan tanda tangan ad hoc. Pengemasan tidak memerlukan Unity Editor.',
     'Unreal Engine': 'Unreal Engine',

@@ -17,12 +17,12 @@ export default {
     "Build Android TV APKs and app bundles with native C++ libraries": "为 Android TV 构建包含原生 C++ 库的 APK 和应用包",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
         "为 Wear OS 构建包含原生 C++ 库和 Hermes 的 APK 和应用包",
-    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
-        "为 tvOS 设备和模拟器构建未签名的 SwiftUI 应用和原生静态库",
-    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
-        "为 visionOS 设备和模拟器构建未签名的 SwiftUI 应用和原生静态库",
-    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
-        "为 watchOS 设备和模拟器构建未签名的 SwiftUI 应用和原生静态库",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "为 tvOS 设备和模拟器构建 SwiftUI 应用和原生静态库",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "为 visionOS 设备和模拟器构建 SwiftUI 应用和原生静态库",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "为 watchOS 设备和模拟器构建 SwiftUI 应用和原生静态库",
     "Package native Node.js functions for AWS Lambda on Linux": "为 Linux 上的 AWS Lambda 打包原生 Node.js 函数",
     "Package Linux Node.js functions for Vercel Build Output API v3":
         "按 Vercel Build Output API v3 格式打包适用于 Linux 的 Node.js 函数",
@@ -36,7 +36,8 @@ export default {
     "Build Fastly Compute packages from C++, Rust or WebAssembly": "用 C++、Rust 或 WebAssembly 代码构建 Fastly Compute 软件包",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
         "在 QuickJS 可执行文件中运行带有 C++ 或 Rust 绑定的 JavaScript 代码",
-    "Package Manifest V3 extensions for Chrome, Firefox and Safari": "为 Chrome、Firefox 和 Safari 打包 Manifest V3 扩展程序",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "为 Chrome、Firefox 和 Safari 打包带有弹出窗口和后台工作线程的离线 Manifest V3 扩展程序",
     "OpenXR for Godot exports and native Android and Windows apps": "适用于 Godot 导出项目以及 Android 和 Windows 原生应用的 OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "应用页面的原生控件、表单和列表，以及 React、Vue 和 Svelte 适配器",
     Extensions: '扩展',

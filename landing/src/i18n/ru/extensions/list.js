@@ -18,12 +18,12 @@ export default {
         "Собирает APK и пакеты приложений для Android TV с нативными библиотеками C++",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
         "Собирает APK и пакеты приложений для Wear OS с нативными библиотеками C++ и движком Hermes",
-    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
-        "Собирает неподписанные приложения SwiftUI и нативные архивы для устройств и симуляторов tvOS",
-    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
-        "Собирает неподписанные приложения SwiftUI и нативные архивы для устройств и симуляторов visionOS",
-    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
-        "Собирает неподписанные приложения SwiftUI и нативные архивы для устройств и симуляторов watchOS",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "Собирает приложения SwiftUI и нативные архивы для устройств и симуляторов tvOS",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "Собирает приложения SwiftUI и нативные архивы для устройств и симуляторов visionOS",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "Собирает приложения SwiftUI и нативные архивы для устройств и симуляторов watchOS",
     "Package native Node.js functions for AWS Lambda on Linux":
         "Упаковывает нативные функции Node.js для AWS Lambda в Linux",
     "Package Linux Node.js functions for Vercel Build Output API v3":
@@ -44,8 +44,8 @@ export default {
         "Собирает пакеты Fastly Compute из кода на C++, Rust или WebAssembly",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
         "Запускает JavaScript с биндингами для C++ или Rust в исполняемом файле QuickJS",
-    "Package Manifest V3 extensions for Chrome, Firefox and Safari":
-        "Упаковывает расширения Manifest V3 для Chrome, Firefox и Safari",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "Упаковывает автономные расширения Manifest V3 со всплывающим окном и фоновым воркером для Chrome, Firefox и Safari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR для экспорта из Godot и нативных приложений Android и Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Нативные элементы управления, формы и списки для страниц приложения с адаптерами для React, Vue и Svelte",

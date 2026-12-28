@@ -18,12 +18,12 @@ export default {
         "ينشئ ملفات APK وحزم تطبيقات لنظام Android TV مع مكتبات أصلية بلغة C++",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
         "ينشئ ملفات APK وحزم تطبيقات لنظام Wear OS مع مكتبات أصلية بلغة C++ ومحرك Hermes",
-    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
-        "ينشئ تطبيقات SwiftUI غير موقّعة وأرشيفات للمكتبات الأصلية لأجهزة tvOS ومحاكياتها",
-    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
-        "ينشئ تطبيقات SwiftUI غير موقّعة وأرشيفات للمكتبات الأصلية لأجهزة visionOS ومحاكياتها",
-    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
-        "ينشئ تطبيقات SwiftUI غير موقّعة وأرشيفات للمكتبات الأصلية لأجهزة watchOS ومحاكياتها",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "ينشئ تطبيقات SwiftUI وأرشيفات للمكتبات الأصلية لأجهزة tvOS ومحاكياتها",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "ينشئ تطبيقات SwiftUI وأرشيفات للمكتبات الأصلية لأجهزة visionOS ومحاكياتها",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "ينشئ تطبيقات SwiftUI وأرشيفات للمكتبات الأصلية لأجهزة watchOS ومحاكياتها",
     "Package native Node.js functions for AWS Lambda on Linux":
         "يحزّم دوال Node.js الأصلية لنظام Linux لتشغيلها على AWS Lambda",
     "Package Linux Node.js functions for Vercel Build Output API v3":
@@ -42,8 +42,8 @@ export default {
         "يبني حزم Fastly Compute من كود C++\u200e أو Rust أو WebAssembly",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
         "يشغّل JavaScript في ملف تنفيذي يستخدم QuickJS مع طبقة ربط بلغة C++\u200e أو Rust",
-    "Package Manifest V3 extensions for Chrome, Firefox and Safari":
-        "يحزّم إضافات Manifest V3 لمتصفحات Chrome و Firefox و Safari",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "يحزّم إضافات Manifest V3 التي تعمل دون اتصال وتضم نافذة منبثقة وعاملًا في الخلفية لمتصفحات Chrome وFirefox وSafari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR لتصدير مشاريع Godot وتطبيقات Android وWindows الأصلية",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "عناصر تحكم ونماذج وقوائم أصلية لصفحات التطبيق مع محوّلات React وVue وSvelte",

@@ -1,6 +1,6 @@
 # @crossbind/extension-visionos
 
-Build unsigned SwiftUI apps and native archives for visionOS devices and simulators.
+Build SwiftUI apps and native archives for visionOS devices and simulators.
 
 ## Use
 

@@ -18,12 +18,12 @@ export default {
         "Tạo tệp APK và gói ứng dụng cho Android TV với thư viện C++ gốc",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
         "Tạo tệp APK và gói ứng dụng cho Wear OS với thư viện C++ gốc và Hermes",
-    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
-        "Tạo ứng dụng SwiftUI chưa ký và thư viện tĩnh gốc cho thiết bị và trình mô phỏng tvOS",
-    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
-        "Tạo ứng dụng SwiftUI chưa ký và thư viện tĩnh gốc cho thiết bị và trình mô phỏng visionOS",
-    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
-        "Tạo ứng dụng SwiftUI chưa ký và thư viện tĩnh gốc cho thiết bị và trình mô phỏng watchOS",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "Tạo ứng dụng SwiftUI và thư viện tĩnh gốc cho thiết bị và trình mô phỏng tvOS",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "Tạo ứng dụng SwiftUI và thư viện tĩnh gốc cho thiết bị và trình mô phỏng visionOS",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "Tạo ứng dụng SwiftUI và thư viện tĩnh gốc cho thiết bị và trình mô phỏng watchOS",
     "Package native Node.js functions for AWS Lambda on Linux":
         "Đóng gói các hàm Node.js dùng mã máy cho AWS Lambda trên Linux",
     "Package Linux Node.js functions for Vercel Build Output API v3":
@@ -44,8 +44,8 @@ export default {
         "Build package Fastly Compute từ mã C++, Rust hoặc WebAssembly",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
         "Chạy JavaScript với binding C++ hoặc Rust trong một file thực thi QuickJS",
-    "Package Manifest V3 extensions for Chrome, Firefox and Safari":
-        "Đóng gói tiện ích mở rộng Manifest V3 cho Chrome, Firefox và Safari",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "Đóng gói tiện ích mở rộng Manifest V3 ngoại tuyến có cửa sổ bật lên và worker chạy nền cho Chrome, Firefox và Safari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR cho bản xuất Godot và ứng dụng gốc trên Android và Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Điều khiển, biểu mẫu và danh sách gốc cho trang ứng dụng cùng bộ điều hợp React, Vue và Svelte",

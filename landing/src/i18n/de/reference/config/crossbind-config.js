@@ -46,6 +46,8 @@ export default {
         "Wähle ein Tool per Name, wenn mehrere Konfigurationsdateien haben. Für einen eigenen Build gib ein Befehls-Array wie `['node', 'build.mjs']` an.",
     'List of store names to use by default for upload, release and store commands.':
         'Liste von Store-Namen, die standardmäßig für Upload-, Freigabe- und Store-Befehle verwendet werden.',
+    'An explicit `page` applies to all page outputs. Omit it to let each static output use its own `source` alongside your bundler. In `files`, list exact relative paths with stable ASCII filenames and no spaces.':
+        'Ein explizites `page` gilt für alle Seitenausgaben. Lass es weg, damit jede statische Ausgabe neben dem Bundler ihre eigene `source` nutzt. Gib in `files` genaue relative Pfade mit festen ASCII-Dateinamen ohne Leerzeichen an.',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'Die Ausgabeerweiterung deklariert, was sie erzeugt. Lege Identität und Anzeigeoptionen der App an [app()](/reference/app/window/) fest. Lege Archiv- und Rezeptdetails einer Bibliothek an [library](/reference/extension-api/libraries/) fest.',
     QuickJS: 'QuickJS',
@@ -53,6 +55,8 @@ export default {
         'Mit der [QuickJS-Erweiterung](/extensions/quickjs/) erstellst du unter macOS oder für Linux auf ARM64 eine ausführbare Datei im Release-Modus. Gib eine Rust-Datei, eine C++-Header-Datei mit Deklarationen im Namensraum `quickjs_api` oder beides an. Dieses Beispiel verwendet Rust auf einem Mac mit Apple-Chip.',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'Das Skript gibt `42` aus. Jedes Skript läuft in seinem eigenen Kontext. Wenn du C++ verwendest, füge `header` als Option zu `quickjs()` hinzu und liste die Quellordner in `nativeDir` auf.',
+    'QuickJS runs queued promise jobs. Top-level `await` must finish without external events.':
+        'QuickJS führt wartende Promise-Jobs aus. Auf oberster Ebene muss `await` ohne externe Ereignisse abgeschlossen werden.',
     'Set `CROSSBIND_QUICKJS_CACHE` to an absolute directory outside `node_modules` to store the QuickJS source archive. The default is `~/.crossbind/cache/quickjs`.':
         'Setze `CROSSBIND_QUICKJS_CACHE` auf den absoluten Pfad eines Verzeichnisses außerhalb von `node_modules`, um das QuickJS-Quellarchiv dort abzulegen. Der Standardpfad ist `~/.crossbind/cache/quickjs`.',
     'AWS Lambda': 'AWS Lambda',
@@ -60,6 +64,8 @@ export default {
         'Die [Lambda-Erweiterung](/extensions/lambda/) verpackt `index.mjs` mit dem Einstiegspunkt `index.handler`. Mit `handler` wählst du eine andere Quelldatei. Lass `prebuilt` weg, um [aus dem Quellcode zu bauen](/guide/node/#functions).',
     'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
         'Für Lambda und Vercel gibt `prebuilt` ein Verzeichnis relativ zum Projektstamm an. Füge für jede Architektur `{arch}` die Dateien `<name>.linux-<arch>.node` und `<name>.native.cjs` sowie alle Dateien aus `data/` hinzu. Ersetze `<name>` durch den Projektnamen.',
+    'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
+        'Für beide Ausgaben ordnet `runtimePackages` direkten Abhängigkeiten Listen paketrelativer Dateipfade zu. Verwende es für Pakete, die `__dirname` oder `__filename` benötigen. Der Build nimmt `package.json` automatisch auf und ersetzt `{arch}` durch die Zielarchitektur.',
     'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
         'Nur mit `prebuilt` gebaute Handler können Bindings aus dem virtuellen Modul `crossbind/native` importieren. Node.js kann es nicht direkt laden. Diese Beispiele nutzen ein Addon, das `rustDouble` exportiert.',
     Vercel: 'Vercel',
@@ -68,12 +74,16 @@ export default {
     'Raspberry Pi': 'Raspberry Pi',
     'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
         'Die [Raspberry Pi-Erweiterung](/extensions/raspberry-pi/) erstellt ein Debian-Paket für eine Kiosk-App im Vollbildmodus unter Linux ARM64. `labwc: true` schreibt eine separate `.labwc`-Datei und lässt den Autostart unverändert. Nutzt deine App bereits einen Bundler, verwende `piDeb()` und setze `without` auf `["deb", "tar-gz"]`.',
+    'In `piKiosk()`, use a synchronous `prepare(directory)` to edit only the listed copies.':
+        'Bearbeite in `piKiosk()` mit einer synchronen Funktion `prepare(directory)` nur die aufgelisteten Kopien.',
     FreeBSD: 'FreeBSD',
     'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
         'Die [FreeBSD-Erweiterung](/extensions/freebsd/) nutzt Clang unter FreeBSD amd64. Zum Cross-Kompilieren müssen `clang`, `clang++` und `ld.lld` im `PATH` liegen. Gib mit `CROSSBIND_FREEBSD_SYSROOT` oder der Option `sysroot` den absoluten Pfad zum entpackten Basissystem von FreeBSD 14.4 amd64 an.',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         'Die [Fastly-Erweiterung](/extensions/fastly/) verpackt einen HTTP-Handler lokal. Verwende in `fastly.toml` denselben Projektnamen. Ein vorkompiliertes Wasm-Modul muss `_start` exportieren und `fastly_http_resp.send_downstream` importieren.',
+    'The build downloads missing archives and checks their hashes before running `Fastly CLI 18.0.0` and, for C++, `WASI SDK 35`. Rust builds also fetch the `wasm32-wasip1` standard library.':
+        'Der Build lädt fehlende Archive herunter und prüft ihre Hashwerte, bevor er `Fastly CLI 18.0.0` und für C++ zusätzlich `WASI SDK 35` ausführt. Rust-Builds laden auch die Standardbibliothek für `wasm32-wasip1`.',
     'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
         'Führe `npx crossbind build` aus, um `handler.tar.gz` zu erstellen. Für einen Build aus dem Quellcode wählst du `fastly-cpp` für `main.cpp` oder `fastly-rust` für `main.rs` mit `Cargo.toml` und `Cargo.lock`. Mit `cpp` oder `rust` kannst du diese Pfade überschreiben. Liste weitere Quelldateien in `inputs` auf.',
     '`fastly-rust` requires Rust 1.99.1. To change the cache directory from `~/.crossbind/cache/fastly`, set `CROSSBIND_FASTLY_CACHE` to an absolute path. With `CROSSBIND_FASTLY_OFFLINE=1`, missing archives stop the build and Cargo uses `--frozen`.':
@@ -81,8 +91,12 @@ export default {
     'Browser extensions': 'Browser-Erweiterungen',
     'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
         'Das [Paket für Browser-Erweiterungen](/extensions/web-extension/) kopiert die aufgelisteten Dateien aus `source`. Füge für Manifest V3 ein Pop-up und einen Service Worker hinzu. Firefox verwendet den Worker als Hintergrundskript. Gib an, welche Daten deine Erweiterung tatsächlich erhebt.',
+    'Put `zip` on `PATH` for Chrome and Firefox. All three browsers use the offline profile. Set `connect-src \'self\'` and `script-src \'self\' \'wasm-unsafe-eval\'` exactly as shown.':
+        'Für Chrome und Firefox muss `zip` im `PATH` liegen. Alle drei Browser verwenden das Offline-Profil. Setze `connect-src \'self\'` und `script-src \'self\' \'wasm-unsafe-eval\'` genau wie gezeigt.',
     'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
         'Führe `npx crossbind build` aus, um die beiden ZIP-Dateien und ein Quellcodearchiv für Firefox zu erstellen. Importiere unter macOS mit Xcode zusätzlich `safari`. Ergänze `output` um `safari` und `extensions` um den folgenden Aufruf. Lege eine PNG-Datei mit 1024 × 1024 Pixeln im Stammordner des Projekts ab. Die macOS-App und die iOS-App sind beide unsigniert.',
+    'All three extensions can edit the staged files and manifest in `prepare(directory, context, manifest)`. Return `{ files: [...] }` listing any new files.':
+        'Alle drei Erweiterungen können in `prepare(directory, context, manifest)` die bereitgestellten Dateien und das Manifest bearbeiten. Gib neue Dateien in `{ files: [...] }` zurück.',
     Figma: 'Figma',
     'The [Figma extension](/extensions/figma/) copies the listed files to `figma/`. Set `main` to `code.js` and `ui` to `ui.html` in `src/manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in the UI script.':
         'Die [Figma-Erweiterung](/extensions/figma/) kopiert die aufgeführten Dateien nach `figma/`. Setze in `src/manifest.json` den Wert von `main` auf `code.js` und den von `ui` auf `ui.html`. Füge `new Uint8Array([/* crossbind.wasm */])` genau einmal in das Skript der Benutzeroberfläche ein.',
@@ -94,6 +108,8 @@ export default {
     'VS Code': 'VS Code',
     'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
         'Die [VS-Code-Erweiterung](/extensions/vscode/) erstellt mit `vsce` aus dem `PATH` zwei VSIX-Pakete. Bündle zuerst die in `package.json` unter `main` und `browser` angegebenen Skripte. Jedes Paket enthält sein Skript und die gemeinsamen Dateien aus `files`. Liste zusätzliche Dateien unter `host` oder `web` auf.',
+    'Build on macOS or Linux with `@vscode/vsce` 4.1.1.':
+        'Erstelle die Pakete unter macOS oder Linux mit `@vscode/vsce` 4.1.1.',
     'Adobe UXP': 'Adobe UXP',
     'On macOS the [Adobe UXP extension](/extensions/uxp/) reads a Photoshop manifest v6. Set `host.app` to `PS`, `host.minVersion` to `24.2.0` or later, `requiredPermissions.enableAddon` to `true` and `addon.name` to `counter.uxpaddon`.':
         'Unter macOS liest die [Adobe UXP-Erweiterung](/extensions/uxp/) ein Photoshop-Manifest der Version 6. Setze `host.app` auf `PS`, `host.minVersion` auf `24.2.0` oder neuer, `requiredPermissions.enableAddon` auf `true` und `addon.name` auf `counter.uxpaddon`.',
@@ -101,9 +117,13 @@ export default {
         'Ordne jedem Plugin-Pfad in `files` eine Quelldatei unter `root` zu. Setze `main` auf `main.js`. Aktiviere die Node-API-Registrierung nur bei definiertem `CROSSBIND_NODE_CHECK`. Mit `npx crossbind build` erstellst du `dist/counter.node` für lokale Tests. Falls die Node-Header woanders liegen, setze `NODE_INCLUDE_DIR`.',
     'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.':
         'Wähle für Photoshop `uxp` und lass `UXP_HYBRID_SDK` auf das entpackte SDK zeigen. Alternativ kannst du `cpp`, `headers` und `rust` durch `prebuilt: "counter.uxpaddon"` ersetzen. Das lokale Plugin unter `dist/<id>/` enthält `mac/<arch>/counter.uxpaddon`. Das Paket im Format `.ccx` erstellst du separat.',
+    '`uxp-node` tests the native code in Node.js. Verify the plugin separately in Photoshop.':
+        '`uxp-node` testet den nativen Code in Node.js. Prüfe das Plugin separat in Photoshop.',
     'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
     'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
         'Die [TV-Erweiterung](/extensions/tv/) verpackt dieselbe Seite für Samsung und LG. Lege `config.xml`, `appinfo.json` und eine quadratische PNG-Datei im Projektstamm ab. Beide Manifeste sollten auf `index.html` und `icon.png` verweisen.',
+    'Both outputs accept a custom `manifest` path. Return `{ files: [...] }` from `prepare(directory, context)` for generated assets. On Tizen, `archive` names the widget file.':
+        'Beide Ausgaben akzeptieren einen eigenen Pfad für `manifest`. Gib in `prepare(directory, context)` die erzeugten Dateien als `{ files: [...] }` zurück. Bei Tizen legt `archive` den Dateinamen des Widgets fest.',
     'With `source: null`, webOS reuses the page selected by `page`. List assets in `files` and omit `exclude` from `appinfo.json`.':
         'Mit `source: null` verwendet webOS die unter `page` ausgewählte Seite. Liste die Dateien in `files` auf und lass `exclude` in `appinfo.json` weg.',
     'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
@@ -111,6 +131,8 @@ export default {
     'Android TV / Wear OS': 'Android TV / Wear OS',
     'For Android TV and Wear OS, set `ANDROID_HOME` to an SDK with platform 36, Build Tools 37.0.0 and NDK 30.0.16248370. Install JDK 17 or later and Gradle 9.8.1. Gradle runs offline and needs its dependencies cached. Check the tools with `npx crossbind doctor`.':
         'Setze für Android TV und Wear OS `ANDROID_HOME` auf ein SDK mit Plattform 36, Build Tools 37.0.0 und NDK 30.0.16248370. Installiere JDK 17 oder neuer und Gradle 9.8.1. Gradle läuft offline und benötigt seine Abhängigkeiten im Cache. Prüfe die Werkzeuge mit `npx crossbind doctor`.',
+    'On macOS or Linux, run the command for your target once online. `prepare()` downloads the Gradle dependencies to `GRADLE_USER_HOME` (default `~/.gradle`).':
+        'Führe unter macOS oder Linux den Befehl für dein Ziel einmal online aus. `prepare()` lädt die Gradle-Abhängigkeiten nach `GRADLE_USER_HOME` herunter (Standard `~/.gradle`).',
     'Under `main`, supply `AndroidManifest.xml`, `java/`, `res/` and any `assets/`. Use the Java namespace as `id`. List JNI sources in `cpp` and extra headers in `headers`. The default `library` name is `screen`.':
         'Lege unter `main` die Datei `AndroidManifest.xml`, die Ordner `java/` und `res/` sowie bei Bedarf `assets/` ab. Verwende den Java-Namensraum als `id`. Liste die JNI-Quelldateien in `cpp` und weitere Header in `headers` auf. Der Standardname für `library` ist `screen`.',
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
@@ -124,10 +146,12 @@ export default {
     SwiftUI: 'SwiftUI',
     'On a Mac, install Xcode, the selected SDKs and XcodeGen. For all three platforms, call `swiftui()` once. List `swift` files, the `cpp` source and the bridging `header` relative to `root`. Use `headers` for extra headers and `resources` for files to copy to the bundle root.':
         'Installiere auf einem Mac Xcode, die ausgewählten SDKs und XcodeGen. Rufe `swiftui()` einmal für alle drei Plattformen auf. Gib die Dateien in `swift`, die Quelldatei in `cpp` und den Bridging-Header in `header` relativ zu `root` an. Verwende `headers` für weitere Header und `resources` für Dateien, die ins Stammverzeichnis des App-Bundles kopiert werden.',
+    'The minimum OS defaults to each SDK version. Setting `deployment` overrides it for all platforms. List individual files with unique basenames in `resources`.':
+        'Die Mindestversion entspricht standardmäßig der jeweiligen SDK-Version. `deployment` überschreibt sie für alle Plattformen. Liste unter `resources` einzelne Dateien mit eindeutigen Dateinamen auf.',
     'Optionally set `rust` to a `no_std` crate directory with a `Cargo.lock` file. Its object must have no unresolved symbols. Install Rust nightly with `rust-src` and select the toolchain with `CROSSBIND_APPLE_RUST_TOOLCHAIN`.':
         'Optional kannst du in `rust` das Verzeichnis eines `no_std`-Crates mit einer `Cargo.lock`-Datei angeben. Die Objektdatei darf keine unaufgelösten Symbole enthalten. Installiere Rust Nightly mit `rust-src` und wähle die Toolchain mit `CROSSBIND_APPLE_RUST_TOOLCHAIN` aus.',
-    'Run `npx crossbind build` to write an unsigned `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. The minimum OS version defaults to the installed SDK version. Set `deployment` to change it.':
-        'Führe `npx crossbind build` aus, um eine unsignierte `Counter.app` und das Archiv `lib<sdk>-arm64.a` unter `dist/<platform>/<arch>/` abzulegen. Die Mindestversion des Betriebssystems entspricht standardmäßig der installierten SDK-Version. Du kannst sie mit `deployment` ändern.',
+    '`npx crossbind build` writes `Counter.app` and `lib<sdk>-arm64.a` under `dist/<platform>/<arch>/`. Device apps are unsigned. Simulator apps use an ad hoc signature.':
+        '`npx crossbind build` legt `Counter.app` und `lib<sdk>-arm64.a` unter `dist/<platform>/<arch>/` ab. Geräte-Apps sind unsigniert. Simulator-Apps erhalten eine Ad-hoc-Signatur.',
     visionOS: 'visionOS',
     'The [visionOS extension](/extensions/visionos/) uses `xros` for the device and `xrsimulator` for the simulator.':
         'Die [visionOS-Erweiterung](/extensions/visionos/) verwendet `xros` für das Gerät und `xrsimulator` für den Simulator.',
@@ -140,6 +164,8 @@ export default {
     'HarmonyOS NEXT': 'HarmonyOS NEXT',
     'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.':
         'Die [HarmonyOS-Erweiterung](/extensions/harmonyos/) bereitet unter `dist/entry/` ein ARM64-Modul ohne SDK vor. Jeder Modulschlüssel benennt eine native Bibliothek. Importiere `libcounter.so` und `librustcounter.so` in ArkTS. Die Brücke erhält den Modulnamen über `CROSSBIND_HARMONY_NAME`.',
+    'Merge `dist/entry/` into an existing application module.':
+        'Führe `dist/entry/` mit einem vorhandenen App-Modul zusammen.',
     'To build `dist/arm64-v8a/*.so`, select `harmonyos-native` and set `OHOS_NDK_HOME` to the SDK’s `openharmony/native` directory. Rust needs `aarch64-unknown-linux-ohos`. Set `OHOS_RUST_SYSROOT` for a custom sysroot. Build the HAP separately in DevEco Studio. The app needs a matching `libc++_shared.so` from the SDK.':
         'Um `dist/arm64-v8a/*.so` zu kompilieren, wähle `harmonyos-native` und setze `OHOS_NDK_HOME` auf das Verzeichnis `openharmony/native` des SDK. Rust benötigt das Ziel `aarch64-unknown-linux-ohos`. Setze `OHOS_RUST_SYSROOT` für ein eigenes Sysroot. Erstelle das HAP separat in DevEco Studio. Die App muss die passende `libc++_shared.so` aus dem SDK mitliefern.',
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
@@ -153,15 +179,23 @@ export default {
         'Installiere JDK 17 und `python3`. Setze `ANDROID_HOME` auf das Verzeichnis eines SDK mit Build Tools 35 oder neuer.',
     'Debug builds and releases without an upload key produce an APK signed for testing. For a release APK and AAB, configure the [upload key](/guide/google-play/#upload-key) and set `BUNDLETOOL_CLASSPATH` to the bundletool JAR and its dependencies.':
         'Debug-Builds und Release-Builds ohne Uploadschlüssel erzeugen ein für Tests signiertes APK. Für ein Release-APK und ein AAB richte den [Uploadschlüssel](/guide/google-play/#upload-key) ein und gib in `BUNDLETOOL_CLASSPATH` die JAR-Datei von bundletool und ihre Abhängigkeiten an.',
+    'For an AAB, use Godot 4.6.3 with matching templates. The build requires `targetSdkVersion` of at least 36 and `compileSdkVersion` at least as high.':
+        'Verwende für ein AAB Godot 4.6.3 mit passenden Vorlagen. Der Build erfordert mindestens 36 für `targetSdkVersion` und einen mindestens ebenso hohen Wert für `compileSdkVersion`.',
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         'Ändere `platforms` für andere Ziele. macOS-Builds sind standardmäßig universell. Unter Windows und Linux legt jede Exportvorgabe mit `binary_format/architecture` eine CPU-Architektur fest (`x86_64` oder `arm64`).',
+    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.':
+        'Linux und Windows verwenden standardmäßig x64. Übergib für ARM64 die Option `-a arm64` und setze `binary_format/architecture` im Preset auf `arm64`.',
     'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
         'Lege auf einem Mac mit Xcode in der iOS-Exportvorgabe `application/export_project_only=true` und `application/bundle_identifier` fest. Der Build für Geräte erzeugt ein unsigniertes `.xcarchive`, der für den Simulator eine unsignierte `.app`.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'Die Vorlage für den iOS-Simulator in Godot 4.6.1 enthält nur `x86_64`. Ein `arm64`-Simulator benötigt eine kompatible Vorlage und eine passende GDExtension.',
+    'Rust dependencies require an `arm64` simulator template. Use `-a device` to build just the device archive.':
+        'Rust-Abhängigkeiten erfordern eine `arm64`-Simulatorvorlage. Mit `-a device` baust du nur das Gerätearchiv.',
     Unity: 'Unity',
     'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
         'Unter macOS packt die [Unity-Erweiterung](/extensions/unity/) C#-Skripte und native Bibliotheken für Unity 6000.3 in ein Paket. Jeder Schlüssel in `libraries` benennt eine Bibliothek. Gib eine C++-Quelldatei, eine eigenständige Rust-Datei oder eine `.dylib` für die Architektur deines Rechners an.',
+    'The package `displayName` defaults to `assembly`.':
+        'Für `displayName` des Pakets gilt standardmäßig `assembly`.',
     'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
         'Liste zusätzliche C++-Header in `headers` und C#-Tests in `tests` auf. Mit `npx crossbind build` erstellst du `dist/org.example.counter-1.0.0.tgz` mit einer Ad-hoc-Signatur für `libcounter.dylib`. Dafür brauchst du den Unity Editor nicht.',
     'Unreal Engine': 'Unreal Engine',

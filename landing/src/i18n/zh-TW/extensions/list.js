@@ -17,12 +17,12 @@ export default {
     "Build Android TV APKs and app bundles with native C++ libraries": "為 Android TV 建置包含原生 C++ 函式庫的 APK 和應用程式套件",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
         "為 Wear OS 建置包含原生 C++ 函式庫和 Hermes 的 APK 和應用程式套件",
-    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
-        "為 tvOS 裝置和模擬器建置未簽署的 SwiftUI 應用程式和原生靜態函式庫",
-    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
-        "為 visionOS 裝置和模擬器建置未簽署的 SwiftUI 應用程式和原生靜態函式庫",
-    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
-        "為 watchOS 裝置和模擬器建置未簽署的 SwiftUI 應用程式和原生靜態函式庫",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "為 tvOS 裝置和模擬器建置 SwiftUI 應用程式和原生靜態函式庫",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "為 visionOS 裝置和模擬器建置 SwiftUI 應用程式和原生靜態函式庫",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "為 watchOS 裝置和模擬器建置 SwiftUI 應用程式和原生靜態函式庫",
     "Package native Node.js functions for AWS Lambda on Linux": "為 Linux 上的 AWS Lambda 打包原生 Node.js 函式",
     "Package Linux Node.js functions for Vercel Build Output API v3":
         "依 Vercel Build Output API v3 格式打包適用於 Linux 的 Node.js 函式",
@@ -36,7 +36,8 @@ export default {
     "Build Fastly Compute packages from C++, Rust or WebAssembly": "用 C++、Rust 或 WebAssembly 程式碼建置 Fastly Compute 套件",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
         "在 QuickJS 執行檔中執行含有 C++ 或 Rust 綁定的 JavaScript 程式碼",
-    "Package Manifest V3 extensions for Chrome, Firefox and Safari": "為 Chrome、Firefox 和 Safari 封裝 Manifest V3 擴充功能",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "為 Chrome、Firefox 和 Safari 打包含有彈出式視窗和背景工作執行緒的離線 Manifest V3 擴充功能",
     "OpenXR for Godot exports and native Android and Windows apps": "適用於 Godot 匯出專案和 Android 與 Windows 原生應用程式的 OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "應用程式頁面的原生控制項、表單與清單，以及 React、Vue 和 Svelte 介接器",
     Extensions: '擴充功能',

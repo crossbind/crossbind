@@ -18,12 +18,12 @@ export default {
         "Membuat APK dan app bundle Android TV dengan pustaka native C++",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
         "Membuat APK dan app bundle Wear OS dengan pustaka native C++ dan Hermes",
-    "Build unsigned SwiftUI apps and native archives for tvOS devices and simulators":
-        "Membangun aplikasi SwiftUI tanpa tanda tangan dan arsip native untuk perangkat dan simulator tvOS",
-    "Build unsigned SwiftUI apps and native archives for visionOS devices and simulators":
-        "Membangun aplikasi SwiftUI tanpa tanda tangan dan arsip native untuk perangkat dan simulator visionOS",
-    "Build unsigned SwiftUI apps and native archives for watchOS devices and simulators":
-        "Membangun aplikasi SwiftUI tanpa tanda tangan dan arsip native untuk perangkat dan simulator watchOS",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "Membangun aplikasi SwiftUI dan arsip native untuk perangkat dan simulator tvOS",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "Membangun aplikasi SwiftUI dan arsip native untuk perangkat dan simulator visionOS",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "Membangun aplikasi SwiftUI dan arsip native untuk perangkat dan simulator watchOS",
     "Package native Node.js functions for AWS Lambda on Linux":
         "Mengemas fungsi native Node.js untuk AWS Lambda di Linux",
     "Package Linux Node.js functions for Vercel Build Output API v3":
@@ -43,8 +43,8 @@ export default {
         "Membuat paket Fastly Compute dari kode C++, Rust, atau WebAssembly",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
         "Menjalankan JavaScript dengan binding C++ atau Rust dalam program native QuickJS",
-    "Package Manifest V3 extensions for Chrome, Firefox and Safari":
-        "Mengemas ekstensi Manifest V3 untuk Chrome, Firefox, dan Safari",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "Mengemas ekstensi Manifest V3 luring dengan pop-up dan worker latar belakang untuk Chrome, Firefox, dan Safari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR untuk ekspor Godot dan aplikasi native Android dan Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Kontrol, formulir, dan daftar native untuk halaman aplikasi dengan adaptor React, Vue, dan Svelte",

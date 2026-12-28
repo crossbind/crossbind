@@ -8,6 +8,8 @@ export default {
     'Output callbacks': 'Wywołania zwrotne wyniku',
     'The `outputs` map keys are the names selected by `-o`. An output that needs a web page sets `page: true`. The core asks the selected tool for the page before calling `assemble`. A development session serves the page separately.':
         'Klucze mapy `outputs` to nazwy wybierane przez `-o`. Wynik, który potrzebuje strony internetowej, ustawia `page: true`. Rdzeń prosi wybrane narzędzie o stronę, zanim wywoła `assemble`. Sesja deweloperska serwuje stronę osobno.',
+    'Return `true` from `optIn(target)` to require an explicit `arch` selection. Set `native: false` on an output that handles its own native inputs. This requires `product` and excludes `binding` and `compiles`.':
+        'Zwróć `true` z `optIn(target)`, aby wymagać jawnego wyboru `arch`. Ustaw `native: false` dla wyjścia, które samo obsługuje dane natywne. Ta opcja wymaga `product` i wyklucza `binding` oraz `compiles`.',
     '`build` and `assemble` return a map from produced files to their publication names. A plain name copies files individually into the output directory. Use this for an editable project where Xcode or Gradle adds files. This mode cannot publish symbolic links.':
         '`build` i `assemble` zwracają mapę utworzonych plików na ich nazwy publikacji. Zwykła nazwa kopiuje pliki pojedynczo do katalogu wyników. Użyj tego dla edytowalnego projektu, do którego środowisko Xcode lub narzędzie Gradle dodaje pliki. Ten tryb nie może publikować dowiązań symbolicznych.',
     'An object such as `{ name, form, arch }` publishes the item as a unit. It preserves symbolic links. An unrelated file in an existing directory prevents replacement. Choose this for a self-contained bundle such as a macOS app.':
