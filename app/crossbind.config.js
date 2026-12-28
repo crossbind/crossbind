@@ -6,6 +6,7 @@ import googlePlay from '@crossbind/extension-google-play';
 import microsoftStore from '@crossbind/extension-microsoft-store';
 import nativeUI from '@crossbind/extension-native-ui';
 import preview from '@crossbind/extension-preview';
+import quest from '@crossbind/extension-quest';
 import snap from '@crossbind/extension-snap';
 import snapStore from '@crossbind/extension-snap-store';
 import { TEST_CLOUD, TEST_ID } from './e2e/test-build.mjs';
@@ -61,5 +62,7 @@ export default {
         clipboard(),
         // The page keeps no history of its own, and a preview's window never goes back to the app's page.
         nativeUI({ historySwipe: false }),
+        // Lab in a window on Meta's headsets; the same APK runs on phones.
+        quest(),
     ],
 };
