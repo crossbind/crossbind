@@ -2,9 +2,10 @@
 // carries, as no server starts. Its page's console shows in the terminal, and the command ends with the app.
 import fs from 'node:fs';
 import { appOutputPath } from '../actions/buildApp.js';
-import openOnDevice, { applicationIdOf, attachedDevice, removeFromDevice } from '../actions/androidDevice.js';
+import openOnDevice, { attachedDevice, removeFromDevice } from '../actions/androidDevice.js';
 import { buildApk } from '../actions/androidGradle.js';
 import openInSimulator, { buildForSimulator, bundleIdOf, removeFromSimulator, simulator } from '../actions/iosSimulator.js';
+import applicationIdOf from '../utils/applicationIdOf.js';
 import { held } from './dev.js';
 
 const env = { CROSSBIND_APP_CONSOLE: '1' };

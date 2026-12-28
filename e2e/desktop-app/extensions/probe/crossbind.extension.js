@@ -55,6 +55,8 @@ export default function probe() {
                 defines: ['PROBE_OFFSET=1'],
                 macos: { sources: ['apple.mm', 'probe.swift'], plist, frameworks: ['UserNotifications'] },
                 ios: {
+                    // The pushes probe.silentPush hands the app's delegate.
+                    entitlements: { 'aps-environment': 'development' },
                     // The defaults of its own, and of the App Group it shares with its targets, which probe.writeGroup writes.
                     sources: ['apple.mm', 'probe.swift'], plist, privacy: { userDefaults: ['CA92.1', '1C8F.1'] }, frameworks: ['UserNotifications'],
                     // An app extension of each kind, which e2e/run.mjs finds in the app as iOS registers it, those that ask

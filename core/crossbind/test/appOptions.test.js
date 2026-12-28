@@ -318,6 +318,12 @@ describe("the header a desktop app's host builds with", () => {
         expect(() => appHeader(config({ id: 'com.example.my-app' }), 'android')).toThrow('is no Android application id');
     });
 
+    test('tells an iOS host alone that the app gets pushes, whose handler iOS warns of in any other app', () => {
+        expect(appHeader(config(), 'ios', null, true)).toContain('#define CROSSBIND_APP_PUSH 1\n');
+        expect(appHeader(config(), 'ios')).not.toContain('CROSSBIND_APP_PUSH');
+        expect(appHeader(config(), 'darwin', null, true)).not.toContain('CROSSBIND_APP_PUSH');
+    });
+
     test("defines the background color on the desktop and on iOS, while an Android app's comes with its project", () => {
         const app = { window: { backgroundColor: '#1E1E1E' } };
         expect(appHeader(config(app), 'darwin')).toContain('#define CROSSBIND_APP_BACKGROUND_COLOR 0x1e1e1e\n');

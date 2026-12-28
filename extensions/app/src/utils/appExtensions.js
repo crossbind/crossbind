@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeIfChanged } from '../crossbind.js';
 import { carriedPath, isOutside } from './appFiles.js';
 import { checkedActivityTypes, checkedFileTypes, checkedLinks, checkedShortcutItems } from './appLaunches.js';
 import { checkedPrivacy, checkedUrlSchemes } from './appOptions.js';
@@ -466,6 +467,16 @@ export function extensionPart(extensions, platform) {
             .map((extension) => ({ name: extension.name, root: extension.root, paths: both(extension, 'files') })),
         targets,
     };
+}
+
+// An owner's sources as an iOS host compiles them, each through a file of its own name in `dir`: the host's archive names
+// its members by file alone, and Xcode's dSYM leaves out all that share a name, as every extension's ios.mm.
+export function archiveSources(owner, sources, dir) {
+    return sources.map((source, index) => {
+        const file = `${dir}/${owner}.${index}.${path.basename(source)}`;
+        writeIfChanged(file, `#include "${source}"\n`);
+        return file;
+    });
 }
 
 const entryOf = (name) => `crossbind_extension_${name.replace(/-/g, '_')}`;
