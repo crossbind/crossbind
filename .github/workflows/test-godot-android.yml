@@ -1,0 +1,101 @@
+name: Godot Android x64 runtime
+on:
+    workflow_dispatch:
+    push:
+        branches: [test/godot/android-x64]
+        paths:
+            - .github/workflows/test-godot-android.yml
+            - e2e/platform-godot-android/**
+            - extensions/godot/**
+            - core/crossbind/**
+
+permissions:
+    contents: read
+
+jobs:
+    android:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 35
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+            - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+              with:
+                  distribution: temurin
+                  java-version: '17'
+            - run: pnpm install --frozen-lockfile
+            - name: Check the emulator safeguards and install the Android SDK components
+              shell: bash
+              run: |
+                  node --test e2e/platform-godot-android/runtime.test.mjs
+                  test "$RUNNER_ARCH" = X64
+                  test -c /dev/kvm
+                  sudo chown "$(id -u)" /dev/kvm
+                  sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0' 'ndk;30.0.16248370'
+            - name: Verify Godot 4.6.1 and bundletool 1.18.3 with its dependencies
+              shell: bash
+              run: |
+                  mkdir "$RUNNER_TEMP/godot"
+                  cd "$RUNNER_TEMP/godot"
+                  url=https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable
+                  curl -fsSL --retry 3 "${url}_linux.x86_64.zip" -o editor.zip
+                  curl -fsSL --retry 3 "${url}_export_templates.tpz" -o templates.tpz
+                  echo 'a76fd0fe1d44a2dd6c065b6f7b434ad75f5593c07bda3d3017f8304f2d069acbcf0f39cb5d0976f0434b56e9ea852032ddbcbdb7e0ce1c75a47e1dacb6794bd7  editor.zip' | sha512sum -c -
+                  echo 'd80001711c07973b1fd3e88077ba99644e19db7c9e52627e16f38a2937879f809f94dbd8493936fb8204908bbc57a521d41173dce5208061fe4c99772490c541  templates.tpz' | sha512sum -c -
+                  unzip -q editor.zip
+                  touch _sc_
+                  templates=editor_data/export_templates/4.6.1.stable
+                  mkdir -p "$templates" bundletool
+                  unzip -qj templates.tpz templates/android_release.apk templates/android_debug.apk templates/android_source.zip templates/version.txt -d "$templates"
+                  cat > editor_data/editor_settings-4.6.tres <<EOF
+                  [gd_resource type="EditorSettings" format=3]
+
+                  [resource]
+                  export/android/java_sdk_path = "$JAVA_HOME"
+                  export/android/android_sdk_path = "$ANDROID_HOME"
+                  export/android/shutdown_adb_on_exit = false
+                  EOF
+                  while read -r sha source; do
+                      jar="bundletool/${source##*/}"
+                      curl -fsSL --retry 3 --proto '=https' "$source" -o "$jar"
+                      echo "$sha  $jar" | sha256sum -c -
+                  done < "$GITHUB_WORKSPACE/e2e/platform-godot-android/bundletool.lock"
+                  echo "CROSSBIND_GODOT=$PWD/Godot_v4.6.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+                  echo "BUNDLETOOL_CLASSPATH=$PWD/bundletool/*" >> "$GITHUB_ENV"
+            - name: Build the Linux x64 editor extension
+              working-directory: extensions/godot/test/desktop
+              shell: bash
+              run: |
+                  GODOT_ADDON_ONLY=1 CROSSBIND_RUNNER=docker node ../../../../core/crossbind/src/cli.js build -o godot -p linux -a x64 -b debug
+                  library="$PWD/.crossbind/build/distribution/godot/linux-x64/debug/mt/libcrossbind.so"
+                  test -s "$library"
+                  echo "GODOT_EDITOR_LIBRARY=$library" >> "$GITHUB_ENV"
+            - name: Export the release APK and AAB using a disposable test key
+              shell: bash
+              env:
+                  CROSSBIND_RUNNER: local
+              run: |
+                  node e2e/platform-godot-android/export.mjs --release 2>&1 | tee "$RUNNER_TEMP/godot-export.log"
+                  if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/godot-export.log"; then exit 1; fi
+                  python3 e2e/platform-godot-android/splits.py e2e/platform-godot-android/devices/x86_64.json
+                  splits=(e2e/platform-godot-android/dist/splits-x86_64-*/apk)
+                  test "${#splits[@]}" = 1
+                  test -d "${splits[0]}"
+                  echo "GODOT_SPLITS=${splits[0]}" >> "$GITHUB_ENV"
+            - name: Install the APK and the four AAB splits separately and check fresh GDScript results
+              uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+              with:
+                  api-level: 35
+                  target: default
+                  arch: x86_64
+                  avd-name: crossbind_godot_x64
+                  emulator-port: 5554
+                  emulator-boot-timeout: 420
+                  emulator-options: -no-window -no-snapshot -gpu swiftshader -noaudio -no-boot-anim -camera-back none
+                  disable-animations: false
+                  script: ANDROID_SERIAL=emulator-5554 node e2e/platform-godot-android/runtime.mjs "$GODOT_SPLITS"
