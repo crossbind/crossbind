@@ -57,6 +57,13 @@ extern "C" void crossbind_initialize(godot::ModuleInitializationLevel level) {
 extern "C" void crossbind_uninitialize(godot::ModuleInitializationLevel level) {}
 ```
 
+`godot({ buildProfile: 'profile.json' })` compiles only the engine classes the project's C++ uses, with those they need,
+instead of all of them. The path is from the project's folder, and the file names the classes:
+
+```json
+{ "enabled_classes": ["Image", "Node3D"] }
+```
+
 A Mac build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The
 project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.
 
