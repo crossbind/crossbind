@@ -5,19 +5,30 @@ on:
         branches: [main]
         paths:
             - .github/workflows/test-godot-desktop.yml
+            - .nvmrc
             - e2e/platform-steam/**
             - extensions/godot/**
+            - extensions/linux/**
             - extensions/steam-deck/**
+            - extensions/windows/**
+            - core/crossbind/src/build/link.js
+            - core/crossbind/src/build/output.js
+            - core/crossbind/src/config/platforms.js
+            - core/crossbind/src/config/targets.js
             - core/crossbind/src/kit/elf.js
             - core/crossbind/src/kit/index.js
+            - core/crossbind/src/kit/recipe.js
             - core/crossbind/test/godotOutput.test.js
     push:
         branches: [test/godot/desktop-exports]
         paths:
             - .github/workflows/test-godot-desktop.yml
+            - .nvmrc
             - e2e/platform-steam/**
             - extensions/godot/**
+            - extensions/linux/**
             - extensions/steam-deck/**
+            - extensions/windows/**
             - core/crossbind/**
 
 permissions:

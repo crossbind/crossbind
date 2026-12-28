@@ -14,20 +14,32 @@ on:
             - pnpm-workspace.yaml
             - core/crossbind/src/actions/writeRuntimeEntry.js
             - core/crossbind/src/assets/node-import-hooks.mjs
+            - core/crossbind/src/build/link.js
+            - core/crossbind/src/build/output.js
+            - core/crossbind/src/config/platforms.js
+            - core/crossbind/src/config/targets.js
             - core/crossbind/src/kit/index.js
             - core/crossbind/src/kit/page.js
+            - core/crossbind/src/kit/recipe.js
             - core/crossbind/src/utils/moduleDts.js
             - core/crossbind/src/utils/runtimeEntries.js
-            - core/embind-napi/js/**
+            - core/embind-jsi/**
+            - core/embind-napi/**
             - e2e/backend-nodejs-native/**
+            - e2e/conformance*/**
+            - e2e/embind-rust-demo/**
             - e2e/platform-abi/**
             - e2e/platform-unreal/**
             - examples/backend-nodejs-wasm/**
+            - examples/lib-prebuilt-matrix/**
+            - extensions/cargo/**
+            - extensions/cpp/**
+            - extensions/node/**
+            - extensions/node-addon/**
+            - extensions/rust/**
             - extensions/unreal/**
+            - extensions/wasm/**
             - extensions/windows/**
-            - extensions/rust/src/rustBridgeGen.js
-            - extensions/rust/src/toolchain-digests.json
-            - extensions/node/node.cpp
     push:
         branches: [main, test/platforms/windows-runtimes]
         paths:
@@ -41,20 +53,32 @@ on:
             - pnpm-workspace.yaml
             - core/crossbind/src/actions/writeRuntimeEntry.js
             - core/crossbind/src/assets/node-import-hooks.mjs
+            - core/crossbind/src/build/link.js
+            - core/crossbind/src/build/output.js
+            - core/crossbind/src/config/platforms.js
+            - core/crossbind/src/config/targets.js
             - core/crossbind/src/kit/index.js
             - core/crossbind/src/kit/page.js
+            - core/crossbind/src/kit/recipe.js
             - core/crossbind/src/utils/moduleDts.js
             - core/crossbind/src/utils/runtimeEntries.js
-            - core/embind-napi/js/**
+            - core/embind-jsi/**
+            - core/embind-napi/**
             - e2e/backend-nodejs-native/**
+            - e2e/conformance*/**
+            - e2e/embind-rust-demo/**
             - e2e/platform-abi/**
             - e2e/platform-unreal/**
             - examples/backend-nodejs-wasm/**
+            - examples/lib-prebuilt-matrix/**
+            - extensions/cargo/**
+            - extensions/cpp/**
+            - extensions/node/**
+            - extensions/node-addon/**
+            - extensions/rust/**
             - extensions/unreal/**
+            - extensions/wasm/**
             - extensions/windows/**
-            - extensions/rust/src/rustBridgeGen.js
-            - extensions/rust/src/toolchain-digests.json
-            - extensions/node/node.cpp
 
 permissions:
     contents: read

@@ -12,6 +12,7 @@ on:
             - e2e/app-publish/icon.png
             - e2e/backend-nodejs-native/**
             - e2e/conformance*/**
+            - e2e/embind-rust-demo/**
             - examples/backend-nodejs-wasm/**
             - examples/lib-prebuilt-matrix/**
             - core/**
@@ -33,6 +34,7 @@ on:
             - e2e/app-publish/icon.png
             - e2e/backend-nodejs-native/**
             - e2e/conformance*/**
+            - e2e/embind-rust-demo/**
             - examples/backend-nodejs-wasm/**
             - examples/lib-prebuilt-matrix/**
             - core/**

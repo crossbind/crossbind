@@ -9,6 +9,7 @@ const root = path.resolve(import.meta.dirname, '../../..');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/test-platforms.yml'), 'utf8');
 const windows = fs.readFileSync(path.join(root, '.github/workflows/test-platform-windows.yml'), 'utf8');
 const godot = fs.readFileSync(path.join(root, '.github/workflows/test-godot-desktop.yml'), 'utf8');
+const android = fs.readFileSync(path.join(root, '.github/workflows/test-godot-android.yml'), 'utf8');
 
 function checkTriggers(file, inputs) {
     const lists = [...file.matchAll(/^ +paths:\n((?: +- .+\n)+)/gm)];
@@ -103,6 +104,49 @@ test('Darwin selects a watchOS 26+ SDK before running the arm64 device probe', (
     assert.match(setup, /^export DEVELOPER_DIR=\/Applications\/Xcode_\d+\.\d+\.app\/Contents\/Developer/);
     assert.match(setup, /xcrun --sdk watchos --show-sdk-version[\s\S]*< 26[\s\S]*exit 1/);
     assert.match(setup, /echo "DEVELOPER_DIR=\$DEVELOPER_DIR" >> "\$GITHUB_ENV"/);
+});
+
+const buildInputs = [
+    '.nvmrc',
+    'core/crossbind/src/build/link.js',
+    'core/crossbind/src/build/output.js',
+    'core/crossbind/src/config/platforms.js',
+    'core/crossbind/src/config/targets.js',
+    'core/crossbind/src/kit/recipe.js',
+];
+
+test('Linux and Windows runtime probes follow the shared build, native addon and Wasm inputs', () => {
+    for (const file of [workflow, windows]) {
+        checkTriggers(file, [
+            ...buildInputs,
+            'core/embind-jsi/cpp/src/emscripten/bind.h',
+            'core/embind-napi/cpp/src/node_api_module.cpp',
+            'e2e/conformance/native/conformance.h',
+            'e2e/conformance-rust/src/lib.rs',
+            'e2e/embind-rust-demo/src/lib.rs',
+            'examples/lib-prebuilt-matrix/src/native/Matrix.cpp',
+            'extensions/cargo/index.js',
+            'extensions/cpp/index.js',
+            'extensions/node/index.js',
+            'extensions/node-addon/index.js',
+            'extensions/rust/src/cargoTarget.js',
+            'extensions/wasm/link.js',
+        ]);
+    }
+});
+
+test('both Godot exports follow the Linux editor build and each target toolchain', () => {
+    for (const file of [godot, android]) {
+        checkTriggers(file, [...buildInputs, 'extensions/godot/test/desktop/profile.json', 'extensions/linux/image.json']);
+    }
+    checkTriggers(godot, ['extensions/windows/image.json']);
+    checkTriggers(android, [
+        'extensions/android/index.js',
+        'extensions/android-key/signing.js',
+        'extensions/google-play/index.js',
+        'e2e/platform-godot-android/bundletool.lock',
+        'tooling/docker/retry-network.sh',
+    ]);
 });
 
 test('game extension changes trigger their native artifact checks on pull requests and pushes', () => {
