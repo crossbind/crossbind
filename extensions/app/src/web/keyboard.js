@@ -184,13 +184,15 @@ export function keyboard(root, notify) {
     // Keep the page, its form values and the rest of its listeners alive.
     const off = [];
     function listen(type, handler, capture = false) {
-        addEventListener(type, handler, capture);
-        off.push(() => removeEventListener(type, handler, capture));
+        // Node 24's EventTarget needs the options form to remove capturing listeners.
+        const options = { capture };
+        addEventListener(type, handler, options);
+        off.push(() => removeEventListener(type, handler, options));
         // The mobile address field belongs to the studio's document. Watch
         // only that field so the studio's size inputs keep their own keyboard.
         if (address && ['focusin', 'click', 'focusout', 'keydown'].includes(type)) {
-            address.addEventListener(type, handler, capture);
-            off.push(() => address.removeEventListener(type, handler, capture));
+            address.addEventListener(type, handler, options);
+            off.push(() => address.removeEventListener(type, handler, options));
         }
     }
     listen('focusin', focus, true);
