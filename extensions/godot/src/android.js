@@ -28,17 +28,24 @@ export const androidSetIn = {
 };
 
 // The stock exporter produces an APK. Its native libraries, DEX and assets also form the bundle's base module.
-function optionsFor({ project, preset, archs, buildType, number }) {
+export function bundleId(preset, buildType) {
     const options = preset.options;
     if (options['gradle_build/use_gradle_build'] || options['gradle_build/export_format'] || options[`custom_template/${buildType}`]) {
         throw new Error(`crossbind: Android preset ${preset.name} needs the stock APK template with Use Gradle Build disabled.`);
     }
-    if (!archs.length || archs.some(arch => !Object.hasOwn(ABIS, arch))) {
-        throw new Error(`crossbind: Godot Android needs arm64 or x64, received ${archs.join(', ')}.`);
-    }
+    if (options['apk_expansion/enable']) throw new Error(`crossbind: disable APK expansion in ${preset.name} to include game data in the Android package.`);
     const id = options['package/unique_name'];
     if (typeof id !== 'string' || !/^[a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*)+$/.test(id)) {
         throw new Error(`crossbind: set ${androidSetIn.id} to an explicit id such as com.example.game.`);
+    }
+    return id;
+}
+
+function optionsFor({ project, preset, archs, buildType, number }) {
+    const { options } = preset;
+    const id = bundleId(preset, buildType);
+    if (!archs.length || archs.some(arch => !Object.hasOwn(ABIS, arch))) {
+        throw new Error(`crossbind: Godot Android needs arm64 or x64, received ${archs.join(', ')}.`);
     }
     const code = number ?? options['version/code'] ?? 1;
     if (!Number.isInteger(code) || code <= 0 || code > 2100000000) {
@@ -105,7 +112,7 @@ export async function assembleAndroid(context, presets) {
     const bundle = Boolean(upload && (!forms.length || forms.includes('aab')));
     const plan = expectedFiles(context, project, archs);
     assertPlugin(project, options.overrides, context.data);
-    const tools = toolsFor(bundle);
+    const tools = toolsFor(bundle, run);
     const { program, version, template } = editorFor({ settings, run, platform: 'android', arch: archs[0], buildType, project, preset });
     const out = path.resolve(root, context.outDir);
     fs.mkdirSync(out, { recursive: true });

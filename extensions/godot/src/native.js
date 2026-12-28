@@ -7,14 +7,12 @@ import { cmake } from 'crossbind/kit';
 import { libraryOf } from './platform.js';
 import { isLower } from './facts.js';
 import { projectOf } from './project.js';
+import { pythonFor } from './python.js';
 
 export const CPP = fileURLToPath(new URL('../cpp', import.meta.url));
 const API_DUMPS = fileURLToPath(new URL('../third_party/godot-cpp/gdextension', import.meta.url));
 const DATA_SOURCE = 'crossbind-godot-data.cpp';
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const PYTHON = /^Python 3\.(\d+)/;
-const PYTHON_MINOR = 4;
-const NO_PYTHON = 'crossbind: godot-cpp generates its bindings with Python 3.4 or later, which this machine lacks: install Python 3 and build again.';
 
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const byVersion = (one, other) => (isLower(one, other) ? -1 : isLower(other, one) ? 1 : 0);
@@ -77,16 +75,6 @@ export function dataSource({ hash, files }, env) {
     ].join('\n');
 }
 
-function checkPython(run) {
-    let said;
-    try {
-        said = String(run(['python3', '--version'], { isRead: true }));
-    } catch (error) {
-        throw new Error(NO_PYTHON, { cause: error });
-    }
-    if (!(Number(said.match(PYTHON)?.[1]) >= PYTHON_MINOR)) throw new Error(`${NO_PYTHON} python3 says: ${said.trim()}`);
-}
-
 // Without native code the core gives no CMake project, and the game needs no library. The editor loads the debug one,
 // which Godot reloads in place.
 export function buildLibrary(context, androidBundle = false) {
@@ -97,7 +85,7 @@ export function buildLibrary(context, androidBundle = false) {
     const ios = platform === 'ios';
     const android = platform === 'android';
     const mobile = ios || (android && androidBundle);
-    checkPython(run);
+    pythonFor(run);
     const api = apiVersionOf(projectOf(project.root).godot);
     fs.mkdirSync(work, { recursive: true });
     fs.writeFileSync(`${work}/${DATA_SOURCE}`, dataSource(dataOf(data), env));

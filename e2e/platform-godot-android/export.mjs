@@ -72,7 +72,7 @@ if (process.env.CROSSBIND_RUNNER === 'local') {
 }
 for (const form of profile === 'release' ? ['apk', terms.form] : ['apk']) {
     const file = path.join(project, 'dist', `godot-probe.android${profile === 'debug' ? '.debug' : ''}.${form}`);
-    const entries = execFileSync('unzip', ['-Z1', file], { encoding: 'utf8' }).split('\n');
+    const entries = execFileSync('unzip', ['-Z1', file], { encoding: 'utf8' }).split(/\r?\n/);
     const prefix = form === 'aab' ? 'base/' : '';
     for (const [abi, arch] of targets) {
         assert(entries.includes(`${prefix}lib/${abi}/libcrossbind.android.${profile}.${arch}.so`));

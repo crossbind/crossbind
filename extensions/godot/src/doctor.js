@@ -1,3 +1,4 @@
+import { bundleId } from './android.js';
 import { toolsFor } from './androidTools.js';
 import { presetFor, projectOf } from './project.js';
 
@@ -6,7 +7,7 @@ export function checkGodot({ project: { root }, config, platforms }, { presets, 
     const project = projectOf(root);
     const lines = [{ ok: `project.godot for Godot ${project.godot ?? '4'}` }];
     if (addonOnly) return lines;
-    for (const platform of config.platforms ?? platforms ?? []) {
+    for (const platform of [config.platforms ?? platforms ?? []].flat()) {
         if (platform !== 'ios' && !(platform === 'android' && androidBundle)) continue;
         let preset;
         try {
@@ -25,8 +26,14 @@ export function checkGodot({ project: { root }, config, platforms }, { presets, 
             }
         } else {
             try {
+                for (const profile of [config.buildType ?? 'release'].flat()) bundleId(preset, profile);
+            } catch (error) {
+                lines.push({ fail: error.message });
+            }
+            try {
                 const tools = toolsFor(false);
                 lines.push({ ok: `Android SDK Build Tools at ${tools.aapt}` });
+                lines.push({ ok: `Godot Android archive tools use ${tools.python} on the host.` });
                 if (!tools.bundletool) lines.push({ warn: 'Set BUNDLETOOL_CLASSPATH to produce an Android App Bundle.' });
             } catch (error) {
                 lines.push({ fail: error.message });

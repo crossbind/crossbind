@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pythonFor } from './python.js';
 
 const archive = path.join(import.meta.dirname, 'androidArchive.py');
 const executable = process.platform === 'win32' ? '.exe' : '';
 const java = name => process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin', name + executable) : name;
 
-export function toolsFor(bundle) {
+export function toolsFor(bundle, run) {
     const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
     if (!sdk) throw new Error('crossbind: set ANDROID_HOME to the Android SDK used by Godot.');
     const root = path.resolve(sdk, 'build-tools');
@@ -15,7 +16,7 @@ export function toolsFor(bundle) {
         const tools = { aapt: tool(version, 'aapt2'), align: tool(version, 'zipalign'), signer: path.join(root, version, 'lib/apksigner.jar') };
         if (!Object.values(tools).every(file => fs.statSync(file, { throwIfNoEntry: false })?.isFile())) continue;
         if (bundle && !process.env.BUNDLETOOL_CLASSPATH) throw new Error('crossbind: set BUNDLETOOL_CLASSPATH to the local bundletool JAR and its dependencies for an Android App Bundle.');
-        return { ...tools, bundletool: process.env.BUNDLETOOL_CLASSPATH };
+        return { ...tools, bundletool: process.env.BUNDLETOOL_CLASSPATH, python: pythonFor(run, { archive: true }) };
     }
     throw new Error(`crossbind: install Android SDK Build Tools 35 or newer in ${root} for Godot Android.`);
 }
@@ -55,7 +56,7 @@ function signApk(run, { tools, folder, unsigned, options }, { key, alias, secret
 
 function signBundle(run, { tools, folder, unsigned, options }, { key, alias, secrets }, bundle) {
     const bundletool = [java('java'), '-cp', tools.bundletool, 'com.android.tools.build.bundletool.BundleToolMain'];
-    run(['python3', archive, 'bundle', unsigned, tools.aapt, folder]);
+    run([tools.python, archive, 'bundle', unsigned, tools.aapt, folder]);
     run([...bundletool, 'build-bundle', `--modules=${folder}/base.zip`, `--output=${bundle}`, '--overwrite']);
     const signer = [java('jarsigner'), '-keystore', key, '-storepass:env', 'STORE_PASS'];
     run([...signer, '-keypass:env', 'KEY_PASS', bundle, alias], { secrets });
@@ -69,8 +70,8 @@ function signBundle(run, { tools, folder, unsigned, options }, { key, alias, sec
 
 export function packageAndroid(context, plan) {
     const { run, forms = [] } = context;
-    const { base, folder, unsigned, template, expected, upload, bundle } = plan;
-    run(['python3', archive, 'prepare', unsigned, template]);
+    const { base, folder, unsigned, template, expected, upload, bundle, tools } = plan;
+    run([tools.python, archive, 'prepare', unsigned, template]);
     const key = signing(context, upload);
     const made = {};
     const add = (form, sign) => {
@@ -79,7 +80,7 @@ export function packageAndroid(context, plan) {
         fs.rmSync(file, { force: true });
         sign(run, plan, key, file);
         if (!fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) throw new Error(`crossbind: missing Android ${file}.`);
-        run(['python3', archive, 'verify', file, expected]);
+        run([tools.python, archive, 'verify', file, expected]);
         made[file] = { name, form };
     };
     if (!bundle || !forms.length || forms.includes('apk')) add('apk', signApk);

@@ -37,6 +37,7 @@ test('requires both fresh GDScript results from one process', () => {
     const read = log('CrossbindProbe.read_data() = 42');
     const prefix = marker + '\n' + start;
     assert.equal(result(prefix + add + read, marker), '4356');
+    assert.equal(result((prefix + add + read).replaceAll('\n', '\r\n'), marker), '4356');
     assert.equal(result(start + add + read, marker), undefined);
     assert.equal(result(start + add + read + prefix, marker), undefined);
     assert.equal(result(prefix + add + read.replace('4356', '9999'), marker), undefined);

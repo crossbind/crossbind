@@ -25,7 +25,7 @@ export function result(log, marker) {
     const start = log.lastIndexOf(marker);
     if (start < 0) return;
     const messages = new Map();
-    for (const line of log.slice(start).split('\n')) {
+    for (const line of log.slice(start).split(/\r?\n/)) {
         const match = /^\s*\d+\.\d+\s+(\d+)\s+\d+\s+I\s+godot\s*:\s*(.*)$/.exec(line);
         if (!match) continue;
         const [, pid, text] = match;

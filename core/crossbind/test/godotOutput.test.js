@@ -596,7 +596,13 @@ test.each([['linux', 'Linux'], ['windows', 'Windows Desktop']])('the %s preset p
     expect(() => output.product.facts({ ...options, targets: [{ arch: 'arm64' }] })).toThrow('binary_format/architecture');
     writeFiles(game, { 'export_presets.cfg': presetText(0, 'PC', 'binary_format/architecture="arm64"', display) });
     expect(output.build({ ...options, arch: 'x64' })).toEqual([]);
-    expect(() => output.build({ ...options, arch: 'arm64' })).toThrow('Python');
+    const run = vi.fn(([program]) => {
+        if (program === 'python3') throw new Error('python3 missing');
+        if (program === 'python') return 'Python 3.12.0\r\n';
+    });
+    const native = { work: root, source: '/core/cmake', toolchain: { cmake: {} }, data: {}, env: {}, buildType: 'release', run };
+    expect(output.build({ ...options, ...native, arch: 'arm64' })).toEqual({ [platform === 'windows' ? 'libcrossbind.dll' : 'libcrossbind.so']: {} });
+    expect(run.mock.calls.map(([[command]]) => command)).toEqual(['python3', 'python', 'cmake', 'make']);
 });
 
 test('a Linux ARM64 debug export keeps the x64 editor library when both machines are offered', () => {

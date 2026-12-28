@@ -1,10 +1,11 @@
 import fs from 'node:fs';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import upath from 'upath';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import godot from '../../../extensions/godot/index.js';
 import openxr from '../../../extensions/openxr/index.js';
 import { gdextension, libraryNameOf } from '../../../extensions/godot/src/folder.js';
+import { pythonFor } from '../../../extensions/godot/src/python.js';
 import { makeRoot, writeFiles } from './libraryTree.js';
 
 const output = godot({ androidBundle: true }).outputs.godot;
@@ -25,7 +26,6 @@ version/code=7
 `;
 const bin = 'addons/crossbind/bin';
 const suffix = process.platform === 'win32' ? '.exe' : '';
-const python = spawnSync('python3', ['--version']).status === 0;
 const calls = [];
 let root;
 let game;
@@ -56,6 +56,7 @@ afterEach(() => {
 
 function run(argv, options = {}) {
     calls.push({ argv, options });
+    if (argv[1] === '--version' && argv[0] !== editor) return 'Python 3.12.1\r\n';
     if (argv[1] === '--version') return '4.6.1.stable.official.14d19694e';
     if (argv.some(arg => arg.startsWith('--export-'))) fs.writeFileSync(argv.at(-1), 'unsigned');
     if (argv.includes('--out')) fs.writeFileSync(argv[argv.indexOf('--out') + 1], 'signed');
@@ -84,6 +85,45 @@ function fixture(buildType = 'debug') {
 }
 
 const signed = () => ({ GODOT: editor, ANDROID_KEYSTORE: upath.join(root, 'upload.p12'), ANDROID_KEYSTORE_PASSWORD: 'secret-a', ANDROID_KEY_PASSWORD: 'secret-b' });
+
+test('the Windows archive helper selects a compatible Python and handles CRLF version output', () => {
+    const windows = { archive: true, platform: 'win32' };
+    const available = vi.fn(() => 'Python 3.12.2\r\n');
+    expect(pythonFor(available, windows)).toBe('python');
+    expect(available).toHaveBeenCalledExactlyOnceWith(['python', '--version'], { isRead: true });
+    expect(pythonFor(([cmd]) => cmd === 'python' ? 'Python 2.7' : 'Python 3.10', windows)).toBe('python3');
+    expect(() => pythonFor(() => 'Python 3.7.5', windows)).toThrow(/Python 3.8 or later/);
+});
+
+test('doctor checks the requested stock preset and host even when Android is a single platform string', () => {
+    const api = { project: { root: game }, config: { platforms: 'android' } };
+    const bundle = godot({ androidBundle: true });
+    vi.stubEnv('PATH', upath.join(root, 'no-python'));
+    writeFiles(game, { 'export_presets.cfg': preset + 'gradle_build/use_gradle_build=true\n' });
+    const checks = bundle.doctor(api);
+    expect(checks).toEqual(expect.arrayContaining([
+        { fail: expect.stringContaining('Use Gradle Build disabled') },
+        { fail: expect.stringContaining('Python 3.') },
+    ]));
+    for (const extension of [godot(), godot({ androidBundle: true, addonOnly: true })]) {
+        expect(extension.doctor(api)).toEqual([{ ok: 'project.godot for Godot 4.6' }]);
+    }
+    writeFiles(game, { 'export_presets.cfg': preset + 'custom_template/debug="custom.apk"\n' });
+    expect(bundle.doctor(api)).not.toContainEqual({ fail: expect.stringContaining('stock APK template') });
+    expect(bundle.doctor({ ...api, config: { ...api.config, buildType: ['debug', 'release'] } }))
+        .toContainEqual({ fail: expect.stringContaining('stock APK template') });
+});
+
+test('a missing Python fails before the editor runs and APK expansion cannot leave game data outside the bundle', async () => {
+    const context = fixture();
+    const unavailable = vi.fn(() => 'Python 2.7.18');
+    await expect(output.assemble({ ...context, run: unavailable })).rejects.toThrow(/Godot Android packaging needs Python/);
+    expect(unavailable.mock.calls.map(([argv]) => argv[0]).sort()).toEqual(['python', 'python3']);
+    writeFiles(game, { 'export_presets.cfg': preset + 'apk_expansion/enable=true\n' });
+    expect(() => output.product.facts(context)).toThrow('disable APK expansion');
+    await expect(output.assemble(context)).rejects.toThrow('disable APK expansion');
+    expect(calls).toHaveLength(0);
+});
 
 test('the stock bundle exporter is opt-in and never silently drops Android XR requirements', async () => {
     expect(() => godot({ androidBundle: 'false' })).toThrow('takes a boolean');
@@ -123,7 +163,11 @@ test('debug signs a single APK using a test key and asks the plugin for exactly 
 });
 
 test('release makes an APK and AAB with credentials passed by secret environment alone', async () => {
-    const files = await output.assemble({ ...fixture('release'), settings: signed() });
+    const onlyPython = (argv, options) => {
+        if (argv[0] === 'python3') throw new Error('python3 missing');
+        return run(argv, options);
+    };
+    const files = await output.assemble({ ...fixture('release'), settings: signed(), run: onlyPython });
     expect(Object.values(files).map(({ name }) => name)).toEqual(['sample.android.apk', 'sample.android.aab']);
     const commands = calls.map(call => call.argv.join(' '));
     expect(commands.join('\n')).not.toMatch(/secret-a|secret-b/);
@@ -133,7 +177,12 @@ test('release makes an APK and AAB with credentials passed by secret environment
         expect(options.env).toMatchObject({ CROSSBIND_ANDROID_KEYSTORE: '', CROSSBIND_ANDROID_KEYSTORE_PASSWORD: '', CROSSBIND_ANDROID_KEY_PASSWORD: '' });
         expect(options.secrets).toBeUndefined();
     }
-    expect(calls.filter(({ argv }) => argv[2] === 'verify' && argv[0] === 'python3')).toHaveLength(2);
+    const helpers = calls.filter(({ argv }) => argv[0] === 'python');
+    expect(helpers.map(({ argv }) => argv[2] ?? argv[1])).toEqual(['--version', 'prepare', 'verify', 'bundle', 'verify']);
+    for (const { options } of helpers) {
+        expect(options.env.CROSSBIND_ANDROID_KEYSTORE_PASSWORD).toBe('');
+        expect(options.secrets).toBeUndefined();
+    }
 });
 
 test('a Play bundle does not emit a spare APK and never falls back to the debug key', async () => {
@@ -181,26 +230,35 @@ test('checks Godot manifest data before accepting the package', async () => {
     expect(fs.existsSync(upath.join(context.work, 'export/export.json'))).toBe(false);
 });
 
-test.skipIf(!python)('checks real archive data, missing ABIs, duplicate restoration and accidental keys', () => {
+test('checks real archive data, missing ABIs, duplicate restoration and accidental keys', ({ skip }) => {
+    let python;
+    try {
+        python = pythonFor(undefined, { archive: true });
+    } catch (error) {
+        skip(error.message);
+    }
     const helper = upath.resolve(import.meta.dirname, '../../../extensions/godot/src/androidArchive.py');
-    const invoke = (...args) => execFileSync('python3', [helper, ...args], { stdio: 'pipe' });
+    const invoke = (...args) => execFileSync(python, [helper, ...args], { stdio: 'pipe' });
     const apk = upath.join(root, 'test.apk');
     const template = upath.join(root, 'stock.apk');
     const expected = upath.join(root, 'expected.json');
-    const zip = (file, entries) => execFileSync('python3', ['-c', [
+    const zip = (file, entries) => execFileSync(python, ['-c', [
         'import json, sys, zipfile',
         'with zipfile.ZipFile(sys.argv[1], "w") as archive:',
         '    for name, value in json.loads(sys.argv[2]).items(): archive.writestr(name, value)',
     ].join('\n'), file, JSON.stringify(entries)]);
     const themed = 'res/mipmap-anydpi-v26/themed_icon.xml';
     const engine = 'lib/arm64-v8a/libgodot_android.so';
+    const extension = `res://${bin}/crossbind.gdextension`;
     zip(template, { [themed]: 'stock' });
-    zip(apk, { [engine]: 'engine' });
+    zip(apk, { [engine]: 'engine', 'assets/.godot/extension_list.cfg': `${extension}\r\n` });
     invoke('prepare', apk, template);
     invoke('prepare', apk, template);
-    const plan = { extension: null, abis: ['arm64-v8a'], files: {} };
+    const plan = { extension, dataFolder: '.godot', abis: ['arm64-v8a'], files: {} };
     writeFiles(root, { 'expected.json': plan });
     invoke('verify', apk, expected);
+    writeFiles(root, { 'expected.json': { ...plan, extension: 'res://missing.gdextension' } });
+    expect(() => invoke('verify', apk, expected)).toThrow(/does not load crossbind.gdextension/);
     writeFiles(root, { 'expected.json': { ...plan, abis: ['arm64-v8a', 'x86_64'] } });
     expect(() => invoke('verify', apk, expected)).toThrow(/Unexpected Godot Android ABIs/);
     writeFiles(root, { 'expected.json': { ...plan, files: { [themed]: 'different' } } });
