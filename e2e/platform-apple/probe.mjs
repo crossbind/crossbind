@@ -81,9 +81,17 @@ export function rustObject(out, machine, rust = join(import.meta.dirname, 'rust'
     return object;
 }
 
-export function sdkTarget(sdk, arch, deployment) {
+export function sdkTarget(sdk, arch, deployment, installed = run('--sdk', sdk, '--show-sdk-version')) {
     const [os, platform] = sdk === 'iphonesimulator' ? ['ios', 'IOSSIMULATOR'] : targets[sdk];
-    const version = deployment ?? run('--sdk', sdk, '--show-sdk-version');
+    let version = deployment ?? installed;
+    // rustc --print deployment-target floors aarch64-apple-watchos at 26.0.
+    // The arm64_32 device and arm64 simulator have different deployment ranges.
+    if (sdk === 'watchos' && arch === 'arm64') {
+        if (Number(installed.split('.')[0]) < 26) {
+            throw new Error(`watchOS arm64 needs SDK 26.0 or later, found ${installed}. Select Xcode 26+ with DEVELOPER_DIR.`);
+        }
+        if (Number(version.split('.')[0]) < 26) version = '26.0';
+    }
     const triple = `${arch}-apple-${os}${version}${sdk.endsWith('simulator') ? '-simulator' : ''}`;
     return { sdk, os, arch, platform, version, triple };
 }

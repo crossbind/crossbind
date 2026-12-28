@@ -79,10 +79,17 @@ jobs:
                   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
                   rustup toolchain install "$version" --profile minimal --no-self-update
                   echo "RUSTUP_TOOLCHAIN=$version" >> "$GITHUB_ENV"
-            - name: Prepare Rust for Defold and the watchOS and Swift probes
+            - name: Select Xcode and Rust for Defold and the watchOS and Swift probes
               if: matrix.group == 'darwin'
               run: |
-                  xcrun --sdk watchos --show-sdk-version
+                  # The default macos-15 SDK predates Rust's arm64 watchOS device target.
+                  export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+                  sdk=$(xcrun --sdk watchos --show-sdk-version)
+                  if (( ${sdk%%.*} < 26 )); then
+                      echo "::error::watchOS arm64 requires SDK 26.0 or newer, found $sdk"
+                      exit 1
+                  fi
+                  echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
                   toolchain=nightly-2026-08-13
                   rustup toolchain install "$toolchain" --profile minimal --component rust-src --no-self-update
                   echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"

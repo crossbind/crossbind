@@ -26,7 +26,7 @@ function toolchain({ machine: { sdk } }) {
             throw new Error(`Missing ${name}.framework in the ${sdk} SDK. Check DEVELOPER_DIR and the installed Xcode platforms.`);
         }
     }
-    const { triple } = sdkTarget(sdk, 'arm64', read('--show-sdk-version'));
+    const { triple } = sdkTarget(sdk, 'arm64', undefined, read('--show-sdk-version'));
     const flags = ['-target', triple, '-isysroot', path];
     return {
         triple, buildEnv: { CC: read('--find', 'clang'), CXX: read('--find', 'clang++') },

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { buildArchive, outputDir, selectSDKs, verifyMachine } from './probe.mjs';
+import { buildArchive, outputDir, sdkTarget, selectSDKs, verifyMachine } from './probe.mjs';
 import './engine-check.mjs';
 
 test('invalid SDK names are rejected before constructing file paths', () => {
@@ -21,6 +21,18 @@ test('an unavailable SDK stops the probe and identifies each requested platform'
     assert.match(result.stderr, /watchos-arm64: .*--sdk watchos/);
     assert.match(result.stderr, /appletvos-arm64: .*--sdk appletvos/);
     assert.equal(result.stdout, '');
+});
+
+test('watchOS arm64 devices require an SDK and deployment target of at least 26.0', () => {
+    assert.throws(() => sdkTarget('watchos', 'arm64', undefined, '11.5'), /watchOS arm64.*26\.0.*11\.5.*DEVELOPER_DIR/);
+    const device = buildArchive(outputDir(), 'watchos', 'arm64', '11.5');
+    assert.equal(device.triple, 'arm64-apple-watchos26.0');
+});
+
+test('watchOS arm64_32 devices and arm64 simulators retain an 11.5 deployment target', () => {
+    const out = outputDir();
+    assert.equal(buildArchive(out, 'watchos', 'arm64_32', '11.5').triple, 'arm64_32-apple-watchos11.5');
+    assert.equal(buildArchive(out, 'watchsimulator', 'arm64', '11.5').triple, 'arm64-apple-watchos11.5-simulator');
 });
 
 test('a watchOS device archive cannot substitute for the wrong platform or ABI', () => {

@@ -25,6 +25,13 @@ test('the platform matrix runs every discovered group once with its prerequisite
     assert.match(workflow, /node scripts\/ci\/platform-tests\.mjs \$\{\{ matrix\.group \}\}/);
 });
 
+test('Darwin selects a watchOS 26+ SDK before running the arm64 device probe', () => {
+    const setup = workflow.slice(workflow.indexOf('export DEVELOPER_DIR'), workflow.indexOf('toolchain=nightly'));
+    assert.match(setup, /^export DEVELOPER_DIR=\/Applications\/Xcode_\d+\.\d+\.app\/Contents\/Developer/);
+    assert.match(setup, /xcrun --sdk watchos --show-sdk-version[\s\S]*< 26[\s\S]*exit 1/);
+    assert.match(setup, /echo "DEVELOPER_DIR=\$DEVELOPER_DIR" >> "\$GITHUB_ENV"/);
+});
+
 test('the Windows workflow verifies the already built Unreal ZIP before upload', () => {
     assert.equal(groupFor('e2e/platform-unreal/verify.test.mjs'), 'win64');
     assert.match(windows, /build -p windows -o unreal[\s\S]*node scripts\/ci\/platform-tests\.mjs win64[\s\S]*actions\/upload-artifact@/);
