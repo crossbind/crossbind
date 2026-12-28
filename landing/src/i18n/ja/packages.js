@@ -12,6 +12,8 @@ export default {
         'iOS や macOS のアプリを、TestFlight と App Review のために App Store Connect にアップロードします。',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'システムのクリップボードのテキストを、システムがアプリに許可するときに読み書きします。',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone.':
+        'Android アプリを Meta Horizon Store に送り、まずテスターに、その後すべての人に公開します。',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Linux アプリの snap を Snap Store に送り、まずテスターに、その後すべての人に公開します。',
     "An Android app in a window on Meta Quest headsets.":

@@ -12,6 +12,8 @@ export default {
         'Загружает приложение для iOS или macOS в App Store Connect для TestFlight и App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Текст системного буфера обмена: чтение и запись, когда система разрешает это приложению.',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone.':
+        'Отправляет приложение для Android в Meta Horizon Store, сначала тестировщикам, затем всем.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Отправляет snap-пакеты приложения для Linux в Snap Store, сначала тестировщикам, затем всем.',
     "An Android app in a window on Meta Quest headsets.":

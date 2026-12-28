@@ -12,6 +12,8 @@ export default {
         'Przesyła aplikację iOS lub macOS do serwisu App Store Connect, dla usługi TestFlight i weryfikacji App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Tekst schowka systemowego, odczytywany i zapisywany zawsze, gdy system pozwala na to aplikacji.',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone.':
+        'Wysyła aplikację dla systemu Android do Meta Horizon Store, najpierw dla testerów, a potem dla wszystkich.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Wysyła snapy aplikacji dla systemu Linux do Snap Store, najpierw dla testerów, a potem dla wszystkich.',
     "An Android app in a window on Meta Quest headsets.":

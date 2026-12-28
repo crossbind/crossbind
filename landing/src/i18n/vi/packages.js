@@ -12,6 +12,8 @@ export default {
         'Tải ứng dụng iOS hoặc macOS lên App Store Connect, cho TestFlight và App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Văn bản trong clipboard của hệ thống, đọc và ghi bất cứ khi nào hệ thống cho phép ứng dụng.',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone.':
+        'Gửi một ứng dụng Android lên Meta Horizon Store, tới người kiểm thử trước rồi tới mọi người.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Gửi các snap của một ứng dụng Linux lên Snap Store, tới người kiểm thử trước rồi tới mọi người.',
     "An Android app in a window on Meta Quest headsets.":

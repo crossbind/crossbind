@@ -32,6 +32,7 @@ on:
             - extensions/language/**
             - extensions/links/**
             - extensions/menu/**
+            - extensions/meta-horizon-store/**
             - extensions/microsoft-store/**
             - extensions/msix/**
             - extensions/nsis/**
@@ -98,6 +99,7 @@ on:
             - extensions/language/**
             - extensions/links/**
             - extensions/menu/**
+            - extensions/meta-horizon-store/**
             - extensions/microsoft-store/**
             - extensions/msix/**
             - extensions/nsis/**

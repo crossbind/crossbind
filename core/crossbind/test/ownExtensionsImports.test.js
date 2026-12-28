@@ -11,7 +11,7 @@ const SHARED = '@crossbind/core-store-kit';
 const ACCOUNT = '@crossbind/core-account';
 const PAGE_API = '@crossbind/core-app-page';
 // What an app adds to set it, with what it takes in its call: the updater, activities, shortcuts, the snap and the stores.
-const ADDED = ['activities', 'app-store', 'github', 'google-play', 'microsoft-store', 'shortcuts', 'snap', 'snap-store', 'updater'];
+const ADDED = ['activities', 'app-store', 'github', 'google-play', 'meta-horizon-store', 'microsoft-store', 'shortcuts', 'snap', 'snap-store', 'updater'];
 // What a project lists itself: those, the app host, which makes it an app, and as its page imports it, for its native
 // module, as a React Native app does, for the packages it declares, as cargo and conan, for the language it is
 // written in, as cpp and rust, or for the engine it is made with, as godot.

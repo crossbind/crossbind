@@ -60,6 +60,7 @@ export const EXTENSION_ROWS = [
     row('tar-gz', 'A Linux archive, which a Linux app updates itself from'),
     row('zip', 'A Windows zip, for those who take no setup program'),
     row('msix', "A Windows app's MSIX package, for the Microsoft Store or handed out signed"),
+    row('meta-horizon-store', 'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone', { isAdded: true }),
     row('snap-store', "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone", { isAdded: true }),
     row('snap', "A Linux app's snap, strictly confined, for the Snap Store", { isAdded: true }),
     row('updater', "A desktop app's own updates, each checked against its Ed25519 signature", { isAdded: true }),

@@ -75,6 +75,8 @@ export default {
         'File zip Windows, cho những ai không dùng chương trình cài đặt',
     "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
         'Package MSIX của ứng dụng Windows, cho Microsoft Store hoặc phân phối dưới dạng đã ký',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone':
+        'Gửi một ứng dụng Android lên Meta Horizon Store, tới người kiểm thử trước rồi tới mọi người',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
         'Gửi các snap của một ứng dụng Linux lên Snap Store, tới người kiểm thử trước rồi tới mọi người',
     "A Linux app's snap, strictly confined, for the Snap Store":

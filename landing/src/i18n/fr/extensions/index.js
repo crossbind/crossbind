@@ -31,6 +31,7 @@ import language from './language.js';
 import links from './links.js';
 import menu from './menu.js';
 import metro from './metro.js';
+import metaHorizonStore from './meta-horizon-store.js';
 import microsoftStore from './microsoft-store.js';
 import msix from './msix.js';
 import next from './next.js';
@@ -153,6 +154,7 @@ export default {
     '/extensions/links/': links,
     '/extensions/menu/': menu,
     '/extensions/metro/': metro,
+    '/extensions/meta-horizon-store/': metaHorizonStore,
     '/extensions/microsoft-store/': microsoftStore,
     '/extensions/msix/': msix,
     '/extensions/next/': next,

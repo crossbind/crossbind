@@ -12,6 +12,8 @@ export default {
         "Bir iOS ya da macOS uygulamasını TestFlight ve App Review için App Store Connect'e yükler.",
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Sistem panosundaki metin; sistem bir uygulamaya izin verdiği her an okunur ve yazılır.',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone.':
+        "Bir Android uygulamasını Meta Horizon Store'a, önce test kullanıcılarına, sonra herkese gönderir.",
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         "Bir Linux uygulamasının snap'lerini Snap Store'a, önce test kullanıcılarına, sonra herkese gönderir.",
     "An Android app in a window on Meta Quest headsets.":

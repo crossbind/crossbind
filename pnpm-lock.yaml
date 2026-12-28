@@ -192,6 +192,9 @@ importers:
       '@crossbind/extension-google-play':
         specifier: workspace:^
         version: link:../extensions/google-play
+      '@crossbind/extension-meta-horizon-store':
+        specifier: workspace:^
+        version: link:../extensions/meta-horizon-store
       '@crossbind/extension-microsoft-store':
         specifier: workspace:^
         version: link:../extensions/microsoft-store
@@ -6631,6 +6634,8 @@ importers:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
+
+  extensions/meta-horizon-store: {}
 
   extensions/metro:
     dependencies:
