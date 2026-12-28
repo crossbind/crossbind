@@ -1,5 +1,13 @@
 // The /extensions/ page (src/pages/extensions.js) in Russian, keyed by its English: its rows and what search reads.
 export default {
+    "Package a Figma plugin with WebAssembly embedded in its UI":
+        "Упаковывает плагин Figma со встроенным в интерфейс модулем WebAssembly",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "Упаковывает плагин Obsidian и при необходимости встраивает в него модуль WebAssembly",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "Упаковывает расширения VS Code для локальной настольной и веб-версий",
+    "Package a web page for Samsung Tizen and LG webOS TVs":
+        "Упаковывает веб-страницу для телевизоров Samsung с Tizen и LG с webOS",
     "Build Fastly Compute packages from C++, Rust or WebAssembly":
         "Собирает пакеты Fastly Compute из кода на C++, Rust или WebAssembly",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":

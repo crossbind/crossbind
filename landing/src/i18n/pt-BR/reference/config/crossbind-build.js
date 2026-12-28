@@ -28,6 +28,10 @@ export default {
         'Use `cmake`, `configure` ou `make` de `crossbind/kit`, ou forneça a sua própria função de compilação.',
     'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
         'O kit também oferece `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` e `iconPng`.',
+    'For page outputs, import `localPage` from `crossbind/kit`. Set `name` and `files`. Supply a `source` directory or let the project build the page. Use `prepare(directory, context)` to edit the staged copy.':
+        'Para gerar páginas, importe `localPage` de `crossbind/kit`. Defina `name` e `files`. Informe um diretório em `source` ou deixe o projeto compilar a página. Use `prepare(directory, context)` para editar a cópia preparada para o pacote.',
+    '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.':
+        '`checkFiles(page, files)` rejeita caminhos duplicados e links simbólicos. `copyPage(page, directory, files)` verifica os arquivos listados e os copia para um diretório novo ou vazio. `await embedWasm(file, bytes)` substitui um único marcador `/* crossbind.wasm */` pelos bytes Wasm validados em forma de lista de números decimais.',
     'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
         'Use `args` para flags de configuração específicas do projeto. Resolva os caminhos das dependências a partir de `deps`, incluindo os pacotes que as fontes de pacotes fornecem.',
     Reuse: 'Reutilização',

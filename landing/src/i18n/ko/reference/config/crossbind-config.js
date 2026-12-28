@@ -61,6 +61,24 @@ export default {
         '[브라우저 확장 프로그램 패키지](/extensions/web-extension/)는 목록에 지정한 파일을 `source`에서 복사합니다. Manifest V3 팝업과 서비스 워커를 포함하세요. Firefox에서는 이 워커를 백그라운드 스크립트로 사용합니다. 확장 프로그램이 실제로 수집하는 데이터를 명시하세요.',
     'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
         '`npx crossbind build`를 실행하면 ZIP 파일 두 개와 Firefox용 소스 아카이브가 생성됩니다. Xcode가 설치된 macOS에서는 `safari`도 가져온 다음 `safari`를 `output`에 추가하고 아래 호출을 `extensions`에 추가하세요. 프로젝트 루트에 1024 × 1024픽셀 PNG 파일을 준비하세요. macOS 앱과 iOS 앱은 모두 서명되지 않은 상태로 생성됩니다.',
+    Figma: 'Figma',
+    'The [Figma extension](/extensions/figma/) copies the listed files to `figma/`. Set `main` to `code.js` and `ui` to `ui.html` in `src/manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in the UI script.':
+        '[Figma 확장](/extensions/figma/)은 목록에 있는 파일을 `figma/` 폴더에 복사합니다. `src/manifest.json` 파일에서 `main` 값을 `code.js`, `ui` 값을 `ui.html`로 설정하세요. UI 스크립트에 `new Uint8Array([/* crossbind.wasm */])` 코드를 한 번만 넣으세요.',
+    Obsidian: 'Obsidian',
+    'The [Obsidian extension](/extensions/obsidian/) names the plugin folder after the `id` in `manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in `main.js`. Omit `styles.css` from `files` if unused.':
+        '[Obsidian 확장](/extensions/obsidian/)은 `manifest.json` 파일의 `id` 값을 플러그인 폴더 이름으로 사용합니다. `main.js` 파일에 `new Uint8Array([/* crossbind.wasm */])` 코드를 한 번만 넣으세요. `styles.css` 파일을 사용하지 않으면 `files` 목록에서 제외하세요.',
+    'Figma and Obsidian accept a `wasm` path relative to `root` or a function that takes the build context and returns a `Uint8Array`, optionally through a promise. Omit `wasm` if the script already contains the bytes.':
+        'Figma와 Obsidian의 `wasm` 옵션에는 `root` 기준 상대 경로나 빌드 컨텍스트를 받아 `Uint8Array` 객체를 직접 또는 Promise를 통해 반환하는 함수를 지정할 수 있습니다. 스크립트에 이미 바이트가 들어 있다면 `wasm` 옵션을 생략하세요.',
+    'VS Code': 'VS Code',
+    'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
+        '[VS Code 확장](/extensions/vscode/)은 `PATH` 경로의 `vsce` 도구로 VSIX 패키지 두 개를 만듭니다. 먼저 `package.json` 파일의 `main` 및 `browser` 필드에 지정된 스크립트를 번들로 묶으세요. 각 패키지에는 해당 스크립트와 `files` 목록에 있는 공통 파일이 포함됩니다. 추가 파일은 `host` 또는 `web` 항목에 나열하세요.',
+    'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
+    'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
+        '[TV 확장](/extensions/tv/)은 같은 페이지를 Samsung과 LG용으로 각각 패키징합니다. 프로젝트 루트에 `config.xml` 파일과 `appinfo.json` 파일, 정사각형 PNG 이미지를 두세요. 두 매니페스트 모두 `index.html` 파일과 `icon.png` 파일을 참조해야 합니다.',
+    'With `source: null`, webOS reuses the page selected by `page`. List assets in `files` and omit `exclude` from `appinfo.json`.':
+        '`source: null`로 설정하면 webOS에서 `page`로 선택한 페이지를 다시 사용합니다. 파일은 `files`에 나열하고 `appinfo.json`에서 `exclude`를 생략하세요.',
+    'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
+        '서명하지 않은 Tizen 위젯을 만들려면 `zip` 및 `unzip` 명령이 필요합니다. webOS IPK에는 `ares-package` 명령과 `ares-config` 도구의 `tv` 프로필이 필요합니다. `npx crossbind build` 명령을 실행해 두 아카이브를 모두 만드세요.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '[Godot 확장](/extensions/godot/)과 버전에 맞는 내보내기 템플릿을 설치합니다. Godot에서 crossbind 플러그인을 활성화합니다. Gradle과 [OpenXR](/reference/js/xr/#godot)을 사용하는 경우 `godot()`을 그대로 두면 ARM64 APK를 내보낼 수 있습니다.',

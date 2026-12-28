@@ -27,10 +27,3 @@ export function buildAdd({ run, work }) {
         fs.rmSync(temporary, { recursive: true, force: true });
     }
 }
-
-export function embedAdd(file, context) {
-    const source = fs.readFileSync(file, 'utf8');
-    const slot = '/* add.wasm */';
-    if (!source.includes(slot)) throw new Error('Missing Wasm slot in ' + file);
-    fs.writeFileSync(file, source.replace(slot, buildAdd(context).join(',')));
-}

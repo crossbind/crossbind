@@ -1,10 +1,7 @@
-import path from 'node:path';
-import { localPage } from '../page.mjs';
-import { embedPlugin } from '../plugin-tools.mjs';
+import figma from '@crossbind/extension-figma';
+import { pluginWasm } from '../plugin-tools.mjs';
 
-const figma = localPage({
-    name: 'figma', source: path.join(import.meta.dirname, 'page'), files: ['manifest.json', 'code.js', 'ui.html'],
-    prepare: (directory, context) => embedPlugin(path.join(directory, 'ui.html'), context),
-});
-
-export default { extensions: [figma], platforms: ['wasm'], output: 'figma', outDir: 'dist' };
+export default {
+    extensions: [figma({ root: import.meta.dirname, source: 'page', wasm: pluginWasm })],
+    platforms: ['wasm'], output: 'figma', outDir: 'dist',
+};

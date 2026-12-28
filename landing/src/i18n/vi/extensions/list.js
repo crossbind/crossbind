@@ -1,5 +1,13 @@
 // The /extensions/ page (src/pages/extensions.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
+    "Package a Figma plugin with WebAssembly embedded in its UI":
+        "Đóng gói plugin Figma có WebAssembly nhúng trong giao diện",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "Đóng gói plugin Obsidian với tùy chọn nhúng WebAssembly",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "Đóng gói tiện ích mở rộng VS Code cho máy tính cục bộ và web",
+    "Package a web page for Samsung Tizen and LG webOS TVs":
+        "Đóng gói trang web cho TV Samsung chạy Tizen và TV LG chạy webOS",
     "Build Fastly Compute packages from C++, Rust or WebAssembly":
         "Build package Fastly Compute từ mã C++, Rust hoặc WebAssembly",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":

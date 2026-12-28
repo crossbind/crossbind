@@ -103,6 +103,10 @@ export const EXTENSION_ROWS = [
     row('fastly', 'Build Fastly Compute packages from C++, Rust or WebAssembly', { isAdded: true }),
     row('quickjs', 'Run JavaScript with C++ or Rust bindings in a QuickJS executable', { isAdded: true }),
     row('web-extension', 'Package Manifest V3 extensions for Chrome, Firefox and Safari', { isAdded: true }),
+    row('figma', 'Package a Figma plugin with WebAssembly embedded in its UI', { isAdded: true }),
+    row('obsidian', 'Package an Obsidian plugin with optional embedded WebAssembly', { isAdded: true }),
+    row('vscode', 'Package VS Code extensions for the local desktop and web extension hosts', { isAdded: true }),
+    row('tv', 'Package a web page for Samsung Tizen and LG webOS TVs', { isAdded: true }),
 ];
 
 // The community's rows, each under the category its package names or Other, as npm served them when the site was

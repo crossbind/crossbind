@@ -63,6 +63,24 @@ export default {
         '[Gói tiện ích mở rộng trình duyệt](/extensions/web-extension/) sao chép các file bạn liệt kê từ `source`. Hãy đưa cửa sổ bật lên và service worker theo chuẩn Manifest V3 vào gói. Firefox dùng service worker này làm script chạy nền. Hãy khai báo những dữ liệu mà tiện ích thực sự thu thập.',
     'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
         'Chạy `npx crossbind build` để tạo hai file ZIP và một file lưu trữ mã nguồn cho Firefox. Trên macOS đã cài Xcode, hãy import thêm `safari`, thêm `safari` vào `output` rồi thêm lời gọi sau vào `extensions`. Đặt một ảnh PNG kích thước 1024 × 1024 pixel ở thư mục gốc của dự án. Cả ứng dụng macOS và iOS đều chưa được ký.',
+    Figma: 'Figma',
+    'The [Figma extension](/extensions/figma/) copies the listed files to `figma/`. Set `main` to `code.js` and `ui` to `ui.html` in `src/manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in the UI script.':
+        '[Tiện ích mở rộng Figma](/extensions/figma/) sao chép các file trong danh sách vào `figma/`. Trong `src/manifest.json`, đặt `main` thành `code.js` và `ui` thành `ui.html`. Chèn `new Uint8Array([/* crossbind.wasm */])` đúng một lần vào script giao diện.',
+    Obsidian: 'Obsidian',
+    'The [Obsidian extension](/extensions/obsidian/) names the plugin folder after the `id` in `manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in `main.js`. Omit `styles.css` from `files` if unused.':
+        '[Tiện ích mở rộng Obsidian](/extensions/obsidian/) dùng giá trị `id` trong `manifest.json` để đặt tên thư mục plugin. Chèn `new Uint8Array([/* crossbind.wasm */])` đúng một lần vào `main.js`. Nếu không dùng `styles.css`, hãy bỏ file này khỏi `files`.',
+    'Figma and Obsidian accept a `wasm` path relative to `root` or a function that takes the build context and returns a `Uint8Array`, optionally through a promise. Omit `wasm` if the script already contains the bytes.':
+        'Với Figma và Obsidian, `wasm` nhận đường dẫn tương đối so với `root` hoặc một hàm nhận ngữ cảnh build và trả về `Uint8Array` trực tiếp hoặc qua Promise. Bỏ qua `wasm` nếu script đã chứa các byte đó.',
+    'VS Code': 'VS Code',
+    'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
+        '[Tiện ích mở rộng VS Code](/extensions/vscode/) dùng `vsce` có trong `PATH` để tạo hai package VSIX. Trước tiên, hãy đóng gói các script được chỉ định bằng `main` và `browser` trong `package.json`. Mỗi package chứa script riêng và các file dùng chung trong `files`. Liệt kê các file bổ sung trong `host` hoặc `web`.',
+    'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
+    'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
+        '[Tiện ích mở rộng TV](/extensions/tv/) đóng gói cùng một trang cho Samsung và LG. Đặt `config.xml`, `appinfo.json` và một ảnh PNG hình vuông ở thư mục gốc của dự án. Cả hai manifest cần tham chiếu đến `index.html` và `icon.png`.',
+    'With `source: null`, webOS reuses the page selected by `page`. List assets in `files` and omit `exclude` from `appinfo.json`.':
+        'Với `source: null`, webOS dùng lại trang được chọn trong `page`. Liệt kê các file trong `files` và bỏ `exclude` khỏi `appinfo.json`.',
+    'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
+        'Widget Tizen chưa ký cần `zip` và `unzip`. IPK của webOS cần `ares-package` và cấu hình `tv` trong `ares-config`. Chạy `npx crossbind build` để tạo cả hai file đóng gói.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         'Cài [phần mở rộng Godot](/extensions/godot/) và các mẫu xuất tương ứng. Bật plugin crossbind trong Godot. Khi dùng Gradle và [OpenXR](/reference/js/xr/#godot), giữ nguyên `godot()` để xuất APK cho ARM64.',

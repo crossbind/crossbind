@@ -1,9 +1,10 @@
-import { vscode } from '../package.mjs';
+import vscode from '@crossbind/extension-vscode';
+import { hostFiles } from '../package.mjs';
 
 export default {
     name: 'crossbind-double',
     platforms: ['host', 'wasm'],
     output: 'vscode',
     outDir: '../dist',
-    extensions: [{ name: 'vscode', root: import.meta.dirname, contract: 13, outputs: { vscode } }],
+    extensions: [vscode({ root: process.env.CROSSBIND_VSIX_SOURCE, files: ['LICENSE'], host: hostFiles, web: ['add.wasm'] })],
 };

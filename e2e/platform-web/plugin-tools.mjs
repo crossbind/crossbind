@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { embedAdd, wasmCompiler } from './wasm.mjs';
+import { buildAdd, wasmCompiler } from './wasm.mjs';
 
 // Compilation runs in a temporary directory. Resolve the tool before changing
 // directories and keep launcher symlinks such as node_modules/.bin/vsce intact.
@@ -23,8 +23,8 @@ export function pluginCompiler(command = wasmCompiler()) {
     return executable(command, 'Set WASM_CXX to a working clang++ with wasm-ld, or put the Emscripten SDK on PATH.');
 }
 
-export function embedPlugin(file, { work, run }) {
-    embedAdd(file, {
+export function pluginWasm({ work, run }) {
+    return buildAdd({
         work,
         run: ([compiler, ...args], options) => run([pluginCompiler(compiler), ...args], options),
     });

@@ -27,6 +27,10 @@ export default {
         '`crossbind/kit` の `cmake`、`configure`、`make` を使うか、独自のビルド関数を指定します。',
     'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
         'キットには `download`、`cacheDir`、`withLock`、`withLockSync`、`findFiles`、`writeIfChanged`、`copySource`、`joinPrograms`、`iconIco`、`iconPng` もあります。',
+    'For page outputs, import `localPage` from `crossbind/kit`. Set `name` and `files`. Supply a `source` directory or let the project build the page. Use `prepare(directory, context)` to edit the staged copy.':
+        'ページを出力するには `crossbind/kit` から `localPage` をインポートし、`name` と `files` を設定します。`source` にディレクトリを指定するか、プロジェクト側でページをビルドします。パッケージ用のコピーは `prepare(directory, context)` で編集できます。',
+    '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.':
+        '`checkFiles(page, files)` は重複するパスとシンボリックリンクを拒否します。`copyPage(page, directory, files)` は指定されたファイルを確認し、新しいディレクトリまたは空のディレクトリにコピーします。`await embedWasm(file, bytes)` は 1 か所だけある `/* crossbind.wasm */` マーカーを、検証済みの Wasm バイト列を表す 10 進数のリストに置き換えます。',
     'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
         'プロジェクト固有の設定フラグには `args` を使います。依存関係のパスは、パッケージソースが提供するパッケージも含めて `deps` から解決します。',
     Reuse: '再利用',

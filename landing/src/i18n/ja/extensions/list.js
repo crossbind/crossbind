@@ -1,5 +1,11 @@
 // The /extensions/ page (src/pages/extensions.js) in Japanese, keyed by its English: its rows and what search reads.
 export default {
+    "Package a Figma plugin with WebAssembly embedded in its UI": "UI に WebAssembly を埋め込んだ Figma プラグインをパッケージ化します",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "Obsidian プラグインをパッケージ化し、必要に応じて WebAssembly を埋め込みます",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "ローカルのデスクトップと Web 向けに VS Code 拡張機能をパッケージ化します",
+    "Package a web page for Samsung Tizen and LG webOS TVs": "Samsung の Tizen テレビと LG の webOS テレビ向けに Web ページをパッケージ化します",
     "Build Fastly Compute packages from C++, Rust or WebAssembly":
         "C++、Rust、WebAssembly から Fastly Compute パッケージをビルドします",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":

@@ -1,5 +1,12 @@
 // The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
 export default {
+    "Package a Figma plugin with WebAssembly embedded in its UI":
+        "Mengemas plugin Figma dengan WebAssembly yang disematkan dalam antarmukanya",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "Mengemas plugin Obsidian dengan opsi untuk menyematkan WebAssembly",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "Mengemas ekstensi VS Code untuk desktop lokal dan web",
+    "Package a web page for Samsung Tizen and LG webOS TVs": "Mengemas halaman web untuk TV Samsung Tizen dan LG webOS",
     "Build Fastly Compute packages from C++, Rust or WebAssembly":
         "Membuat paket Fastly Compute dari kode C++, Rust, atau WebAssembly",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":

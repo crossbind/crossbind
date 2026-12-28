@@ -5,7 +5,7 @@ module.exports = class FileCount extends Plugin {
         /** @type {((notes: number, canvases: number) => number) | null} */
         let add;
         try {
-            const bytes = new Uint8Array([/* add.wasm */]);
+            const bytes = new Uint8Array([/* crossbind.wasm */]);
             const fn = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.add;
             if (typeof fn !== 'function') throw new Error('Missing add export');
             add = (notes, canvases) => fn(notes, canvases);

@@ -68,9 +68,21 @@ importers:
       '@crossbind/extension-fastly':
         specifier: workspace:^
         version: link:extensions/fastly
+      '@crossbind/extension-figma':
+        specifier: workspace:^
+        version: link:extensions/figma
+      '@crossbind/extension-obsidian':
+        specifier: workspace:^
+        version: link:extensions/obsidian
       '@crossbind/extension-quickjs':
         specifier: workspace:^
         version: link:extensions/quickjs
+      '@crossbind/extension-tv':
+        specifier: workspace:^
+        version: link:extensions/tv
+      '@crossbind/extension-vscode':
+        specifier: workspace:^
+        version: link:extensions/vscode
       '@crossbind/extension-web-extension':
         specifier: workspace:^
         version: link:extensions/web-extension
@@ -3917,6 +3929,12 @@ importers:
 
   extensions/fastly: {}
 
+  extensions/figma:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/files:
     dependencies:
       '@crossbind/core-app-page':
@@ -6618,6 +6636,12 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/obsidian:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/onesignal:
     dependencies:
       '@crossbind/core-mobile':
@@ -8664,6 +8688,15 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/tv:
+    dependencies:
+      '@xmldom/xmldom':
+        specifier: ^0.9.12
+        version: 0.9.12
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/updater:
     dependencies:
       '@crossbind/core-app-page':
@@ -8682,6 +8715,12 @@ importers:
       vite:
         specifier: ^8.3.3
         version: 8.3.8(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
+
+  extensions/vscode:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/wasi:
     dependencies:

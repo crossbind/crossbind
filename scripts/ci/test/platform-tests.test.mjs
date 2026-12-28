@@ -12,11 +12,16 @@ const windows = fs.readFileSync(path.join(root, '.github/workflows/test-platform
 test('the platform matrix runs every discovered group once with its prerequisites', () => {
     const jobs = [...workflow.matchAll(/- group: (\w+)\s+runner: (\S+)/g)].map(([, group, runner]) => [group, runner]);
     const files = platformFiles();
+    assert.equal(files.length, new Set(files).size);
     assert.deepEqual([...jobs.map(([name]) => name), 'win64'].sort(), [...new Set(files.map(groupFor))].sort());
     const runners = Object.fromEntries(jobs);
     assert.ok(files.includes('e2e/platform-apple/check.mjs'));
     for (const [file, group] of [
+        ['extensions/figma/test/package.test.js', 'web'],
+        ['extensions/obsidian/test/package.test.js', 'web'],
         ['extensions/quickjs/test/source.test.mjs', 'darwin'],
+        ['extensions/tv/test/package.test.js', 'web'],
+        ['extensions/vscode/test/package.test.js', 'native'],
         ['extensions/web-extension/test/package.test.js', 'web'],
         ['e2e/platform-fastly/fastly.test.mjs', 'portable'],
     ]) {
@@ -31,6 +36,20 @@ test('the platform matrix runs every discovered group once with its prerequisite
     assert.equal(groupFor('e2e/platform-vscode/extension.test.mjs'), 'native');
     assert.match(runners.native, /^ubuntu-/);
     assert.match(workflow, /node scripts\/ci\/platform-tests\.mjs \$\{\{ matrix\.group \}\}/);
+});
+
+test('kit and package changes trigger platform tests with the required packaging tools on PATH', () => {
+    for (const input of ['core/**', 'extensions/**', 'e2e/platform-*/**']) {
+        assert.equal(workflow.split(' - ' + input + '\n').length, 3, input);
+    }
+    for (const [tool, group] of [
+        ['@webos-tools/cli', 'web'],
+        ['@vscode/vsce', 'native'],
+    ]) {
+        const setup = workflow.split('- name:').find((step) => step.includes(tool));
+        assert.ok(setup?.includes(`if: matrix.group == '${group}'`), tool);
+        assert.ok(setup.includes('echo "$tools/node_modules/.bin" >> "$GITHUB_PATH"'), tool);
+    }
 });
 
 test('Darwin selects a watchOS 26+ SDK before running the arm64 device probe', () => {

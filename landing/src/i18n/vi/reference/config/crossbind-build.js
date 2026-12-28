@@ -28,6 +28,10 @@ export default {
         'Dùng `cmake`, `configure` hoặc `make` từ `crossbind/kit`, hoặc cung cấp hàm build của riêng bạn.',
     'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
         'Bộ kit cũng cung cấp `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` và `iconPng`.',
+    'For page outputs, import `localPage` from `crossbind/kit`. Set `name` and `files`. Supply a `source` directory or let the project build the page. Use `prepare(directory, context)` to edit the staged copy.':
+        'Để xuất trang, hãy import `localPage` từ `crossbind/kit`. Đặt `name` và `files`. Chỉ định thư mục trong `source` hoặc để dự án build trang. Dùng `prepare(directory, context)` để chỉnh sửa bản sao đã chuẩn bị để đóng gói.',
+    '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.':
+        '`checkFiles(page, files)` từ chối các đường dẫn trùng lặp và liên kết tượng trưng. `copyPage(page, directory, files)` kiểm tra rồi sao chép các file trong danh sách vào thư mục mới hoặc trống. `await embedWasm(file, bytes)` thay một dấu `/* crossbind.wasm */` duy nhất bằng các byte Wasm đã được kiểm tra dưới dạng danh sách số thập phân.',
     'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
         'Dùng `args` cho các flag cấu hình riêng của dự án. Phân giải đường dẫn dependency từ `deps`, bao gồm các package do nguồn package cung cấp.',
     Reuse: 'Dùng lại',

@@ -139,6 +139,7 @@ jobs:
               run: |
                   tools="$RUNNER_TEMP/vsce"
                   npm install --prefix "$tools" --ignore-scripts --no-audit --no-fund --no-save @vscode/vsce@4.1.1
+                  echo "$tools/node_modules/.bin" >> "$GITHUB_PATH"
                   PATH="$tools/node_modules/.bin:$PATH" node e2e/platform-vscode/package.mjs
             - name: Run the platform tests and reject skipped cases
               run: node scripts/ci/platform-tests.mjs ${{ matrix.group }}

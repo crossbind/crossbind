@@ -60,6 +60,24 @@ export default {
         '[瀏覽器擴充功能套件](/extensions/web-extension/)會從 `source` 複製你列出的檔案。請納入符合 Manifest V3 規範的彈出視窗和 service worker。Firefox 會將這個 worker 當作背景指令碼使用。請聲明擴充功能實際收集的資料。',
     'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
         '執行 `npx crossbind build` 即可產生兩個 ZIP 檔和一個 Firefox 原始碼封存檔。若在已安裝 Xcode 的 macOS 上建置，還要匯入 `safari`，將 `safari` 加入 `output`，再將下列呼叫加入 `extensions`。請在專案根目錄放入一張 1024 × 1024 像素的 PNG 圖片。產生的 macOS 和 iOS 應用程式都尚未簽署。',
+    Figma: 'Figma',
+    'The [Figma extension](/extensions/figma/) copies the listed files to `figma/`. Set `main` to `code.js` and `ui` to `ui.html` in `src/manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in the UI script.':
+        '[Figma 擴充功能](/extensions/figma/)會將列出的檔案複製到 `figma/`。在 `src/manifest.json` 中，將 `main` 設為 `code.js`，並將 `ui` 設為 `ui.html`。在介面指令碼中插入一次 `new Uint8Array([/* crossbind.wasm */])`。',
+    Obsidian: 'Obsidian',
+    'The [Obsidian extension](/extensions/obsidian/) names the plugin folder after the `id` in `manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in `main.js`. Omit `styles.css` from `files` if unused.':
+        '[Obsidian 擴充功能](/extensions/obsidian/)會以 `manifest.json` 中的 `id` 值命名外掛程式資料夾。在 `main.js` 中插入一次 `new Uint8Array([/* crossbind.wasm */])`。如果不使用 `styles.css`，請將它從 `files` 中移除。',
+    'Figma and Obsidian accept a `wasm` path relative to `root` or a function that takes the build context and returns a `Uint8Array`, optionally through a promise. Omit `wasm` if the script already contains the bytes.':
+        '在 Figma 和 Obsidian 中，`wasm` 可以是相對於 `root` 的路徑，也可以是接收建置環境資訊，並直接或透過 Promise 傳回 `Uint8Array` 的函式。如果指令碼已包含這些位元組，請省略 `wasm`。',
+    'VS Code': 'VS Code',
+    'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
+        '[VS Code 擴充功能](/extensions/vscode/)會使用 `PATH` 中的 `vsce` 建立兩個 VSIX 套件。請先打包 `package.json` 中 `main` 和 `browser` 指定的指令碼。每個套件都包含各自的指令碼和 `files` 中的共用檔案。請在 `host` 或 `web` 中列出其他資源。',
+    'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
+    'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
+        '[電視擴充功能](/extensions/tv/)會將同一個頁面分別打包供三星和 LG 使用。請將 `config.xml`、`appinfo.json` 和一張正方形 PNG 圖片放在專案根目錄。兩份資訊清單都應參照 `index.html` 和 `icon.png`。',
+    'With `source: null`, webOS reuses the page selected by `page`. List assets in `files` and omit `exclude` from `appinfo.json`.':
+        '設定 `source: null` 後，webOS 會重複使用 `page` 選取的頁面。請在 `files` 中列出資源，並省略 `appinfo.json` 中的 `exclude`。',
+    'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
+        '未簽署的 Tizen 小工具需要 `zip` 和 `unzip`。webOS 的 IPK 套件需要 `ares-package` 和 `ares-config` 中的 `tv` 設定檔。執行 `npx crossbind build` 即可建立兩個封存檔。',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '安裝 [Godot 擴充套件](/extensions/godot/)和相符的匯出範本。在 Godot 中啟用 crossbind 外掛程式。使用 Gradle 和 [OpenXR](/reference/js/xr/#godot) 時，保留 `godot()` 即可匯出 ARM64 APK。',

@@ -28,6 +28,10 @@ export default {
         '`crossbind/kit` içindeki `cmake`, `configure` ya da `make` fonksiyonunu kullanın veya kendi derleme fonksiyonunuzu verin.',
     'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
         'Kit ayrıca `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` ve `iconPng` sağlar.',
+    'For page outputs, import `localPage` from `crossbind/kit`. Set `name` and `files`. Supply a `source` directory or let the project build the page. Use `prepare(directory, context)` to edit the staged copy.':
+        'Sayfa çıktıları için `crossbind/kit` paketinden `localPage` fonksiyonunu içe aktarın. `name` ve `files` değerlerini belirtin. Bir `source` dizini verin veya sayfayı projenin derlemesine izin verin. Paketleme için hazırlanan kopyayı düzenlemek üzere `prepare(directory, context)` kullanın.',
+    '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.':
+        '`checkFiles(page, files)` yinelenen yolları ve sembolik bağlantıları reddeder. `copyPage(page, directory, files)` listedeki dosyaları denetler ve yeni ya da boş bir dizine kopyalar. `await embedWasm(file, bytes)` tek bir `/* crossbind.wasm */` işaretinin yerine doğrulanmış Wasm baytlarını ondalık sayı listesi olarak yazar.',
     'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
         'Projeye özgü yapılandırma bayrakları için `args` kullanın. Bağımlılık yollarını, paket kaynaklarının sağladığı paketler de dahil, `deps` üzerinden çözümleyin.',
     Reuse: 'Yeniden kullanım',

@@ -63,6 +63,24 @@ export default {
         '[Пакет для создания браузерных расширений](/extensions/web-extension/) копирует перечисленные вами файлы из каталога `source`. Добавьте всплывающее окно и сервис-воркер в соответствии с Manifest V3. Firefox использует сервис-воркер как фоновый скрипт. Укажите, какие данные на самом деле собирает расширение.',
     'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
         'Выполните `npx crossbind build`, чтобы создать два ZIP-архива и архив с исходным кодом расширения для Firefox. Если вы работаете на macOS с Xcode, также импортируйте `safari`, добавьте `safari` в `output` и включите в `extensions` приведённый ниже вызов. Поместите в корень проекта изображение PNG размером 1024 × 1024 пикселя. Приложения для macOS и iOS собираются без подписи.',
+    Figma: 'Figma',
+    'The [Figma extension](/extensions/figma/) copies the listed files to `figma/`. Set `main` to `code.js` and `ui` to `ui.html` in `src/manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in the UI script.':
+        '[Расширение Figma](/extensions/figma/) копирует перечисленные файлы в `figma/`. В файле `src/manifest.json` укажите `code.js` для `main` и `ui.html` для `ui`. Вставьте `new Uint8Array([/* crossbind.wasm */])` в скрипт интерфейса ровно один раз.',
+    Obsidian: 'Obsidian',
+    'The [Obsidian extension](/extensions/obsidian/) names the plugin folder after the `id` in `manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in `main.js`. Omit `styles.css` from `files` if unused.':
+        '[Расширение Obsidian](/extensions/obsidian/) берёт имя папки плагина из поля `id` в `manifest.json`. Вставьте `new Uint8Array([/* crossbind.wasm */])` в `main.js` ровно один раз. Удалите `styles.css` из списка `files`, если не используете этот файл.',
+    'Figma and Obsidian accept a `wasm` path relative to `root` or a function that takes the build context and returns a `Uint8Array`, optionally through a promise. Omit `wasm` if the script already contains the bytes.':
+        'Для Figma и Obsidian в `wasm` можно указать путь относительно `root` или функцию, которая принимает контекст сборки и возвращает `Uint8Array` напрямую или через промис. Если скрипт уже содержит байты, опустите `wasm`.',
+    'VS Code': 'VS Code',
+    'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
+        '[Расширение VS Code](/extensions/vscode/) создаёт два пакета VSIX с помощью `vsce` из `PATH`. Сначала соберите скрипты, указанные в полях `main` и `browser` файла `package.json`. В каждый пакет входят свой скрипт и общие файлы из списка `files`. Перечислите дополнительные файлы в `host` или `web`.',
+    'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
+    'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
+        '[Расширение TV](/extensions/tv/) упаковывает одну страницу для телевизоров Samsung и LG. Поместите в корень проекта `config.xml`, `appinfo.json` и квадратное изображение PNG. Оба манифеста должны ссылаться на `index.html` и `icon.png`.',
+    'With `source: null`, webOS reuses the page selected by `page`. List assets in `files` and omit `exclude` from `appinfo.json`.':
+        'При `source: null` webOS использует страницу, выбранную в `page`. Перечислите файлы в `files` и опустите `exclude` в `appinfo.json`.',
+    'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
+        'Для неподписанного виджета Tizen нужны `zip` и `unzip`. Для пакета IPK под webOS нужны `ares-package` и профиль `tv` в `ares-config`. Выполните `npx crossbind build`, чтобы создать оба архива.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         'Установите [расширение Godot](/extensions/godot/) и соответствующие шаблоны экспорта. Включите плагин crossbind в Godot. Для Gradle и [OpenXR](/reference/js/xr/#godot) оставьте `godot()`, чтобы экспортировать APK для ARM64.',

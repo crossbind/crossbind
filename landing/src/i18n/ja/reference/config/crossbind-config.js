@@ -61,6 +61,24 @@ export default {
         '[ブラウザー拡張機能パッケージ](/extensions/web-extension/)は、指定したファイルを `source` からコピーします。Manifest V3 のポップアップとサービスワーカーを含めてください。Firefox では、このワーカーをバックグラウンドスクリプトとして使います。拡張機能が実際に収集するデータを申告してください。',
     'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
         '`npx crossbind build` を実行すると、2 つの ZIP ファイルと Firefox 用のソースアーカイブが作成されます。Xcode をインストールした macOS では、`safari` もインポートし、`safari` を `output` に、次の呼び出しを `extensions` に追加します。プロジェクトのルートに 1024 × 1024 ピクセルの PNG ファイルを用意してください。macOS 用と iOS 用のアプリはいずれも未署名です。',
+    Figma: 'Figma',
+    'The [Figma extension](/extensions/figma/) copies the listed files to `figma/`. Set `main` to `code.js` and `ui` to `ui.html` in `src/manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in the UI script.':
+        '[Figma 拡張機能](/extensions/figma/)は指定されたファイルを `figma/` にコピーします。`src/manifest.json` で `main` を `code.js` に、`ui` を `ui.html` に設定します。UI スクリプトに `new Uint8Array([/* crossbind.wasm */])` を 1 回だけ挿入します。',
+    Obsidian: 'Obsidian',
+    'The [Obsidian extension](/extensions/obsidian/) names the plugin folder after the `id` in `manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in `main.js`. Omit `styles.css` from `files` if unused.':
+        '[Obsidian 拡張機能](/extensions/obsidian/)は `manifest.json` の `id` をプラグインのフォルダー名に使います。`main.js` に `new Uint8Array([/* crossbind.wasm */])` を 1 回だけ挿入します。`styles.css` を使わない場合は `files` から外します。',
+    'Figma and Obsidian accept a `wasm` path relative to `root` or a function that takes the build context and returns a `Uint8Array`, optionally through a promise. Omit `wasm` if the script already contains the bytes.':
+        'Figma と Obsidian の `wasm` には、`root` からの相対パス、またはビルドコンテキストを受け取って `Uint8Array` を直接または Promise 経由で返す関数を指定できます。スクリプトにバイト列がすでに含まれていれば `wasm` を省略します。',
+    'VS Code': 'VS Code',
+    'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
+        '[VS Code 拡張機能](/extensions/vscode/)は `PATH` にある `vsce` を使って 2 つの VSIX パッケージを作成します。まず `package.json` の `main` と `browser` で指定したスクリプトをバンドルします。各パッケージにはそれぞれのスクリプトと `files` の共通ファイルが入ります。追加のアセットは `host` または `web` に列挙します。',
+    'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
+    'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
+        '[TV 拡張機能](/extensions/tv/)は同じページを Samsung と LG 向けにパッケージ化します。プロジェクトのルートに `config.xml`、`appinfo.json`、正方形の PNG 画像を置きます。両方のマニフェストで `index.html` と `icon.png` を参照します。',
+    'With `source: null`, webOS reuses the page selected by `page`. List assets in `files` and omit `exclude` from `appinfo.json`.':
+        '`source: null` を指定すると、webOS は `page` で選択したページを再利用します。アセットを `files` に列挙し、`appinfo.json` の `exclude` は省略します。',
+    'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.':
+        '未署名の Tizen ウィジェットには `zip` と `unzip` が必要です。webOS の IPK には `ares-package` と `ares-config` の `tv` プロファイルが必要です。`npx crossbind build` を実行すると両方のアーカイブが作成されます。',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '[Godot 拡張機能](/extensions/godot/)と対応するエクスポートテンプレートをインストールし、Godot で crossbind プラグインを有効にします。Gradle と [OpenXR](/reference/js/xr/#godot) を使う場合は、`godot()` のままにして ARM64 用 APK をエクスポートします。',

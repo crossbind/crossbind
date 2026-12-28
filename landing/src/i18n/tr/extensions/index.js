@@ -14,6 +14,7 @@ import dialog from './dialog.js';
 import dmg from './dmg.js';
 import esbuild from './esbuild.js';
 import fastly from './fastly.js';
+import figma from './figma.js';
 import files from './files.js';
 import github from './github.js';
 import godot from './godot.js';
@@ -28,6 +29,7 @@ import microsoftStore from './microsoft-store.js';
 import msix from './msix.js';
 import next from './next.js';
 import nsis from './nsis.js';
+import obsidian from './obsidian.js';
 import pageDialogs from './page-dialogs.js';
 import pageDownloads from './page-downloads.js';
 import pageDrops from './page-drops.js';
@@ -47,8 +49,10 @@ import shortcuts from './shortcuts.js';
 import snap from './snap.js';
 import snapStore from './snap-store.js';
 import tarGz from './tar-gz.js';
+import tv from './tv.js';
 import updater from './updater.js';
 import vite from './vite.js';
+import vscode from './vscode.js';
 import webExtension from './web-extension.js';
 import webpack from './webpack.js';
 import zip from './zip.js';
@@ -115,6 +119,7 @@ export default {
     '/extensions/dmg/': dmg,
     '/extensions/esbuild/': esbuild,
     '/extensions/fastly/': fastly,
+    '/extensions/figma/': figma,
     '/extensions/files/': files,
     '/extensions/github/': github,
     '/extensions/godot/': godot,
@@ -129,6 +134,7 @@ export default {
     '/extensions/msix/': msix,
     '/extensions/next/': next,
     '/extensions/nsis/': nsis,
+    '/extensions/obsidian/': obsidian,
     '/extensions/page-dialogs/': pageDialogs,
     '/extensions/page-downloads/': pageDownloads,
     '/extensions/page-drops/': pageDrops,
@@ -148,8 +154,10 @@ export default {
     '/extensions/snap/': snap,
     '/extensions/snap-store/': snapStore,
     '/extensions/tar-gz/': tarGz,
+    '/extensions/tv/': tv,
     '/extensions/updater/': updater,
     '/extensions/vite/': vite,
+    '/extensions/vscode/': vscode,
     '/extensions/web-extension/': webExtension,
     '/extensions/webpack/': webpack,
     '/extensions/zip/': zip,

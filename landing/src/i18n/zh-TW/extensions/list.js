@@ -1,5 +1,9 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (Taiwan), keyed by its English: its rows and what search reads.
 export default {
+    "Package a Figma plugin with WebAssembly embedded in its UI": "將介面內嵌 WebAssembly 的 Figma 外掛程式打包",
+    "Package an Obsidian plugin with optional embedded WebAssembly": "打包 Obsidian 外掛程式時可選擇是否內嵌 WebAssembly",
+    "Package VS Code extensions for the local desktop and web extension hosts": "為本機桌面版和網頁版 VS Code 打包擴充功能",
+    "Package a web page for Samsung Tizen and LG webOS TVs": "為搭載 Tizen 的三星電視和搭載 webOS 的 LG 電視打包網頁",
     "Build Fastly Compute packages from C++, Rust or WebAssembly": "用 C++、Rust 或 WebAssembly 程式碼建置 Fastly Compute 套件",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
         "在 QuickJS 執行檔中執行含有 C++ 或 Rust 綁定的 JavaScript 程式碼",

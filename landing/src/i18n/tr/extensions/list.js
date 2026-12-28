@@ -1,5 +1,13 @@
 // The /extensions/ page (src/pages/extensions.js) in Turkish, keyed by its English: its rows and what search reads.
 export default {
+    "Package a Figma plugin with WebAssembly embedded in its UI":
+        "Arayüzüne WebAssembly gömülmüş bir Figma eklentisini paketler",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "Obsidian eklentisini paketlerken isteğe bağlı olarak WebAssembly gömer",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "VS Code uzantılarını bu bilgisayarda ve web’de çalışacak şekilde paketler",
+    "Package a web page for Samsung Tizen and LG webOS TVs":
+        "Bir web sayfasını Samsung Tizen ve LG webOS televizyonları için paketler",
     "Build Fastly Compute packages from C++, Rust or WebAssembly":
         "C++, Rust veya WebAssembly kodundan Fastly Compute paketleri oluşturur",
     "Run JavaScript with C++ or Rust bindings in a QuickJS executable":

@@ -1,0 +1,32 @@
+{
+    "name": "@crossbind/extension-vscode",
+    "version": "2.0.0-beta.93",
+    "description": "Package VS Code extensions for the local desktop and web extension hosts.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/vscode#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js"
+    ],
+    "crossbind": {
+        "category": "integrations"
+    },
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "integration",
+        "output",
+        "vscode",
+        "vsix"
+    ]
+}

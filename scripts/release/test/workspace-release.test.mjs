@@ -70,9 +70,12 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 428);
-    for (const extension of ['fastly', 'quickjs', 'web-extension']) {
-        assert.equal(packages.find(({ name }) => name === `@crossbind/extension-${extension}`)?.buildKind, 'linux', extension);
+    assert.equal(packages.length, 432);
+    const cli = packages.find(({ name }) => name === 'crossbind');
+    for (const extension of ['fastly', 'figma', 'obsidian', 'quickjs', 'tv', 'vscode', 'web-extension']) {
+        const name = `@crossbind/extension-${extension}`;
+        assert.equal(packages.find((candidate) => candidate.name === name)?.buildKind, 'linux', name);
+        assert.ok(!cli.runtimeLocalDependencies.includes(name), `${name} must remain opt-in`);
     }
     assert.equal(packages.find(({ name }) => name === '@crossbind/extension-openxr').buildKind, 'linux');
     assert.ok(packages.find(({ name }) => name === '@crossbind/extension-xr').publishLocalDependencies.includes('@crossbind/core-app-page'));

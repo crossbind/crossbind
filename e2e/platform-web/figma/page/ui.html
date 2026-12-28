@@ -25,7 +25,7 @@
         }
         try {
             if (!add) {
-                const bytes = new Uint8Array([/* add.wasm */]);
+                const bytes = new Uint8Array([/* crossbind.wasm */]);
                 add = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.add;
             }
             send({ type: 'result', id, value: add(a, b) });

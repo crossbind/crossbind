@@ -28,6 +28,10 @@ export default {
         'Gunakan `cmake`, `configure`, atau `make` dari `crossbind/kit`, atau berikan fungsi build Anda sendiri.',
     'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
         'Kit ini juga menyediakan `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco`, dan `iconPng`.',
+    'For page outputs, import `localPage` from `crossbind/kit`. Set `name` and `files`. Supply a `source` directory or let the project build the page. Use `prepare(directory, context)` to edit the staged copy.':
+        'Untuk menghasilkan halaman, impor `localPage` dari `crossbind/kit`. Tetapkan `name` dan `files`. Tentukan direktori di `source` atau biarkan proyek membangun halaman. Gunakan `prepare(directory, context)` untuk menyunting salinan yang disiapkan untuk pengemasan.',
+    '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.':
+        '`checkFiles(page, files)` menolak jalur duplikat dan tautan simbolis. `copyPage(page, directory, files)` memeriksa dan menyalin file yang tercantum ke direktori baru atau kosong. `await embedWasm(file, bytes)` mengganti satu penanda `/* crossbind.wasm */` dengan byte Wasm yang telah divalidasi dalam bentuk daftar bilangan desimal.',
     'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
         'Gunakan `args` untuk flag konfigurasi khusus proyek. Selesaikan jalur dependensi dari `deps`, termasuk paket yang disediakan oleh sumber paket.',
     Reuse: 'Penggunaan kembali',

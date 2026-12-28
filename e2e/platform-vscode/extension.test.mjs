@@ -6,27 +6,33 @@ import path from 'node:path';
 import test from 'node:test';
 import { once } from 'node:events';
 import { Worker } from 'node:worker_threads';
+import { fileURLToPath } from 'node:url';
 import { exercise } from './exercise.mjs';
 import { name } from '../backend-nodejs-native/addon.mjs';
-import { archive, entry, host, vscode } from './package.mjs';
+import { archive, entry, host } from './package.mjs';
+import config from './extension/crossbind.config.mjs';
 
 test('a missing VSIX packager reports the package and executable before building', () => {
-    const result = spawnSync(process.execPath, ['package.mjs', '-p', 'host'], {
-        cwd: import.meta.dirname, env: { ...process.env, PATH: '' }, encoding: 'utf8', timeout: 20000,
+    const pkg = new URL(import.meta.resolve('crossbind/package.json'));
+    const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg)).bin.crossbind, pkg));
+    const result = spawnSync(process.execPath, [cli, 'build', '-p', 'host', '-o', 'vscode'], {
+        cwd: path.join(import.meta.dirname, 'extension'), env: { ...process.env, PATH: '' }, encoding: 'utf8', timeout: 20000,
     });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /vsce.*@vscode\/vsce 4\.1\.1.*PATH/);
 });
 
 test('the provider isolates the local desktop and single-threaded wasm32 builds', () => {
+    const { vscode } = config.extensions[0].outputs;
     const job = { platform: 'wasm', arch: 'wasm32', threading: 'st', buildType: 'release' };
     assert.equal(vscode.runsOn(job), true);
     for (const change of [{ arch: 'wasm64' }, { threading: 'mt' }, { buildType: 'debug' }]) {
         assert.equal(vscode.runsOn({ ...job, ...change }), false);
     }
-    const desktop = { platform: 'host', machine: { name: host }, threading: 'mt', buildType: 'release' };
+    const desktop = { platform: 'host', arch: process.arch, machine: { name: host }, threading: 'mt', buildType: 'release' };
     assert.equal(vscode.runsOn(desktop), true);
     assert.equal(vscode.runsOn({ ...desktop, machine: { name: 'other' } }), false);
+    assert.equal(vscode.runsOn({ ...desktop, arch: 'other' }), false);
 });
 
 test('the command reads a provider URI on every run and disposes its registration', async () => {
@@ -39,7 +45,8 @@ function inspect(target, assets) {
     const zip = (...args) => execFileSync('unzip', args, { maxBuffer: 32 * 1024 * 1024 });
     const file = archive(target);
     const read = name => zip('-p', file, 'extension/' + name);
-    const expected = ['extension.js', 'package.json', 'LICENSE.txt', ...assets].map(item => 'extension/' + item);
+    const script = target === 'web' ? 'browser.js' : 'extension.js';
+    const expected = [script, 'package.json', 'LICENSE.txt', ...assets].map(item => 'extension/' + item);
     assert.deepEqual(zip('-Z1', file).toString().trim().split(/\r?\n/).sort(),
         ['[Content_Types].xml', 'extension.vsixmanifest', ...expected].sort());
     const xml = zip('-p', file, 'extension.vsixmanifest').toString();
@@ -48,9 +55,9 @@ function inspect(target, assets) {
     assert.equal(manifest.publisher + '.' + manifest.name, 'crossbind.crossbind-double');
     assert.equal(manifest.version, '0.0.1');
     assert.deepEqual(manifest.contributes.commands.map(item => item.command), ['crossbind.double']);
-    assert.equal(manifest[target === 'web' ? 'browser' : 'main'], './extension.js');
+    assert.equal(manifest[target === 'web' ? 'browser' : 'main'], './' + script);
     assert.equal(manifest[target === 'web' ? 'main' : 'browser'], undefined);
-    assert.equal(read('extension.js').toString(), entry(target === 'web'));
+    assert.equal(read(script).toString(), entry(target === 'web'));
     return read;
 }
 
@@ -75,7 +82,7 @@ test('the web VSIX runs the embedded C++ module in a separate worker', async t =
     if (!fs.existsSync(archive('web'))) return t.skip('Run node e2e/platform-vscode/package.mjs -p wasm first.');
     const web = inspect('web', ['add.wasm']);
     const worker = new Worker(new URL('./exercise.mjs', import.meta.url), {
-        workerData: { web: web('extension.js').toString(), wasm: web('add.wasm') },
+        workerData: { web: web('browser.js').toString(), wasm: web('add.wasm') },
     });
     let answers;
     worker.once('message', value => { answers = value; });

@@ -176,6 +176,105 @@ export default {
             file: 'crossbind.config.mjs',
             code: `safari({ ...assets, name: 'Answer', id: 'org.example.answer', icon: 'icon.png' })`,
         },
+        { type: 'h2', id: 'figma', text: 'Figma' },
+        {
+            type: 'p',
+            text: 'The [Figma extension](/extensions/figma/) copies the listed files to `figma/`. Set `main` to `code.js` and `ui` to `ui.html` in `src/manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in the UI script.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import figma from '@crossbind/extension-figma';
+
+export default {
+    platforms: ['wasm'],
+    output: 'figma',
+    extensions: [figma({
+        root: import.meta.dirname,
+        source: 'src',
+        files: ['manifest.json', 'code.js', 'ui.html'],
+        wasm: 'answer.wasm',
+    })],
+};`,
+        },
+        { type: 'h2', id: 'obsidian', text: 'Obsidian' },
+        {
+            type: 'p',
+            text: 'The [Obsidian extension](/extensions/obsidian/) names the plugin folder after the `id` in `manifest.json`. Put `new Uint8Array([/* crossbind.wasm */])` once in `main.js`. Omit `styles.css` from `files` if unused.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import obsidian from '@crossbind/extension-obsidian';
+
+export default {
+    platforms: ['wasm'],
+    output: 'obsidian',
+    extensions: [obsidian({
+        root: import.meta.dirname,
+        source: 'src',
+        files: ['manifest.json', 'main.js', 'styles.css'],
+        wasm: 'answer.wasm',
+    })],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'Figma and Obsidian accept a `wasm` path relative to `root` or a function that takes the build context and returns a `Uint8Array`, optionally through a promise. Omit `wasm` if the script already contains the bytes.',
+        },
+        { type: 'h2', id: 'vscode', text: 'VS Code' },
+        {
+            type: 'p',
+            text: 'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import vscode from '@crossbind/extension-vscode';
+
+export default {
+    platforms: ['host', 'wasm'],
+    output: 'vscode',
+    extensions: [vscode({
+        manifest: 'package.json',
+        files: ['LICENSE'],
+        host: ['addon.node'],
+        web: ['answer.wasm'],
+    })],
+};`,
+        },
+        { type: 'h2', id: 'tv', text: 'Tizen TV / webOS TV' },
+        {
+            type: 'p',
+            text: 'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import { tizen, webos } from '@crossbind/extension-tv';
+
+const assets = {
+    root: import.meta.dirname,
+    source: 'src',
+    files: ['index.html', 'app.js', 'answer.wasm'],
+    icon: 'icon.png',
+};
+
+export default {
+    page: 'tizen',
+    platforms: ['wasm'],
+    output: ['tizen', 'webos'],
+    extensions: [tizen(assets), webos({ ...assets, source: null })],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'With `source: null`, webOS reuses the page selected by `page`. List assets in `files` and omit `exclude` from `appinfo.json`.',
+        },
+        {
+            type: 'p',
+            text: 'The unsigned Tizen widget needs `zip` and `unzip`. The webOS IPK requires `ares-package` and the `tv` profile in `ares-config`. Run `npx crossbind build` to create both archives.',
+        },
         { type: 'h2', id: 'godot', text: 'Godot' },
         {
             type: 'p',

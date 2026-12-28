@@ -113,7 +113,11 @@
     },
     "devDependencies": {
         "@crossbind/extension-fastly": "workspace:^",
+        "@crossbind/extension-figma": "workspace:^",
+        "@crossbind/extension-obsidian": "workspace:^",
         "@crossbind/extension-quickjs": "workspace:^",
+        "@crossbind/extension-tv": "workspace:^",
+        "@crossbind/extension-vscode": "workspace:^",
         "@crossbind/extension-web-extension": "workspace:^",
         "cross-spawn": "^7.1.2",
         "crossbind": "workspace:^",
