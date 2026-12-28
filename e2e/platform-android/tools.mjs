@@ -20,7 +20,8 @@ export function buildTools(target) {
 }
 
 export function packageAssets(target, entries, prefix) {
-    const files = target === 'wear' ? ['fbjni-LICENSE.txt', 'jsi-LICENSE.txt', 'libcxx-LICENSE.txt'] : ['index.html', 'tv.js', 'bridge.js'];
+    const files = target === 'wear' ? ['fbjni-LICENSE.txt', 'jsi-LICENSE.txt', 'libcxx-LICENSE.txt']
+        : ['index.html', 'tv.js', 'bridge.js', 'libcxx-LICENSE.txt'];
     const actual = entries.filter(file => /^(?:[^/]+\/)?assets\//.test(file) && !file.endsWith('/')).sort();
     const expected = files.map(file => prefix + 'assets/' + file).sort();
     if (actual.length !== expected.length || actual.some((file, i) => file !== expected[i])) {

@@ -68,7 +68,7 @@ export function verifyPackages(target, { tools, api, jdk, compilers, bin }, main
         if (watch) assert.ok(dex.some(name => bytes(name.slice(prefix.length)).includes('Lcom/facebook/jni/HybridData$Destructor;')));
         for (const asset of packageAssets(target, entries, prefix)) {
             const component = asset.split('-')[0];
-            const file = watch ? join(root, '../../extensions/app/third_party', component, component === 'libcxx' ? 'LICENSE.TXT' : 'LICENSE')
+            const file = asset.endsWith('-LICENSE.txt') ? join(root, '../../extensions/app/third_party', component, component === 'libcxx' ? 'LICENSE.TXT' : 'LICENSE')
                 : join(main, 'assets', asset);
             assert.deepEqual(bytes('assets/' + asset), readFileSync(file));
         }
@@ -82,6 +82,11 @@ export function verifyPackages(target, { tools, api, jdk, compilers, bin }, main
             assert.equal(elf.match(/Machine:\s+(.+)/)[1], machines[abi]);
             if (name === 'libscreen.so') {
                 const symbols = run(join(bin, 'llvm-readelf'), ['--dyn-syms', library]);
+                assert.match(symbols, /GLOBAL\s+DEFAULT\s+\d+ JNI_OnLoad/);
+                assert.match(symbols, /UND __android_log_print/);
+                assert.match(symbols, /UND ALooper_forThread/);
+                assert.equal(elf.includes('[libc++_shared.so]'), watch);
+                if (!watch) assert.doesNotMatch(symbols, /\b_Znw[ijm]\b/); // No exported operator new from static libc++.
                 assert.match(symbols, watch ? /GLOBAL\s+DEFAULT\s+\d+ Java_dev_crossbind_wear_Counter_step/
                     : /GLOBAL\s+DEFAULT\s+\d+ Java_dev_crossbind_tv_Screenings_add/);
             }

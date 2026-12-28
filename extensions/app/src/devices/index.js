@@ -4,6 +4,8 @@ import { buildDevice, gradleInputs } from './build.js';
 import { buildTools } from './tools.js';
 import { hermesInputs } from './hermes.js';
 
+export { prepareDevice } from './build.js';
+
 function safePath(file) {
     return typeof file === 'string' && file.split('/').every(part => part && !part.startsWith('.')
         && !/[\\:\p{Cc}]/u.test(part) && !/[. ]$/.test(part) && part.toLowerCase() !== 'node_modules');
@@ -49,13 +51,16 @@ function sources(app) {
             }
         }
     }
+    const files = [];
     for (const entry of fs.readdirSync(directory, { recursive: true, withFileTypes: true })) {
+        if (entry.isFile() && entry.name === '.DS_Store') continue;
         if ((!entry.isFile() && !entry.isDirectory()) || !safePath(entry.name)
             || (entry.parentPath === directory && !['AndroidManifest.xml', 'java', 'kotlin', 'resources', 'res', 'assets'].includes(entry.name))) {
             throw new Error('Unexpected Android source: ' + join(entry.parentPath, entry.name));
         }
+        if (entry.isFile()) files.push(join(entry.parentPath, entry.name));
     }
-    return [directory, ...native.map(file => join(root, file))];
+    return [...files.sort(), ...native.map(file => join(root, file))];
 }
 
 export function device(target, options, root) {

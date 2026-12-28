@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { runInNewContext } from 'node:vm';
 import { stageApp, verifyPackages } from './fixture.mjs';
-import { prepareHermes, watchGradle } from './wear/hermes.mjs';
+import { watchGradle } from './wear/hermes.mjs';
+import { linkLibraries } from '../../extensions/app/src/devices/build.js';
 import { buildTools } from './tools.mjs';
 
 const root = import.meta.dirname;
@@ -14,7 +15,7 @@ const { positionals, values } = parseArgs({ allowPositionals: true, options: { c
 if (positionals.length > 1) throw new Error('Choose tv or wear.');
 const [target = 'tv'] = positionals;
 const sdk = buildTools(target);
-const { bin, tools, compilers, host: hostFlags, hermes, jdk, java, javac, gradle, env } = sdk;
+const { tools, host: hostFlags, jdk, java, javac, gradle, env } = sdk;
 if (values.check) process.exit(0);
 const watch = target === 'wear';
 const fixture = watch ? join(root, 'wear') : root;
@@ -31,7 +32,6 @@ mkdirSync(join(project, 'gradle'));
 copyFileSync(join(root, '../../extensions/app/android-verification-metadata.xml'), join(project, 'gradle/verification-metadata.xml'));
 copyFileSync(join(root, '../../extensions/app/src/devices/build.gradle'), join(project, 'app/build.gradle'));
 const assets = join(main, 'assets');
-const linkHermes = watch && prepareHermes({ hermes, project, assets, run, bin });
 
 // Exercise the same Java and JNI code without an emulator. Only TV's WebView transport is simulated.
 const native = [join(fixture, 'bridge.cpp'), join(root, '../platform-abi/producer.cpp')];
@@ -56,13 +56,7 @@ function verifyHost() {
 }
 verifyHost();
 
-for (const [abi, { compiler, compileFlags, linkFlags, triple }] of Object.entries(compilers)) {
-    const directory = join(main, 'jniLibs', abi);
-    mkdirSync(directory, { recursive: true });
-    const flags = [...compileFlags, '-std=c++20', '-fPIC', '-shared', '-nostdlib++', ...linkFlags, '-Wl,-z,defs,-z,max-page-size=16384'];
-    const extra = watch ? linkHermes(abi, directory, compiler, flags, triple) : [];
-    run(compiler, [...flags, '-fvisibility=hidden', ...native, ...extra, '-o', join(directory, 'libscreen.so')]);
-}
+linkLibraries({ target, project, sources: [...native, join(root, 'load.cpp')], library: 'screen', run, sdk });
 
 // Reuse the pinned app toolchain offline. Put writes and the generated debug key in this fixture.
 // The app's image pins the Linux AAPT2 artifact. Use the same local SDK tool that inspects this APK on a Mac.

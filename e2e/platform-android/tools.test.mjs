@@ -71,7 +71,7 @@ test('Wear requires the pinned AAR and preserves custom assets when a license na
 test('APK and AAB checks reject missing, duplicate and leftover assets from another target', () => {
     for (const prefix of ['', 'base/']) {
         for (const [target, files] of [
-            ['tv', ['index.html', 'tv.js', 'bridge.js']],
+            ['tv', ['index.html', 'tv.js', 'bridge.js', 'libcxx-LICENSE.txt']],
             ['wear', ['fbjni-LICENSE.txt', 'jsi-LICENSE.txt', 'libcxx-LICENSE.txt']],
         ]) {
             const entries = files.map(name => prefix + 'assets/' + name);

@@ -8,9 +8,9 @@ export const watchGradle = '-Pwear=' + HERMES.version;
 const app = join(import.meta.dirname, '../..');
 const thirdParty = join(app, 'third_party');
 const jsi = join(thirdParty, 'jsi');
-const licenses = [['jsi', 'LICENSE'], ['fbjni', 'LICENSE'], ['libcxx', 'LICENSE.TXT']];
+const licenses = [['jsi', 'LICENSE'], ['fbjni', 'LICENSE']];
 export const hermesInputs = [
-    join(app, 'src/utils/hermes.js'), jsi, join(thirdParty, 'fbjni/LICENSE'), join(thirdParty, 'libcxx/LICENSE.TXT'),
+    join(app, 'src/utils/hermes.js'), jsi, join(thirdParty, 'fbjni/LICENSE'),
 ];
 
 // Only the app's pinned AAR can supply headers and libraries to the Wear build.

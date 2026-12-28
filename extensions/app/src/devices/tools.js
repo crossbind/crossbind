@@ -49,12 +49,29 @@ function version(tool, args, env) {
     return result.stdout + result.stderr;
 }
 
-export function buildTools(target, work) {
+// Diagnose a cold cache before staging the project. Gradle still verifies every resolved artifact.
+export function cachedDependencies(target, cache) {
+    const dependencies = ['com.android.tools.build/gradle/9.4.1/*/gradle-9.4.1.jar'];
+    if (target === 'tv') dependencies.push('androidx.webkit/webkit/1.17.1/*/webkit-1.17.1.aar');
+    try {
+        for (const name of dependencies) {
+            const [file] = globSync('caches/modules-2/files-2.1/' + name, { cwd: cache });
+            if (!file) throw new Error('Missing cached Android app dependency: ' + basename(name));
+            required(join(cache, file));
+        }
+        return target === 'wear' && cachedHermes(cache);
+    } catch (cause) {
+        const extension = target === 'tv' ? 'android-tv' : 'wear-os';
+        throw new Error(cause.message + '. Run prepare() from @crossbind/extension-' + extension + ' online.', { cause });
+    }
+}
+
+export function buildTools(target, work, { prepare = false } = {}) {
     if (work !== undefined && !isAbsolute(work)) throw new Error('Expected an absolute Android build directory.');
     const home = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
     const sdk = sdkTools(target, home);
     const cache = resolve(process.env.GRADLE_USER_HOME || join(homedir(), '.gradle'));
-    const hermes = target === 'wear' && cachedHermes(cache);
+    const hermes = !prepare && cachedDependencies(target, cache);
     const launcher = process.env.JAVA_HOME ? resolve(process.env.JAVA_HOME, 'bin/java') : 'java';
     const settings = version(launcher, ['-XshowSettings:properties', '-version']);
     const jdk = settings.match(/java\.home = (.+)/)?.[1].trim();
@@ -70,9 +87,11 @@ export function buildTools(target, work) {
     using scratch = work ? undefined : mkdtempDisposableSync(join(tmpdir(), 'crossbind-android-'));
     const dir = work ?? scratch.path;
     const env = {
-        ...process.env, ANDROID_HOME: resolve(home), JAVA_HOME: jdk, GRADLE_RO_DEP_CACHE: join(cache, 'caches'),
-        GRADLE_USER_HOME: join(dir, '.gradle/home'), ANDROID_USER_HOME: join(dir, '.gradle/android'),
+        ...process.env, ANDROID_HOME: resolve(home), JAVA_HOME: jdk,
+        GRADLE_USER_HOME: prepare ? cache : join(dir, '.gradle/home'), ANDROID_USER_HOME: join(dir, '.gradle/android'),
     };
+    if (prepare) delete env.GRADLE_RO_DEP_CACHE;
+    else env.GRADLE_RO_DEP_CACHE = join(cache, 'caches');
     const gradleVersion = version(gradle, ['--offline', '--version'], env).match(/Gradle ([\d.]+)/)?.[1];
     if (!gradleVersion) throw new Error('Set GRADLE_HOME to a Gradle installation.');
     return { ...sdk, hermes, jdk, java, javac, gradle, javaVersion, gradleVersion, ...(work && { env }) };

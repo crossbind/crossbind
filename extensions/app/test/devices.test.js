@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { device } from '../src/devices/index.js';
-import { checkArchive, checkManifest } from '../src/devices/build.js';
+import { checkArchive, checkManifest, linkLibraries } from '../src/devices/build.js';
+import { cachedDependencies } from '../src/devices/tools.js';
 
 const id = 'org.example.player';
 const tv = options => device('tv', { id, cpp: ['player.cpp'], ...options }, import.meta.dirname);
@@ -41,9 +42,50 @@ test('doctor and cache input collection reject symlinks and undeclared JNI paylo
     fs.symlinkSync('../../player.cpp', join(root, 'main/assets/private.txt'));
     check({}, /Unexpected Android source/);
     fs.unlinkSync(join(root, 'main/assets/private.txt'));
+    fs.symlinkSync('../../player.cpp', join(root, 'main/assets/.DS_Store'));
+    check({}, /Unexpected Android source/);
+    fs.unlinkSync(join(root, 'main/assets/.DS_Store'));
     fs.mkdirSync(join(root, 'main/jniLibs'));
     check({}, /Unexpected Android source/);
     assert.throws(() => tv({ root, main: 'main' }).outputs['android-tv'].build({}), /Unexpected Android source/);
+});
+
+test('a cold Gradle cache identifies the missing plugin or target dependency before a build', t => {
+    const cache = fs.mkdtempSync(join(import.meta.dirname, 'cache-'));
+    t.after(() => fs.rmSync(cache, { recursive: true, force: true }));
+    const add = (group, name, version, extension) => {
+        const folder = join(cache, 'caches/modules-2/files-2.1', group, name, version, 'local');
+        fs.mkdirSync(folder, { recursive: true });
+        fs.writeFileSync(join(folder, name + '-' + version + '.' + extension), '');
+    };
+    assert.throws(() => cachedDependencies('tv', cache), /gradle-9\.4\.1\.jar.*prepare.*extension-android-tv/);
+    add('com.android.tools.build', 'gradle', '9.4.1', 'jar');
+    assert.throws(() => cachedDependencies('tv', cache), /webkit-1\.17\.1\.aar.*prepare.*extension-android-tv/);
+    add('androidx.webkit', 'webkit', '1.17.1', 'aar');
+    assert.doesNotThrow(() => cachedDependencies('tv', cache));
+    assert.throws(() => cachedDependencies('wear', cache), /hermes-android.*prepare.*extension-wear-os/);
+});
+
+test('TV links a private C++ runtime, Wear shares Hermes’s runtime, both link Android and log', t => {
+    for (const target of ['tv', 'wear']) {
+        const project = fs.mkdtempSync(join(import.meta.dirname, 'jni-'));
+        t.after(() => fs.rmSync(project, { recursive: true, force: true }));
+        const compiler = { compiler: 'clang++', compileFlags: [], linkFlags: [], triple: 'aarch64-linux-android' };
+        const sdk = { bin: 'bin', compilers: { 'arm64-v8a': compiler } };
+        let linked;
+        const run = (_, args) => { if (args.includes('code.cpp')) linked = args; };
+        const build = () => linkLibraries({ target, project, sources: ['code.cpp'], library: 'test', run, sdk });
+        build();
+        for (const flag of ['-llog', '-landroid']) assert.ok(linked.indexOf(flag) > linked.indexOf('code.cpp'));
+        assert.equal(linked.includes('-static-libstdc++'), target === 'tv');
+        assert.equal(linked.includes('-nostdlib++'), target === 'wear');
+        assert.equal(linked.includes('-lc++_shared'), target === 'wear');
+        const license = join(project, 'app/src/main/assets/libcxx-LICENSE.txt');
+        assert.match(fs.readFileSync(license, 'utf8'), /LLVM Project/);
+        fs.writeFileSync(license, 'user asset');
+        assert.throws(build, { code: 'EEXIST' });
+        assert.equal(fs.readFileSync(license, 'utf8'), 'user asset');
+    }
 });
 
 test('Android TV requires the selected id, API, launcher, banner and hardware features', () => {

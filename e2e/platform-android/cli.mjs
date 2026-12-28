@@ -24,7 +24,7 @@ for (const target of targets.length ? targets : ['tv', 'wear']) {
     const main = stageApp(target, project, sdk.java);
     const bridge = target === 'tv' ? 'platform-android/bridge.cpp' : 'platform-android/wear/bridge.cpp';
     const header = 'platform-abi/host/probe.h';
-    const cpp = [bridge, 'platform-abi/producer.cpp'];
+    const cpp = [bridge, 'platform-abi/producer.cpp', 'platform-android/load.cpp'];
     for (const file of [...cpp, header]) {
         const destination = join(project, file);
         mkdirSync(dirname(destination), { recursive: true });
@@ -65,6 +65,7 @@ export default {
         verifyPackages(target, sdk, main, apk, bundle);
         for (const [file, prefix] of [[apk, ''], [bundle, 'base/']]) {
             const files = execFileSync('unzip', ['-Z1', file], { encoding: 'utf8' }).split('\n');
+            assert.ok(!files.some(entry => entry.endsWith('/.DS_Store')));
             const path = prefix + 'res/raw/' + name;
             assert.deepEqual(files.filter(entry => entry.startsWith(prefix + 'res/raw/')), [path]);
             assert.deepEqual(execFileSync('unzip', ['-p', file, path]), readFileSync(join(raw, name)));
@@ -72,11 +73,14 @@ export default {
     };
 
     writeFileSync(join(raw, 'first.txt'), 'first');
+    writeFileSync(join(main, '.DS_Store'), 'Finder');
+    writeFileSync(join(raw, '.DS_Store'), 'Finder');
     assert.match(run(['doctor']), new RegExp(output + ': Android API ' + sdk.api));
     const rebuilding = new RegExp('Building Android package ' + output);
     assert.match(run(build), rebuilding);
     checkResources('first.txt');
     const first = snapshot();
+    writeFileSync(join(raw, '.DS_Store'), 'Finder changed');
     assert.doesNotMatch(run(build), rebuilding);
     assert.deepEqual(snapshot(), first);
     console.log('PASS', output, 'unchanged APK and AAB from cache');

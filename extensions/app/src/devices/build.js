@@ -1,13 +1,15 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { buildTools } from './tools.js';
+import { buildTools, cachedDependencies } from './tools.js';
 import { prepareHermes, watchGradle } from './hermes.js';
 
 const appRoot = join(import.meta.dirname, '../..');
 const gradle = ['build.gradle', 'settings.gradle', 'gradle.properties'].map(file => join(appRoot, 'android', file));
 const metadata = join(appRoot, 'android-verification-metadata.xml');
-export const gradleInputs = [...gradle, metadata];
+const libcxx = join(appRoot, 'third_party/libcxx/LICENSE.TXT');
+export const gradleInputs = [...gradle, metadata, libcxx];
 
 export function checkManifest(target, id, api, manifest, tree) {
     if (!manifest.startsWith(`package: name='${id}' `) || !manifest.includes(`minSdkVersion:'${api}'`)) {
@@ -38,20 +40,64 @@ export function checkArchive(entries, file, abiNames, libraries) {
     }
 }
 
+export function linkLibraries({ target, project, sources, library, run, sdk: { bin, compilers, hermes } }) {
+    const main = join(project, 'app/src/main');
+    const assets = join(main, 'assets');
+    fs.mkdirSync(assets, { recursive: true });
+    fs.copyFileSync(libcxx, join(assets, 'libcxx-LICENSE.txt'), fs.constants.COPYFILE_EXCL);
+    // TV owns one JNI library. Keep its static C++ runtime private. Wear shares one runtime with Hermes and JSI.
+    const watch = target === 'wear';
+    const runtime = watch ? ['-nostdlib++'] : ['-static-libstdc++', '-Wl,--exclude-libs,ALL'];
+    const linkHermes = watch && prepareHermes({ hermes, project, assets, run, bin });
+    for (const [abi, { compiler, compileFlags, linkFlags, triple }] of Object.entries(compilers)) {
+        const directory = join(main, 'jniLibs', abi);
+        fs.mkdirSync(directory, { recursive: true });
+        const flags = [...compileFlags, '-std=c++20', '-fPIC', '-shared', ...runtime, ...linkFlags, '-Wl,-z,defs,-z,max-page-size=16384'];
+        const extra = watch ? linkHermes(abi, directory, compiler, flags, triple) : [];
+        run(compiler, [...flags, '-fvisibility=hidden', ...sources, ...extra, '-llog', '-landroid',
+            '-o', join(directory, 'lib' + library + '.so')]);
+    }
+}
+
+function stageGradle(project) {
+    for (const file of gradle) fs.copyFileSync(file, join(project, basename(file)));
+    fs.mkdirSync(join(project, 'gradle'));
+    fs.copyFileSync(metadata, join(project, 'gradle/verification-metadata.xml'));
+    fs.mkdirSync(join(project, 'app'));
+    fs.copyFileSync(join(import.meta.dirname, 'build.gradle'), join(project, 'app/build.gradle'));
+}
+
+function gradleArgs(target, id, tools) {
+    return ['--no-daemon', '--max-workers=2', '--dependency-verification', 'strict', '-PdeviceAppId=' + id,
+        '-Pandroid.aapt2FromMavenOverride=' + join(tools, 'aapt2'), ...(target === 'wear' ? [watchGradle] : []),
+        ':app:assembleDebug', ':app:bundleDebug'];
+}
+
+// Only an explicit prepare call may fetch dependencies. Never run a consumer's build scripts online.
+export function prepareDevice(target) {
+    using scratch = fs.mkdtempDisposableSync(join(tmpdir(), 'crossbind-android-'));
+    const project = scratch.path;
+    const { gradle: launcher, tools, env } = buildTools(target, project, { prepare: true });
+    stageGradle(project);
+    const main = join(project, 'app/src/main');
+    fs.mkdirSync(main, { recursive: true });
+    fs.writeFileSync(join(main, 'AndroidManifest.xml'), '<manifest><application /></manifest>');
+    execFileSync(launcher, gradleArgs(target, 'dev.crossbind.prepare', tools), { cwd: project, env, stdio: 'inherit' });
+    cachedDependencies(target, env.GRADLE_USER_HOME);
+}
+
 export function buildDevice(target, app, work, name) {
     if (!/^[a-z0-9_][a-z0-9_.-]*$/i.test(name)) throw new Error('Expected a simple Android output name.');
     const watch = target === 'wear';
-    const { bin, tools, api, compilers, hermes, gradle: launcher, env } = buildTools(target, work);
+    const sdk = buildTools(target, work);
+    const { tools, api, compilers, gradle: launcher, env } = sdk;
     // Start with a fresh project. Only the Gradle home and its debug key survive a rebuild.
     using scratch = fs.mkdtempDisposableSync(join(work, 'gradle-'));
     const project = scratch.path;
     const run = (tool, args, options) => execFileSync(tool, args, { cwd: project, encoding: 'utf8', env, ...options });
     const main = join(project, 'app/src/main');
-    for (const file of gradle) fs.copyFileSync(file, join(project, basename(file)));
-    fs.mkdirSync(join(project, 'gradle'));
-    fs.copyFileSync(metadata, join(project, 'gradle/verification-metadata.xml'));
-    fs.cpSync(join(app.root, app.main), main, { recursive: true });
-    fs.copyFileSync(join(import.meta.dirname, 'build.gradle'), join(project, 'app/build.gradle'));
+    stageGradle(project);
+    fs.cpSync(join(app.root, app.main), main, { recursive: true, filter: path => basename(path) !== '.DS_Store' });
 
     // Mirror the selected native files, keeping local includes relative to each translation unit.
     const native = join(project, 'native');
@@ -60,18 +106,8 @@ export function buildDevice(target, app, work, name) {
         fs.mkdirSync(dirname(dest), { recursive: true });
         fs.copyFileSync(join(app.root, file), dest, fs.constants.COPYFILE_EXCL);
     }
-    const linkHermes = watch && prepareHermes({ hermes, project, assets: join(main, 'assets'), run, bin });
-    for (const [abi, { compiler, compileFlags, linkFlags, triple }] of Object.entries(compilers)) {
-        const directory = join(main, 'jniLibs', abi);
-        fs.mkdirSync(directory, { recursive: true });
-        const flags = [...compileFlags, '-std=c++20', '-fPIC', '-shared', '-nostdlib++', ...linkFlags, '-Wl,-z,defs,-z,max-page-size=16384'];
-        const extra = watch ? linkHermes(abi, directory, compiler, flags, triple) : [];
-        run(compiler, [...flags, '-fvisibility=hidden', ...app.cpp.map(file => join(native, file)), ...extra,
-            '-o', join(directory, 'lib' + app.library + '.so')]);
-    }
-    run(launcher, ['--offline', '--no-daemon', '--max-workers=2', '-PdeviceAppId=' + app.id,
-        '-Pandroid.aapt2FromMavenOverride=' + join(tools, 'aapt2'), ...(watch ? [watchGradle] : []),
-        ':app:assembleDebug', ':app:bundleDebug'], { stdio: 'inherit' });
+    linkLibraries({ target, project, sources: app.cpp.map(file => join(native, file)), library: app.library, run, sdk });
+    run(launcher, ['--offline', ...gradleArgs(target, app.id, tools)], { stdio: 'inherit' });
 
     const apk = join(project, 'app/build/outputs/apk/debug/app-debug.apk');
     const bundle = join(project, 'app/build/outputs/bundle/debug/app-debug.aab');
