@@ -4,7 +4,7 @@ import { assemble } from './export.js';
 import { assembleIos, iosFacts, iosSetIn } from './ios.js';
 import { androidFacts as apkFacts, desktopArch, desktopFacts, macosFacts, macosSetIn } from './facts.js';
 import { FOLDER, folderFiles, HOST } from './folder.js';
-import { buildLibrary, CPP } from './native.js';
+import { buildLibrary, CPP, profileOf } from './native.js';
 import { presetFor, projectOf } from './project.js';
 
 const defaults = {
@@ -20,9 +20,10 @@ const picksMachine = ({ platform, targets }) => ['windows', 'linux'].includes(pl
 // The stock multi-ABI exporter signs outside Godot. Keep existing APK and Gradle projects on the editor path.
 const bundle = { facts: androidFacts, setIn: androidSetIn, assemble: assembleAndroid, forms: ['apk', 'aab'], machines: ['arm64', 'x64'] };
 
-export default function output({ presets, addonOnly = false, androidBundle = false } = {}, editor = { platform: HOST, arch: process.arch }) {
+export default function output({ presets, addonOnly = false, androidBundle = false, buildProfile } = {}, editor = { platform: HOST, arch: process.arch }) {
     if (typeof addonOnly !== 'boolean') throw new Error('crossbind: godot({ addonOnly }) takes a boolean.');
     if (typeof androidBundle !== 'boolean') throw new Error('crossbind: godot({ androidBundle }) takes a boolean.');
+    if (buildProfile !== undefined && (typeof buildProfile !== 'string' || !buildProfile)) throw new Error("crossbind: godot({ buildProfile }) takes the path of a JSON file, as 'profile.json'.");
     const platforms = androidBundle ? { ...defaults, android: bundle } : defaults;
     const library = {
         runsOn: ({ platform, arch }) => Object.hasOwn(platforms, platform) && (platforms[platform].machines?.includes(arch) ?? true),
@@ -30,7 +31,9 @@ export default function output({ presets, addonOnly = false, androidBundle = fal
         image: ({ platform }) => ['macos', 'ios'].includes(platform) ? null : undefined,
         // godot-cpp's generated headers and options reach the project's sources only in one CMake tree with them.
         compiles: true,
-        inputs: context => [CPP, `${context.project.root}/project.godot`, ...(!addonOnly && picksMachine(context) ? [`${context.project.root}/export_presets.cfg`] : [])],
+        inputs: context => [CPP, `${context.project.root}/project.godot`,
+            ...(buildProfile ? [profileOf(context.project.root, buildProfile)] : []),
+            ...(!addonOnly && picksMachine(context) ? [`${context.project.root}/export_presets.cfg`] : [])],
         build(context) {
             // The editor loads its own debug library even when exporting a game for the other CPU.
             const forEditor = context.buildType === 'debug' && context.platform === editor.platform && context.arch === editor.arch;
@@ -39,7 +42,7 @@ export default function output({ presets, addonOnly = false, androidBundle = fal
                 const preset = presetFor(project.root, platform, presets);
                 if (desktopArch({ preset, platform, archs: targets.map(target => target.arch) }) !== context.arch) return [];
             }
-            return buildLibrary(context, androidBundle);
+            return buildLibrary(context, androidBundle, buildProfile);
         },
         // Once all of a run's builds are done: the folder Godot loads the libraries and crossbind's plugin from.
         into: { folder: FOLDER, files: (context) => folderFiles({ ...context, godot: projectOf(context.project.root).godot }) },

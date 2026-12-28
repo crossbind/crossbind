@@ -22,8 +22,8 @@ export default {
     Commands: 'コマンド',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'ページを配信し、アプリを開き、変更を監視します。再ビルドが失敗しても、最後に動作したバージョンを開いたままにします。',
-    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
-        '`crossbind build -p ios` または `-p android` が書き出したプロジェクトをビルドし、アプリを iOS シミュレーターか接続した Android デバイスで、開発サーバーなしにアプリ自身のページで開きます。ページのコンソールはターミナルに表示され、アプリが終了するとコマンドも終了します。',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator, on an iPhone or iPad with `-a device`, or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        '`crossbind build -p ios` または `-p android` が書き出したプロジェクトをビルドし、アプリを iOS シミュレーター、iPhone や iPad（`-a device` を指定）、または接続した Android デバイスで、開発サーバーなしにアプリ自身のページで開きます。ページのコンソールはターミナルに表示され、アプリが終了するとコマンドも終了します。',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         '`crossbind app preview` を実行すると、crossbind アプリでプレビューが開きます。クラウドのプレビューには `--cloud` を使います。',
     'List the key types. Use `crossbind key create <name>` to generate a key.':

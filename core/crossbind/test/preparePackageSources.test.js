@@ -10,6 +10,7 @@ vi.mock('../src/config/refreshPackageSources.js', () => ({ default: vi.fn() }));
 const { default: preparePackageSources } = await import('../src/actions/preparePackageSources.js');
 const { default: installPackageSources } = await import('../src/utils/packageSourceInstall.js');
 const { default: refreshPackageSources } = await import('../src/config/refreshPackageSources.js');
+const { default: logger } = await import('../src/utils/logger.js');
 const { nodeBridgeTarget } = await import('../src/utils/bridgeTargets.js');
 
 const target = (platform, arch, runtime, buildType = 'release') => ({
@@ -63,6 +64,21 @@ test('a Node addon build stages its own targets as release ones, the one its bri
 
     expect(installed()).toEqual(['linuxmusl-arm64-mt-release', 'linux-x64-mt-release']);
     expect(installed()).toContain(nodeBridgeTarget(targets).path);
+});
+
+test('a debug build says once which packages turn assert() off in it', async () => {
+    const said = vi.spyOn(logger, 'info').mockImplementation(() => {});
+    const source = (name, hasNdebugHeaders) => ({
+        general: { packageSource: { name: 'conan', package: { name }, targets: { 'linux-x64-mt-release': { name, hasNdebugHeaders } } } },
+    });
+    config.allDependencies = [source('joltphysics', true), source('zlib', false), { general: { name: 'port' } }];
+
+    await preparePackageSources(config, [target('linux', 'x64', 'mt')]);
+    expect(said).not.toHaveBeenCalled();
+
+    await preparePackageSources(config, [target('linux', 'x64', 'mt', 'debug')]);
+    await preparePackageSources(config, [target('linux', 'x64', 'mt', 'debug')]);
+    expect(said.mock.calls).toEqual([[expect.stringMatching(/^crossbind: conan:joltphysics .*NDEBUG.*assert\(\)/)]]);
 });
 
 test('a project that declares no package of any source installs nothing', async () => {

@@ -184,9 +184,19 @@ void probePlatform(crossbind::Registry &registry) {
         events.emit("push-message", payload);
         if (payload["probe"].asBool(false)) done.newData();
     });
+    // Hands an iOS app's delegate a token too, as the system does: the Simulator of a virtual Mac, as CI's are, gives an
+    // app with the push entitlement no answer.
     registry.function("probe.registerForPush", [](Call call) {
         crossbind::registerForPush();
+#if TARGET_OS_IPHONE
+        crossbind::onMainThread([call] {
+            UIApplication *app = UIApplication.sharedApplication;
+            [app.delegate application:app didRegisterForRemoteNotificationsWithDeviceToken:[NSData dataWithBytes:"\x01\x02" length:2]];
+            call.resolve();
+        });
+#else
         call.resolve();
+#endif
     });
     // Hands the app's delegate a silent push, as the system does: what the extensions answered, as iOS hears it.
     registry.function("probe.silentPush", [](Call call) {

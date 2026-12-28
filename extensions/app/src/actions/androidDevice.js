@@ -4,6 +4,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { ANDROID_ABIS } from './gradleProject.js';
 import { EXEC_MAX_BUFFER } from '../crossbind.js';
+import applicationIdOf from '../utils/applicationIdOf.js';
 
 const ACTIVITY = 'dev.crossbind.app.CrossbindActivity';
 
@@ -48,8 +49,6 @@ export function attachedDevice() {
     if (!abi) throw new Error(`crossbind: the Android device ${serial} runs ${abis.join(', ')}, and apps build for ${ANDROID_ABIS.join(' and ')}.`);
     return { serial, abi };
 }
-
-export const applicationIdOf = (apk) => JSON.parse(fs.readFileSync(path.join(path.dirname(apk), 'output-metadata.json'), 'utf8')).applicationId;
 
 export const endOnDevice = (serial, id) => spawnSync(adbPath(), ['-s', serial, 'shell', 'am', 'force-stop', id]);
 

@@ -1,11 +1,15 @@
 import { setDependencyPaths } from '../config/dependencyPaths.js';
+import { needsNdebug } from '../config/attachPackageSources.js';
 import checkLinkSources from '../config/linkSources.js';
 import refreshPackageSources from '../config/refreshPackageSources.js';
 import installPackageSources from '../utils/packageSourceInstall.js';
 import { declaredSources } from '../utils/packageSources.js';
 import { isWebTarget, publicPlatform } from '../config/targets.js';
 import { platformSpec } from '../config/platforms.js';
+import logger from '../utils/logger.js';
 import { releaseTargetOf } from '../utils/targets.js';
+
+const told = new Set();
 
 function isBuiltHere(config, target) {
     const { host } = platformSpec(config, target).spec;
@@ -29,8 +33,19 @@ async function stage(config, targets) {
     setDependencyPaths(config);
 }
 
+function tellNdebug(config, targets) {
+    const names = config.allDependencies.filter(({ general: { packageSource } }) => packageSource && targets.some((target) => needsNdebug(packageSource.targets, target)))
+        .map(({ general: { packageSource } }) => `${packageSource.name}:${packageSource.package.name}`).filter((name) => !told.has(name));
+    if (!names.length) return;
+    names.forEach((name) => told.add(name));
+    logger.info(`crossbind: ${names.join(', ')} is a release build with headers that change with NDEBUG, so this debug build defines NDEBUG: assert() is off in it.`);
+}
+
 export default async function preparePackageSources(config, targets) {
-    if (declaredSources(config).length) await stage(config, targets);
+    if (declaredSources(config).length) {
+        await stage(config, targets);
+        tellNdebug(config, targets);
+    }
     // Check the actual links, including cache hits. An extra target staged for headers has no link here.
     for (const target of targets) checkLinkSources(config, target);
 }

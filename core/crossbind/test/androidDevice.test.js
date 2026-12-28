@@ -26,6 +26,8 @@ vi.mock('node:child_process', async (importOriginal) => ({ ...await importOrigin
 
 const { attachedDevice, default: openOnDevice, removeFromDevice } = await import('../../../extensions/app/src/actions/androidDevice.js');
 
+// An APK of com.example.demo.
+const demo = upath.join(import.meta.dirname, 'demo.apk');
 let sdk;
 let serial;
 
@@ -103,7 +105,7 @@ describe('an Android app opened on the device', () => {
     test('installs, reaches the dev server through adb reverse, starts with its extras and relays its own log', () => {
         devices = ['emulator-5554'];
         const apk = path.join(sdk, 'app-debug.apk');
-        fs.writeFileSync(path.join(sdk, 'output-metadata.json'), JSON.stringify({ applicationId: 'com.example.demo' }));
+        fs.copyFileSync(demo, upath.join(sdk, 'app-debug.apk'));
 
         const { child } = openOnDevice(apk, { env: { CROSSBIND_APP_URL: 'http://localhost:5173/?a=1&b=2', CROSSBIND_APP_CONSOLE: "it's" } });
 
@@ -120,7 +122,7 @@ describe('an Android app opened on the device', () => {
     test('names the uninstall an app signed with another key needs, and leaves it to the developer, as it takes the data', () => {
         devices = ['emulator-5554'];
         installedKey = 'upload';
-        fs.writeFileSync(path.join(sdk, 'output-metadata.json'), JSON.stringify({ applicationId: 'com.example.demo' }));
+        fs.copyFileSync(demo, upath.join(sdk, 'app-debug.apk'));
 
         expect(() => openOnDevice(path.join(sdk, 'app-debug.apk'))).toThrow('`adb -s emulator-5554 uninstall com.example.demo` removes it, with its data');
         expect(calls.some((args) => args.includes('uninstall'))).toBe(false);
@@ -130,7 +132,7 @@ describe('an Android app opened on the device', () => {
 describe('an Android app on the device it is given', () => {
     test('opens there without looking for one, and says which', () => {
         const apk = upath.join(sdk, 'app-debug.apk');
-        fs.writeFileSync(upath.join(sdk, 'output-metadata.json'), JSON.stringify({ applicationId: 'com.example.demo' }));
+        fs.copyFileSync(demo, apk);
 
         const { device } = openOnDevice(apk, { serial: 'R58M123' });
 

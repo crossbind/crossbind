@@ -16,6 +16,8 @@ export default {
     'C++': 'C++',
     "The project's C++ in `src/native`, or the folders `nativeDir` names, becomes a GDExtension, with godot-cpp of this package and the crossbind packages the project depends on. crossbind's entry calls the project's two functions at each level from `SCENE` up:":
         'Le C++ du projet dans `src/native`, ou dans les dossiers que nomme `nativeDir`, devient une GDExtension, avec le godot-cpp de ce paquet et les paquets crossbind dont dépend le projet. Le point d’entrée de crossbind appelle les deux fonctions du projet à chaque niveau à partir de `SCENE`\u00a0:',
+    "`godot({ buildProfile: 'profile.json' })` compiles only the engine classes the project's C++ uses, with those they need, instead of all of them. The path is from the project's folder, and the file names the classes:":
+        "`godot({ buildProfile: 'profile.json' })` ne compile que les classes du moteur que le C++ du projet utilise, avec celles dont elles ont besoin, au lieu de toutes. Le chemin part du dossier du projet, et le fichier nomme les classes\u00a0:",
     "A Mac build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
         'Le build pour Mac utilise CMake et Xcode de cette machine, et godot-cpp génère ses bindings avec Python 3.4 ou une version ultérieure. Le projet est pour Godot 4.3 ou une version ultérieure. Tant que l’éditeur de Godot est ouvert, un build de débogage y recharge la bibliothèque.',
     Platforms: 'Plateformes',

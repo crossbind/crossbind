@@ -437,9 +437,9 @@ function windowDefines(window) {
 }
 
 // The header an app's host compiles its id and name with, an iOS or desktop host the color it shows until its page paints
-// and the devices the page may use, an iOS host the App Group of its extensions' targets, a desktop host its window, and a
-// Windows host its version resource.
-export function appHeader(config, platform, appGroup = null) {
+// and the devices the page may use, an iOS host the App Group of its extensions' targets and whether the app gets pushes, a
+// desktop host its window, and a Windows host its version resource.
+export function appHeader(config, platform, appGroup = null, hasPush = false) {
     const comment = '// crossbind writes this file from crossbind.config.js and package.json.';
     const id = `#define CROSSBIND_APP_ID "${platform === 'android' ? androidAppId(config) : appId(config)}"`;
     const name = `#define CROSSBIND_APP_NAME "${appDisplayName(config)}"`;
@@ -460,7 +460,8 @@ export function appHeader(config, platform, appGroup = null) {
     );
     const windows = platform === 'ios' && iosMultipleWindows(config) ? ['#define CROSSBIND_APP_IOS_MULTIPLE_WINDOWS 1'] : [];
     const group = platform === 'ios' && appGroup ? [`#define CROSSBIND_APP_GROUP "${appGroup}"`] : [];
-    if (!DESKTOP.includes(platform)) return [comment, ...page, ...windows, ...group, id, name, ''].join('\n');
+    const push = platform === 'ios' && hasPush ? ['#define CROSSBIND_APP_PUSH 1'] : [];
+    if (!DESKTOP.includes(platform)) return [comment, ...page, ...windows, ...group, ...push, id, name, ''].join('\n');
     // The category goes to the Info.plist and the desktop entry, which the build writes later; any desktop refuses a
     // wrong one here.
     const copyright = appCopyright(config);

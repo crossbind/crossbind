@@ -75,9 +75,15 @@ export function dataSource({ hash, files }, env) {
     ].join('\n');
 }
 
+export function profileOf(root, buildProfile) {
+    const file = path.resolve(root, buildProfile);
+    if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) throw new Error(`crossbind: godot({ buildProfile: '${buildProfile}' }) names no file: ${file} is not there.`);
+    return file;
+}
+
 // Without native code the core gives no CMake project, and the game needs no library. The editor loads the debug one,
 // which Godot reloads in place.
-export function buildLibrary(context, androidBundle = false) {
+export function buildLibrary(context, androidBundle = false, buildProfile) {
     const { source, args, project, buildType, data, env, work, run } = context;
     if (!args) return [];
     const { platform, arch, toolchain } = context;
@@ -87,6 +93,7 @@ export function buildLibrary(context, androidBundle = false) {
     const mobile = ios || (android && androidBundle);
     pythonFor(run);
     const api = apiVersionOf(projectOf(project.root).godot);
+    const profile = buildProfile && profileOf(project.root, buildProfile);
     fs.mkdirSync(work, { recursive: true });
     fs.writeFileSync(`${work}/${DATA_SOURCE}`, dataSource(dataOf(data), env));
     fs.rmSync(`${work}/${library}`, { force: true });
@@ -103,7 +110,8 @@ export function buildLibrary(context, androidBundle = false) {
         run: noBytecode,
         source: CPP,
         args: [...args, ...flags, `-DBUILD_TYPE=${ios ? 'STATIC' : 'SHARED'}`, `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${library}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
-            `-DGODOTCPP_API_VERSION=${api}`, `-DGODOTCPP_TARGET=template_${buildType}`, `-DGODOTCPP_USE_HOT_RELOAD=${!mobile && buildType === 'debug' ? 'ON' : 'OFF'}`],
+            `-DGODOTCPP_API_VERSION=${api}`, `-DGODOTCPP_TARGET=template_${buildType}`, `-DGODOTCPP_USE_HOT_RELOAD=${!mobile && buildType === 'debug' ? 'ON' : 'OFF'}`,
+            ...(profile ? [`-DGODOTCPP_BUILD_PROFILE=${profile}`] : [])],
     });
     return { [library]: {} };
 }
