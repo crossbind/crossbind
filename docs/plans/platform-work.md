@@ -2,7 +2,38 @@
 
 [Yürütme planı ve ajan sırası](platform-expansion.md) · [33 teslim kaleminin doğrulama tablosu](platform-expansion.md#hedeflerin-doğrulama-durumu) · [8 ortak iş](#ortak-işler)
 
-Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Onuncu turda çevrimdışı oyun ve paket kontrolleri genişletildi, watchOS arşivi düzeltildi. On birinci turda üç uzantı bağımsız paketler olarak sınandı. On ikinci turda dört yeni paketle beş çıktı aynı projede üretildi. On üçüncü turda Lambda, Vercel, Raspberry Pi ve FreeBSD paketleri bağımsız bir projeye kuruldu. On dördüncü turda iki Android ve üç Apple paketi aynı projede sınandı. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Onuncu turda çevrimdışı oyun ve paket kontrolleri genişletildi, watchOS arşivi düzeltildi. On birinci turda üç uzantı bağımsız paketler olarak sınandı. On ikinci turda dört yeni paketle beş çıktı aynı projede üretildi. On üçüncü turda Lambda, Vercel, Raspberry Pi ve FreeBSD paketleri bağımsız bir projeye kuruldu. On dördüncü turda iki Android ve üç Apple paketi aynı projede sınandı. On beşinci turda dört oyun motoru ile Steam Deck için paketler eklendi. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+
+## On beşinci tur
+
+[12 paralel görev](platform-expansion.md#on-beşinci-turda-görev-devri) G02–G05 ve D10’u kapsadı. Beş yeni paket isteğe bağlı. [Yapılandırma örnekleri](../../landing/src/reference/pages/config/crossbind-config.js) ile paket sayfaları 16 dilde birbirine bağlandı. npm’e veya mağazalara gönderim yapılmadı.
+
+35 yerel paket ve kilit dosyasındaki 71 üçüncü taraf sürümüyle altı çevrimdışı kurulum denendi. Referanstaki beş yapılandırma ayrı projelerde değiştirilmeden çalıştı. Altıncı projede tek CLI komutu aynı 15 dosyayı üretti. Aynı Mac’teki ayrı ve birleşik derlemeler bayt düzeyinde eşleşti. Önceki denemelerde fark yaratan geçici derleme yolları, kullanıcı bilgileri ve zaman damgaları arşivlerden çıkarıldı. Farklı işletim sistemlerinin arşiv araçları arasında birebir eşleşme ölçülmedi.
+
+Birleşik projede yalnızca TypeScript kaynağı değişince Cocos ZIP’i yenilendi. Kaynak geri alınınca 15 dosyanın özeti de ilk değerine döndü. Hatalı girdide önceki çıktılar korundu. Bağımsız kurulumlarda 2.802 dosya ve paket bilgisi denetlendi.
+
+| İş | Denenen davranış | Kalan doğrulama |
+|---|---|---|
+| G02 | [Unity](../../extensions/unity/index.js) C# betiklerini C++, Rust veya hazır macOS kitaplığıyla UPM arşivine koyuyor. Taşınan pakette imza ve `@rpath` denetimleri, Unity 6000.3.11f1 Mono ve NUnit testleri geçti. Başlık değişince gerçek çağrının sonucu 42’den 56’ya çıktı. Derleyici hatasında son geçerli paket korundu. | Lisanslı Editor, bağımsız Player ve IL2CPP. |
+| G03 | [Unreal Engine](../../extensions/unreal/index.js) proje kaynakları ve hazır Win64 DLL’lerinden ZIP üretiyor. Örnekte iki temiz derlemenin sekiz dosyalık ZIP’leri ve ayrı EXE’leri eşleşti. [Arşiv testi](../../e2e/platform-unreal/verify.mjs) her iki DLL’in adını ve üç C işlevini denetledi. Yanlış mimari ve yinelenen DLL reddedildi. | Bu turda Windows’ta çalıştırma yapılmadı. UnrealBuildTool ve AutomationTool bekliyor. |
+| G04 | [Defold](../../extensions/defold/index.js) C++ ve Rust için iki ayrı `arm64-osx` arşivi oluşturdu. Defold 1.14.2 başsız motorunda Lua her iki üreticiyle de çalıştı. Yalnızca Rust seçildiğinde eski C++ dosyaları kaldırıldı. Bozuk Rust kaynağında önceki iki uzantı korundu. | Extender hizmeti. |
+| G05 | [Cocos Creator](../../extensions/cocos/index.js) TypeScript, CMake ve yerel kaynakları ZIP’e koyuyor. [Kurucu](../../extensions/cocos/src/install.js) hedefleri ve SHA-256 özetlerini yazmadan önce denetliyor, yerel değişiklikleri koruyor. Taşınan 3.8.7 paketinde iki CMake geçişi, Node ve V8 ile JSB çağrıları ve bellek denetimleri geçti. | Creator içinde çalıştırma. CMake 4, SDK’nın `common.cmake` dosyasında CMP0111 için uyarı verdi. |
+| D10 | [Steam Deck](../../extensions/steam-deck/index.js) hazır Linux x64 oyunundan veya doğrudan Godot çıktısından başlatıcı ve yerel SteamPipe önizlemesi üretti. [Salt okunur oyun](../../e2e/platform-steam/deck-session.sh) ağsız QEMU’da iki profille dört kez açıldı. Eksik PCK ile açılış başarısız oldu, dosya geri konunca kayıtlar korundu. İkinci bir Godot oyunu da çalıştı. | Fiziksel Steam Deck. G06 için gerçek SteamCMD oturumu, yükleme ve yayın denenmedi. |
+
+Linux ARM64’te GNU tar ile Steam Deck, ZIP ile Unreal için 10 paket testi geçti. Steam Deck için aynı uzunluktaki dosya değişiklikleri, izinler ve DepotID arşivi yeniledi. Önizlemenin çalışması için Steamworks hesabı gerekmedi. İkinci oyunun bir QEMU denemesi açılışta başarısız oldu. Aynı arşiv ve aynı 45 saniyelik sınırla tekrarlandığında oyun 42 sonucunu verip kapandı. İlk hatanın nedeni kesinleşmedi.
+
+Çekirdekte 4.241 test geçti, 2 test atlandı. [66 dosyalık platform matrisinde](../../scripts/ci/platform-tests.mjs) macOS’ta 286 testin 285’i geçti. Linux glibc gerektiren tek test dahil beş ZIP testi ağsız ARM64 ve x64 Linux konuklarında geçti. Linux örnek derlemeleri ve seçili Node geliştirme ve üretim kontrolleri geçti. Grafik arayüz testlerinin tamamı çalıştırılmadı.
+
+Yerelde 56 iş akışı, 265 sürüm, 22 site üretimi ve 4.673 site testi geçti. 4.893 sayfanın iç bağlantıları, dil eşleşmeleri ve yönlendirmeleri doğrulandı. `pnpm run check` geçti. Ajan testlerinde 6 mevcut TODO var. Dağıtım çıktısı bulunmayan 12 pakette K4 kuralı değerlendirilemedi. Uzak CI izlenmedi.
+
+### On beşinci turu tekrarlama
+
+- Apple Silicon üzerinde bağımlılıkları `pnpm install --frozen-lockfile` ile kur. Xcode komut satırı araçları ve Rust hazırken `node --test extensions/{unity,unreal,defold,cocos,steam-deck}/test/package.test.js` çalıştır.
+- Unity 6000.3 için `node e2e/platform-unity/player.mjs --mono` çalıştır. Gerekirse `CROSSBIND_UNITY_APP` ile kurulu uygulamanın yolunu ver.
+- [Windows işindeki](../../.github/workflows/test-platform-windows.yml) sabit imajlarla `pnpm --dir e2e/platform-unreal exec crossbind build -p windows -o unreal` ve ardından `node scripts/ci/platform-tests.mjs win64` çalıştır.
+- Defold için `pnpm --dir e2e/platform-defold/game exec crossbind build -o defold` ile uzantıları hazırla. `JAVA_HOME` JDK 25 veya üstünü gösterirken `node e2e/platform-defold/run.mjs` çalıştır.
+- Cocos Creator 3.8.7 kaynakları ve uyumlu başlıklarla `node --expose-gc e2e/platform-cocos/run.mjs "$COCOS_ENGINE" "$V8_INCLUDE" "$BOOST_INCLUDE"` çalıştır.
+- [Godot masaüstü örneğinin](../../extensions/godot/test/desktop) Linux x64 release çıktısından sonra `node e2e/platform-steam/run.mjs` çalıştır. Paketi Linux x64’te normal kullanıcıyla `sh e2e/platform-steam/deck-session.sh` üzerinden başlat.
 
 ## On dördüncü tur
 

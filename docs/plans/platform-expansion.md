@@ -1,8 +1,10 @@
 # crossbind için 30 hedefin paralel uygulama planı
 
-28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On dört tur · 12 paralel alt ajan ve ana ajan
+28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On beş tur · 12 paralel alt ajan ve ana ajan
 
-**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On dördüncü turda](platform-work.md#on-dördüncü-tur) Android TV, Wear OS, visionOS, tvOS ve watchOS için beş isteğe bağlı paket eklendi. Android tarafında iki APK ve iki AAB üretildi. Üç Apple platformu için cihaz ve simülatör uygulamalarıyla bunların yerel arşivleri derlendi. Apple hedeflerinde çalıştırma ve tüm hedeflerde fiziksel cihaz testleri bekliyor.
+**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On beşinci turda](platform-work.md#on-beşinci-tur) Unity, Unreal Engine, Defold, Cocos Creator ve Steam Deck için beş isteğe bağlı paket eklendi. Bağımsız kurulumda beş örnek ve hepsini kullanan tek proje çalıştı. Steam Deck önizlemesi ağsız Linux’ta iki profille sınandı.
+
+[On dördüncü turda](platform-work.md#on-dördüncü-tur) Android TV, Wear OS, visionOS, tvOS ve watchOS için beş isteğe bağlı paket eklendi. Android tarafında iki APK ve iki AAB üretildi. Üç Apple platformu için cihaz ve simülatör uygulamalarıyla bunların yerel arşivleri derlendi. Apple hedeflerinde çalıştırma ve tüm hedeflerde fiziksel cihaz testleri bekliyor.
 
 [On üçüncü turda](platform-work.md#on-üçüncü-tur) Lambda, Vercel, Raspberry Pi ve FreeBSD için dört isteğe bağlı paket eklendi. Linux işlevleri hem kaynak kodla hem hazır modülle çalıştı. Debian ARM64 ve FreeBSD x64 testleri geçti. Fiziksel Pi, AWS ve Vercel üzerinde doğrulama bekliyor.
 
@@ -270,6 +272,25 @@ F, G ve L referans çevirilerini beşer dil olarak paylaşır. Üç paket projey
 | K | D03–D05, D07, D08 | Yerel arşivleri boş bir projeye kur. Referanstaki örnekleri ve beş paketli ortak projeyi dene. |
 | L | K0 | Yeni testleri platform işlerine bağla, uygulama iş akışının dosya filtrelerini ve sürüm planını doğrula. |
 
+### On beşinci turda görev devri
+
+[Oyun motorları ve Steam Deck paketleri](platform-work.md#on-beşinci-tur) için 12 alt ajan aynı worktree’de çalıştı. Ana ajan paketleri bağladı, önbellek ve çıktı davranışlarını gözden geçirdi ve ortak kontrolleri yürüttü.
+
+| Ajan | Hedef | Görev |
+|---|---|---|
+| A | G02 | C# kaynaklarını, yerel kitaplıkları ve isteğe bağlı testleri Unity Package Manager arşivine koy. |
+| B | G03 | Kullanıcının Win64 DLL’lerini ve Unreal modülünü doğrula, ZIP’e paketle. |
+| C | G04 | C++ ve Rust üreticilerini ayrı Defold uzantılarına derle. Dil değiştiğinde eski dosyaları kaldır. |
+| D | G05 | Cocos Creator kaynaklarını paketle. Kurulumda dosya listesini ve içerikleri doğrula, yerel düzenlemeleri koru. |
+| E | D10 | Hazır Linux oyununu veya uygulama çıktısını başlatıcı ve çevrimdışı SteamPipe önizlemesiyle paketle. |
+| F | G03 | Gerçek iki Win64 DLL’i, C işlevlerini, ZIP’i ve ayrı deneme programını denetle. |
+| G | D10 | Taşınan Godot oyununu ağsız Linux’ta iki profil ve salt okunur dizinle çalıştır. |
+| H | G02, G04, G05 | Bağımsız dizinlerde Mono, başsız Defold ve Cocos JSB denemelerini tekrarla. |
+| I | G02–G05, D10 | Beş yapılandırmayı, gereksinimleri ve sınırları 16 dilde referansa ekle. |
+| J | G02–G05, D10 | Katalog rollerini ve aynı dildeki yapılandırma bağlantılarını doğrula. |
+| K | G02–G05, D10 | Paket arşivlerini çevrimdışı kur. Beş örneği ayrı ayrı ve aynı projede sına. |
+| L | K0 | Paket testlerini ilgili platform işlerine bağla, dosya filtrelerini ve sürüm planını denetle. |
+
 ## Ortak teknik kararlar
 
 1. **Sözleşme 13 ile başla.** [Hedef seçimi](../../core/crossbind/src/config/targets.js) projenin listelediği platformları ekleyebiliyor. Farklı makine, SDK veya ABI gerekiyorsa `platform` kullan. Yeni ürün için `outputs`, dosya dönüşümü için `packager`, mağaza için `publisher` kullan. Bun ve Deno'da önce var olan çıktıları çalıştır. İhtiyaç ortaya çıkarsa adaptör ekle.
@@ -344,7 +365,7 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 | D07 Saat | Wear OS | ARM64, x64 | API 33 | JNI | — | Hermes | `wearOS()` ile APK ve AAB | Wear OS 4 ARM64 emülatörü | Test anahtarı |
 | D08 Apple Watch | watchOS | ARM64, ayrıca arm64_32 arşivi | ARM64 cihazda 26.0, arm64_32 arşivinde 11.5 | C ABI | C ABI | Örnekte QuickJS | `watchos()` ile iki uygulama ve iki arşiv | Ortak kod iOS’ta | İmzasız |
 | D09 Raspberry Pi | Linux GNU | ARM64 | — | — | — | Yerel sayfa | DEB, isteğe bağlı labwc dosyası | Debian 13, Weston ve labwc, yükseltme ve kaldırma | Fiziksel Pi bekliyor |
-| D10 Steam Deck | Linux | x64 | — | Godot | — | — | Salt okunur oyun ve başlatıcı | Ağsız QEMU’da iki profil ve paket onarımı | Deck donanımı bekliyor |
+| D10 Steam Deck | Linux | x64 | — | Godot | — | — | Oyun, başlatıcı ve SteamPipe önizlemesi | Ağsız QEMU’da iki profil ve paket onarımı | Deck donanımı bekliyor |
 | D11 FreeBSD | FreeBSD 14.4 | x64 | — | Clang ve sabit sürümlü SWIG | Yerel rustc | Node 26.15.1 | CLI ve Node-API | Ağsız QEMU konuğu | Yerel ve çapraz derleme |
 
 ### Oyunlar
@@ -355,8 +376,8 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 | G01L Godot | Linux | x64, ARM64 | — | SO | — | GDScript | Oyun ve PCK | Linux’ta debug ve release | GitHub Actions ve yerel Steam önizlemesi |
 | G01A Godot | Android | ARM64, x64 | API 24 | SO | — | GDScript | APK ve AAB’den dört parça | Android 15 emülatörleri, ARM64 (16 KB) ve x64 (KVM) | Test anahtarı ve yerel Play kontrolü |
 | G01I Godot | iOS | ARM64, x64 | 15.1 | XCFramework | — | GDScript | XCArchive ve uygulama | iOS 18.5 x64 simülatörü | İmzasız yerel paket |
-| G02 Unity | macOS | ARM64 | — | C ABI | C ABI | C# | UPM | Taşınan pakette Mono | Player bekliyor |
-| G03 Unreal | Windows | x64 | — | DLL | DLL | C++ | Eklenti ZIP’i | Paket denetimi ve bağımsız program | UBT ve UAT bekliyor |
-| G04 Defold | macOS | ARM64 | — | C ABI | C ABI | Lua | İki uzantı | Başsız oyun | Extender bekliyor |
-| G05 Cocos | macOS | ARM64 | — | JSB | JSB | TypeScript | Taşınan JSB arşivi | Node ve V8 | Creator bekliyor |
+| G02 Unity | macOS | ARM64 | — | C ABI | C ABI | C# | Bağımsız UPM paketi | Taşınan pakette Mono ve NUnit | Player bekliyor |
+| G03 Unreal | Windows | x64 | — | DLL | DLL | C++ | Win64 eklenti ZIP’i | İki DLL’in dışa aktardığı işlevler ve bağımsız program | UBT ve UAT bekliyor |
+| G04 Defold | macOS | ARM64 | — | C ABI | C ABI | Lua | İki ayrı yerel uzantı | Başsız oyun ve dil değişimi | Extender bekliyor |
+| G05 Cocos | macOS | ARM64 | — | JSB | JSB | TypeScript | Creator 3.8.7 eklenti ZIP’i | Taşınan pakette CMake, Node ve V8 | Creator bekliyor |
 | G06 SteamPipe | Linux | x64 | — | Godot | — | — | Depot, VDF ve ayrı envanter | Dosya, izin ve SHA-256 denetimi | Çevrimdışı doğrulandı, yüklenmedi |
