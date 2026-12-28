@@ -37,12 +37,18 @@ with the platform's only export preset; `godot({ presets: { macos: 'Name' } })` 
 nothing changed, nothing is exported again.
 
 `npx crossbind godot open -p android` installs the last build on the connected phone or headset, opens it and shows its
-log until the game ends. Ctrl+C ends the game too.
+log until the game ends. On a Quest the log also has the frame rate: as the game starts, and for each second with late
+frames. Ctrl+C ends the game too.
 
 Before it exports, the build writes the project's `addons/crossbind`: crossbind's plugin and, for a game with C++, its
 libraries in `bin/`, which a `.gitignore` there keeps out of git. What crossbind sets over the preset, a build number and
 what a store asks of the app, the plugin gives Godot: commit its files and enable crossbind in Godot's Project > Project
 Settings > Plugins. Godot's editor turns off an enabled plugin that a clone lacks.
+
+On Android the export makes what the preset names, an APK or an app bundle, and the bundle for a store that takes one, as
+[Google Play](https://crossbind.dev/guide/google-play/) does. A bundle needs the Android build template and Use Gradle
+Build in the preset, or the stock template and `godot({ androidBundle: true })`. A release is signed with the key that
+Godot's preset or environment names, else with crossbind's [upload key](https://crossbind.dev/guide/google-play/#upload-key).
 
 ## C++
 

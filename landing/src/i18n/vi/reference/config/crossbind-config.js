@@ -176,8 +176,8 @@ export default {
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
         'Để kiểm thử bằng Node-API 7, hãy chọn đầu ra `harmonyos-node`, nền tảng `macos` hoặc `linux` và thiết lập `arch: process.arch`. Dùng `CROSSBIND_HARMONY_NODE` để chọn mã Node trong cầu nối. CMake 3.18 trở lên biên dịch `dist/host/*.node` cho việc kiểm thử cục bộ.',
     Godot: 'Godot',
-    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
-        'Cài [phần mở rộng Godot](/extensions/godot/) và các mẫu xuất tương ứng. Bật plugin crossbind trong Godot. Khi dùng Gradle và [OpenXR](/reference/js/xr/#godot), giữ nguyên `godot()` để xuất APK cho ARM64.',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK, or an app bundle for Google Play.':
+        'Cài [phần mở rộng Godot](/extensions/godot/) và các mẫu xuất tương ứng. Bật plugin crossbind trong Godot. Khi dùng Gradle và [OpenXR](/reference/js/xr/#godot), giữ nguyên `godot()` để xuất APK cho ARM64, hoặc app bundle cho Google Play.',
     'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
         'Với điện thoại Android, cấu hình này bao gồm `arm64-v8a` và `x86_64`. Dùng mẫu APK mặc định, tắt Gradle và đặt `package/unique_name` thành một ID cụ thể như `com.example.game`.',
     'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':

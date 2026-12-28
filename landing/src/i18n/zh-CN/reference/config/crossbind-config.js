@@ -173,8 +173,8 @@ export default {
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
         '要用 Node-API 7 测试，请将输出设为 `harmonyos-node`，平台选为 `macos` 或 `linux`，并指定 `arch: process.arch`。在桥接代码中使用 `CROSSBIND_HARMONY_NODE` 选择 Node 代码。CMake 3.18 或更高版本会构建用于本地测试的 `dist/host/*.node`。',
     Godot: 'Godot',
-    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
-        '安装 [Godot 扩展](/extensions/godot/)和匹配的导出模板。在 Godot 中启用 crossbind 插件。使用 Gradle 和 [OpenXR](/reference/js/xr/#godot) 时，保留 `godot()` 即可导出 ARM64 APK。',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK, or an app bundle for Google Play.':
+        '安装 [Godot 扩展](/extensions/godot/)和匹配的导出模板。在 Godot 中启用 crossbind 插件。使用 Gradle 和 [OpenXR](/reference/js/xr/#godot) 时，保留 `godot()` 即可导出 ARM64 APK，或面向 Google Play 的 app bundle。',
     'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
         '对于 Android 手机，此配置包含 `arm64-v8a` 和 `x86_64`。使用默认 APK 模板，禁用 Gradle，并将 `package/unique_name` 设为明确的 ID，例如 `com.example.game`。',
     'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':

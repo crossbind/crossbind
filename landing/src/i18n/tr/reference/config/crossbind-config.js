@@ -176,8 +176,8 @@ export default {
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
         'Node-API 7 ile test etmek için `harmonyos-node` çıktısını, `macos` veya `linux` platformunu ve `arch: process.arch` ayarını seçin. Köprüde Node kodunu seçmek için `CROSSBIND_HARMONY_NODE` makrosunu kullanın. CMake 3.18 veya üzeri yerel testler için `dist/host/*.node` dosyalarını derler.',
     Godot: 'Godot',
-    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
-        "[Godot uzantısını](/extensions/godot/) ve Godot sürümünüze uygun dışa aktarma şablonlarını kurun. Godot'ta crossbind eklentisini etkinleştirin. Gradle ve [OpenXR](/reference/js/xr/#godot) için varsayılan `godot()` ayarıyla ARM64 APK oluşturun.",
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK, or an app bundle for Google Play.':
+        "[Godot uzantısını](/extensions/godot/) ve Godot sürümünüze uygun dışa aktarma şablonlarını kurun. Godot'ta crossbind eklentisini etkinleştirin. Gradle ve [OpenXR](/reference/js/xr/#godot) için varsayılan `godot()` ayarıyla ARM64 APK veya Google Play için uygulama paketi oluşturun.",
     'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
         "Bu yapılandırma Android telefonlar için `arm64-v8a` ve `x86_64` mimarilerini içerir. Standart APK şablonunu kullanın, Gradle'ı devre dışı bırakın ve `package/unique_name` için `com.example.game` gibi açık bir kimlik belirtin.",
     'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':

@@ -177,8 +177,8 @@ export default {
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
         'Per i test con Node-API 7, scegli l’output `harmonyos-node`, la piattaforma `macos` o `linux` e `arch: process.arch`. Usa `CROSSBIND_HARMONY_NODE` per selezionare il codice Node nel bridge. CMake 3.18 o versioni successive compilano `dist/host/*.node` per i test locali.',
     Godot: 'Godot',
-    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
-        'Installa l’[estensione Godot](/extensions/godot/) e i modelli di esportazione corrispondenti. Attiva il plugin crossbind in Godot. Per Gradle e [OpenXR](/reference/js/xr/#godot), mantieni l’impostazione predefinita `godot()` per esportare un APK ARM64.',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK, or an app bundle for Google Play.':
+        'Installa l’[estensione Godot](/extensions/godot/) e i modelli di esportazione corrispondenti. Attiva il plugin crossbind in Godot. Per Gradle e [OpenXR](/reference/js/xr/#godot), mantieni l’impostazione predefinita `godot()` per esportare un APK ARM64 o un app bundle per Google Play.',
     'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
         'Per i telefoni Android, questa configurazione include `arm64-v8a` e `x86_64`. Usa il modello APK standard, disattiva Gradle e assegna a `package/unique_name` un ID esplicito come `com.example.game`.',
     'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':

@@ -176,8 +176,8 @@ export default {
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
         'Untuk menguji dengan Node-API 7, pilih keluaran `harmonyos-node`, platform `macos` atau `linux`, dan `arch: process.arch`. Gunakan `CROSSBIND_HARMONY_NODE` untuk memilih kode Node di bridge. CMake 3.18 atau yang lebih baru membangun `dist/host/*.node` untuk pengujian lokal.',
     Godot: 'Godot',
-    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
-        'Pasang [ekstensi Godot](/extensions/godot/) dan templat ekspor yang sesuai. Aktifkan plugin crossbind di Godot. Untuk Gradle dan [OpenXR](/reference/js/xr/#godot), tetap gunakan `godot()` agar ekspor menghasilkan APK ARM64.',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK, or an app bundle for Google Play.':
+        'Pasang [ekstensi Godot](/extensions/godot/) dan templat ekspor yang sesuai. Aktifkan plugin crossbind di Godot. Untuk Gradle dan [OpenXR](/reference/js/xr/#godot), tetap gunakan `godot()` agar ekspor menghasilkan APK ARM64, atau app bundle untuk Google Play.',
     'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
         'Untuk ponsel Android, konfigurasi ini mencakup `arm64-v8a` dan `x86_64`. Gunakan templat APK bawaan, nonaktifkan Gradle, lalu isi `package/unique_name` dengan ID eksplisit seperti `com.example.game`.',
     'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':

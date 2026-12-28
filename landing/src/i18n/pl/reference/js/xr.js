@@ -16,8 +16,10 @@ export default {
     "The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.":
         "Przycisk rozpoczyna i kończy sesję. Odmontowanie komponentu również ją kończy. Ustaw `autoStart` dla podglądu lub przy jawnym wyborze natywnego backendu. WebXR wymaga gestu użytkownika.",
     "Godot / OpenXR": "Godot / OpenXR",
+    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK, or an app bundle for Google Play. XR on Android requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
+        "Włącz wtyczkę crossbind, OpenXR i shadery XR. Android korzysta z ustawień eksportu Gradle i pakietu APK ARM64 lub App Bundle dla Google Play. XR na Androidzie wymaga Godot 4.6 lub nowszego. Quest i Pico mogą korzystać z jednego pakietu APK. Aby użyć funkcji producenta, zainstaluj OpenXR Vendors i wybierz jednego producenta dla każdego profilu eksportu.",
+    "`devices` takes `quest`, `pico`, `androidxr` and `steamvr`, and has all of them by default. On Android XR, `passthrough: true` needs `openxr/environment_blend_mode=2` in `project.godot` in place of `openxr/extensions/meta/passthrough`.":
+        "`devices` przyjmuje `quest`, `pico`, `androidxr` i `steamvr`, a domyślnie zawiera wszystkie. Na Android XR `passthrough: true` wymaga `openxr/environment_blend_mode=2` w `project.godot` zamiast `openxr/extensions/meta/passthrough`.",
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         'Zobacz [opcje eksportu Godot](/reference/config/crossbind-config/#godot).',
-    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
-        "Włącz wtyczkę crossbind, OpenXR i shadery XR. Android korzysta z ustawień eksportu Gradle i pakietu APK ARM64. XR na Androidzie wymaga Godot 4.6 lub nowszego. Quest i Pico mogą korzystać z jednego pakietu APK. Aby użyć funkcji producenta, zainstaluj OpenXR Vendors i wybierz jednego producenta dla każdego profilu eksportu.",
 };

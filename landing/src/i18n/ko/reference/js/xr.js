@@ -16,8 +16,10 @@ export default {
     "The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.":
         "버튼으로 세션을 시작하고 종료합니다. 컴포넌트를 마운트 해제해도 세션이 종료됩니다. 미리 보기 또는 네이티브 백엔드를 명시적으로 선택한 경우 `autoStart`를 설정하세요. WebXR에는 사용자 동작이 필요합니다.",
     "Godot / OpenXR": "Godot / OpenXR",
+    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK, or an app bundle for Google Play. XR on Android requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
+        "crossbind 플러그인, OpenXR 및 XR 셰이더를 활성화하세요. Android에서는 Gradle 프리셋과 ARM64 APK를 사용하고, Google Play용으로는 앱 번들을 사용합니다. Android에서 XR을 사용하려면 Godot 4.6 이상이 필요합니다. Quest와 Pico는 같은 APK를 사용할 수 있습니다. 제조사별 기능을 사용하려면 OpenXR Vendors를 설치하고 프리셋마다 제조사를 하나씩 선택하세요.",
+    "`devices` takes `quest`, `pico`, `androidxr` and `steamvr`, and has all of them by default. On Android XR, `passthrough: true` needs `openxr/environment_blend_mode=2` in `project.godot` in place of `openxr/extensions/meta/passthrough`.":
+        "`devices`에는 `quest`, `pico`, `androidxr`, `steamvr`을 지정할 수 있으며 기본값은 전부입니다. Android XR에서 `passthrough: true`를 쓰려면 `project.godot`에 `openxr/extensions/meta/passthrough` 대신 `openxr/environment_blend_mode=2`가 필요합니다.",
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         '[Godot 내보내기 옵션](/reference/config/crossbind-config/#godot)을 참고하세요.',
-    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
-        "crossbind 플러그인, OpenXR 및 XR 셰이더를 활성화하세요. Android에서는 Gradle 프리셋과 ARM64 APK를 사용합니다. Android에서 XR을 사용하려면 Godot 4.6 이상이 필요합니다. Quest와 Pico는 같은 APK를 사용할 수 있습니다. 제조사별 기능을 사용하려면 OpenXR Vendors를 설치하고 프리셋마다 제조사를 하나씩 선택하세요.",
 };

@@ -176,8 +176,8 @@ export default {
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
         'Do testów z Node-API 7 wybierz wyjście `harmonyos-node`, platformę `macos` lub `linux` oraz `arch: process.arch`. Użyj `CROSSBIND_HARMONY_NODE`, aby wybrać kod Node w moście. CMake 3.18 lub nowszy kompiluje `dist/host/*.node` do testów lokalnych.',
     Godot: 'Godot',
-    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
-        'Zainstaluj [rozszerzenie Godot](/extensions/godot/) i odpowiednie szablony eksportu. Włącz wtyczkę crossbind w Godot. Jeśli używasz Gradle i [OpenXR](/reference/js/xr/#godot), pozostaw `godot()`, aby wyeksportować APK dla ARM64.',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK, or an app bundle for Google Play.':
+        'Zainstaluj [rozszerzenie Godot](/extensions/godot/) i odpowiednie szablony eksportu. Włącz wtyczkę crossbind w Godot. Jeśli używasz Gradle i [OpenXR](/reference/js/xr/#godot), pozostaw `godot()`, aby wyeksportować APK dla ARM64 lub App Bundle dla Google Play.',
     'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
         'W przypadku telefonów z Androidem ta konfiguracja obejmuje `arm64-v8a` i `x86_64`. Użyj standardowego szablonu APK, wyłącz Gradle i ustaw `package/unique_name` na konkretny identyfikator, np. `com.example.game`.',
     'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':
