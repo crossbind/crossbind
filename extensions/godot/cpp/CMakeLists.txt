@@ -20,6 +20,23 @@ set_target_properties("${PROJECT_NAME}" PROPERTIES
 # Only Godot's entry leaves the library.
 if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     target_link_options("${PROJECT_NAME}" PRIVATE "LINKER:-exported_symbol,_crossbind_init" "LINKER:-dead_strip")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    # A static archive does not include the libraries it links. Ship the engine bindings and
+    # project objects together so Godot can link the extension without the build tree.
+    set_target_properties("${PROJECT_NAME}" PROPERTIES OUTPUT_NAME "crossbind-project.a"
+        ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+    set(archives "$<TARGET_FILE:${PROJECT_NAME}>" "$<TARGET_FILE:godot-cpp>" ${CROSSBIND_ARCHIVES} ${CROSSBIND_LANGUAGE_LIBS})
+    foreach(dependency IN LISTS DEPENDS_CMAKE_NAMES)
+        get_target_property(kind "${dependency}" TYPE)
+        if(NOT kind STREQUAL "STATIC_LIBRARY")
+            message(FATAL_ERROR "crossbind: Godot iOS requires a static library for ${dependency}.")
+        endif()
+        list(APPEND archives "$<TARGET_FILE:${dependency}>")
+    endforeach()
+    add_custom_command(OUTPUT "${CROSSBIND_GODOT_FILE}"
+        COMMAND xcrun libtool -static -o "${CROSSBIND_GODOT_FILE}" ${archives}
+        DEPENDS ${archives} VERBATIM)
+    add_custom_target(godot_ios_extension ALL DEPENDS "${CROSSBIND_GODOT_FILE}")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR ANDROID)
     target_link_options("${PROJECT_NAME}" PRIVATE "LINKER:--no-undefined" "LINKER:--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports.map")
     set_property(TARGET "${PROJECT_NAME}" APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/exports.map")

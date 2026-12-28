@@ -89,10 +89,14 @@ function checkPython(run) {
 
 // Without native code the core gives no CMake project, and the game needs no library. The editor loads the debug one,
 // which Godot reloads in place.
-export function buildLibrary(context) {
+export function buildLibrary(context, androidBundle = false) {
     const { source, args, project, buildType, data, env, work, run } = context;
     if (!args) return [];
-    const library = libraryOf(context.platform);
+    const { platform, arch, toolchain } = context;
+    const library = libraryOf(platform);
+    const ios = platform === 'ios';
+    const android = platform === 'android';
+    const mobile = ios || (android && androidBundle);
     checkPython(run);
     const api = apiVersionOf(projectOf(project.root).godot);
     fs.mkdirSync(work, { recursive: true });
@@ -100,14 +104,18 @@ export function buildLibrary(context) {
     fs.rmSync(`${work}/${library}`, { force: true });
     // CMake runs godot-cpp's binding generator with Python, which would leave a __pycache__ in this package.
     const noBytecode = (argv, options = {}) => run(argv, { ...options, env: { ...options.env, PYTHONDONTWRITEBYTECODE: '1' } });
+    // Godot loads the Android extension independently of the app host. Its stock APK targets API 24
+    // and supplies no shared C++ runtime. The iOS simulator template can contain only the Intel slice.
+    const flags = android ? ['-DANDROID_STL=c++_static', ...(androidBundle ? ['-DANDROID_PLATFORM=android-24'] : [])]
+        : ios && arch === 'simulator' ? ['-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'] : [];
     cmake({
         ...context,
+        // The iOS platform's default install step is for standalone libraries. This build stays inside work.
+        toolchain: ios ? { ...toolchain, cmakeBuild: false } : toolchain,
         run: noBytecode,
         source: CPP,
-        // Only the extension goes into the APK. The Godot template need not supply a matching libc++_shared.so.
-        args: [...args, ...(context.platform === 'android' ? ['-DANDROID_STL=c++_static'] : []),
-            '-DBUILD_TYPE=SHARED', `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${library}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
-            `-DGODOTCPP_API_VERSION=${api}`, `-DGODOTCPP_TARGET=template_${buildType}`, `-DGODOTCPP_USE_HOT_RELOAD=${buildType === 'debug' ? 'ON' : 'OFF'}`],
+        args: [...args, ...flags, `-DBUILD_TYPE=${ios ? 'STATIC' : 'SHARED'}`, `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${library}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
+            `-DGODOTCPP_API_VERSION=${api}`, `-DGODOTCPP_TARGET=template_${buildType}`, `-DGODOTCPP_USE_HOT_RELOAD=${!mobile && buildType === 'debug' ? 'ON' : 'OFF'}`],
     });
     return { [library]: {} };
 }

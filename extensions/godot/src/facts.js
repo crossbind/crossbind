@@ -108,12 +108,17 @@ export function androidFacts({ project, preset, name, archs, number }) {
     };
 }
 
-export function desktopFacts({ project, preset, platform, archs, name }) {
-    const cpu = cpuOf({ platform, arch: archs[0] });
+// The CLI offers both machines by default. A desktop preset exports one of them.
+export function desktopArch({ preset, platform, archs }) {
     const selected = preset.options['binary_format/architecture'] ?? 'x86_64';
-    if (archs.length !== 1 || selected !== cpu) {
-        throw new Error(`crossbind: Godot preset ${preset.name} has binary_format/architecture ${selected}, expected ${cpu} for ${platform}.`);
-    }
+    const cpus = archs.map(arch => cpuOf({ platform, arch }));
+    const index = cpus.indexOf(selected);
+    if (index < 0) throw new Error(`crossbind: Godot preset ${preset.name} has binary_format/architecture ${selected}, expected ${cpus.join(' or ')} for ${platform}.`);
+    return archs[index];
+}
+
+export function desktopFacts({ project, preset, platform, archs, name }) {
+    const cpu = cpuOf({ platform, arch: desktopArch({ preset, platform, archs }) });
     assertName(name);
     return {
         name: project.name, version: versionOf(project.version),

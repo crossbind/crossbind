@@ -1,0 +1,11 @@
+ad6b1e0a83a42e6764c5c82cc63f8b4a0677ba0b0c2e6e027a5b5d9bf4917fe0 https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2-proto/8.12.0-13700139/aapt2-proto-8.12.0-13700139.jar
+ccad18514fd97db010856b2bbed40f481f8ba9349368c97ae54d72e3567d0171 https://dl.google.com/dl/android/maven2/com/android/tools/build/bundletool/1.18.3/bundletool-1.18.3.jar
+f1dd23f8ae34a8e91366723991ead0d6499d1a3e9163ce550c200b02d76a872b https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.jar
+cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar
+57928d6e5a6edeb2abd3770a8f95ba44dce45f3b23b7a9dc2b309c581552a78b https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar
+b918c98a7e44dbe94ebd9fe3e40cddaadb5a93e6a78eb6008b42df237241e538 https://repo.maven.apache.org/maven2/com/google/guava/guava/33.4.0-jre/guava-33.4.0-jre.jar
+91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1.jar
+808fb3166f3e67dad9811c331029ab1681242fd52b735bc3f33f281167fcc72e https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.5/jose4j-0.9.5.jar
+8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753 https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.jar
+dacc58b2c3d2fa8d4bddc1acb881e78d6cf7c137dd78bc1d67f6aca732436a8d https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java-util/3.25.5/protobuf-java-util-3.25.5.jar
+cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57 https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar

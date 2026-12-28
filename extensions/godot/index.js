@@ -1,5 +1,7 @@
 import path from 'node:path';
+import androidKey from '@crossbind/extension-android-key';
 import { APPLE_TEAM } from '@crossbind/extension-macos/settings';
+import { checkGodot } from './src/doctor.js';
 import { findGodot } from './src/editor.js';
 import output from './src/output.js';
 import { ignoreFolders } from './src/project.js';
@@ -9,6 +11,8 @@ export default function godot(options = {}) {
     return {
         name: 'godot', contract: 13, root: import.meta.dirname, options,
         opens: ['godot:export'],
+        ...(options.androidBundle && { extensions: [androidKey()] }),
+        doctor: context => checkGodot(context, options),
         settings: {
             ...APPLE_TEAM,
             GODOT: { help: "Godot's editor program, as /Applications/Godot.app/Contents/MacOS/Godot", default: () => findGodot() },

@@ -1,0 +1,9 @@
+[configuration]
+
+entry_symbol = "crossbind_init"
+compatibility_minimum = "4.6"
+
+[libraries]
+
+macos.debug = "res://addons/crossbind/bin/libcrossbind.dylib"
+ios.release = "res://addons/crossbind/bin/Crossbind.xcframework"

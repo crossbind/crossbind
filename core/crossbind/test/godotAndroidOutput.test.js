@@ -1,0 +1,221 @@
+import fs from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import upath from 'upath';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import godot from '../../../extensions/godot/index.js';
+import openxr from '../../../extensions/openxr/index.js';
+import { gdextension, libraryNameOf } from '../../../extensions/godot/src/folder.js';
+import { makeRoot, writeFiles } from './libraryTree.js';
+
+const output = godot({ androidBundle: true }).outputs.godot;
+const platform = 'android';
+const projectText = `[application]
+config/name="Example"
+config/version="3.1"
+config/features=PackedStringArray("4.6")
+[editor_plugins]
+enabled=PackedStringArray("res://addons/crossbind/plugin.cfg")
+`;
+const preset = `[preset.0]
+platform="Android"
+name="Phone"
+[preset.0.options]
+package/unique_name="com.example.game"
+version/code=7
+`;
+const bin = 'addons/crossbind/bin';
+const suffix = process.platform === 'win32' ? '.exe' : '';
+const python = spawnSync('python3', ['--version']).status === 0;
+const calls = [];
+let root;
+let game;
+let editor;
+let sdk;
+
+beforeEach(() => {
+    root = makeRoot();
+    game = upath.join(root, 'game');
+    sdk = upath.join(root, 'sdk');
+    editor = upath.join(root, 'godot' + suffix);
+    calls.length = 0;
+    writeFiles(game, { 'project.godot': projectText, 'export_presets.cfg': preset, 'addons/crossbind/plugin.cfg': '' });
+    writeFiles(root, {
+        ['godot' + suffix]: '', _sc_: '', 'upload.p12': '', 'editor_data/export_templates/4.6.1.stable/android_debug.apk': '',
+        'editor_data/export_templates/4.6.1.stable/android_release.apk': '',
+    });
+    fs.chmodSync(editor, 0o755);
+    writeFiles(upath.join(sdk, 'build-tools/35.0.0'), { [`aapt2${suffix}`]: '', [`zipalign${suffix}`]: '', 'lib/apksigner.jar': '' });
+    vi.stubEnv('ANDROID_HOME', sdk);
+    vi.stubEnv('BUNDLETOOL_CLASSPATH', upath.join(root, 'bundletool.jar'));
+});
+
+afterEach(() => {
+    vi.unstubAllEnvs();
+    fs.rmSync(root, { recursive: true, force: true });
+});
+
+function run(argv, options = {}) {
+    calls.push({ argv, options });
+    if (argv[1] === '--version') return '4.6.1.stable.official.14d19694e';
+    if (argv.some(arg => arg.startsWith('--export-'))) fs.writeFileSync(argv.at(-1), 'unsigned');
+    if (argv.includes('--out')) fs.writeFileSync(argv[argv.indexOf('--out') + 1], 'signed');
+    if (argv.includes('build-bundle')) fs.writeFileSync(argv.find(arg => arg.startsWith('--output=')).slice(9), 'bundle');
+    if (argv.includes('badging')) return "package: name='com.example.game' versionCode='12' versionName='3.1'";
+    if (argv.includes('manifest')) return '<manifest package="com.example.game" android:versionCode="12"/>';
+    return '';
+}
+
+function fixture(buildType = 'debug') {
+    const targets = ['arm64', 'x64'].map(arch => ({ platform, arch, buildType, files: { 'libcrossbind.so': {} } }));
+    writeFiles(game, { [`${bin}/crossbind.gdextension`]: gdextension({ api: '4.6', targets }) });
+    for (const target of targets) {
+        const elf = Buffer.alloc(64);
+        elf.writeUInt32BE(0x7f454c46);
+        elf[4] = 2;
+        elf[5] = 1;
+        elf.writeUInt16LE(3, 16);
+        elf.writeUInt16LE(target.arch === 'arm64' ? 183 : 62, 18);
+        fs.writeFileSync(upath.join(game, bin, libraryNameOf(target)), elf);
+    }
+    return {
+        platform, buildType, project: { name: 'sample', root: game }, number: 12, targets, outDir: 'dist',
+        work: upath.join(game, '.crossbind'), log: vi.fn(), warn: vi.fn(), run, settings: { GODOT: editor },
+    };
+}
+
+const signed = () => ({ GODOT: editor, ANDROID_KEYSTORE: upath.join(root, 'upload.p12'), ANDROID_KEYSTORE_PASSWORD: 'secret-a', ANDROID_KEY_PASSWORD: 'secret-b' });
+
+test('the stock bundle exporter is opt-in and never silently drops Android XR requirements', async () => {
+    expect(() => godot({ androidBundle: 'false' })).toThrow('takes a boolean');
+    expect(godot().outputs.godot.forms.android).toEqual(['apk']);
+    const context = fixture();
+    const xr = openxr();
+    context.given = { 'godot:export': [{ name: xr.name, value: xr.gives['godot:export'] }] };
+    writeFiles(game, { 'project.godot': projectText + '[xr]\nopenxr/enabled=true\nshaders/enabled=true\n' });
+    await expect(output.assemble(context)).rejects.toThrow('Use Gradle Build enabled');
+    expect(calls).toHaveLength(0);
+});
+
+test('Godot advertises the Android phone ABIs and only counts a release upload key as signed', () => {
+    const context = fixture('release');
+    expect(output.forms.android).toEqual(expect.arrayContaining(['apk', 'aab']));
+    expect(output.runsOn({ platform, arch: 'x64' })).toBe(true);
+    expect(output.runsOn({ platform, arch: 'arm' })).toBe(false);
+    expect(output.product.facts(context)).toMatchObject({ id: 'com.example.game', version: '3.1', number: 12, isSigned: false });
+    expect(output.product.facts({ ...context, settings: signed() }).isSigned).toBe(true);
+    expect(output.product.facts({ ...fixture(), settings: signed() }).isSigned).toBe(false);
+});
+
+test('debug signs a single APK using a test key and asks the plugin for exactly the selected ABIs', async () => {
+    const context = fixture();
+    context.targets.pop();
+    const files = await output.assemble({ ...context, settings: signed() });
+    expect(Object.values(files)).toEqual([{ form: 'apk', name: 'sample.android.debug.apk' }]);
+    const call = calls.find(({ argv }) => argv.includes('--export-debug'));
+    expect(JSON.parse(call.options.env.CROSSBIND_GODOT_OVERRIDES)).toMatchObject({
+        'architectures/arm64-v8a': true, 'architectures/x86_64': false, 'architectures/x86': false,
+        'architectures/armeabi-v7a': false, 'version/code': 12, 'package/signed': false,
+    });
+    expect(calls.flatMap(call => call.argv)).not.toContain(signed().ANDROID_KEYSTORE);
+    const expected = JSON.parse(fs.readFileSync(upath.join(context.work, 'export/expected.json')));
+    expect(expected.abis).toEqual(['arm64-v8a']);
+    expect(Object.keys(expected.files)).toContain('lib/arm64-v8a/libcrossbind.android.debug.arm64.so');
+});
+
+test('release makes an APK and AAB with credentials passed by secret environment alone', async () => {
+    const files = await output.assemble({ ...fixture('release'), settings: signed() });
+    expect(Object.values(files).map(({ name }) => name)).toEqual(['sample.android.apk', 'sample.android.aab']);
+    const commands = calls.map(call => call.argv.join(' '));
+    expect(commands.join('\n')).not.toMatch(/secret-a|secret-b/);
+    expect(commands.some(command => command.includes('jarsigner') && command.includes('-verify -strict'))).toBe(true);
+    expect(calls.find(({ argv }) => argv.includes('sign')).options.secrets).toMatchObject({ STORE_PASS: 'secret-a', KEY_PASS: 'secret-b' });
+    for (const { options } of calls.filter(({ argv }) => argv[0] === editor)) {
+        expect(options.env).toMatchObject({ CROSSBIND_ANDROID_KEYSTORE: '', CROSSBIND_ANDROID_KEYSTORE_PASSWORD: '', CROSSBIND_ANDROID_KEY_PASSWORD: '' });
+        expect(options.secrets).toBeUndefined();
+    }
+    expect(calls.filter(({ argv }) => argv[2] === 'verify' && argv[0] === 'python3')).toHaveLength(2);
+});
+
+test('a Play bundle does not emit a spare APK and never falls back to the debug key', async () => {
+    const context = { ...fixture('release'), forms: ['aab'] };
+    await expect(output.assemble(context)).rejects.toThrow(/upload key/);
+    expect(Object.values(await output.assemble({ ...context, settings: signed() }))).toEqual([{ name: 'sample.android.aab', form: 'aab' }]);
+    expect(calls.some(({ argv }) => argv.includes('sign'))).toBe(false);
+});
+
+test('fails before starting Godot if a requested Android library is absent or the wrong CPU', async () => {
+    const context = fixture();
+    const first = upath.join(game, bin, libraryNameOf(context.targets[0]));
+    const second = upath.join(game, bin, libraryNameOf(context.targets[1]));
+    fs.copyFileSync(first, second);
+    await expect(output.assemble(context)).rejects.toThrow(/x64 library/);
+    fs.unlinkSync(second);
+    await expect(output.assemble(context)).rejects.toThrow(/android.debug.x86_64/);
+    expect(calls).toHaveLength(0);
+});
+
+test('caches the intact unsigned bytes only and re-signs with the current key on every run', async () => {
+    const context = { ...fixture('release'), settings: signed(), forms: ['apk'] };
+    const exports = () => calls.filter(({ argv }) => argv.includes('--export-release'));
+    await output.assemble(context);
+    const raw = exports()[0].argv.at(-1);
+    const prepared = upath.join(context.work, 'export/unsigned.apk');
+    fs.writeFileSync(prepared, 'changed by icon preparation');
+    context.settings.ANDROID_KEYSTORE_PASSWORD = 'new-password';
+    await output.assemble(context);
+    expect(exports()).toHaveLength(1);
+    expect(fs.readFileSync(prepared, 'utf8')).toBe('unsigned');
+    expect(calls.filter(({ argv }) => argv.includes('sign')).map(({ options }) => options.secrets.STORE_PASS)).toEqual(['secret-a', 'new-password']);
+    fs.writeFileSync(raw, 'tampered');
+    await output.assemble(context);
+    expect(exports()).toHaveLength(2);
+    writeFiles(game, { 'main.tscn': 'changed scene' });
+    await output.assemble(context);
+    expect(exports()).toHaveLength(3);
+});
+
+test('checks Godot manifest data before accepting the package', async () => {
+    const context = fixture();
+    context.run = (argv, options) => argv.includes('badging') ? "package: name='org.other'" : run(argv, options);
+    await expect(output.assemble(context)).rejects.toThrow(/different Android package/);
+    expect(fs.existsSync(upath.join(context.work, 'export/export.json'))).toBe(false);
+});
+
+test.skipIf(!python)('checks real archive data, missing ABIs, duplicate restoration and accidental keys', () => {
+    const helper = upath.resolve(import.meta.dirname, '../../../extensions/godot/src/androidArchive.py');
+    const invoke = (...args) => execFileSync('python3', [helper, ...args], { stdio: 'pipe' });
+    const apk = upath.join(root, 'test.apk');
+    const template = upath.join(root, 'stock.apk');
+    const expected = upath.join(root, 'expected.json');
+    const zip = (file, entries) => execFileSync('python3', ['-c', [
+        'import json, sys, zipfile',
+        'with zipfile.ZipFile(sys.argv[1], "w") as archive:',
+        '    for name, value in json.loads(sys.argv[2]).items(): archive.writestr(name, value)',
+    ].join('\n'), file, JSON.stringify(entries)]);
+    const themed = 'res/mipmap-anydpi-v26/themed_icon.xml';
+    const engine = 'lib/arm64-v8a/libgodot_android.so';
+    zip(template, { [themed]: 'stock' });
+    zip(apk, { [engine]: 'engine' });
+    invoke('prepare', apk, template);
+    invoke('prepare', apk, template);
+    const plan = { extension: null, abis: ['arm64-v8a'], files: {} };
+    writeFiles(root, { 'expected.json': plan });
+    invoke('verify', apk, expected);
+    writeFiles(root, { 'expected.json': { ...plan, abis: ['arm64-v8a', 'x86_64'] } });
+    expect(() => invoke('verify', apk, expected)).toThrow(/Unexpected Godot Android ABIs/);
+    writeFiles(root, { 'expected.json': { ...plan, files: { [themed]: 'different' } } });
+    expect(() => invoke('verify', apk, expected)).toThrow(/export changed/);
+    zip(apk, { 'assets/upload.p12': 'key' });
+    expect(() => invoke('prepare', apk, template)).toThrow(/contains a keystore/);
+});
+
+test('rejects conflicting templates, invalid metadata and an absent SDK before export', async () => {
+    const context = fixture();
+    expect(() => output.product.facts({ ...context, number: -1 })).toThrow(/version\/code/);
+    writeFiles(game, { 'export_presets.cfg': preset + 'gradle_build/use_gradle_build=true\n' });
+    await expect(output.assemble(context)).rejects.toThrow(/Gradle/);
+    writeFiles(game, { 'export_presets.cfg': preset });
+    vi.stubEnv('ANDROID_HOME', upath.join(root, 'absent'));
+    await expect(output.assemble(context)).rejects.toThrow(/Build Tools/);
+    expect(calls).toHaveLength(0);
+});

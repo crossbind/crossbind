@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 
-// A Mac template is universal. Each other platform's library names one machine.
+// Apple feature tags select a universal library or an XCFramework. Other tags identify one machine.
 export const GODOT_ARCHS = { arm64: 'arm64', x64: 'x86_64' };
 const platforms = {
     android: { name: 'Android', ending: 'so', template: (type) => `android_${type}.apk` },
+    ios: { name: 'iOS', ending: 'a', template: () => 'ios.zip' },
     macos: { name: 'macOS', ending: 'dylib', template: () => 'macos.zip' },
     windows: { name: 'Windows Desktop', ending: 'dll', template: (type, cpu) => `windows_${type}_${cpu}.exe` },
     linux: { name: 'Linux', ending: 'so', template: (type, cpu) => `linux_${type}.${cpu}` },
@@ -15,7 +16,7 @@ export function platformOf(platform) {
 }
 
 export function cpuOf({ platform, arch }) {
-    if (platform === 'macos') return;
+    if (platform === 'macos' || platform === 'ios') return;
     if (!Object.hasOwn(GODOT_ARCHS, arch)) throw new Error(`crossbind: unsupported Godot architecture ${arch} for ${platform}.`);
     return GODOT_ARCHS[arch];
 }

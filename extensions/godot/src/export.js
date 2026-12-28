@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseConfig } from './configFile.js';
 import { editorFor } from './editor.js';
-import { androidExport, exportOf } from './facts.js';
+import { androidExport, desktopArch, exportOf } from './facts.js';
 import { FOLDER, GDEXTENSION, tagOf } from './folder.js';
 import { assertBinary, libraryOf } from './platform.js';
 import { extensionsOf, filesOf, ignoreFolders, listedExtensions, needsRecovery, presetFor, projectOf, stampOf } from './project.js';
@@ -14,7 +14,7 @@ export const PLUGIN = 'res://addons/crossbind/plugin.cfg';
 const digest = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 // An app's files by size and time, which a tool that changes the app where it lies changes.
-function appStamp(app) {
+export function appStamp(app) {
     if (!fs.existsSync(app)) return null;
     const entries = fs.readdirSync(app, { recursive: true, withFileTypes: true }).filter((entry) => !entry.isDirectory());
     return digest(entries.map((entry) => {
@@ -24,7 +24,7 @@ function appStamp(app) {
     }).sort(([a], [b]) => a.localeCompare(b)));
 }
 
-function readRecord(file) {
+export function readRecord(file) {
     try {
         return JSON.parse(fs.readFileSync(file, 'utf8'));
     } catch (error) {
@@ -34,7 +34,7 @@ function readRecord(file) {
 }
 
 // crossbind's plugin, which gives Godot the options crossbind sets over the preset's.
-function assertPlugin(project, overrides, data) {
+export function assertPlugin(project, overrides, data) {
     const hasData = Object.keys(data ?? {}).length > 0;
     if (!hasData && !Object.keys(overrides).length) return;
     if (project.plugins.includes(PLUGIN) && fs.existsSync(path.join(project.root, 'addons', 'crossbind', 'plugin.cfg'))) return;
@@ -88,6 +88,10 @@ function checkAndroid({ app, library, run, xrMode }) {
 function overridesOf({ platform, buildType, number, needs, given }, project, preset, archs) {
     const overrides = platform === 'macos' ? exportOf({ preset, archs, number, needs }).overrides
         : platform === 'android' ? androidExport({ preset, archs, number }) : {};
+    return applyExportOptions({ platform, buildType, given }, project, preset, overrides);
+}
+
+export function applyExportOptions({ platform, buildType, given }, project, preset, overrides) {
     for (const { name, value } of given?.['godot:export'] ?? []) {
         const options = value({ project, config: project.config, preset, platform, buildType });
         for (const [key, option] of Object.entries(options)) {
@@ -101,7 +105,7 @@ function overridesOf({ platform, buildType, number, needs, given }, project, pre
 }
 
 // P7 of the design: a project whose GDExtensions Godot has not listed yet is first imported in recovery mode.
-function importProject({ program, run, project, files }) {
+export function importProject({ program, run, project, files }) {
     if (needsRecovery(extensionsOf(files), listedExtensions(project))) run([program, '--headless', '--recovery-mode', '--path', project.root, '--import']);
     run([program, '--headless', '--path', project.root, '--import']);
 }
@@ -117,15 +121,15 @@ export function assemble(context, presets) {
     const archs = [...new Set(targets.map(({ arch }) => arch))];
     const mac = platform === 'macos';
     const android = platform === 'android';
-    const [arch] = archs;
+    const arch = mac || android ? archs[0] : desktopArch({ preset, platform, archs });
     const overrides = overridesOf(context, project, preset, archs);
-    const library = assertLibrary({ root, platform, buildType, targets });
+    const library = assertLibrary({ root, platform, buildType, targets: mac ? targets : targets.filter(target => target.arch === arch) });
     assertPlugin(project, overrides, library && context.data);
     const name = mac ? `${product.name.replace(/[/:]/g, '-')}.app`
         : `${context.project.name}.${platform === 'windows' ? 'win32' : platform}-${arch}${buildType === 'debug' ? '.debug' : ''}${android ? '.apk' : ''}`;
     const app = path.join(work, 'export', name);
     const executable = mac || android ? app : path.join(app, product.executable);
-    const made = { [app]: { name, form: android ? 'apk' : 'app', ...(archs.length === 1 && { arch: archs[0] }) } };
+    const made = { [app]: { name, form: android ? 'apk' : 'app', ...((!mac || archs.length === 1) && { arch }) } };
     const { program, version, template, install } = editorFor({ settings, run, platform, arch, buildType, project, preset });
     const { mtimeMs, size } = fs.statSync(template);
     const key = (files) => digest({ VERSION, godot: version.text, template, mtimeMs, size, preset: preset.name, buildType, overrides, name, files: stampOf(project, files) });
