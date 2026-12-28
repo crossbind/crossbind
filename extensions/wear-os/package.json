@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-wear-os",
-    "version": "2.0.0-beta.93",
+    "version": "2.0.0-beta.94",
     "description": "Build Wear OS APKs and app bundles with native C++ libraries and Hermes.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/wear-os#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

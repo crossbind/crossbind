@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-language",
-    "version": "2.0.0-beta.93",
+    "version": "2.0.0-beta.94",
     "description": "crossbind app extension: an app's language, which follows the system or its user's choice.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/language#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
