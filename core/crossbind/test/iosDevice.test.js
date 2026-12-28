@@ -37,7 +37,7 @@ const spawnSync = vi.fn((program, args, options) => {
     if (program === 'ioreg') return { status: 0, stdout: apple.usb ? IOREG_XML : '', stderr: '' };
     if (program === 'plutil' && args[0] === '-convert') {
         if (apple.plutilError || /<data>|<date>|<real>/.test(options.input)) return { status: 1, stdout: '', stderr: apple.plutilError ?? '<stdin>: Invalid object in plist for JSON format\n' };
-        return { status: 0, stdout: JSON.stringify(apple.usb), stderr: '' };
+        return { status: 0, stdout: options.input === JSON.stringify(apple.teams) ? options.input : JSON.stringify(apple.usb), stderr: '' };
     }
     if (program === 'plutil' && args[1] === 'CFBundleIdentifier') return { status: 0, stdout: 'com.example.demo\n', stderr: '' };
     if (program === 'route') return { status: 0, stdout: `   route to: default\ndestination: default\n  interface: ${apple.route}\n`, stderr: '' };

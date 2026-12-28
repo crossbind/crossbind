@@ -56,9 +56,11 @@ export function xcodebuild(what, args, { log, facts = {}, causes = [] }) {
 export function xcodeTeams({ withPersonal = false } = {}) {
     const settings = spawnSync('defaults', ['export', 'com.apple.dt.Xcode', '-'], { maxBuffer: EXEC_MAX_BUFFER });
     if (settings.status !== 0) return [];
-    const teams = spawnSync('plutil', ['-extract', 'IDEProvisioningTeamByIdentifier', 'json', '-o', '-', '-'], {
-        input: settings.stdout, encoding: 'utf8', maxBuffer: EXEC_MAX_BUFFER,
-    });
+    // macOS 15 extracts no JSON from settings that hold a date, not even of a value without one.
+    const plutil = (args, input) => spawnSync('plutil', [...args, '-o', '-', '-'], { input, encoding: 'utf8', maxBuffer: EXEC_MAX_BUFFER });
+    const record = plutil(['-extract', 'IDEProvisioningTeamByIdentifier', 'xml1'], settings.stdout);
+    if (record.status !== 0) return [];
+    const teams = plutil(['-convert', 'json'], record.stdout);
     if (teams.status !== 0) return [];
     const signing = Object.values(JSON.parse(teams.stdout)).flat().filter((team) => withPersonal || !team.isFreeProvisioningTeam);
     return [...new Map(signing.map((team) => [team.teamID, { id: team.teamID, name: team.teamName }])).values()];
