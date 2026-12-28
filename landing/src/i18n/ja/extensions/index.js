@@ -47,6 +47,7 @@ import pagePermissions from './page-permissions.js';
 import power from './power.js';
 import quickjs from './quickjs.js';
 import raspberryPi from './raspberry-pi.js';
+import quest from './quest.js';
 import reactNative from './react-native.js';
 import rollup from './rollup.js';
 import rsbuild from './rsbuild.js';
@@ -168,6 +169,7 @@ export default {
     '/extensions/power/': power,
     '/extensions/quickjs/': quickjs,
     '/extensions/raspberry-pi/': raspberryPi,
+    '/extensions/quest/': quest,
     '/extensions/react-native/': reactNative,
     '/extensions/rollup/': rollup,
     '/extensions/rsbuild/': rsbuild,

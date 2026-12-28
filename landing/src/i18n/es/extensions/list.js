@@ -1,5 +1,7 @@
 // The /extensions/ page (src/pages/extensions.js) in Spanish, keyed by its English: its rows and what search reads.
 export default {
+    "An Android app in a window on Meta Quest headsets":
+        "Una aplicación Android en una ventana en los visores Meta Quest",
     "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
         "Compila un complemento UXP híbrido de Photoshop para macOS o prueba su código nativo en Node.js",
     "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":

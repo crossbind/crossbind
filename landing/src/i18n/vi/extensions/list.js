@@ -1,5 +1,7 @@
 // The /extensions/ page (src/pages/extensions.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
+    "An Android app in a window on Meta Quest headsets":
+        "Ứng dụng Android trong cửa sổ trên kính Meta Quest",
     "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
         "Biên dịch plugin UXP kết hợp của Photoshop cho macOS hoặc kiểm thử mã gốc của plugin trong Node.js",
     "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":

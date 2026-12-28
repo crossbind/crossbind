@@ -14,6 +14,8 @@ export default {
         'نص حافظة النظام، قراءةً وكتابةً متى سمح النظام للتطبيق بذلك.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'يرسل حزم snap لتطبيق Linux إلى Snap Store، للمختبِرين أولًا ثم للجميع.',
+    "An Android app in a window on Meta Quest headsets.":
+        "تطبيق Android في نافذة على نظارات Meta Quest.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         'حزمة snap لتطبيق Linux، بعزل صارم، لمتجر Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":

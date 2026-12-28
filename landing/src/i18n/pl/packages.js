@@ -14,6 +14,8 @@ export default {
         'Tekst schowka systemowego, odczytywany i zapisywany zawsze, gdy system pozwala na to aplikacji.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Wysyła snapy aplikacji dla systemu Linux do Snap Store, najpierw dla testerów, a potem dla wszystkich.',
+    "An Android app in a window on Meta Quest headsets.":
+        "Aplikacja na Androida w oknie na goglach Meta Quest.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         'Snap aplikacji dla systemu Linux, ściśle odizolowany, do sklepu Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":

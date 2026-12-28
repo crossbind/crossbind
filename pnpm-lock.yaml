@@ -7462,6 +7462,12 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/quest:
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/quickjs:
     dependencies:
       '@crossbind/extension-docker':

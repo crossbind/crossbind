@@ -1,5 +1,7 @@
 // The /extensions/ page (src/pages/extensions.js) in Turkish, keyed by its English: its rows and what search reads.
 export default {
+    "An Android app in a window on Meta Quest headsets":
+        "Meta Quest gözlüklerinde pencerede açılan bir Android uygulaması",
     "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
         "macOS için hibrit bir Photoshop UXP eklentisi derler veya eklentinin yerel kodunu Node.js ile sınar",
     "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":

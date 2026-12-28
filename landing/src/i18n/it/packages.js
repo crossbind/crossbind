@@ -14,6 +14,8 @@ export default {
         'Il testo degli appunti di sistema, letto e scritto ogni volta che il sistema lo consente a un’app.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Invia gli snap di un’app Linux allo Snap Store, prima ai tester e poi a tutti.',
+    "An Android app in a window on Meta Quest headsets.":
+        "Un’app Android in una finestra sui visori Meta Quest.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         'Lo snap di un’app Linux, con confinamento rigoroso, per lo Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":

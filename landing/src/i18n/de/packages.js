@@ -14,6 +14,8 @@ export default {
         'Der Text der Systemzwischenablage, gelesen und geschrieben, wann immer das System es einer App erlaubt.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Sendet die Snaps einer Linux-App an den Snap Store, zuerst für die Testgruppe und dann für alle.',
+    "An Android app in a window on Meta Quest headsets.":
+        "Eine Android-App in einem Fenster auf Meta-Quest-Headsets.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         'Das Snap einer Linux-App, strikt abgeschottet, für den Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":

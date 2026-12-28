@@ -14,6 +14,8 @@ export default {
         'O texto da área de transferência do sistema, lido e escrito sempre que o sistema permite a um app.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Envia os snaps de um app de Linux para a Snap Store, primeiro para os testadores e depois para todos.',
+    "An Android app in a window on Meta Quest headsets.":
+        "Um app Android em uma janela nos headsets Meta Quest.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         'O snap de um app de Linux, com confinamento estrito, para a Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":

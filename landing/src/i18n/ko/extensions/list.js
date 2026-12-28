@@ -1,5 +1,7 @@
 // The /extensions/ page (src/pages/extensions.js) in Korean, keyed by its English: its rows and what search reads.
 export default {
+    "An Android app in a window on Meta Quest headsets":
+        "Meta Quest 헤드셋의 창에서 열리는 Android 앱",
     "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
         "macOS용 Photoshop UXP 하이브리드 플러그인을 빌드하거나 Node.js에서 네이티브 코드를 테스트합니다",
     "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":

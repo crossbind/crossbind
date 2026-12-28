@@ -14,6 +14,8 @@ export default {
         'Le texte du presse-papiers du système, lu et écrit chaque fois que le système le permet à une app.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Envoie les snaps d’une app Linux sur le Snap Store, d’abord au groupe de test, puis à tout le monde.',
+    "An Android app in a window on Meta Quest headsets.":
+        "Une application Android dans une fenêtre sur les casques Meta Quest.",
     "A Linux app's snap, strictly confined, for the Snap Store.":
         'Le snap d’une app Linux, à confinement strict, pour le Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":
