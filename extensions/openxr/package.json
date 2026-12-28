@@ -16,5 +16,5 @@
     "peerDependencies": { "@crossbind/extension-godot": "workspace:^", "crossbind": "workspace:^" },
     "peerDependenciesMeta": { "@crossbind/extension-godot": { "optional": true } },
     "devDependencies": { "@crossbind/extension-godot": "workspace:^", "crossbind": "workspace:^" },
-    "keywords": ["crossbind-extension", "crossbind", "integration", "godot", "openxr", "vr", "quest", "pico", "steamvr"]
+    "keywords": ["crossbind-extension", "crossbind", "integration", "godot", "openxr", "vr", "quest", "pico", "android-xr", "steamvr"]
 }

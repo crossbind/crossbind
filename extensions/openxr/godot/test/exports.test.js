@@ -24,7 +24,7 @@ function context(t, platform = 'android', { plugin = false } = {}) {
 const overrides = (context, options) => openxr(options).gives['godot:export'](context);
 
 test('validates device and feature requests when reading the config', () => {
-    assert.deepEqual(openxr().options.devices, ['quest', 'pico', 'steamvr']);
+    assert.deepEqual(openxr().options.devices, ['quest', 'pico', 'androidxr', 'steamvr']);
     for (const devices of [[], ['quest', 'quest'], ['unknown'], new Array(1), 'quest', null]) {
         assert.throws(() => openxr({ devices }), /devices/);
     }
@@ -114,4 +114,19 @@ test('one vendor per preset, including Pico hands without Meta manifest flags', 
     assert.throws(() => overrides(pico, { devices: ['quest'] }), /does not match/);
     pico.preset.options['xr_features/enable_meta_plugin'] = true;
     assert.throws(() => overrides(pico), /multiple OpenXR vendors/);
+});
+
+test('Android XR takes its own vendor plugin, hands from the project and passthrough as a blend mode', t => {
+    const headset = context(t, 'android', { plugin: true });
+    const request = { devices: ['androidxr'], handTracking: true, passthrough: true };
+    headset.config.xr['openxr/extensions/hand_tracking'] = true;
+    assert.throws(() => overrides(headset, request), /openxr\/environment_blend_mode=2/);
+    headset.config.xr['openxr/environment_blend_mode'] = 2;
+    const expected = { 'xr_features/xr_mode': 1, 'xr_features/enable_androidxr_plugin': true };
+    assert.deepEqual(overrides(headset, request), expected);
+    assert.throws(() => overrides(headset, { ...request, passthrough: false }), /openxr\/environment_blend_mode=0/);
+    delete headset.config.xr['openxr/environment_blend_mode'];
+    assert.deepEqual(overrides(headset, { ...request, passthrough: false }), expected);
+    headset.preset.options['xr_features/enable_meta_plugin'] = true;
+    assert.throws(() => overrides(headset, request), /selects meta, which does not match openxr\(\) devices androidxr/);
 });

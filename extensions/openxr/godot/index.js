@@ -1,10 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DEVICES = ['quest', 'pico', 'steamvr'];
+// The vendor plugin of each device that runs Android.
+const ANDROID = { quest: 'meta', pico: 'pico', androidxr: 'androidxr' };
+const DEVICES = [...Object.keys(ANDROID), 'steamvr'];
 const FEATURES = ['handTracking', 'passthrough'];
 const VENDORS = ['meta', 'pico', 'khronos', 'lynx', 'magicleap', 'androidxr'];
 const VENDOR_PLUGIN = 'addons/godotopenxrvendors/plugin.gdextension';
+// Godot's xr/openxr/environment_blend_mode.
+const OPAQUE = 0;
+const ALPHA = 2;
 const toggle = vendor => `xr_features/enable_${vendor}_plugin`;
 
 export function checkedGodotOptions(requested = {}) {
@@ -33,12 +38,12 @@ function xrSettings({ config, preset, platform }) {
         android ? 'arm64' : preset.options['binary_format/architecture'] ?? 'x86_64',
         ...(preset.custom_features ?? '').split(',').map(name => name.trim()).filter(Boolean),
     ]);
-    return (key, enabled = true) => {
+    return (key, wanted = true, unset = false) => {
         const override = Object.keys(xr).find(name => name.startsWith(key + '.')
             && name.split('.').slice(1).some(tag => features.has(tag.trim().toLowerCase())));
         const setting = override ?? key;
-        if ((xr[setting] ?? false) !== enabled) {
-            throw new Error(`crossbind: openxr() needs xr/${setting}=${enabled} in project.godot for ${preset.name}.`);
+        if ((xr[setting] ?? unset) !== wanted) {
+            throw new Error(`crossbind: openxr() needs xr/${setting}=${wanted} in project.godot for ${preset.name}.`);
         }
     };
 }
@@ -47,11 +52,11 @@ function xrSettings({ config, preset, platform }) {
 // OpenXR APK with its built-in Khronos loader, permissions and immersive intent.
 function androidVendor({ project, preset }, { devices, handTracking, passthrough }) {
     const mobile = devices.filter(device => device !== 'steamvr');
-    if (!mobile.length) throw new Error('crossbind: openxr() on Android needs quest or pico in devices.');
+    if (!mobile.length) throw new Error('crossbind: openxr() on Android needs quest, pico or androidxr in devices.');
     const enabled = VENDORS.filter(name => preset.options[toggle(name)] === true);
     if (enabled.length > 1) throw new Error(`crossbind: ${preset.name} enables multiple OpenXR vendors (${enabled.join(', ')}). Choose one per Android preset.`);
     const installed = fs.statSync(path.join(project.root, VENDOR_PLUGIN), { throwIfNoEntry: false })?.isFile();
-    const available = mobile.map(device => device === 'quest' ? 'meta' : 'pico');
+    const available = mobile.map(device => ANDROID[device]);
     const vendor = enabled[0] ?? (installed && available.length === 1 ? available[0] : undefined);
     if (vendor && vendor !== 'khronos' && !available.includes(vendor)) {
         throw new Error(`crossbind: ${preset.name} selects ${vendor}, which does not match openxr() devices ${mobile.join(', ')}.`);
@@ -60,7 +65,7 @@ function androidVendor({ project, preset }, { devices, handTracking, passthrough
         throw new Error(`crossbind: ${preset.name} needs the Godot OpenXR Vendors add-on at ${VENDOR_PLUGIN}.`);
     }
     if ((handTracking || passthrough) && (!vendor || vendor === 'khronos')) {
-        throw new Error(`crossbind: select one Android vendor for hand tracking or passthrough. Enable the Meta or Pico plugin in ${preset.name}, or name one Android device in openxr().`);
+        throw new Error(`crossbind: select one Android vendor for hand tracking or passthrough. Enable the Meta, Pico or Android XR plugin in ${preset.name}, or name one Android device in openxr().`);
     }
     return vendor;
 }
@@ -70,7 +75,7 @@ function androidVendor({ project, preset }, { devices, handTracking, passthrough
 export function godotOverrides(context, options) {
     const { platform, preset, project } = context;
     if (platform !== 'android' && (!['windows', 'linux'].includes(platform) || !options.devices.includes('steamvr'))) {
-        throw new Error(`crossbind: openxr() supports quest and pico on Android and steamvr on Windows or Linux. Check devices for ${platform}.`);
+        throw new Error(`crossbind: openxr() supports quest, pico and androidxr on Android and steamvr on Windows or Linux. Check devices for ${platform}.`);
     }
     const requireSetting = xrSettings(context);
     requireSetting('openxr/enabled');
@@ -86,17 +91,19 @@ export function godotOverrides(context, options) {
         throw new Error(`crossbind: OpenXR on Android needs the Android build template and Use Gradle Build enabled in ${preset.name}.`);
     }
     const vendor = androidVendor(context, options);
-    // Pico and Meta both use the vendor add-on's XR_FB_passthrough extension.
-    if (options.passthrough !== undefined) requireSetting('openxr/extensions/meta/passthrough', options.passthrough);
+    const { handTracking, passthrough } = options;
+    // Pico and Meta both use the vendor add-on's XR_FB_passthrough extension. Android XR blends the room in itself.
+    if (passthrough !== undefined && vendor === 'androidxr') requireSetting('openxr/environment_blend_mode', passthrough ? ALPHA : OPAQUE, OPAQUE);
+    else if (passthrough !== undefined) requireSetting('openxr/extensions/meta/passthrough', passthrough);
     const overrides = { 'xr_features/xr_mode': 1 };
     if (vendor) overrides[toggle(vendor)] = true;
     // In OpenXR Vendors, 1 means optional on Meta and low frequency for Pico hands.
-    // Preserve an explicit required or high frequency preset choice (2).
-    if (options.handTracking) {
+    // Preserve an explicit required or high frequency preset choice (2). Android XR's manifest follows the project's setting.
+    if (handTracking && vendor !== 'androidxr') {
         const key = `${vendor}_xr_features/hand_tracking`;
         overrides[key] = preset.options[key] === 2 ? 2 : 1;
     }
-    if (options.passthrough && vendor === 'meta') {
+    if (passthrough && vendor === 'meta') {
         overrides['meta_xr_features/passthrough'] = preset.options['meta_xr_features/passthrough'] === 2 ? 2 : 1;
     }
     return overrides;
