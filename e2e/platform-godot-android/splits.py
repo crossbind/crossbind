@@ -52,7 +52,11 @@ def check_splits(apks, device, abi, tools, signing, certificate):
         for apk in apks:
             check_output([tools / "zipalign", "-c", "-P", "16", "4", apk])
             signature = check_output([*signing, "verify", "--verbose", "--print-certs", apk], text=True)
-            assert re.findall(r"Signer #\d+ certificate SHA-256 digest: (\w+)", signature) == [certificate], apk
+            # Build Tools 37 identifies the verified signer by scheme, earlier versions by index.
+            assert re.search(r"^Number of signers: 1$", signature, re.MULTILINE), apk
+            signers = re.findall(r"^(?:Signer #1|V[23](?:\.\d+)? Signer:) certificate SHA-256 digest: ([0-9a-f]{64})$",
+                                 signature, re.MULTILINE)
+            assert signers == [certificate], (apk, signers, certificate)
             assert re.search(r"Verified using v[23] scheme .*: true", signature), apk
             info = check_output([tools / "aapt2", "dump", "badging", apk], text=True)
             assert "package: name='dev.crossbind.godotprobe' versionCode='1'" in info, apk
