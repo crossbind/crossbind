@@ -21,7 +21,7 @@
     "dependencies": {
         "@fontsource-variable/readex-pro": "6.0.0",
         "@fontsource/geist": "5.3.1",
-        "@fontsource/geist-mono": "5.3.1",
+        "@fontsource/geist-mono": "6.0.0",
         "preact": "11.3.0",
         "preact-render-to-string": "6.8.4"
     },

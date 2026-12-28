@@ -99,8 +99,8 @@ importers:
         specifier: workspace:^
         version: link:../tooling/learn
       '@fontsource/geist-mono':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       preact:
         specifier: 11.3.0
         version: 11.3.0(preact-render-to-string@6.8.4)
@@ -3083,8 +3083,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource/geist-mono':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@rollup/plugin-commonjs':
         specifier: ^29.0.3
         version: 29.1.2(rollup@5.2.1)
@@ -9597,8 +9597,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource/geist-mono':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       preact:
         specifier: 11.3.0
         version: 11.3.0(preact-render-to-string@6.8.4)
@@ -11091,8 +11091,8 @@ packages:
   '@fontsource-variable/readex-pro@6.0.0':
     resolution: {integrity: sha512-I5UdnyeQ6+GDs3AU6NIW/OCP0+pOtj2ne7hChysWPSCMchNttOm5aJifpK9gB9Uc9aGp4e4CSq7DWyyJfVVdPw==}
 
-  '@fontsource/geist-mono@5.3.1':
-    resolution: {integrity: sha512-Zln23k+Zpo++dJfjTYZ0rJ9fBmWoNBP2b2F60kkeViwTzx1J0EmpEvSMpP4IBrpxJvNTnp3AVCCjgZA4hffS5g==}
+  '@fontsource/geist-mono@6.0.0':
+    resolution: {integrity: sha512-5NU0l6cgrhvtJYQBkVYc+MOgL8xXwwguSAq0AR8h1HijkRTZfu2C4PXvqn0hYDQn0tFjD4Nu71nJvchVD6PFww==}
 
   '@fontsource/geist@5.3.1':
     resolution: {integrity: sha512-6qMzazwZ7/0dEGlaMOdLrTa79YpWIEs/OLQ7OOD2K2dSnAguZj08gcVa6/6rviX7Gp+OLMaUYRpA8xnW37A0+w==}
@@ -21024,7 +21024,7 @@ snapshots:
 
   '@fontsource-variable/readex-pro@6.0.0': {}
 
-  '@fontsource/geist-mono@5.3.1': {}
+  '@fontsource/geist-mono@6.0.0': {}
 
   '@fontsource/geist@5.3.1': {}
 
