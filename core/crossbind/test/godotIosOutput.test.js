@@ -184,6 +184,7 @@ test('an explicit launch mode contributed by an extension takes precedence over 
     await spec.assemble(context);
     const exported = calls.find(({ args }) => args.includes('--export-release'));
     expect(JSON.parse(exported.options.env.CROSSBIND_GODOT_OVERRIDES)['storyboard/image_scale_mode']).toBe(2);
+    expect(exported.options.env.ANDROID_ADB_SERVER_PORT).toBe('5039');
 });
 
 test('reports a missing iOS template before importing the project', async () => {

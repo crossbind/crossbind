@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { androidSigner } from './androidSigner.js';
 import { parseConfig } from './configFile.js';
-import { editorFor } from './editor.js';
+import { editorFor, OWN_ADB } from './editor.js';
 import { androidExport, desktopArch, exportOf, formOf } from './facts.js';
 import { FOLDER, GDEXTENSION, tagOf } from './folder.js';
 import { importProject } from './imported.js';
@@ -159,7 +159,7 @@ export function assemble(context, presets) {
     const signer = android ? androidSigner({ project, preset, settings, buildType }) : null;
     const args = install ? ['--install-android-build-template'] : [];
     run([program, '--headless', '--path', root, ...args, buildType === 'debug' ? '--export-debug' : '--export-release', preset.name, executable], {
-        ...signer, env: { ...signer?.env, CROSSBIND_GODOT_OVERRIDES: JSON.stringify(overrides) },
+        ...signer, env: { ...signer?.env, ...OWN_ADB, CROSSBIND_GODOT_OVERRIDES: JSON.stringify(overrides) },
     });
     if (android) checkAndroid({ app, form, library, run, xrMode: overrides['xr_features/xr_mode'] ?? preset.options['xr_features/xr_mode'] });
     else if (!mac) checkDesktop({ platform, arch, executable, library, preset });

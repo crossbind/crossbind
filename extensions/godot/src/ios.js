@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseConfig } from './configFile.js';
-import { editorFor } from './editor.js';
+import { editorFor, OWN_ADB } from './editor.js';
 import { applyExportOptions, appStamp, assertPlugin, PLUGIN, readRecord } from './export.js';
 import { importProject } from './imported.js';
 import { isLower } from './facts.js';
@@ -252,7 +252,7 @@ export async function assembleIos(context, presets) {
     fs.mkdirSync(dir, { recursive: true });
     log(`godot: exporting ${name} for iOS with Godot ${version.text}.`);
     run([program, '--headless', '--path', root, '--export-' + buildType, preset.name, path.join(dir, name + '.ipa')],
-        { env: { CROSSBIND_GODOT_OVERRIDES: JSON.stringify(overrides) } });
+        { env: { ...OWN_ADB, CROSSBIND_GODOT_OVERRIDES: JSON.stringify(overrides) } });
     const framework = native && path.join(dir, name, 'dylibs', FOLDER, 'bin', library);
     const infoFile = infoSettings(context, dir, name);
     let skipped;

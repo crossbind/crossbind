@@ -61,6 +61,9 @@ function fakeGodot({ templates = true } = {}) {
     return upath.join(tools, 'godot');
 }
 
+// Godot's editor ends the adb server as it closes: on another port, the one that holds the open devices stays.
+const ownAdb = { ANDROID_ADB_SERVER_PORT: '5039' };
+
 // What Godot's command line does, as far as crossbind reads it: its version, an import that writes Godot's own files
 // beside the project's, and an export that makes the app.
 function fakeRun(calls) {
@@ -335,7 +338,8 @@ test.skipIf(isWindows)('exports once, and again only when the project or what cr
     expect(Object.entries(made).map(([file, value]) => [upath.toUnix(file), value])).toEqual([[app, { name: 'Crossbind Spike.app', form: 'app' }]]);
     expect(calls.map(({ argv }) => argv.at(3) ?? argv[0])).toEqual(['--version', '--import', '--export-release']);
     expect(calls.at(-1).argv.slice(-2).map(upath.toUnix)).toEqual(['macOS', app]);
-    expect(calls.at(-1).env).toEqual({ CROSSBIND_GODOT_OVERRIDES: '{}' });
+    expect(calls.at(-1).env).toEqual({ ...ownAdb, CROSSBIND_GODOT_OVERRIDES: '{}' });
+    expect(calls.at(-2).env).toEqual(ownAdb);
     expect(fs.existsSync(upath.join(game, 'node_modules/.gdignore')) && fs.existsSync(upath.join(game, 'dist/.gdignore'))).toBe(true);
     calls.length = 0;
     extensionOutput().assemble(contextOf(program, calls));
