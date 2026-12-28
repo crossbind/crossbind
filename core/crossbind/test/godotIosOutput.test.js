@@ -42,7 +42,11 @@ function fakeTools(args, options) {
     }
     if (args[0] === 'plutil') {
         if (context.badPlist && upath.toUnix(file).endsWith(context.badPlist)) throw new Error('crossbind: plutil failed (1).');
-        fs.copyFileSync(file, after('-o'));
+        const info = JSON.parse(fs.readFileSync(file, 'utf8'));
+        // macOS 15 rejects JSON extraction when the source plist contains a date.
+        if (info.CreationDate && args.includes('json')) throw new Error('invalid object in plist for destination format');
+        const value = args[1] === '-extract' ? info[args[2]] : info;
+        fs.writeFileSync(after('-o'), JSON.stringify(value));
         return '';
     }
     if (args[1] === 'lipo') return fs.readFileSync(file, 'utf8');
@@ -67,7 +71,10 @@ function fakeTools(args, options) {
         const cpu = args.find(item => item.startsWith('ARCHS=')).slice('ARCHS='.length);
         const identity = { CFBundleIdentifier: context.product.id, CFBundleVersion: String(context.number), CFBundleShortVersionString: '1.0' };
         if (sdk === 'iphoneos') writeFiles(after('-archivePath'), {
-            'Info.plist': { ...identity, Architectures: [cpu], ApplicationPath: 'Applications/Probe.app', ...context.archive },
+            'Info.plist': {
+                CreationDate: '2026-12-28T13:36:25Z',
+                ApplicationProperties: { ...identity, Architectures: [cpu], ApplicationPath: 'Applications/Probe.app', ...context.archive },
+            },
         });
         writeFiles(app, {
             'Info.plist': { ...identity, DTPlatformName: sdk, CFBundleExecutable: 'Probe', CFBundlePackageType: 'APPL',
@@ -347,6 +354,19 @@ test.each([
     const output = args[args.indexOf('-o') + 1];
     expect(output).not.toBe('-');
     expect(fs.existsSync(upath.dirname(output))).toBe(false);
+});
+
+test('isolates ApplicationProperties before JSON conversion and preserves the dated Xcode archive', async () => {
+    context.targets.pop();
+    const [archive] = Object.keys(await spec.assemble(context));
+    const file = upath.join(archive, 'Info.plist');
+    expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toMatchObject({
+        CreationDate: '2026-12-28T13:36:25Z', ApplicationProperties: { ApplicationPath: 'Applications/Probe.app' },
+    });
+    const extract = calls.find(({ args }) => args[1] === '-extract').args;
+    const record = extract[extract.indexOf('-o') + 1];
+    expect(calls.some(({ args }) => args[1] === '-convert' && args[2] === 'json' && args.at(-1) === record)).toBe(true);
+    expect(fs.existsSync(record)).toBe(false);
 });
 
 test('uses a separate plist to remove only empty permission prompts', async () => {

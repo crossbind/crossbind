@@ -49,12 +49,15 @@ function plist({ run, work }, file, key) {
     const dir = fs.mkdtempSync(path.join(work, 'plist-'));
     const output = path.join(dir, 'value.json');
     try {
-        const action = key ? ['-extract', key] : ['-convert'];
-        run(['plutil', ...action, 'json', '-o', output, file]);
+        // macOS 15 checks the entire archive plist for JSON compatibility
+        // even with -extract. Isolate the record before it sees CreationDate.
+        const input = key ? path.join(dir, 'record.plist') : file;
+        if (key) run(['plutil', '-extract', key, 'xml1', '-o', input, file]);
+        run(['plutil', '-convert', 'json', '-o', output, input]);
         return JSON.parse(fs.readFileSync(output, 'utf8'));
     } catch (cause) {
         const what = key ? key + ' from ' + file : file;
-        throw new Error(`crossbind: cannot read ${what}. ${cause.message}`, { cause });
+        throw new Error(`crossbind: cannot read ${what}. ${cause.message.replace(/^crossbind: /, '')}`, { cause });
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -109,7 +112,6 @@ function sliceCPUs(context, folder, arch) {
 }
 
 function checkArchive(context, archive, name, cpu, info, commands) {
-    // The archive's creation date is not JSON. Extract the record Xcode uses to locate the app.
     const record = plist(context, path.join(archive, 'Info.plist'), 'ApplicationProperties');
     if (record.SigningIdentity || record.Team) throw new Error(`crossbind: unexpected signing identity or team in unsigned archive ${archive}.`);
     const apps = fs.readdirSync(path.join(archive, 'Products/Applications')).filter(file => file.endsWith('.app'));
