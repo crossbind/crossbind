@@ -1,0 +1,14 @@
+crossbind • VR examples
+
+Start with TESTING.txt for Signal Lights on Android. On Windows, extract the
+whole Signal Lights archive and run signal-lights.exe. Windows executables
+are unsigned. Desktop VR requires an active OpenXR runtime.
+
+For Ripple, serve the contents of Ripple-WebXR.zip at the root of an HTTPS
+site. Click a bar to start a wave, try the React link, or select Enter VR
+in a compatible browser.
+
+For Pulse, pick one Android APK (generic, Quest or Pico). They share the same
+app ID. On Windows or Linux, extract the archive and run godot-xr.exe or
+godot-xr.x86_64. Alternate triggers to build a streak. On supported headsets,
+try a pinch instead of the trigger and A or X to switch passthrough.

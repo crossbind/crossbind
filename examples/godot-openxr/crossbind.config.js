@@ -1,9 +1,13 @@
-import godot from '../../index.js';
-import openxr from '../../../openxr/index.js';
+import godot from '@crossbind/extension-godot';
+import openxr from '@crossbind/extension-openxr';
 
 const extension = godot({ addonOnly: process.env.GODOT_ADDON_ONLY === '1' });
+const device = process.env.PULSE_DEVICE;
+const xr = device
+    ? openxr({ devices: [device], handTracking: true, passthrough: true })
+    : openxr({ devices: ['quest', 'pico', 'steamvr'] });
 
-// Compile only the godot-cpp classes needed by the test. Keep the build within a runner's memory.
+// Compile only the godot-cpp classes Pulse needs to keep the build within a runner's memory.
 const output = extension.outputs.godot;
 const { build, inputs } = output;
 const profile = `${import.meta.dirname}/profile.json`;
@@ -17,7 +21,7 @@ output.build = ({ args, run, ...context }) => build({
 export default {
     name: 'godot-xr',
     output: 'godot',
-    extensions: [extension, openxr({ devices: ['quest', 'pico', 'steamvr'] })],
+    extensions: [extension, xr],
     platforms: ['android', 'windows', 'linux', 'macos'],
     arch: ({ platform }) => ({ android: 'arm64', macos: process.arch })[platform] ?? 'x64',
 };

@@ -1,24 +1,9 @@
 name: XR apps
 on:
-    workflow_dispatch:
-    pull_request:
-        branches: [main]
-        paths:
-            - extensions/xr/**
-            - extensions/openxr/**
-            - extensions/app/**
-            - core/app-page/**
-            - examples/web-threejs-vr/**
-            - e2e/xr-app/**
-            - .github/workflows/test-xr-app.yml
-            - '!**/*.md'
+    workflow_call:
 
 permissions:
     contents: read
-
-concurrency:
-    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-    cancel-in-progress: true
 
 # The hosted runners have no headset. Check the scene changes in Node and the actual
 # loader, entry points and permissions shipped to a headset by each native build.
@@ -51,29 +36,34 @@ jobs:
               run: |
                   sudo apt-get update
                   sudo apt-get install -y --no-install-recommends libegl-dev libgles-dev libgl1-mesa-dri
+            - name: Prepare the APK signature verifier
+              if: matrix.target == 'android'
+              run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.1"'
             - name: Check WebXR, OpenXR and React, then build the WebXR example
               if: matrix.target == 'web'
               run: |
                   pnpm --filter @crossbind/extension-xr test
                   CROSSBIND_XR_EGL=1 pnpm --filter @crossbind/extension-openxr test
-                  pnpm --filter @crossbind/e2e-xr-app test
+                  pnpm --filter @crossbind/example-app-openxr test
                   pnpm --filter @crossbind/example-web-threejs-vr test
                   pnpm --filter @crossbind/example-web-threejs-vr run build
                   pnpm --filter @crossbind/example-web-threejs-vr run e2e:prod
                   pnpm --filter @crossbind/example-web-threejs-vr run e2e:dev
             - name: Build the native OpenXR app
               if: matrix.target != 'web'
-              run: pnpm --filter @crossbind/e2e-xr-app run build:${{ matrix.target }}
+              run: pnpm --filter @crossbind/example-app-openxr run build:${{ matrix.target }}
             - name: Inspect the arm64 APK
               if: matrix.target == 'android'
               shell: bash
               run: |
-                  apk=e2e/xr-app/release/crossbind-e2e-xr-app-android.apk
+                  apk=examples/app-openxr/release/signal-lights-android.apk
+                  "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify "$apk"
                   unzip -p "$apk" lib/arm64-v8a/libopenxr_loader.so > "$RUNNER_TEMP/libopenxr_loader.so"
                   unzip -p "$apk" lib/arm64-v8a/libcrossbind_app.so > "$RUNNER_TEMP/libcrossbind_app.so"
                   readelf --dyn-syms --wide "$RUNNER_TEMP/libopenxr_loader.so" | grep -F xrGetInstanceProcAddr
                   readelf --dyn-syms --wide "$RUNNER_TEMP/libcrossbind_app.so" | grep -F Java_dev_crossbind_extension_openxr_OpenXR_resume
                   "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > "$RUNNER_TEMP/manifest.xml"
+                  grep -F 'package="dev.crossbind.xr"' "$RUNNER_TEMP/manifest.xml"
                   grep -F android.hardware.vr.headtracking "$RUNNER_TEMP/manifest.xml"
                   grep -F org.khronos.openxr.permission.OPENXR_SYSTEM "$RUNNER_TEMP/manifest.xml"
                   grep -F org.khronos.openxr.intent.category.IMMERSIVE_HMD "$RUNNER_TEMP/manifest.xml"
@@ -85,27 +75,48 @@ jobs:
               env:
                   VITE_XR_FEATURES: '1'
               run: |
-                  pnpm --filter @crossbind/e2e-xr-app run build:android
-                  apk=e2e/xr-app/release/hands/crossbind-e2e-xr-app-android.apk
+                  pnpm --filter @crossbind/example-app-openxr run build:android
+                  apk=examples/app-openxr/release/hands/signal-lights-android.apk
+                  "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify "$apk"
                   "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > "$RUNNER_TEMP/hands.xml"
                   grep -F 'package="dev.crossbind.xr.hands"' "$RUNNER_TEMP/hands.xml"
                   grep -F com.oculus.permission.HAND_TRACKING "$RUNNER_TEMP/hands.xml"
                   grep -F 'android:name="handtracking"' "$RUNNER_TEMP/hands.xml"
                   grep -F com.oculus.feature.PASSTHROUGH "$RUNNER_TEMP/hands.xml"
-                  grep -lF PASSTHROUGH e2e/xr-app/.crossbind/build/page/app-android/files/assets/index-*.js
+                  grep -lF PASSTHROUGH examples/app-openxr/.crossbind/build/page/app-android/files/assets/index-*.js
             - name: Inspect the x64 Windows app
               if: matrix.target == 'windows'
               shell: bash
               run: |
-                  app=e2e/xr-app/release/crossbind-e2e-xr-app-win32-x64
-                  grep -aFq xrGetInstanceProcAddr "$app/crossbind-e2e-xr-app.exe"
+                  app=examples/app-openxr/release/signal-lights-win32-x64
+                  grep -aFq xrGetInstanceProcAddr "$app/signal-lights.exe"
                   cmp extensions/openxr/windows/x64/openxr_loader.dll "$app/resources/ext/openxr/windows/x64/openxr_loader.dll"
+            - name: Collect the tested build and its notices
+              shell: bash
+              env:
+                  TARGET: ${{ matrix.target }}
+              run: |
+                  out="$RUNNER_TEMP/xr-$TARGET"
+                  mkdir -p "$out/notices"
+                  if [ "$TARGET" = web ]; then
+                      (cd examples/web-threejs-vr/dist && zip -qr "$out/Ripple-WebXR.zip" .)
+                      cp examples/web-threejs-vr/node_modules/react/LICENSE "$out/notices/React.txt"
+                      cp examples/web-threejs-vr/node_modules/react-dom/LICENSE "$out/notices/ReactDOM.txt"
+                      cp extensions/xr/node_modules/three/LICENSE "$out/notices/Three.js.txt"
+                  elif [ "$TARGET" = android ]; then
+                      cp examples/app-openxr/release/signal-lights-android.apk "$out/Signal-Lights-Android-arm64.apk"
+                      cp examples/app-openxr/release/hands/signal-lights-android.apk "$out/Signal-Lights-Hands-Android-arm64.apk"
+                      pnpm --filter @crossbind/example-app-openxr exec crossbind licenses -o app --platform android --notices "$out/notices/Android.md"
+                  else
+                      (cd examples/app-openxr/release/signal-lights-win32-x64 && zip -qr "$out/Signal-Lights-Windows-x64.zip" .)
+                      pnpm --filter @crossbind/example-app-openxr exec crossbind licenses -o app --platform windows --notices "$out/notices/Windows.md"
+                  fi
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-              if: matrix.target != 'web'
               with:
-                  name: openxr-${{ matrix.target }}
-                  path: ${{ matrix.target == 'android' && 'e2e/xr-app/release/**/crossbind-e2e-xr-app-android.apk' || 'e2e/xr-app/release/crossbind-e2e-xr-app-win32-x64/' }}
+                  name: xr-${{ matrix.target }}
+                  path: ${{ runner.temp }}/xr-${{ matrix.target }}/
                   if-no-files-found: error
+                  overwrite: true
                   retention-days: 7
 
     windows-loader:
@@ -115,8 +126,8 @@ jobs:
         steps:
             - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
-                  name: openxr-windows
-                  path: app
+                  name: xr-windows
+            - run: Expand-Archive Signal-Lights-Windows-x64.zip app
             - name: Load the packaged x64 DLL and query OpenXR without a headset
               shell: python
               run: |

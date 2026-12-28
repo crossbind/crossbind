@@ -4,17 +4,23 @@ export default {
         "Exécutez une scène de réalité virtuelle dans le navigateur, une application native ou Godot.",
     "Run the [Three.js example](https://github.com/crossbind/crossbind/tree/main/examples/web-threejs-vr) from the repository root. Select a bar to start a wave. Try `?view=react` for the JSX version.":
         "Lancez [l’exemple Three.js](https://github.com/crossbind/crossbind/tree/main/examples/web-threejs-vr) à la racine du dépôt. Sélectionnez une barre pour créer une onde. Essayez `?view=react` pour voir la version JSX.",
+    "Check the [GitHub release]({release}) for `Crossbind-Quest-Pico-Test.zip` (two Android APKs) or `Crossbind-VR.zip` (all examples). The APKs use test keys.":
+        "Cherchez `Crossbind-Quest-Pico-Test.zip` (deux APK Android) ou `Crossbind-VR.zip` (tous les exemples) dans la [version sur GitHub]({release}). Les APK sont signés avec des clés de test.",
     "WebXR": "WebXR",
     "Serve the page over HTTPS. In a headset browser, start VR directly from a click. On a desktop without a headset, use the preview. Select the orange cube to turn it green.":
         "Servez la page en HTTPS. Dans le navigateur du casque, lancez la réalité virtuelle directement au clic. Sur ordinateur sans casque, utilisez l’aperçu. Sélectionnez le cube orange pour le faire passer au vert.",
     "Android / Windows": "Android / Windows",
+    "In [Signal lights](https://github.com/crossbind/crossbind/tree/main/examples/app-openxr), pull the trigger to light each cube. Set `VITE_XR_FEATURES=1` to try hand tracking and passthrough.":
+        "Dans [Signal lights](https://github.com/crossbind/crossbind/tree/main/examples/app-openxr), appuyez sur la gâchette pour allumer chaque cube. Définissez `VITE_XR_FEATURES=1` pour essayer le suivi des mains et la vue de l’environnement réel.",
     "In a [crossbind app](/guide/apps/), add the native OpenXR extension. Wait for `initNative()` before starting the [scene](/reference/js/xr/). Check head tracking, selection and exit on a headset with an active OpenXR runtime.":
         "Ajoutez l’extension OpenXR native à une [application crossbind](/guide/apps/). Attendez la fin de `initNative()` avant de lancer la [scène](/reference/js/xr/). Vérifiez le suivi de la tête, la sélection et la sortie sur un casque avec un environnement d’exécution OpenXR actif.",
     "Godot": "Godot",
-    "For the [Godot example](https://github.com/crossbind/crossbind/tree/main/extensions/godot/test/xr), install Docker, Godot 4.6.1 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.":
-        "Pour [l’exemple Godot](https://github.com/crossbind/crossbind/tree/main/extensions/godot/test/xr), installez Docker, Godot 4.6.1 et les modèles d’exportation correspondants. Pour Quest ou Pico, configurez le SDK Android et le JDK 17 dans Godot. Pour SteamVR, compilez pour Windows ou Linux.",
+    "For the [Godot example](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr), install Docker, Godot 4.6.1 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.":
+        "Pour [l’exemple Godot](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr), installez Docker, Godot 4.6.1 et les modèles d’exportation correspondants. Pour Quest ou Pico, configurez le SDK Android et le JDK 17 dans Godot. Pour SteamVR, compilez pour Windows ou Linux.",
     "Build the editor’s GDExtension first with `addonOnly`, then export the game. Alternate the left and right triggers to increase the score.":
         "Compilez d’abord la GDExtension de l’éditeur avec `addonOnly`, puis exportez le jeu. Appuyez alternativement sur les gâchettes gauche et droite pour augmenter le score.",
     "See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.":
         "Consultez les [paramètres OpenXR](/reference/js/xr/#godot) pour le suivi des mains et la vue de l’environnement réel.",
+    "For a device-specific Pulse build, install [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest` or `PULSE_DEVICE=pico`.":
+        "Pour compiler Pulse pour un casque particulier, installez [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) dans le projet et lancez `pnpm run build:android` avec `PULSE_DEVICE=quest` ou `PULSE_DEVICE=pico`.",
 };

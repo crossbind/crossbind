@@ -2228,7 +2228,17 @@ importers:
         specifier: ^8.3.3
         version: 8.4.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
-  e2e/xr-app:
+  examples/app-extension:
+    devDependencies:
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../../extensions/app
+
+  examples/app-openxr:
+    dependencies:
+      '@crossbind/extension-xr':
+        specifier: workspace:^
+        version: link:../../extensions/xr
     devDependencies:
       '@crossbind/extension-app':
         specifier: workspace:^
@@ -2236,21 +2246,12 @@ importers:
       '@crossbind/extension-openxr':
         specifier: workspace:^
         version: link:../../extensions/openxr
-      '@crossbind/extension-xr':
-        specifier: workspace:^
-        version: link:../../extensions/xr
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
       vite:
         specifier: ^8.3.3
         version: 8.4.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
-
-  examples/app-extension:
-    devDependencies:
-      '@crossbind/extension-app':
-        specifier: workspace:^
-        version: link:../../extensions/app
 
   examples/backend-nodejs-native:
     devDependencies:
@@ -2341,6 +2342,18 @@ importers:
       electron-builder:
         specifier: ^26.15.3
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
+
+  examples/godot-openxr:
+    devDependencies:
+      '@crossbind/extension-godot':
+        specifier: workspace:^
+        version: link:../../extensions/godot
+      '@crossbind/extension-openxr':
+        specifier: workspace:^
+        version: link:../../extensions/openxr
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   examples/lib-cmake:
     dependencies:

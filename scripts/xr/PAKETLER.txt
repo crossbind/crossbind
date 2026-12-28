@@ -1,0 +1,41 @@
+crossbind VR deneme paketleri
+
+Ripple
+
+Ripple-WebXR.zip içeriğini bir HTTPS sunucusunun kök dizininden sun.
+Masaüstünde bir çubuğa tıklayınca C++ ve Wasm ile hesaplanan dalga başlar.
+React sürümü için React bağlantısını seç. WebXR destekli bir başlıkta Enter VR
+ile sahneye gir. ZIP'teki index.html dosyasını doğrudan açmak yeterli olmaz.
+
+Signal Lights
+
+Üç kutuyu seçerek ışıkları yak. Oturumu sonlandırmak için EXIT'i seç.
+Windows x64 için tüm ZIP'i aynı klasöre aç ve signal-lights.exe
+dosyasını çalıştır. Bilgisayarda etkin bir OpenXR çalışma zamanı gerekir.
+Android ARM64 sürümü başlıkta otomatik olarak oturum açmayı dener.
+Hands sürümü önce iki özelliği birlikte, sonra el takibini ve passthrough'u
+ayrı ayrı sorgular. Desteklenen mod gözlükte HANDS ve PASSTHROUGH satırında
+görünür. İki özellik de yoksa kontrolcülerle devam eder.
+Signal lights (dev.crossbind.xr) ve Signal lights Hands (dev.crossbind.xr.hands)
+aynı anda kurulabilir. Hızlı test için GOZLUK-TESTI.txt dosyasını aç.
+
+Pulse
+
+Sol ve sağ tetiği sırayla kullanarak puanı artır. Aynı tarafı art arda
+kullanınca puan 1'e döner. Windows ve Linux x64 için ZIP'i açıp etkin bir
+OpenXR çalışma zamanıyla godot-xr.exe veya godot-xr.x86_64 dosyasını çalıştır.
+Genel Android APK'sı kontrolcüler içindir. Quest ve Pico APK'ları Godot
+OpenXR Vendors 4.3.0 ile derlendi. Başlık destekliyorsa başparmağınla
+işaret parmağını birleştirerek tetik yerine seçim yapabilirsin. Passthrough
+seçeneği görünürse A veya X ile açıp kapatabilirsin.
+Üç Android sürümü de dev.crossbind.pulse kimliğini kullanır. Birini seç.
+
+Doğrulama
+
+APK'lar test anahtarlarıyla imzalandı. Windows uygulamaları imzasızdır.
+Fiziksel başlıkta uyumluluğu doğrulamak için GOZLUK-TESTI.txt dosyasındaki
+adımları izle. macOS'ta bu klasörde dosyaları aşağıdaki komutla doğrulayabilirsin.
+
+shasum -a 256 --check SHA256SUMS
+
+Lisans metinleri notices dizinindedir.

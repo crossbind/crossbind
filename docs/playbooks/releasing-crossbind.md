@@ -186,6 +186,27 @@ reused; conflicting assets fail and are never overwritten. GitHub assets are con
 not a cryptographic trust root—the npm provenance statement and exact git commit provide the
 supply-chain binding.
 
+### VR example downloads
+
+When the plan includes `crossbind`, `package-xr.yml` runs the same WebXR, OpenXR and Godot
+builds as the VR pull request check. Assembly requires both downloads to pass. It records
+their immutable Actions artifact ID in the approved train. The protected job retrieves that
+artifact from the same run and checks the commit in each ZIP before publishing any package.
+The exact-tag GitHub Release receives two additional assets, including on beta and RC releases.
+
+- `Crossbind-Quest-Pico-Test.zip` contains two test-signed Signal Lights APKs.
+- `Crossbind-VR.zip` contains those APKs and the other seven builds for Android, desktop and web.
+
+Both ZIPs carry the commit, file checksums, licenses and headset checklists in English and Turkish.
+Hosted runners exercise simulated input. Record physical headset results separately.
+For a build without publication, run **VR example downloads** from Actions and download
+`Crossbind-VR-downloads-<attempt>` within seven days. A dry run also leaves the artifact when
+the plan includes `crossbind`. A train of other packages skips the VR jobs.
+
+If the upload stops partway through, retry the publish job while the approved artifacts are
+available. Rebuilding can change test keys and ZIP bytes. The release checks the SHA-256 of
+each existing download and refuses to overwrite a different file.
+
 ## Token-free Trusted Publishing setup
 
 On npmjs.com, configure **every public package selected by this train** with a GitHub Actions

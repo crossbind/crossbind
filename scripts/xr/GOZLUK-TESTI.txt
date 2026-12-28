@@ -1,0 +1,45 @@
+crossbind · Signal lights
+Quest veya Pico ile kısa deneme
+
+Bu iki Android ARM64 uygulaması test anahtarıyla imzalandı. Aynı gözlüğe
+birlikte kurulabilirler. Başlığına test APK'sı kurabiliyorsan ZIP'i aç ve
+aşağıdaki sırayla dene. Kurulum mümkün olmazsa modelini ve gördüğün
+uyarıyı bildirmen yeterli.
+
+1. Signal-Lights-Android-arm64.apk
+
+   Signal lights uygulamasını aç. Başını hafifçe çevirince üç küpün
+   mekânda sabit kalmasını bekliyoruz. Kontrolcüyle küpleri tek tek
+   işaretleyip tetiğe bas. Üçü de yanınca “All lights on!” yazmalı.
+   Aynı küpü tekrar seçince sönmeli. EXIT'i seç ve uygulamayı yeniden aç.
+
+2. Signal-Lights-Hands-Android-arm64.apk
+
+   Signal lights Hands uygulamasını aç. Küplerin üstündeki HANDS ve
+   PASSTHROUGH değerlerini not et. ON özelliğin oturumda açıldığını
+   gösterir. OFF yazarsa o adımı geç. İki değer de OFF olsa bile
+   kontrolcüyle seçim yapmayı dene.
+
+   HANDS ON ise el takibi etkinken kontrolcüleri bırak. İşaretçiyi bir
+   küpün üstüne getirip başparmağınla işaret parmağını birleştir. Basılı
+   tutunca yalnızca bir kez değişmeli. Bırakıp tekrar dene.
+
+   PASSTHROUGH ON ise küplerin arkasında bulunduğun odayı görüyor musun?
+   Görüntü kaydı gerekmez. Yanıtı yazman yeterli.
+
+Önceki test sürümünün imzası farklıysa yükleme başarısız olabilir.
+Bu durumda eski test uygulamasını kaldırıp yeniden kurabilirsin.
+Kaldırınca uygulamanın yerel verileri de silinir.
+
+Sonucu şu biçimde iletebilirsin
+
+Paketin BUILD.txt dosyasındaki commit  ____
+
+Gözlük modeli ve sistem sürümü  ____
+İlk uygulamada küpler ve baş takibi  ____
+Kontrolcüyle seçim / EXIT / tekrar açılış  ____
+İkinci uygulamada HANDS ____  PASSTHROUGH ____
+Parmakla seçim ve oda görüntüsü  ____
+Varsa ilk hata, hangi adımda olduğu ve ekrandaki mesaj  ____
+
+Test sürümünün dosya özetleri SHA256SUMS dosyasında yer alıyor.
