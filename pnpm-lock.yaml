@@ -204,6 +204,9 @@ importers:
       '@crossbind/extension-preview':
         specifier: workspace:^
         version: link:../extensions/preview
+      '@crossbind/extension-quest':
+        specifier: workspace:^
+        version: link:../extensions/quest
       '@crossbind/extension-snap':
         specifier: workspace:^
         version: link:../extensions/snap
