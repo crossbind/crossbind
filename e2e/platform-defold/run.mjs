@@ -1,7 +1,7 @@
 // JAVA_HOME=/path/to/jdk-25-or-newer node e2e/platform-defold/run.mjs
 // Defold 1.14.2 for Apple silicon. Bob builds only the game's data, without a native build service.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -13,8 +13,11 @@ const cache = resolve(project, '../../.chatgpt/validation/defold');
 const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin/java') : 'java';
 const run = (program, args, cwd) => execFileSync(program, args, { cwd, stdio: 'inherit', timeout: 90000 });
 const read = file => readFileSync(file, 'utf8');
-const version = execFileSync(java, ['--version'], { encoding: 'utf8' });
-assert.ok(Number(version.match(/^(?:openjdk|java) (\d+)/m)?.[1]) >= 25, 'Set JAVA_HOME to a JDK 25 or newer for Bob.');
+const version = spawnSync(java, ['--version'], { encoding: 'utf8', timeout: 10000 });
+const major = Number(version.stdout?.match(/^(?:openjdk|java) (\d+)/m)?.[1] ?? 0);
+if (version.status !== 0 || major < 25) {
+    throw new Error('Set JAVA_HOME to a JDK 25 or newer for Bob.');
+}
 mkdirSync(cache, { recursive: true });
 const work = mkdtempSync(join(cache, 'build-'));
 
