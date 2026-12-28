@@ -59,7 +59,7 @@ function optionsFor({ project, preset, archs, buildType, number }) {
         ...Object.fromEntries(Object.entries(ABIS).map(([arch, abi]) => [`architectures/${abi}`, archs.includes(arch)])),
     };
     const overrides = Object.fromEntries(Object.entries(wanted).filter(([key, value]) => options[key] !== value));
-    return { id, code, version, overrides };
+    return { id, code, version, overrides, wanted };
 }
 
 export function androidFacts({ project, preset, settings = {}, buildType, ...asked }) {
@@ -104,8 +104,11 @@ export async function assembleAndroid(context, presets) {
     const project = projectOf(root);
     const preset = presetFor(root, 'android', presets);
     const archs = [...new Set(targets.map(target => target.arch))];
-    const options = optionsFor({ project, preset, archs, buildType, number });
-    applyExportOptions(context, project, preset, options.overrides);
+    const { wanted, ...options } = optionsFor({ project, preset, archs, buildType, number });
+    applyExportOptions(context, project, preset, options.overrides, {
+        ...wanted, 'package/unique_name': options.id, 'gradle_build/use_gradle_build': false,
+        'gradle_build/export_format': 0, [`custom_template/${buildType}`]: '', 'apk_expansion/enable': false,
+    });
     const upload = buildType === 'release' && releaseKey(settings);
     if (upload && !upload.isOpen) throw new Error('crossbind: set CROSSBIND_ANDROID_KEYSTORE_PASSWORD for the Android upload key.');
     if (!upload && forms.includes('aab')) throw new Error('crossbind: an Android App Bundle needs a release build with an upload key.');

@@ -166,7 +166,7 @@ export async function assembleIos(context, presets) {
     if (!preset.options['application/app_store_team_id']) overrides['application/app_store_team_id'] = 'XXXXXXXXXX';
     if (number != null) overrides['application/version'] = String(number);
     if (product.minimumSystem !== preset.options['application/min_ios_version']) overrides['application/min_ios_version'] = product.minimumSystem;
-    applyExportOptions(context, project, preset, overrides);
+    applyExportOptions(context, project, preset, overrides, { 'application/export_project_only': true });
     assertPlugin(project, overrides, context.data);
     const native = targets.some(target => Object.hasOwn(target.files ?? {}, 'libcrossbind.a'));
     const library = `libcrossbind.ios.${buildType}.xcframework`;
@@ -183,7 +183,7 @@ export async function assembleIos(context, presets) {
     // Center. Ask for that same mode directly in the export only, keeping explicit choices untouched.
     if (version.text.startsWith('4.6.1.stable.official.') && !preset.options['storyboard/image_scale_mode'] &&
         project.plugins.includes(PLUGIN) && fs.existsSync(path.join(root, FOLDER, 'plugin.cfg'))) {
-        overrides['storyboard/image_scale_mode'] = 1;
+        overrides['storyboard/image_scale_mode'] ??= 1;
     }
     const out = path.resolve(root, outDir);
     fs.mkdirSync(out, { recursive: true });

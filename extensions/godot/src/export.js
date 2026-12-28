@@ -91,10 +91,15 @@ function overridesOf({ platform, buildType, number, needs, given }, project, pre
     return applyExportOptions({ platform, buildType, given }, project, preset, overrides);
 }
 
-export function applyExportOptions({ platform, buildType, given }, project, preset, overrides) {
+export function applyExportOptions({ platform, buildType, given }, project, preset, overrides, required = {}) {
     for (const { name, value } of given?.['godot:export'] ?? []) {
         const options = value({ project, config: project.config, preset, platform, buildType });
         for (const [key, option] of Object.entries(options)) {
+            // A preset may already match a required option, leaving it absent from overrides.
+            if (Object.hasOwn(required, key)) {
+                if (required[key] !== option) throw new Error(`crossbind: ${name} conflicts with Godot's required ${key} for ${platform}.`);
+                continue;
+            }
             if (Object.hasOwn(overrides, key) && overrides[key] !== option) {
                 throw new Error(`crossbind: ${name} conflicts with another override of Godot's ${key}.`);
             }

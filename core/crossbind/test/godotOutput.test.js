@@ -413,7 +413,11 @@ test('trims godot-cpp to the build profile the project names, and builds again w
     expect(spec.inputs({ project: { root: game } }).map(upath.toUnix)).toContain(profile);
     calls.length = 0;
     extensionOutput().build(context);
-    expect(calls.find((argv) => argv[0] === 'cmake').some((arg) => arg.includes('BUILD_PROFILE'))).toBe(false);
+    expect(calls.find((argv) => argv[0] === 'cmake').filter((arg) => arg.includes('BUILD_PROFILE'))).toEqual(['-UGODOTCPP_BUILD_PROFILE']);
+    calls.length = 0;
+    const manual = '-DGODOTCPP_BUILD_PROFILE=manual.json';
+    extensionOutput().build({ ...context, args: [...context.args, manual] });
+    expect(calls.find((argv) => argv[0] === 'cmake').filter((arg) => arg.includes('BUILD_PROFILE'))).toEqual(['-UGODOTCPP_BUILD_PROFILE', manual]);
     for (const buildProfile of [true, '']) expect(() => godot({ buildProfile })).toThrow('crossbind: godot({ buildProfile }) takes the path of a JSON file');
 });
 

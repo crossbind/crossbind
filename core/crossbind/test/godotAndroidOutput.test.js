@@ -136,6 +136,31 @@ test('the stock bundle exporter is opt-in and never silently drops Android XR re
     expect(calls).toHaveLength(0);
 });
 
+test.each([
+    ['gradle_build/use_gradle_build', true],
+    ['gradle_build/export_format', 1],
+    ['custom_template/debug', 'custom.apk'],
+    ['apk_expansion/enable', true],
+    ['package/signed', true],
+    ['architectures/arm64-v8a', false],
+    ['package/unique_name', 'com.other.game'],
+])('an export contributor cannot change the stock Android plan through %s', async (key, option) => {
+    writeFiles(game, { 'export_presets.cfg': preset + 'package/signed=false\narchitectures/arm64-v8a=true\n' });
+    const context = fixture();
+    context.given = { 'godot:export': [{ name: 'other', value: () => ({ [key]: option }) }] };
+    await expect(output.assemble(context)).rejects.toThrow(key);
+    expect(calls).toHaveLength(0);
+});
+
+test('matching Android settings and unrelated overrides still reach the export', async () => {
+    const context = fixture();
+    const value = () => ({ 'package/signed': false, 'architectures/x86_64': true, 'permissions/internet': true });
+    context.given = { 'godot:export': [{ name: 'other', value }] };
+    await output.assemble(context);
+    const call = calls.find(({ argv }) => argv.includes('--export-debug'));
+    expect(JSON.parse(call.options.env.CROSSBIND_GODOT_OVERRIDES)).toMatchObject(value());
+});
+
 test('Godot advertises the Android phone ABIs and only counts a release upload key as signed', () => {
     const context = fixture('release');
     expect(output.forms.android).toEqual(expect.arrayContaining(['apk', 'aab']));

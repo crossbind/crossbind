@@ -103,13 +103,16 @@ export function buildLibrary(context, androidBundle = false, buildProfile) {
     // and supplies no shared C++ runtime. The iOS simulator template can contain only the Intel slice.
     const flags = android ? ['-DANDROID_STL=c++_static', ...(androidBundle ? ['-DANDROID_PLATFORM=android-24'] : [])]
         : ios && arch === 'simulator' ? ['-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'] : [];
+    // CMake remembers a removed profile. Clear it before explicit project flags so an existing -D still wins.
+    const resetProfile = !profile && toolchain.cmake?.GODOTCPP_BUILD_PROFILE === undefined;
     cmake({
         ...context,
         // The iOS platform's default install step is for standalone libraries. This build stays inside work.
         toolchain: ios ? { ...toolchain, cmakeBuild: false } : toolchain,
         run: noBytecode,
         source: CPP,
-        args: [...args, ...flags, `-DBUILD_TYPE=${ios ? 'STATIC' : 'SHARED'}`, `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${library}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
+        args: [...(resetProfile ? ['-UGODOTCPP_BUILD_PROFILE'] : []), ...args, ...flags,
+            `-DBUILD_TYPE=${ios ? 'STATIC' : 'SHARED'}`, `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${library}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
             `-DGODOTCPP_API_VERSION=${api}`, `-DGODOTCPP_TARGET=template_${buildType}`, `-DGODOTCPP_USE_HOT_RELOAD=${!mobile && buildType === 'debug' ? 'ON' : 'OFF'}`,
             ...(profile ? [`-DGODOTCPP_BUILD_PROFILE=${profile}`] : [])],
     });

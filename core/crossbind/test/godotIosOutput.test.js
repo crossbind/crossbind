@@ -160,6 +160,19 @@ test('rejects a provisioning export and a missing extension before starting the 
     expect(calls).toEqual([]);
 });
 
+test('an export contributor cannot switch the unsigned project export to a provisioning export', async () => {
+    context.given = { 'godot:export': [{ name: 'other', value: () => ({ 'application/export_project_only': false }) }] };
+    await expect(spec.assemble(context)).rejects.toThrow('application/export_project_only');
+    expect(calls).toEqual([]);
+});
+
+test('an explicit launch mode contributed by an extension takes precedence over the 4.6.1 fallback', async () => {
+    context.given = { 'godot:export': [{ name: 'other', value: () => ({ 'storyboard/image_scale_mode': 2 }) }] };
+    await spec.assemble(context);
+    const exported = calls.find(({ args }) => args.includes('--export-release'));
+    expect(JSON.parse(exported.options.env.CROSSBIND_GODOT_OVERRIDES)['storyboard/image_scale_mode']).toBe(2);
+});
+
 test('reports a missing iOS template before importing the project', async () => {
     fs.unlinkSync(upath.join(root, 'editor_data/export_templates/4.6.1.stable/ios.zip'));
     await expect(spec.assemble(context)).rejects.toThrow('has no iOS export template');
