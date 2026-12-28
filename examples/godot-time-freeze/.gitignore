@@ -1,0 +1,14 @@
+/node_modules/
+/.crossbind/
+/dist/
+/.env*
+*.keystore
+*.jks
+/export_credentials.cfg
+/.godot/
+/addons/
+/android/
+/*.uid
+/*.import
+/openxr_action_map.tres
+__pycache__/

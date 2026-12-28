@@ -1,0 +1,12 @@
+{
+    "version": "0.5",
+    "requires": [
+        "joltphysics/5.6.0#949c90f029bb1f7f9f377a04ab2b1146%1793291037.579"
+    ],
+    "build_requires": [
+        "cmake/3.31.12#71c3a0c80cc89cde62956db9e69550e0%1793881533.662",
+        "cmake/3.31.6#platform"
+    ],
+    "python_requires": [],
+    "config_requires": []
+}
