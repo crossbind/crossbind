@@ -149,6 +149,44 @@ test('both Godot exports follow the Linux editor build and each target toolchain
     ]);
 });
 
+test('Android TV and Wear OS prepare an empty Gradle cache before testing the CLI packages', () => {
+    const file = fs.readFileSync(path.join(root, '.github/workflows/test-android-devices.yml'), 'utf8');
+    checkTriggers(file, [
+        '.github/workflows/test-android-devices.yml',
+        'extensions/android/index.js',
+        'extensions/android-tv/index.js',
+        'extensions/wear-os/index.js',
+        'extensions/app/src/devices/build.js',
+        'extensions/app/src/utils/hermes.js',
+        'extensions/app/android/gradle/wrapper/gradle-wrapper.properties',
+        'extensions/app/android-verification-metadata.xml',
+        'e2e/platform-android/cli.mjs',
+        'e2e/platform-abi/producer.cpp',
+        'e2e/platform-web/tv/index.html',
+    ]);
+    assert.match(file, /runs-on: ubuntu-/);
+    const setup = file.split('node e2e/platform-android/cli.mjs')[0];
+    for (const tool of ['platforms;android-36', 'ndk;30.0.16248370', 'build-tools;37.0.0']) assert.ok(setup.includes(tool), tool);
+    assert.match(setup, /gradlew --version[\s\S]*for target in android-tv wear-os;[\s\S]*prepare\(\)/);
+    assert.match(file, /^ +node e2e\/platform-android\/cli\.mjs$/m);
+});
+
+test('SwiftUI builds the standalone device and simulator example for all three platforms', () => {
+    const file = fs.readFileSync(path.join(root, '.github/workflows/test-swiftui.yml'), 'utf8');
+    checkTriggers(file, [
+        '.github/workflows/test-swiftui.yml',
+        'core/mobile/swiftui/app.js',
+        'e2e/platform-apple/packages.mjs',
+        'e2e/platform-apple/counter/Counter.swift',
+        'extensions/watchos/index.js',
+        'extensions/tvos/index.js',
+        'extensions/visionos/index.js',
+    ]);
+    assert.match(file, /runs-on: macos-/);
+    assert.match(file, /CROSSBIND_APPLE_RUST_TOOLCHAIN: nightly-[\d-]+[\s\S]*--component rust-src/);
+    assert.match(file, /xcodegen --version[\s\S]*node e2e\/platform-apple\/packages\.mjs$/m);
+});
+
 test('game extension changes trigger their native artifact checks on pull requests and pushes', () => {
     checkTriggers(windows, ['extensions/unreal/index.js', 'e2e/platform-unreal/run.mjs', 'core/crossbind/src/kit/page.js']);
     checkTriggers(godot, ['extensions/steam-deck/index.js', 'e2e/platform-steam/run.mjs', 'core/crossbind/src/kit/elf.js']);

@@ -1,0 +1,100 @@
+name: Android TV and Wear OS packages
+on:
+    workflow_dispatch:
+    pull_request:
+        branches: [main]
+        paths:
+            - .github/workflows/test-android-devices.yml
+            - .nvmrc
+            - core/crossbind/src/build/output.js
+            - core/crossbind/src/config/platforms.js
+            - core/crossbind/src/config/targets.js
+            - core/crossbind/src/kit/page.js
+            - e2e/platform-abi/host/probe.h
+            - e2e/platform-abi/producer.cpp
+            - e2e/platform-android/**
+            - e2e/platform-web/page.mjs
+            - e2e/platform-web/tv/index.html
+            - e2e/platform-web/tv/tv.js
+            - extensions/android/**
+            - extensions/android-tv/**
+            - extensions/app/android/**
+            - extensions/app/android-verification-metadata.xml
+            - extensions/app/package.json
+            - extensions/app/src/devices/**
+            - extensions/app/src/utils/hermes.js
+            - extensions/app/third_party/fbjni/LICENSE
+            - extensions/app/third_party/jsi/**
+            - extensions/app/third_party/libcxx/LICENSE.TXT
+            - extensions/wear-os/**
+            - tooling/docker/retry-network.sh
+    push:
+        branches: [main]
+        paths:
+            - .github/workflows/test-android-devices.yml
+            - .nvmrc
+            - core/crossbind/src/build/output.js
+            - core/crossbind/src/config/platforms.js
+            - core/crossbind/src/config/targets.js
+            - core/crossbind/src/kit/page.js
+            - e2e/platform-abi/host/probe.h
+            - e2e/platform-abi/producer.cpp
+            - e2e/platform-android/**
+            - e2e/platform-web/page.mjs
+            - e2e/platform-web/tv/index.html
+            - e2e/platform-web/tv/tv.js
+            - extensions/android/**
+            - extensions/android-tv/**
+            - extensions/app/android/**
+            - extensions/app/android-verification-metadata.xml
+            - extensions/app/package.json
+            - extensions/app/src/devices/**
+            - extensions/app/src/utils/hermes.js
+            - extensions/app/third_party/fbjni/LICENSE
+            - extensions/app/third_party/jsi/**
+            - extensions/app/third_party/libcxx/LICENSE.TXT
+            - extensions/wear-os/**
+            - tooling/docker/retry-network.sh
+
+permissions:
+    contents: read
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    build:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 35
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+              with:
+                  distribution: temurin
+                  java-version: '17'
+            - name: Install the Android SDK and NDK
+              run: |
+                  # AGP uses Build Tools 36. The fixture also needs the version 37 package tools.
+                  bash tooling/docker/retry-network.sh "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+                      'platforms;android-36' 'build-tools;36.0.0' 'build-tools;37.0.0' 'ndk;30.0.16248370'
+            - name: Prepare verified dependencies from an empty Gradle cache
+              run: |
+                  unset GRADLE_HOME
+                  export GRADLE_USER_HOME="$RUNNER_TEMP/device-gradle"
+                  bash tooling/docker/retry-network.sh extensions/app/android/gradlew --version
+                  for target in android-tv wear-os; do
+                      bash tooling/docker/retry-network.sh node --input-type=module -e "import { prepare } from '@crossbind/extension-$target'; prepare()"
+                  done
+                  echo "GRADLE_USER_HOME=$GRADLE_USER_HOME" >> "$GITHUB_ENV"
+            - name: Build and verify both APKs and bundles offline, including cache reuse and recovery
+              run: |
+                  unset GRADLE_HOME
+                  node e2e/platform-android/cli.mjs
