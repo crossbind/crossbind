@@ -45,9 +45,9 @@ vi.mock('../../../extensions/app/src/actions/androidGradle.js', async (original)
         return `${project}/app/build/outputs/apk/debug/app-debug.apk`;
     }),
 }));
+vi.mock('../../../extensions/app/src/utils/applicationIdOf.js', () => ({ default: vi.fn(() => phone.id) }));
 vi.mock('../../../extensions/app/src/actions/androidDevice.js', async (original) => ({
     ...await original(),
-    applicationIdOf: vi.fn(() => phone.id),
     attachedDevice: vi.fn(() => {
         calls.push('device');
         return { serial: 'emulator-5554', abi: 'arm64-v8a' };

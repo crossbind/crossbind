@@ -12,7 +12,7 @@ import virtual from '@rollup/plugin-virtual';
 import {
     activityTypeOwners, androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor,
     appDisplayName, appEncryption, appFiles, appHeader, appId, appLanguages, appPermissions, appPrivacy, appUrlSchemes,
-    appleInfoTexts, appleLanguageKeys,
+    appleInfoTexts, appleLanguageKeys, archiveSources,
     carriedFilesOf, copyCarriedFiles, extensionCmakeArgs, extensionPart, fileTypeOwners, findFiles, getContentHash,
     getFilesFingerprint, iosAppGroup, iosMultipleWindows, linkOwners, macDocumentTypes, macEntitlements,
     macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource, shortcutItemOwners,
@@ -455,7 +455,8 @@ export default async function buildApp(target, { bridges = [], force = false } =
     // where the page opens files: a bad app({ … }) stops the build before anything compiles.
     const icon = readAppIcon(appConfig());
     const extensions = extensionsOf(target.platform);
-    const header = appHeader(appConfig(), target.platform, appGroupOf(target.platform, extensions));
+    const hasPush = extensions.entitlements.some(([, entitlements]) => Object.hasOwn(entitlements, 'aps-environment'));
+    const header = appHeader(appConfig(), target.platform, appGroupOf(target.platform, extensions), hasPush);
     const carried = carriedFilesOf(extensions.files, ownFiles());
     const carriedPaths = new Set(carried);
     // Whether the extension that owns a launch has native code, or for the app's own one that holds the role.
@@ -566,15 +567,17 @@ export default async function buildApp(target, { bridges = [], force = false } =
     }));
     const ownLink = target.platform === 'darwin' ? swiftLink : sysroots.flatMap(({ libDir }) => [`-L${libDir}`, `-Wl,-rpath-link,${libDir}`]);
     const ios = target.platform === 'ios';
+    // No extension's name starts with an underscore.
+    const named = (owner, sources) => (ios ? archiveSources(owner, sources, `${workDir}/sources`) : sources);
     host().run(ios ? 'cmake' : null, [
         ...(ios ? [] : ['cmake']), `${appHostRoot}/cpp`,
         `-DCMAKE_BUILD_TYPE=${buildType}`,
         `-DCROSSBIND_APP_FILE=${hostName}`,
         `-DCROSSBIND_JSI_ROOT=${jsiRoot}`,
         `-DCROSSBIND_HERMES=${hermes}`,
-        `-DCROSSBIND_EXTRA_SOURCES=${extraSources.join(';')}`,
+        `-DCROSSBIND_EXTRA_SOURCES=${named('_languages', extraSources).join(';')}`,
         `-DCROSSBIND_EXTENSION_REGISTRATION=${workDir}/extensions.cpp`,
-        ...extensionCmakeArgs(compiled),
+        ...extensionCmakeArgs(compiled.map((part) => ({ ...part, sources: named(part.name, part.sources) }))),
         `-DCROSSBIND_LINK_ARGS=${[...hostLinkArgs, ...ownLink].join(';')}`,
         `-DCROSSBIND_LINK_DEPENDS=${libs.join(';')}`,
         // An Android release ships the packages' shared libraries stripped as well, and keeps them as they come.

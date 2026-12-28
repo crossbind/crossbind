@@ -205,7 +205,9 @@ UIColor *backgroundColor() {
     app::pushTokenFailed(textOf(error.localizedDescription));
 }
 
-// A silent push, which iOS gives the app 30 s for, reaches every extension, whose answers it hears as one.
+#ifdef CROSSBIND_APP_PUSH
+// A silent push, which iOS gives the app 30 s for, reaches every extension, whose answers it hears as one. An app that
+// gets no pushes goes without: iOS warns of the method in one without the background mode.
 - (void)application:(UIApplication *)application
     didReceiveRemoteNotification:(NSDictionary *)payload
           fetchCompletionHandler:(void (^)(UIBackgroundFetchResult))done {
@@ -218,6 +220,7 @@ UIColor *backgroundColor() {
         });
     });
 }
+#endif
 
 - (UISceneConfiguration *)application:(UIApplication *)application
     configurationForConnectingSceneSession:(UISceneSession *)session

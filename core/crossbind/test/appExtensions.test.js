@@ -7,7 +7,7 @@ import upath from 'upath';
 import { afterEach, describe, expect, test } from 'vitest';
 import { EXTENSION_CONTRACT, checkedExtension as checked, checkedPackageSource, listedExtension, withoutNamed } from '../src/utils/extensions.js';
 import {
-    checkedPart, extensionCmakeArgs, extensionPart, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource, withPart,
+    archiveSources, checkedPart, extensionCmakeArgs, extensionPart, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource, withPart,
 } from '../../../extensions/app/src/utils/appExtensions.js';
 
 function checkedExtension({ app, ...extension }, root, where) {
@@ -710,6 +710,17 @@ describe("what an app's extensions add on a platform", () => {
             '-DCROSSBIND_EXTENSION_page_dialogs_DEFINES=',
         ]);
         expect(extensionCmakeArgs([])).toEqual(['-DCROSSBIND_EXTENSIONS=']);
+    });
+
+    test('compiles into an archive through a file of its own name for each source, which it includes', () => {
+        const dir = upath.join(upath.normalize(hostWith({})), 'archive');
+
+        const shell = archiveSources('shell', ['/x/shell/native/ios.mm', '/x/shell/native/more/ios.mm'], dir);
+        const dialogs = archiveSources('page-dialogs', ['/x/page-dialogs/native/ios.mm'], dir);
+
+        expect(shell).toEqual([`${dir}/shell.0.ios.mm`, `${dir}/shell.1.ios.mm`]);
+        expect(dialogs).toEqual([`${dir}/page-dialogs.0.ios.mm`]);
+        expect(fs.readFileSync(`${dir}/shell.1.ios.mm`, 'utf8')).toBe('#include "/x/shell/native/more/ios.mm"\n');
     });
 
     test("compiles an Apple part's Swift apart from the sources whose C++ holds the extension's entry", () => {
