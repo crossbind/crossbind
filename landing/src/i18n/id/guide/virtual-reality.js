@@ -21,6 +21,8 @@ export default {
         "Buat GDExtension untuk editor terlebih dahulu dengan `addonOnly`, lalu ekspor game. Tekan pemicu kiri dan kanan secara bergantian untuk menambah skor.",
     "See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.":
         "Lihat [pengaturan OpenXR](/reference/js/xr/#godot) untuk pelacakan tangan dan passthrough.",
+    "With a headset connected over USB, `godot open` installs and opens the last Android build and shows its log. Without one, a Mac with Apple silicon runs the project in [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), which you install yourself. It shows the scene and the controls, not the frame rate of a headset.":
+        "Dengan headset yang terhubung lewat USB, `godot open` memasang dan membuka build Android terakhir serta menampilkan log-nya. Tanpa headset, Mac dengan Apple silicon menjalankan proyek di [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), yang Anda pasang sendiri. Simulator ini menampilkan adegan dan kontrol, bukan laju frame pada headset.",
     "For a device-specific Pulse build, install [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest` or `PULSE_DEVICE=pico`.":
         "Untuk membangun Pulse khusus perangkat tertentu, pasang [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) di proyek dan jalankan `pnpm run build:android` dengan `PULSE_DEVICE=quest` atau `PULSE_DEVICE=pico`.",
 };

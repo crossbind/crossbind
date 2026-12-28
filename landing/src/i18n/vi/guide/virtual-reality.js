@@ -20,6 +20,8 @@ export default {
         "Dùng `addonOnly` để dựng GDExtension cho trình biên tập trước, sau đó xuất trò chơi. Nhấn luân phiên cò bên trái và bên phải để tăng điểm.",
     "See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.":
         "Xem [cài đặt OpenXR](/reference/js/xr/#godot) để biết cách theo dõi bàn tay và hiển thị môi trường thực.",
+    "With a headset connected over USB, `godot open` installs and opens the last Android build and shows its log. Without one, a Mac with Apple silicon runs the project in [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), which you install yourself. It shows the scene and the controls, not the frame rate of a headset.":
+        "Khi kính được kết nối qua USB, `godot open` cài và mở bản build Android gần nhất rồi hiển thị nhật ký của nó. Nếu không có kính, máy Mac dùng Apple silicon chạy dự án trong [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/) do bạn tự cài. Trình mô phỏng cho thấy cảnh và thao tác điều khiển, không cho thấy tốc độ khung hình trên kính.",
     "For a device-specific Pulse build, install [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest` or `PULSE_DEVICE=pico`.":
         "Để tạo bản dựng Pulse cho một thiết bị cụ thể, hãy cài [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) vào dự án và chạy `pnpm run build:android` với `PULSE_DEVICE=quest` hoặc `PULSE_DEVICE=pico`.",
 };

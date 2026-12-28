@@ -13,7 +13,8 @@
     },
     "crossbind": { "category": "integrations" },
     "scripts": { "test": "node --test test/*.test.js godot/test/*.test.js" },
-    "peerDependencies": { "crossbind": "workspace:^" },
-    "devDependencies": { "crossbind": "workspace:^" },
+    "peerDependencies": { "@crossbind/extension-godot": "workspace:^", "crossbind": "workspace:^" },
+    "peerDependenciesMeta": { "@crossbind/extension-godot": { "optional": true } },
+    "devDependencies": { "@crossbind/extension-godot": "workspace:^", "crossbind": "workspace:^" },
     "keywords": ["crossbind-extension", "crossbind", "integration", "godot", "openxr", "vr", "quest", "pico", "steamvr"]
 }

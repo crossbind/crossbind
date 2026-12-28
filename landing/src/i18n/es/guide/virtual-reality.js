@@ -21,6 +21,8 @@ export default {
         "Primero compila la GDExtension del editor con `addonOnly` y luego exporta el juego. Alterna los gatillos izquierdo y derecho para aumentar la puntuación.",
     "See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.":
         "Consulta los [ajustes de OpenXR](/reference/js/xr/#godot) para el seguimiento de manos y la vista del entorno.",
+    "With a headset connected over USB, `godot open` installs and opens the last Android build and shows its log. Without one, a Mac with Apple silicon runs the project in [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), which you install yourself. It shows the scene and the controls, not the frame rate of a headset.":
+        "Con un visor conectado por USB, `godot open` instala y abre la última compilación para Android y muestra su registro. Sin visor, un Mac con Apple silicon ejecuta el proyecto en [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), que instalas tú. Muestra la escena y los controles, no la tasa de fotogramas de un visor.",
     "For a device-specific Pulse build, install [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest` or `PULSE_DEVICE=pico`.":
         "Para compilar Pulse para un dispositivo concreto, instala [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) en el proyecto y ejecuta `pnpm run build:android` con `PULSE_DEVICE=quest` o `PULSE_DEVICE=pico`.",
 };

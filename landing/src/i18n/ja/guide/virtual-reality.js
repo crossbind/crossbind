@@ -20,6 +20,8 @@ export default {
         "まず `addonOnly` でエディター用の GDExtension をビルドしてからゲームをエクスポートします。左右のトリガーを交互に押すとスコアが上がります。",
     "See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.":
         "ハンドトラッキングとパススルーについては [OpenXR の設定](/reference/js/xr/#godot)をご覧ください。",
+    "With a headset connected over USB, `godot open` installs and opens the last Android build and shows its log. Without one, a Mac with Apple silicon runs the project in [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), which you install yourself. It shows the scene and the controls, not the frame rate of a headset.":
+        "ヘッドセットを USB で接続すると、`godot open` が最新の Android ビルドをインストールして開き、ログを表示します。ヘッドセットがない場合は、Apple シリコン搭載の Mac が、自分でインストールした [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/) でプロジェクトを実行します。シミュレーターで確認できるのはシーンと操作で、ヘッドセットでのフレームレートは確認できません。",
     "For a device-specific Pulse build, install [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest` or `PULSE_DEVICE=pico`.":
         "特定の機種向けに Pulse をビルドするには、プロジェクトに [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) をインストールし、`PULSE_DEVICE=quest` または `PULSE_DEVICE=pico` を指定して `pnpm run build:android` を実行します。",
 };

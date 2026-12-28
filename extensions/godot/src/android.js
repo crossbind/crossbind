@@ -6,8 +6,9 @@ import { checkBundleTemplate, packageAndroid, toolsFor } from './androidTools.js
 import { parseConfig } from './configFile.js';
 import { assertBinary, libraryOf } from './platform.js';
 import { editorFor } from './editor.js';
-import { applyExportOptions, assertPlugin, importProject, readRecord } from './export.js';
+import { applyExportOptions, assertPlugin, readRecord } from './export.js';
 import { FOLDER, GDEXTENSION, libraryNameOf, tagOf } from './folder.js';
+import { importProject } from './imported.js';
 import { dataOf } from './native.js';
 import { fileHash, filesOf, ignoreFolders, presetFor, projectOf, stampOf } from './project.js';
 

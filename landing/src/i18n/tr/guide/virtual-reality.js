@@ -21,6 +21,8 @@ export default {
         "Önce `addonOnly` ile editörün GDExtension kitaplığını derleyin, ardından oyunu dışa aktarın. Puanı artırmak için sol ve sağ tetiğe sırayla basın.",
     "See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.":
         "El takibi ve dış ortam görüntüsü için [OpenXR ayarlarına](/reference/js/xr/#godot) bakın.",
+    "With a headset connected over USB, `godot open` installs and opens the last Android build and shows its log. Without one, a Mac with Apple silicon runs the project in [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), which you install yourself. It shows the scene and the controls, not the frame rate of a headset.":
+        "USB ile bağlı bir gözlükte `godot open` son Android derlemesini kurar, açar ve günlüğünü gösterir. Gözlük yoksa Apple silicon işlemcili bir Mac, projeyi sizin kurduğunuz [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/) içinde çalıştırır. Simülatör sahneyi ve kontrolleri gösterir, gözlükteki kare hızını göstermez.",
     "For a device-specific Pulse build, install [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest` or `PULSE_DEVICE=pico`.":
         "Pulse’ı belirli bir gözlük için derlemek üzere projeye [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) eklentisini kurun ve `pnpm run build:android` komutunu `PULSE_DEVICE=quest` veya `PULSE_DEVICE=pico` ile çalıştırın.",
 };
