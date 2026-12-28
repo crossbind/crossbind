@@ -33,6 +33,6 @@
         "@crossbind/extension-snap-store": "workspace:^",
         "@preact/preset-vite": "2.10.6",
         "crossbind": "workspace:^",
-        "vite": "8.4.5"
+        "vite": "8.4.6"
     }
 }
