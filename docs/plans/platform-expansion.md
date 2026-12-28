@@ -1,8 +1,10 @@
 # crossbind için 30 hedefin paralel uygulama planı
 
-28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On beş tur · 12 paralel alt ajan ve ana ajan
+28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On altı tur · 12 paralel alt ajan ve ana ajan
 
-**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On beşinci turda](platform-work.md#on-beşinci-tur) Unity, Unreal Engine, Defold, Cocos Creator ve Steam Deck için beş isteğe bağlı paket eklendi. Bağımsız kurulumda beş örnek ve hepsini kullanan tek proje çalıştı. Steam Deck önizlemesi ağsız Linux’ta iki profille sınandı.
+**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On altıncı turda](platform-work.md#on-altıncı-tur) Adobe UXP ve HarmonyOS için iki isteğe bağlı paket eklendi. UXP örneği macOS’ta Node ile çalıştı. OpenHarmony API 12 araçlarıyla iki ARM64 kitaplığı ve ArkTS çıktısı içeren imzasız bir test HAP’ı doğrulandı. Photoshop ve HarmonyOS NEXT cihaz testleri bekliyor.
+
+[On beşinci turda](platform-work.md#on-beşinci-tur) Unity, Unreal Engine, Defold, Cocos Creator ve Steam Deck için beş isteğe bağlı paket eklendi. Bağımsız kurulumda beş örnek ve hepsini kullanan tek proje çalıştı. Steam Deck önizlemesi ağsız Linux’ta iki profille sınandı.
 
 [On dördüncü turda](platform-work.md#on-dördüncü-tur) Android TV, Wear OS, visionOS, tvOS ve watchOS için beş isteğe bağlı paket eklendi. Android tarafında iki APK ve iki AAB üretildi. Üç Apple platformu için cihaz ve simülatör uygulamalarıyla bunların yerel arşivleri derlendi. Apple hedeflerinde çalıştırma ve tüm hedeflerde fiziksel cihaz testleri bekliyor.
 
@@ -291,6 +293,25 @@ F, G ve L referans çevirilerini beşer dil olarak paylaşır. Üç paket projey
 | K | G02–G05, D10 | Paket arşivlerini çevrimdışı kur. Beş örneği ayrı ayrı ve aynı projede sına. |
 | L | K0 | Paket testlerini ilgili platform işlerine bağla, dosya filtrelerini ve sürüm planını denetle. |
 
+### On altıncı turda görev devri
+
+[UXP ve HarmonyOS paketlerini](platform-work.md#on-altıncı-tur) 12 alt ajan aynı worktree’de geliştirdi ve sınadı. Ana ajan paketleri çalışma alanına bağladı, OpenHarmony SDK ile ArkTS ve imzasız HAP testini ekledi, ortak kontrolleri yürüttü.
+
+| Ajan | Hedef | Görev |
+|---|---|---|
+| A | P07 | Photoshop manifestini ve eklenti dosyalarını doğrula, macOS dizinini üret. |
+| B | P07 | C++ ve Rust için Node denemesini Adobe SDK derlemesinden ayır. Hazır kitaplıkları doğrula. |
+| C | P07 | UXP örneğini CLI ile derle, bellek iadesi ve komut davranışlarını sına. |
+| D | D06 | ArkTS kaynakları, modül bilgileri ve türe göre bildirimleri içeren taşınabilir projeyi oluştur. |
+| E | D06 | CMake, SDK denetimi, Node ve OHOS derlemelerini pakete bağla. |
+| F | D06 | İki yerel modülü kullanan örneği CLI’ye taşı, araç ve çalıştırma testlerini güncelle. |
+| G | D06 | OpenHarmony SDK’yı doğrula. ARM64 kitaplıklarını derle ve taşınan projeyle karşılaştır. |
+| H | P07, D06 | macOS’ta UXP komutlarını ve Linux’ta HarmonyOS Node modüllerini bağımsız sına. |
+| I | P07, D06 | İki yapılandırmayı ve ortam gereksinimlerini 16 dilde referansa ekle. |
+| J | P07, D06 | Katalogda iki paket için sayfa ve yapılandırma bağlantılarını doğrula. |
+| K | P07, D06 | Bağımsız kurulumlarda örnekleri ayrı ayrı ve birlikte çalıştır, çıktıların eşleştiğini denetle. |
+| L | K0 | Beş test dosyasını platform matrisine bağla, sürüm planını ve iş filtrelerini denetle. |
+
 ## Ortak teknik kararlar
 
 1. **Sözleşme 13 ile başla.** [Hedef seçimi](../../core/crossbind/src/config/targets.js) projenin listelediği platformları ekleyebiliyor. Farklı makine, SDK veya ABI gerekiyorsa `platform` kullan. Yeni ürün için `outputs`, dosya dönüşümü için `packager`, mağaza için `publisher` kullan. Bun ve Deno'da önce var olan çıktıları çalıştır. İhtiyaç ortaya çıkarsa adaptör ekle.
@@ -350,7 +371,7 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 | P04 VS Code | Linux, macOS ve web | ARM64, wasm32 | 1.85.0 | Web | Native | Node | `vscode()` ile iki VSIX | Linux’ta Node ve web worker, macOS’ta CLI kurulumu | Yerel |
 | P05 Figma | macOS | wasm32 | — | Wasm | — | Node VM | `figma()` ile manifest, betik ve arayüz | API taklidi | Figma bekliyor |
 | P06 Obsidian | macOS | wasm32 | 1.0.0 | Wasm | — | Node VM | `obsidian()` ile eklenti klasörü | Kasa taklidi | Obsidian bekliyor |
-| P07 UXP | macOS | ARM64 | — | Node-API | Node-API | Node | Yerel eklenti | Photoshop dışında | Adobe SDK ve CCX bekliyor |
+| P07 UXP | macOS | ARM64 | — | Node-API | Node-API | Node | `uxp()` ile Node modülü ve hazır kitaplıkla eklenti dizini | Node’da komut taklidi | Adobe SDK, Photoshop ve CCX bekliyor |
 
 ### Cihazlar ve sistemler
 
@@ -361,7 +382,7 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 | D03 TV | Android | ARMv7, ARM64 | API 31 | JNI | — | WebView mesajı | `androidTV()` ile APK ve AAB | Android TV API 36 ARM64 emülatörü | Test anahtarı |
 | D04 Vision Pro | visionOS | ARM64 | 26.0 ve 27.3 | C ABI | C ABI | Örnekte WKWebView | `visionos()` ile iki uygulama ve iki arşiv | Ortak kod iOS’ta | İmzasız |
 | D05 Apple TV | tvOS | ARM64 | 26.0 ve 27.3 | C ABI | C ABI | Örnekte QuickJS | `tvos()` ile iki uygulama ve iki arşiv | Ortak kod iOS’ta | İmzasız |
-| D06 HarmonyOS NEXT | OHOS | ARM64 | — | Mac’te Node-API | OHOS arşivi | ArkTS alt kümesi | CMake projesi | Mac’te Node | Huawei SDK ve HAP bekliyor |
+| D06 HarmonyOS NEXT | OpenHarmony | ARM64 | — | OHOS .so | OHOS .so | ArkTS | `harmonyos()` ile CMake projesi ve kitaplıklar | macOS ve Linux’ta Node | API 12 ile imzasız test HAP’ı. Huawei SDK ve cihaz testi bekliyor |
 | D07 Saat | Wear OS | ARM64, x64 | API 33 | JNI | — | Hermes | `wearOS()` ile APK ve AAB | Wear OS 4 ARM64 emülatörü | Test anahtarı |
 | D08 Apple Watch | watchOS | ARM64, ayrıca arm64_32 arşivi | ARM64 cihazda 26.0, arm64_32 arşivinde 11.5 | C ABI | C ABI | Örnekte QuickJS | `watchos()` ile iki uygulama ve iki arşiv | Ortak kod iOS’ta | İmzasız |
 | D09 Raspberry Pi | Linux GNU | ARM64 | — | — | — | Yerel sayfa | DEB, isteğe bağlı labwc dosyası | Debian 13, Weston ve labwc, yükseltme ve kaldırma | Fiziksel Pi bekliyor |

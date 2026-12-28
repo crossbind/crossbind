@@ -2,7 +2,41 @@
 
 [Yürütme planı ve ajan sırası](platform-expansion.md) · [33 teslim kaleminin doğrulama tablosu](platform-expansion.md#hedeflerin-doğrulama-durumu) · [8 ortak iş](#ortak-işler)
 
-Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Onuncu turda çevrimdışı oyun ve paket kontrolleri genişletildi, watchOS arşivi düzeltildi. On birinci turda üç uzantı bağımsız paketler olarak sınandı. On ikinci turda dört yeni paketle beş çıktı aynı projede üretildi. On üçüncü turda Lambda, Vercel, Raspberry Pi ve FreeBSD paketleri bağımsız bir projeye kuruldu. On dördüncü turda iki Android ve üç Apple paketi aynı projede sınandı. On beşinci turda dört oyun motoru ile Steam Deck için paketler eklendi. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Onuncu turda çevrimdışı oyun ve paket kontrolleri genişletildi, watchOS arşivi düzeltildi. On birinci turda üç uzantı bağımsız paketler olarak sınandı. On ikinci turda dört yeni paketle beş çıktı aynı projede üretildi. On üçüncü turda Lambda, Vercel, Raspberry Pi ve FreeBSD paketleri bağımsız bir projeye kuruldu. On dördüncü turda iki Android ve üç Apple paketi aynı projede sınandı. On beşinci turda dört oyun motoru ile Steam Deck için paketler eklendi. On altıncı turda Adobe UXP ve HarmonyOS paketleri eklendi. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+
+## On altıncı tur
+
+[12 paralel görev](platform-expansion.md#on-altıncı-turda-görev-devri) P07 ve D06’yı kapsadı. İki paket de isteğe bağlı. [Yapılandırma örnekleri](../../landing/src/reference/pages/config/crossbind-config.js) ve katalog bağlantıları 16 dilde doğrulandı. Paketler yayımlanmadı.
+
+32 yerel paket ve bağımlılıkların kilitli 71 sürümüyle üç çevrimdışı kurulum yapıldı. İki örnek ayrı ayrı, sonra aynı projede çalıştı. Aynı Mac’te bağımsız ve birleşik derlemelerin 15 dosyası bayt düzeyinde eşleşti. 1.409 dosya ve paket bilgisi kontrol edildi. UXP başlığı değişince yalnızca ilgili modülün sonucu 42’den 43’e, HarmonyOS C++ kaynağı değişince ilgili çağrının sonucu 42’den 63’e çıktı. ArkTS düzenlemesinde yalnızca ilgili kaynak dosyası yenilendi. Hatalı girdilerde son geçerli çıktılar korundu. Kaynaklar geri alındığında ilk sonuçlar yeniden elde edildi.
+
+### P07 Adobe UXP
+
+[UXP paketi](../../extensions/uxp/index.js) `uxp-node` ile C++ ve Rust kodunu tek Node modülüne derliyor. [Örnek](../../e2e/platform-uxp/run.mjs) macOS ARM64’te UTF-8, gömülü NUL, 4.096 bayt sınırı, 256 tekrar ve istisnadan sonra bellek iadesini doğruladı. Photoshop komutu taklit edildi.
+
+`uxp` çıktısı için [Adobe Hybrid SDK](https://developer.adobe.com/uxp/guides/how-to/hybrid-plugins/) veya hazır `.uxpaddon` gerekiyor. Hazır kitaplık yolunda imzalı bir macOS ARM64 deneme kitaplığıyla manifest, dizin düzeni, mimari ve imzanın korunduğu sınandı. Yanlış mimari, Node’a bağlı kitaplık ve sembolik bağlantı reddedildi. Deneme kitaplığı Adobe kodu içermiyor. SDK ile derleme, Photoshop içinde çalıştırma, CCX ve dağıtım imzası bekliyor.
+
+### D06 HarmonyOS NEXT
+
+[HarmonyOS paketi](../../extensions/harmonyos/index.js) `harmonyos` ile SDK gerektirmeyen bir CMake projesi, ArkTS kaynakları ve iki modülün tür bildirimlerini üretti. [Örneğin](../../e2e/platform-harmony/run.mjs) `harmonyos-node` çıktısı macOS ve ağsız Linux ARM64’te Node-API 7 ile ayrı süreçlerde çalıştı.
+
+`harmonyos-native` ile [OpenHarmony 5.0.0.71 API 12](https://github.com/openharmony/docs/blob/master/en/release-notes/OpenHarmony-v5.0.0-release.md) üzerinde Clang 15.0.4 ve Rust 1.99.1 kullanılarak ARM64 için `libcppprobe.so` ve `librustprobe.so` üretildi. Her iki kitaplıkta 12 Node-API çağrısının dış simgeleri ve diğer zorunlu simgeler SDK kitaplıklarında bulundu. Başka dizine taşınan projede CMake ile yeniden derlenen iki dosya CLI çıktılarıyla birebir eşleşti. Boyut ve zaman damgası aynı tutulan C++ değişikliği yalnızca C++ kitaplığını yeniledi. Geçersiz araç yolu ve derleme hatasında önceki kitaplıklar korundu.
+
+[ArkTS ve paket testi](../../e2e/platform-harmony/arkts.mjs) SDK’nın tür denetiminden ve ArkTS kurallarından geçti. Yanlış türle yapılan çağrılar reddedildi. `es2abc` ile üretilen kodda iki yerel modül ve `runProbe` doğrulandı. SDK’nın [paketleme araçlarıyla](https://github.com/openharmony/docs/blob/master/en/application-dev/tools/packing-tool.md) imzasız HAP oluşturulup açıldı. İki kitaplık, `libc++_shared.so` ve `ets/modules.abc` bayt düzeyinde eşleşti. Modül bilgileri de doğrulandı. Bu test paketi başlatılabilir bir uygulama içermiyor. Huawei SDK ile derleme, imzalama ve HarmonyOS NEXT cihazında çalıştırma bekliyor.
+
+### Ortak kontroller
+
+26 hedef testi ve çekirdekte 4.241 test geçti. Çekirdekte 2 test atlandı. [71 dosyalık platform matrisinde](../../scripts/ci/platform-tests.mjs) macOS’ta 306 testin 305’i geçti. Linux glibc gerektiren tek test dahil beş ZIP testi ağsız ARM64 ve x64 Linux konuklarında geçti. Linux örnek derlemeleri ve seçili Node geliştirme ve üretim kontrolleri geçti. Grafik arayüz testlerinin tamamı çalıştırılmadı.
+
+Yerelde 56 iş akışı, 265 sürüm, 22 site üretimi ve 4.703 site testi geçti. 4.925 sayfanın iç bağlantıları, dil eşleşmeleri ve yönlendirmeleri denetlendi. 104 JavaScript dosyasında ESLint ve depo genelinde `pnpm run check` geçti. Ajan testlerinde 82 test geçti, 6 mevcut TODO var. Dağıtım çıktısı bulunmayan 12 pakette K4 kuralı değerlendirilemedi. Uzak CI izlenmedi.
+
+### On altıncı turu tekrarlama
+
+- Apple Silicon üzerinde Node, Xcode komut satırı araçları ve Rust hazırken `pnpm install --frozen-lockfile` ve `node --test extensions/{uxp,harmonyos}/test/*.test.js e2e/platform-{uxp,harmony}/*.test.mjs` çalıştır.
+- Node denemesi için `node e2e/platform-uxp/run.mjs` çalıştır. Adobe SDK hazırsa `UXP_HYBRID_SDK` ile açılmış SDK dizinini belirtip `--build` ekle.
+- Yerel araçlar için `node e2e/platform-harmony/run.mjs --doctor`, ardından `node e2e/platform-harmony/run.mjs` çalıştır.
+- ARM64 için `OHOS_NDK_HOME` ile SDK’nın `native` dizinini belirt. Derleyiciyle aynı sürümdeki `aarch64-unknown-linux-ohos` standart kitaplığı ayrıysa `OHOS_RUST_SYSROOT` ayarla. `node e2e/platform-harmony/run.mjs --doctor --ohos` ve `node e2e/platform-harmony/run.mjs --ohos` çalıştır.
+- macOS’ta OpenHarmony 5.0.0.71 ve Java 17 için `OHOS_SDK_HOME` ile `ets` ve `toolchains` içeren dizinin mutlak yolunu belirt. `node e2e/platform-harmony/arkts.mjs` hedefi yeniden derleyip `e2e/platform-harmony/dist/probe-unsigned.hap` dosyasını üretir ve açarak denetler.
 
 ## On beşinci tur
 
