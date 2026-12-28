@@ -25,7 +25,7 @@ Sol ve sağ tetiği sırayla kullanarak puanı artır. Aynı tarafı art arda
 kullanınca puan 1'e döner. Windows ve Linux x64 için ZIP'i açıp etkin bir
 OpenXR çalışma zamanıyla godot-xr.exe veya godot-xr.x86_64 dosyasını çalıştır.
 Genel Android APK'sı kontrolcüler içindir. Quest ve Pico APK'ları Godot
-OpenXR Vendors 4.3.0 ile derlendi. Başlık destekliyorsa başparmağınla
+OpenXR Vendors 5.2.1 ile derlendi. Başlık destekliyorsa başparmağınla
 işaret parmağını birleştirerek tetik yerine seçim yapabilirsin. Passthrough
 seçeneği görünürse A veya X ile açıp kapatabilirsin.
 Üç Android sürümü de dev.crossbind.pulse kimliğini kullanır. Birini seç.

@@ -87,7 +87,7 @@ session.render(new Scene().add(new Box({ onSelect: () => session.end() })));`,
         { type: 'h2', id: 'godot', text: 'Godot' },
         {
             type: 'p',
-            text: 'For the [Godot example](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr), install Docker, Godot 4.6.1 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.',
+            text: 'For the [Godot example](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr), install Docker, Godot 4.8 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.',
         },
         {
             type: 'code',
@@ -118,11 +118,11 @@ pnpm run build:linux` },
 pnpm exec crossbind openxr simulator` },
         {
             type: 'p',
-            text: 'For a device-specific Pulse build, install [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest` or `PULSE_DEVICE=pico`.',
+            text: 'For a device-specific Pulse build, install [Godot OpenXR Vendors 5.2.1](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/5.2.1-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest`, `PULSE_DEVICE=pico` or `PULSE_DEVICE=androidxr`.',
         },
         {
             type: 'p',
-            text: 'For Android XR headsets, name `androidxr` in `devices`. Google asks for Godot 4.6.2, OpenXR Vendors 5.1 and a minimum SDK of 34 in the export preset, or later ones. In Play Console, add Android XR under Test and release > Advanced settings > Form factors. [Google Play](/guide/google-play/) then takes the game on a testing track of its own, and a release puts it out on Android XR alone:',
+            text: 'For Android XR headsets, name `androidxr` in `devices`. Google asks for Godot 4.6.2 and OpenXR Vendors 5.1 or later, and recommends Godot\'s Mobile renderer. crossbind raises the export\'s minimum SDK to 34, as Google asks. In Play Console, add Android XR under Test and release > Advanced settings > Form factors. [Google Play](/guide/google-play/) then takes the game on a testing track of its own, and a release puts it out on Android XR alone:',
         },
         { type: 'code', file: 'shell', code: `npx crossbind upload google-play -p android --track android_xr:qa
 npx crossbind release google-play -p android` },
