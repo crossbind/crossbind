@@ -2,6 +2,7 @@ import {
     describe, test, expect, vi, beforeEach, afterEach,
 } from 'vitest';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import upath from 'upath';
 
@@ -71,7 +72,73 @@ async function runtimeTypesFor(imports) {
     return fs.readFileSync(entry.replace('.mjs', '.d.mts'), 'utf8');
 }
 
+async function routes() {
+    writeLib(['pub mod routes;', 'pub use routes::Route;']);
+    fs.writeFileSync(upath.join(crateDir, 'src/routes.rs'), [
+        'use serde::{Serialize, Deserialize};',
+        '#[repr(C)]',
+        '#[derive(Clone, Copy, Default, Serialize, Deserialize)]',
+        'pub struct Point {',
+        '    pub x: f64,',
+        '}',
+        'pub struct Distance(pub u32);',
+        'pub struct Route;',
+        'impl Route {',
+        '    pub fn new() -> Self { Route }',
+        '    pub fn points(&self) -> Vec<Point> { vec![] }',
+        '    pub fn samples(&self, path: Vec<Option<Point>>) -> Vec<Option<Point>> { path }',
+        '    pub fn first(&self) -> Option<Point> { None }',
+        '    pub fn distance(&self) -> Distance { Distance(3) }',
+        '    pub fn addresses(&self) -> Vec<Option<std::net::IpAddr>> { vec![] }',
+        '}',
+    ].join('\n'));
+    addMarker('fixture');
+    addMarker('fixture.routes');
+    return runtimeTypesFor({ fixture: await bridgeFor([]) });
+}
+
 describe('createCrateImportBridge', () => {
+    test('a re-exported class resolves nested record and newtype signatures from its defining module', async () => {
+        const runtime = await routes();
+        const root = fs.readFileSync(`${cacheDir}/rust-crates/types/fixture.d.ts`, 'utf8');
+        expect(root).toContain("import type { Point } from 'cargo:fixture/routes';");
+        expect(root).toContain('points(): Point[];');
+        expect(root).toContain('samples(path: (Point | null)[]): (Point | null)[];');
+        expect(root).toContain('first(): Point | null;');
+        expect(root).toContain('distance(): number;');
+        expect(root).toContain('addresses(): unknown[];');
+        expect(root).not.toContain('export interface Point');
+        expect(runtime).toContain('samples(path: (fixture__routes_Point | null)[]): (fixture__routes_Point | null)[];');
+        expect(runtime).toContain('addresses(): unknown[];');
+        expect(runtime).not.toContain('fixture__routes_Point: typeof');
+    });
+
+    test.skipIf(spawnSync('tsc', ['--version']).error?.code === 'ENOENT')('TypeScript checks the same record through Cargo and the runtime', async () => {
+        await routes();
+        fs.writeFileSync(upath.join(work, 'consumer.mts'), [
+            "import { Route } from 'cargo:fixture';",
+            "import type { Point } from 'cargo:fixture/routes';",
+            "import { fixture__routes_Route as NativeRoute } from './dist/node/napi.mjs';",
+            'const route = new Route();',
+            'const native = new NativeRoute();',
+            'const samples: (Point | null)[] = native.samples(route.points());',
+            'const first: Point | null = route.first();',
+            'const meters: number = route.distance();',
+            'route.samples([first, null, ...samples]);',
+            '// @ts-expect-error The Cargo signature requires a numeric coordinate.',
+            'route.samples([{ x: "wrong" }]);',
+            '// @ts-expect-error The runtime signature must reject a missing coordinate.',
+            'native.samples([{}]);',
+            '// @ts-expect-error A missing point decodes to null.',
+            'const definite: Point[] = native.samples([]);',
+            '// @ts-expect-error A type outside the model has no known JS representation.',
+            'const address: string = route.addresses()[0];',
+        ].join('\n'));
+        const { status, stdout, stderr } = spawnSync('tsc', ['--noEmit', '--strict', '--module', 'nodenext', 'consumer.mts',
+            ...['fixture', 'fixture.routes'].map(name => `${cacheDir}/rust-crates/types/${name}.d.ts`)], { cwd: work, encoding: 'utf8' });
+        expect(status, stdout + stderr).toBe(0);
+    });
+
     test("cargo metadata resolves the crate with the versions the project's crossbind.cargo.lock pins", async () => {
         fs.mkdirSync(upath.dirname(cacheDir), { recursive: true });
         fs.writeFileSync(upath.join(upath.dirname(cacheDir), 'crossbind.cargo.lock'), '# pinned by the project\n');

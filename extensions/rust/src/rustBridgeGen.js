@@ -508,6 +508,8 @@ function writeImportDts({ cacheDir, crateName, modulePath, shared, dtsMode }) {
     const key = modulePath.join('::');
     const mine = shared.names.get(key);
     const pick = (list) => list.filter((item) => mine.has(item.name));
+    // A re-exported class can gain methods from its defining module. Resolve their
+    // signatures against the whole bridge while declaring only this import's items.
     const body = emitDts({
         ...shared.model,
         classes: pick(shared.model.classes),
@@ -516,9 +518,7 @@ function writeImportDts({ cacheDir, crateName, modulePath, shared, dtsMode }) {
         freeFns: pick(shared.model.freeFns),
         consts: pick(shared.model.consts),
         valueObjects: pick(shared.model.valueObjects),
-        newtypes: pick(shared.model.newtypes),
-        jsonTypes: pick(shared.model.jsonTypes),
-    }, [], dtsMode);
+    }, [], dtsMode, shared.model);
     const borrowed = new Map();
     for (const type of [...shared.model.classes, ...shared.model.enums, ...shared.model.valueObjects]) {
         if (mine.has(type.name) || !new RegExp(`\\b${type.name}\\b`).test(body)) continue;
@@ -680,6 +680,47 @@ function cfgEnabled(cfg, enabled) {
     return cfg === null || cfgValue(cfg, enabled) === true;
 }
 
+// An enum or a variant may start on the same line as its attributes.
+function enumItem(text) {
+    const attrs = [];
+    let item = text.trim();
+    while (item.startsWith('#[')) {
+        const attr = item.match(/^#\[(?:"(?:\\.|[^"\\])*"|[^\]"])*\]/)?.[0];
+        if (!attr) break;
+        attrs.push(attr);
+        item = item.slice(attr.length).trimStart();
+    }
+    return { attrs, item };
+}
+
+// Only the outer commas separate variants. Fields, cfg predicates and strings in
+// attributes may contain their own commas or braces.
+function enumVariants(lines, start) {
+    const parts = [];
+    let depth = 0;
+    let part = '';
+    for (let end = start; end < lines.length; end += 1) {
+        const line = lines[end];
+        let from = 0;
+        for (const match of line.matchAll(/"(?:\\.|[^"\\])*"|[{}()[\],]/g)) {
+            const token = match[0];
+            if (depth === 0) {
+                if (token !== '{') continue;
+                depth = 1;
+                from = match.index + 1;
+            } else if (depth === 1 && (token === ',' || token === '}')) {
+                parts.push(part + line.slice(from, match.index));
+                from = match.index + 1;
+                if (token === '}') return { parts, end, rest: line.slice(from).trim() };
+                part = '';
+            } else if ('{(['.includes(token)) depth += 1;
+            else if ('})]'.includes(token)) depth -= 1;
+        }
+        if (depth) part += line.slice(from) + ' ';
+    }
+    return { parts: [], end: lines.length };
+}
+
 // Scans ONE source file into the accumulator; returns the `mod name;` declarations found.
 // collectTypes: types and free fns register only from the imported root (lib.rs, or the module
 // of a module import) - other files contribute impls (methods, factories, Display) for
@@ -703,6 +744,11 @@ function scanSource(src, acc, { collectTypes, log, modPath = [], enabled = new S
             while (unclosed(line) && i + 1 < rawLines.length) {
                 i += 1;
                 line = `${line} ${rawLines[i].trim()}`;
+            }
+            const { attrs, item } = enumItem(line);
+            if (/^pub\s+enum\b/.test(item)) {
+                lines.push(...attrs);
+                line = item;
             }
         } else if (/\bpub (?:const )?fn\b/.test(line)) {
             while (!line.includes('{') && !line.includes(';') && i + 1 < rawLines.length) {
@@ -767,7 +813,7 @@ function scanSource(src, acc, { collectTypes, log, modPath = [], enabled = new S
             continue;
         }
 
-        let enumM = t.match(/^pub enum (\w+)/);
+        let enumM = t.match(/^pub\s+enum\s+(\w+)/);
         if (enumM && !collectTypes && !wantedTypes.has(enumM[1])) enumM = null;
         const anyStruct = t.match(/^(?:pub(?:\([^)]*\))?\s+)?struct (\w+)/);
         if (anyStruct) acc.structModules.set(anyStruct[1], new Set([...(acc.structModules.get(anyStruct[1]) ?? []), here]));
@@ -791,30 +837,23 @@ function scanSource(src, acc, { collectTypes, log, modPath = [], enabled = new S
 
             const variants = [];
             let idx = 0;
-            let variantAttrs = [];
             // A variant only some targets compile shifts the implicit discriminants after it.
             let shifted = false;
             let targetDependent = false;
-            // A compact enum ends on its declaration line. Do not consume the
-            // next item while looking for a standalone closing brace.
-            const inline = t.match(/\{(.*)\}\s*$/);
-            const variantsInSource = [];
-            if (inline) {
-                if (!/[({]/.test(inline[1])) variantsInSource.push(...inline[1].split(','));
-            } else {
-                for (i += 1; i < lines.length && !/^\}/.test(lines[i].trim()); i += 1) variantsInSource.push(lines[i]);
-            }
-            for (const variant of variantsInSource) {
-                const line = variant.trim();
-                if (line.startsWith('#[')) { variantAttrs.push(line); continue; }
-                const v = line.match(/^(\w+)(?:\s*=\s*(-?(?:0x[\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*)))?\s*,?$/);
+            const { parts, end, rest } = enumVariants(lines, i);
+            i = end;
+            if (rest) lines.splice(i + 1, 0, rest);
+            for (const variant of parts) {
+                const { attrs: variantAttrs, item } = enumItem(variant);
+                if (!item) continue;
                 const cfg = cfgOf(variantAttrs);
-                if (line) variantAttrs = [];
-                if (!v) continue;
                 const compiled = cfg === null || cfgValue(cfg, enabled);
+                if (compiled === false) continue;
+                const v = item.match(/^(\w+)(?:\s*=\s*(-?(?:0x[\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*)))?$/);
+                // A single payload makes the entire enum ineligible for integer casts.
+                if (!v) { variants.length = 0; break; }
                 if (v[2] === undefined && shifted) targetDependent = true;
                 if (compiled === null) { shifted = true; continue; }
-                if (!compiled) continue;
                 if (v[2] !== undefined) shifted = false;
                 variants.push({ name: v[1], value: v[2] !== undefined ? intLiteral(v[2]) : idx });
                 idx = variants.at(-1).value + 1;
@@ -2158,7 +2197,7 @@ function typeMapper(model, named = (name) => name) {
         if (typed) return typed.wrapper === 'JsBytes' ? 'Uint8Array' : 'Float64Array';
         if (isCollection(ty)) return tsCollection(ty, (part) => {
             const item = part.trim();
-            if (isCollection(item) || model.valueObjects.some((v) => v.name === item)
+            if (isCollection(item) || isOptionalRecord(item, model) || model.valueObjects.some((v) => v.name === item)
                 || model.jsonTypes?.some((j) => j.name === item)) return typeOf(item);
             return TS_TYPES[item] ?? 'unknown';
         });
@@ -2245,9 +2284,9 @@ export function runtimeTypes(file, names) {
 // Editor-facing types for the package import (`import { X } from '<pkg>'`): the metro/vite
 // resolver serves the runtime proxy, this file serves TypeScript. Exports are typed post-init
 // (null until any init() resolves, which binds every imported module - same as the C++ .h flow).
-export function emitDts(model, vectors, mode = 'sync') {
+export function emitDts(model, vectors, mode = 'sync', typeContext = model) {
     const wrap = (t) => (mode === 'promise' ? `Promise<${t}>` : t);
-    const ts = typeMapper(model);
+    const ts = typeMapper(typeContext);
     const out = ['// Generated by crossbind rustBridgeGen - do not edit. Values are usable after init().', ''];
     if (model.usesJson) out.push(`export type JsonValue = ${JSON_TYPE};`, '');
 
