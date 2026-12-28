@@ -12,6 +12,11 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	print("CrossbindProbe.add(17, 25) = 42")
+	# A previous game may have populated the user data cache. Check this export's own PCK too.
+	if FileAccess.get_file_as_string("res://addons/crossbind/bin/data/probe.txt").strip_edges() != "42":
+		push_error("Missing packaged data")
+		get_tree().quit(1)
+		return
 	if probe.read_data() != 42:
 		push_error("Missing native data")
 		get_tree().quit(1)
