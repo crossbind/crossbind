@@ -1,0 +1,8 @@
+{
+    "name": "entry",
+    "version": "1.0.0",
+    "dependencies": {
+        "libcppprobe.so": "file:./src/main/cpp/types/libcppprobe",
+        "librustprobe.so": "file:./src/main/cpp/types/librustprobe"
+    }
+}

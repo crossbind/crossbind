@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import executable from '../../extensions/executable/index.js';
+import nodeAddon from '../../extensions/node-addon/index.js';
+import config from './project/crossbind.config.mjs';
+import freebsd, { checkElf } from './project/freebsd.mjs';
+import { checkGuest, pinnedRevision, stageBridge, vmOptions } from './vm/host.mjs';
+
+test('the pinned bridge is an explicit native build option, independent of flag order', () => {
+    assert.deepEqual(vmOptions([]), { native: false, pinned: false, direct: false });
+    assert.deepEqual(vmOptions(['--native']), { native: true, pinned: false, direct: false });
+    const flags = ['--native', '--pinned-bridge'];
+    assert.deepEqual(vmOptions(flags), { native: true, pinned: true, direct: false });
+    assert.deepEqual(vmOptions(['--direct', ...flags]), { native: true, pinned: true, direct: true });
+    assert.deepEqual(vmOptions(flags.toReversed()), vmOptions(flags));
+    for (const args of [['--pinned-bridge'], ['--other'], ['--native', '--native'], [...flags, '--pinned-bridge']]) {
+        assert.throws(() => vmOptions(args), /Usage/);
+    }
+});
+
+test('pinned mode needs no workspace path and propagates integrity failures before extraction', async () => {
+    const failure = new Error('archive integrity failure');
+    await assert.rejects(stageBridge({
+        pinned: true, modules: import.meta.dirname,
+        fetchFile(url, sha256) {
+            assert.equal(new URL(url).hostname, 'registry.npmjs.org');
+            assert.match(url, /@crossbind\/bridge-tools\/-\/bridge-tools-2\.0\.0-beta\.93\.tgz$/);
+            assert.match(sha256, /^[0-9a-f]{64}$/);
+            throw failure;
+        },
+        run: () => assert.fail('extraction must not run'),
+    }), error => error === failure);
+});
+
+test('an incomplete guest or a different SWIG build cannot pass the native package test', () => {
+    const options = vmOptions(['--native', '--pinned-bridge']);
+    const log = [
+        'FreeBSD 14.4-RELEASE amd64', 'SWIG revision ' + pinnedRevision,
+        'PASS SWIG embind on freebsd x64', 'PASS FreeBSD Rust ABI', '\x1b[?25hFreeBSD x64: 42',
+        'PASS FreeBSD x64 CLI and Node-API v26.15.1', 'PASS FreeBSD native -p host', 'PASS FreeBSD guest', 'Guest status 0',
+    ].join('\r\n');
+    checkGuest(log, options);
+    assert.throws(() => checkGuest(log.replace(pinnedRevision, 'other'), options), /pinned SWIG/);
+    assert.throws(() => checkGuest(log.replace('Guest status 0', 'Guest status 1'), options), /Guest status 1/);
+    assert.throws(() => checkGuest(log.replace('PASS FreeBSD Rust ABI', ''), options), /Rust ABI/);
+});
+
+test('the external FreeBSD platform exposes only amd64, first to the CLI then to Node', () => {
+    const platform = config.extensions.find(item => item.name === 'freebsd').platform;
+    assert.deepEqual([config.platforms, config.arch, config.output], [['freebsd'], 'x64', ['executable', 'node-addon']]);
+    assert.deepEqual(platform.machines, { x64: { cpu: 'x86_64', os: 'freebsd' } });
+    for (const extension of [executable(), nodeAddon()]) {
+        assert.equal(extension.outputs[extension.name].runsOn({ machine: platform.machines.x64 }), true);
+    }
+});
+
+test('a missing or incomplete FreeBSD SDK fails before falling back to host headers or libraries', () => {
+    assert.throws(() => freebsd('.').platform.toolchain(), /absolute path/);
+    assert.throws(() => freebsd(import.meta.dirname).platform.toolchain(), /missing usr\/include\/sys\/param.h/);
+    const native = freebsd('').platform;
+    if (process.platform === 'freebsd' && process.arch === 'x64') {
+        assert.equal(native.toolchain().buildEnv.CXX, 'clang++');
+    } else {
+        assert.throws(() => native.toolchain(), /CROSSBIND_FREEBSD_SYSROOT/);
+    }
+});
+
+test('reject Linux amd64, FreeBSD arm64, truncated and incorrectly typed ELF files', () => {
+    const elf = Buffer.alloc(64);
+    elf.write('\x7fELF\x02\x01\x01\x09');
+    elf.writeUInt16LE(3, 16);
+    elf.writeUInt16LE(62, 18);
+    checkElf(elf, [3]);
+    assert.throws(() => checkElf(elf.subarray(0, 8), [3]), /FreeBSD amd64/);
+    assert.throws(() => checkElf(elf, [1]), /FreeBSD amd64/);
+    elf[7] = 0;
+    assert.throws(() => checkElf(elf, [3]), /FreeBSD amd64/);
+    elf[7] = 9;
+    elf.writeUInt16LE(183, 18);
+    assert.throws(() => checkElf(elf, [3]), /FreeBSD amd64/);
+});

@@ -1,0 +1,40 @@
+#!/bin/sh
+# FreeBSD starts this script from the test CD. Writable paths use guest memory.
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin
+export LD_LIBRARY_PATH=/lib:/usr/lib:/usr/local/lib
+export HOME=/tmp
+trap 'echo "Guest status $?" ; halt -p' EXIT
+set -e
+mount -t tmpfs tmpfs /tmp
+uname -mrs
+cd /probe
+if [ -f sources.tar ]; then
+    mount -t tmpfs tmpfs /var/run
+    ldconfig /lib /usr/lib /usr/local/lib
+    export ICU_DATA=/usr/local/share/icu/76.1
+    clang++ --version
+    cmake --version
+    tar --no-xattrs -xf sources.tar -C /tmp
+    cd /tmp
+    node swig.mjs
+    rustc --version
+    rustc --sysroot /usr/local --edition=2024 --crate-type=cdylib -O producer.rs -o libprobe.so
+    clang -O2 host/main.c -o abi
+    ./abi ./libprobe.so
+    echo "PASS FreeBSD Rust ABI"
+    cd project
+    node ../node_modules/crossbind/src/cli.js build -p host -o executable
+    ../dist/probe.freebsd-x64
+    node ../node_modules/crossbind/src/cli.js build -p host -o node-addon
+    flags=.crossbind/build/outputs/node-addon/freebsd-x64-mt-release/CMakeFiles/addon.dir/flags.make
+    awk '/^CXX_FLAGS = / { print; for (i = 3; i <= NF; i++) if ($i ~ /^-O/) opt = $i }
+         END { if (opt != "-O2" && opt != "-O3") exit 1 }' "$flags"
+    node ../verify.mjs
+    echo "PASS FreeBSD native -p host"
+else
+    ./dist/probe.freebsd-x64
+    ./abi ./libprobe.so
+    echo "PASS FreeBSD Rust ABI"
+    node verify.mjs
+fi
+echo "PASS FreeBSD guest"
