@@ -93,8 +93,9 @@ async function checkDependency(plugin, code, owner, runtime) {
             const source = args[0].type === 'TemplateLiteral' && !args[0].expressions.length ? args[0].quasis[0].value.cooked : args[0].value;
             if (typeof source !== 'string' || source.startsWith('.') || source.startsWith('#') || isBuiltin(source) || runtime.has(packageName(source))) return;
             if (installed(owner, source, true)) return;
-            const message = JSON.stringify('Cannot find module ' + source);
-            codeEditor.overwrite(node.start, node.end, `(() => { throw Object.assign(new Error(${message}), { code: 'MODULE_NOT_FOUND' }); })()`);
+            // Replace only the callee. The original module specifier stays in its argument position.
+            codeEditor.overwrite(callee.start, callee.end,
+                "(name => { throw Object.assign(new Error('Cannot find module ' + name), { code: 'MODULE_NOT_FOUND' }); })");
             changed = true;
         },
     }, { allowReturnOutsideFunction: true, collectScopes: true, codeEditor: true });

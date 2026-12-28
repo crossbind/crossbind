@@ -262,13 +262,16 @@ test('CommonJS optional dependencies fall back only under a guarded require', as
     write(`module.exports = () => {
         try { return require('missing-addon'); }
         catch (error) {
-            try { return require('missing-peer'); }
-            catch (peer) { return [error.code, peer.code]; }
+            try { return module.require(\`missing-peer/reader's guide.json\`); }
+            catch (peer) { return [error.code, error.message, peer.code, peer.message]; }
         }
     };`);
     const file = join(workspace(t), 'entry.mjs');
     fs.writeFileSync(file, await compile());
-    assert.deepEqual((await import(pathToFileURL(file))).handler(), ['MODULE_NOT_FOUND', 'MODULE_NOT_FOUND']);
+    assert.deepEqual((await import(pathToFileURL(file))).handler(), [
+        'MODULE_NOT_FOUND', 'Cannot find module missing-addon',
+        'MODULE_NOT_FOUND', "Cannot find module missing-peer/reader's guide.json",
+    ]);
     write("module.exports = require('missing-addon');");
     await assert.rejects(compile(), /Install the handler dependency/);
     write("try { module.exports = require('not-declared'); } catch { module.exports = 42; }");
