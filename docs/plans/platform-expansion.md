@@ -1,8 +1,10 @@
 # crossbind için 30 hedefin paralel uygulama planı
 
-28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On tur · 12 paralel alt ajan ve ana ajan
+28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On bir tur · 12 paralel alt ajan ve ana ajan
 
-**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [Onuncu turda](platform-work.md#onuncu-tur) taşınan Steam paketinin bütünlüğünü, Linux’ta iki oyun profilini ve Android AAB’sini mağaza hesabı kullanmadan denetledik. watchOS ARM64 cihaz arşivinde C++ ve Rust aynı minimum sürümü hedefliyor.
+**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On birinci turda](platform-work.md#on-birinci-tur) QuickJS, Fastly ve tarayıcı uzantıları üç bağımsız pakete taşındı. Yerel paketler ayrı tüketici projelerinde sınandı. Bun ve Deno girişleri macOS ve Linux’ta çalıştı. Windows adımları eklendi. Paketler npm’e yayımlanmadı.
+
+[Onuncu turda](platform-work.md#onuncu-tur) taşınan Steam paketinin bütünlüğünü, Linux’ta iki oyun profilini ve Android AAB’sini mağaza hesabı kullanmadan denetledik. watchOS ARM64 cihaz arşivinde C++ ve Rust aynı minimum sürümü hedefliyor.
 
 [Sekizinci turda](platform-work.md#sekizinci-tur) platform testleri dört paralel işe ve mevcut Windows işine bağlandı. Bun yerel içe aktarımları, Lambda ve Vercel paketleri, tarayıcı eklentileri ve SDK denetimleri güncellendi. [Dokuzuncu turdaki incelemede](platform-work.md#dokuzuncu-tur) derleme öncesi denetimler ve örnek komutlar düzeltildi. Yerel matriste macOS’ta 177 test, yalnız Linux’ta çalışan test dahil beş ZIP testi de Linux ARM64 ve x64’te geçti.
 
@@ -184,6 +186,27 @@ G06 için yedinci turdaki oturum engeli sürüyor. Hesap, mağaza, imza, lisansl
 - **G01A** için Godot çıktısının Google Play uzantısının yerel koşullarını karşıladığı, paket imzası ve manifesti üzerinden sınanır. Test anahtarı kullanılır.
 - **D08** için C++ ve Rust nesnelerinin minimum sürümü her mimaride ayrı okunur. macOS işinin kullandığı SDK bu gereksinime göre seçilir. [Doğrulama komutları ve kalan işler](platform-work.md#onuncu-tur) aynı PR’da izlenir.
 
+### On birinci turda görev devri
+
+[Üç paket ve çalışma ortamı testleri](platform-work.md#on-birinci-tur) için 12 alt ajan aynı worktree’de çalışır. Ana ajan bağımlılıkları, kilit dosyasını, paket kataloğunu, referans örneklerini, Linux iş akışını ve birleşik doğrulamayı yönetir.
+
+| Ajan | Hedef | Görev |
+|---|---|---|
+| A | R06 | QuickJS üreticisini, çalıştırıcıyı ve iki dil köprüsünü ayrı uzantıya taşı. |
+| B | R06 | Kaynak sürümünü, özetini, lisansını ve kurulum dışındaki önbelleği doğrula. |
+| C | R05 | Fastly kaynak ve hazır Wasm çıktılarını paketle, üç ortamın arşivlerini karşılaştır. |
+| D | P01, P02 | Ortak sayfa ve paketleme kodunu çıkar. Chrome ve Firefox örneklerini bu pakete geçir. |
+| E | P03 | Safari’yi aynı pakete al. Örnek ve özel proje için macOS ve iOS uygulamalarını derle. |
+| F | P01, P02, P03 | Açık API ile dosya seçimini, CSP’yi, arşivleri ve hata yollarını bağımsız test et. |
+| G | R01, R02 | Windows’ta iki mimari için TypeScript girişlerini ve yükleme modüllerini iş akışına bağla. |
+| H | R01, R02 | Linux x64 ve ARM64 üzerinde iki çalışma ortamını yalıtılmış tüketicilerle sına. |
+| I | R01, R02 | Rust enum bildirimlerinin biçimlerini, niteliklerini ve sonraki fonksiyonları denetle. |
+| J | R01, R02 | Cargo’da yeniden dışa aktarılan sınıfların bildirimlerinde türleri çöz. |
+| K | R05, R06, P01, P02 | Arşivleri ayrı projelere kur ve referanstaki örnekleri çalıştır. |
+| L | K0 | Paket sınıflarını, katalog kurallarını ve 15 dilde sayfa kapsamını kontrol et. |
+
+F, G ve L referans çevirilerini beşer dil olarak paylaşır. Üç paket projeye ayrı eklenir. CLI’nin varsayılan bağımlılık kümesi değişmez.
+
 ## Ortak teknik kararlar
 
 1. **Sözleşme 13 ile başla.** [Hedef seçimi](../../core/crossbind/src/config/targets.js) projenin listelediği platformları ekleyebiliyor. Farklı makine, SDK veya ABI gerekiyorsa `platform` kullan. Yeni ürün için `outputs`, dosya dönüşümü için `packager`, mağaza için `publisher` kullan. Bun ve Deno'da önce var olan çıktıları çalıştır. İhtiyaç ortaya çıkarsa adaptör ekle.
@@ -226,20 +249,20 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 
 | İş ve ortam | İşletim sistemi | Mimari | Minimum | C++ | Rust | JS | Paket | Çalıştırma | Dağıtım |
 |---|---|---|---|---|---|---|---|---|---|
-| R01 Bun | macOS, Linux GNU ve musl, Windows | ARM64, Linux ve Windows’ta ayrıca x64 | — | Node-API ve Wasm | Node-API | 1.4.5 | Cargo tipleri, ESM ve Wasm | Native ve Wasm, macOS’ta ön yükleme | Yerel ve CI |
-| R02 Deno | macOS, Linux GNU, Windows | ARM64, Linux ve Windows’ta ayrıca x64 | — | Node-API ve Wasm | Node-API | 2.9.10 | Cargo tipleri, ESM ve Wasm | Ön yükleme, FFI reddi ve tek dosyaya izin | Yerel ve CI |
+| R01 Bun | macOS, Linux GNU ve musl, Windows | ARM64, Linux ve Windows’ta ayrıca x64 | — | Node-API ve Wasm | Node-API | 1.4.5 | Cargo tipleri, ESM ve Wasm | Native ve Wasm, macOS ve Linux’ta ön yükleme | Yerel ve CI |
+| R02 Deno | macOS, Linux GNU, Windows | ARM64, Linux ve Windows’ta ayrıca x64 | — | Node-API ve Wasm | Node-API | 2.9.10 | Cargo tipleri, ESM ve Wasm | macOS ve Linux’ta ön yükleme, FFI reddi ve tek dosyaya izin | Yerel ve CI |
 | R03 Lambda | Linux GNU | ARM64, x64 | — | cppEcho | rustDouble | Node 24, npm alt yolları ve JSON | ZIP | Lambda emülatörü | AWS bekliyor |
 | R04 Vercel | Linux GNU | ARM64, x64 | — | cppEcho | rustDouble | Node 24, npm alt yolları ve JSON | Build Output v3 | 16 paralel istek | Canlı servis bekliyor |
-| R05 Fastly | macOS ve Linux | wasm32 | — | WASI | WASI | — | Kaynak veya hazır Wasm ile Compute arşivi | 3 ortamda aynı arşivler, Viceroy | Canlı servis bekliyor |
-| R06 QuickJS | macOS ve Linux GNU | ARM64 | — | Clang AST | İmza çözümleme | İki bağlam | Tek veya iki dilli CLI | Diziler, C++ kalıtımı, Rust sahipliği ve GC | Örnek |
+| R05 Fastly | macOS ve Linux | wasm32 | — | WASI | WASI | — | `extension-fastly` ile Compute arşivi | 3 ortamda aynı arşivler, Viceroy | Canlı servis bekliyor |
+| R06 QuickJS | macOS ve Linux GNU | ARM64 | — | Clang AST | İmza çözümleme | İki bağlam | `extension-quickjs` ile çalıştırılabilir dosya | C++ ve Rust, iki ayrı bağlam, GC | Yerel paket |
 
 ### Eklentiler
 
 | İş ve ortam | İşletim sistemi | Mimari | Minimum | C++ | Rust | JS | Paket | Çalıştırma | Dağıtım |
 |---|---|---|---|---|---|---|---|---|---|
-| P01 Chrome | macOS | wasm32 | — | Wasm | Wasm | MV3 | Projeye özel ZIP | Yeniden başlatma ve Wasm onarımı | Yerel |
-| P02 Firefox | macOS | wasm32 | — | Wasm | Wasm | Gecko | Eklenti ve kaynak ZIP’leri | Temiz derlemede aynı JS ve Wasm | Geçici kurulum |
-| P03 Safari | macOS, iOS | wasm32 | — | Wasm | — | JavaScriptCore | Kendi yapılandırmasıyla iki uygulama | macOS’ta betik testi | İmza bekliyor |
+| P01 Chrome | macOS | wasm32 | — | Wasm | Wasm | MV3 | `chrome()` ile ZIP | Yeniden başlatma ve Wasm onarımı | Yerel |
+| P02 Firefox | macOS | wasm32 | — | Wasm | Wasm | Gecko | `firefox()` ile eklenti ve kaynak ZIP’leri | Temiz derlemede aynı JS ve Wasm | Geçici kurulum |
+| P03 Safari | macOS, iOS | wasm32 | — | Wasm | — | JavaScriptCore | `safari()` ile macOS ve iOS uygulamaları | macOS’ta betik testi | İmza bekliyor |
 | P04 VS Code | Linux, macOS ve web | ARM64, wasm32 | 1.85.0 | Web | Native | Node | İki VSIX | Linux’ta Node ve web çalışanı, macOS’ta CLI kurulumu | Yerel |
 | P05 Figma | macOS | wasm32 | — | Wasm | — | Node VM | Manifest ve iframe | API taklidi | Figma bekliyor |
 | P06 Obsidian | macOS | wasm32 | 1.0.0 | Wasm | — | Node VM | Manifest ve betik | Kasa taklidi | Obsidian bekliyor |
