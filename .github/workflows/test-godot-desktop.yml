@@ -86,7 +86,6 @@ jobs:
                   host="$RUNNER_TEMP/windows-host"
                   addon=addons/crossbind
                   mkdir -p "$host/project/$addon/bin" "$host/templates"
-                  cp "$GITHUB_WORKSPACE/.nvmrc" "$host/node-version"
                   cp windows-editor.mjs "$host/"
                   cp project.godot main.gd main.tscn export_presets.cfg "$host/project/"
                   cp "$addon"/{plugin.cfg,plugin.gd,export_plugin.gd} "$host/project/$addon/"
@@ -154,13 +153,18 @@ jobs:
                       editor: Godot_v4.6.1-stable_windows_arm64.exe
                       sha512: 666dc55caa4c32fdc0220b560ccd0e9477d82a7a3a842cb663ced6bc33cbc63952ee7bb118fd8cf492ebe70ace5e3409a35eb7a02f2ded015ded5674aeea9e3b
         steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+                  sparse-checkout: /.nvmrc
+                  sparse-checkout-cone-mode: false
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+                  architecture: ${{ matrix.arch }}
             - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   pattern: windows-${{ matrix.arch }}-*
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-              with:
-                  node-version-file: windows-${{ matrix.arch }}-host/node-version
-                  architecture: ${{ matrix.arch }}
             - name: Verify the native Windows editor and export both profiles
               shell: pwsh
               run: |
