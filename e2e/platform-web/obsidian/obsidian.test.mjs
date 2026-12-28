@@ -1,20 +1,30 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 
 let code;
+const pkg = new URL(import.meta.resolve('crossbind/package.json'));
+const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg)).bin.crossbind, pkg));
 before(() => {
-    const pkg = new URL(import.meta.resolve('crossbind/package.json'));
-    const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg)).bin.crossbind, pkg));
     execFileSync(process.execPath, [cli, 'build', '-o', 'obsidian'], { cwd: import.meta.dirname, timeout: 20000 });
     const dir = new URL('./dist/crossbind-file-count/', import.meta.url);
     assert.deepEqual(fs.readdirSync(dir).sort(), ['main.js', 'manifest.json']);
     const manifest = JSON.parse(fs.readFileSync(new URL('manifest.json', dir)));
     assert.equal(manifest.id, 'crossbind-file-count');
     code = fs.readFileSync(new URL('main.js', dir), 'utf8');
+});
+
+test('a missing compiler reports how to repair WASM_CXX and leaves the published plugin intact', () => {
+    const missing = fileURLToPath(new URL('./absent-compiler', import.meta.url));
+    const result = spawnSync(process.execPath, [cli, 'build', '-o', 'obsidian'], {
+        cwd: import.meta.dirname, encoding: 'utf8', timeout: 20000, env: { ...process.env, WASM_CXX: missing },
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /absent-compiler.*WASM_CXX.*clang\+\+.*wasm-ld/);
+    assert.equal(fs.readFileSync(new URL('./dist/crossbind-file-count/main.js', import.meta.url), 'utf8'), code);
 });
 
 function vault(wasm = true) {

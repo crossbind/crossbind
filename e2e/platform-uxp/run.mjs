@@ -2,9 +2,11 @@
 // UXP_HYBRID_SDK=/path/to/unpacked/sdk node e2e/platform-uxp/run.mjs --build
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, statSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
+import { executable } from '../platform-web/plugin-tools.mjs';
+import { nodeIncludes, sdkIncludes } from './sdk.mjs';
 import check from './plugin/check.js';
 import manifest from './plugin/manifest.json' with { type: 'json' };
 
@@ -16,17 +18,6 @@ if (process.platform !== 'darwin' || !['arm64', 'x64'].includes(process.arch)) t
 const arch = process.arch === 'arm64' ? 'arm64' : 'x86_64';
 const run = (tool, args) => execFileSync(tool, args, { cwd, timeout: 90000, stdio: 'inherit' });
 
-function includes(root) {
-    if (!root) throw new Error('Set UXP_HYBRID_SDK to the extracted Adobe UXP Hybrid Plugin SDK root.');
-    const dirs = ['api', 'utilities'].map(dir => resolve(root, 'src', dir));
-    for (const header of ['UxpAddon.h', 'UxpAddonTypes.h', 'UxpAddonShared.h']) {
-        if (!dirs.some(dir => statSync(join(dir, header), { throwIfNoEntry: false })?.isFile())) {
-            throw new Error('Missing ' + header + ' in UXP_HYBRID_SDK/src/api or src/utilities.');
-        }
-    }
-    return dirs.flatMap(dir => ['-I', dir]);
-}
-
 // Limit the local plugin folder to the checked-in command and this host's real SDK binary.
 assert.equal(manifest.manifestVersion, 6);
 assert.equal(manifest.host.app, 'PS');
@@ -34,26 +25,28 @@ assert.equal(manifest.addon.name, name);
 assert.deepEqual(manifest.requiredPermissions, { enableAddon: true });
 assert.equal(manifest.main, 'main.js');
 assert.equal(manifest.entrypoints[0].id, 'checkNative');
-const flags = build ? includes(process.env.UXP_HYBRID_SDK) : [
-    '-DCROSSBIND_NODE_CHECK', '-I', resolve(dirname(process.execPath), '../include/node'),
-];
+const flags = build ? sdkIncludes(process.env.UXP_HYBRID_SDK) : nodeIncludes(process.env.NODE_INCLUDE_DIR);
+const xcode = 'Put the Xcode Command Line Tools on PATH.';
+const cxx = executable('c++', xcode);
+const lipo = executable('lipo', xcode);
+const rustc = executable('rustc', 'Put rustc 1.85 or newer on PATH for Rust edition 2024.');
 const validation = resolve(cwd, '../../.chatgpt/validation/uxp');
 mkdirSync(validation, { recursive: true });
 const work = mkdtempSync(join(validation, build ? 'sdk-' : 'node-'));
 const cpp = join(work, 'cpp.o');
 const rust = join(work, 'librust.a');
 const output = join(work, build ? name : 'probe.node');
-run('c++', [
+run(cxx, [
     '-std=c++20', '-fPIC', '-Dprobe_add=cpp_add', '-Dprobe_copy=cpp_copy', '-Dprobe_free=cpp_free',
     '-c', '../platform-abi/producer.cpp', '-o', cpp,
 ]);
-run('rustc', ['--edition=2024', '--crate-type=staticlib', '-C', 'panic=abort', '../platform-abi/producer.rs', '-o', rust]);
-run('c++', [
+run(rustc, ['--edition=2024', '--crate-type=staticlib', '-C', 'panic=abort', '../platform-abi/producer.rs', '-o', rust]);
+run(cxx, [
     '-std=c++20', ...flags, 'addon.cpp', cpp, rust, '-Wl,-dead_strip',
     ...(build ? ['-dynamiclib', '-Wl,-install_name,@rpath/' + name] : ['-bundle', '-undefined', 'dynamic_lookup']),
     '-o', output,
 ]);
-run('lipo', ['-verify_arch', arch, output]);
+run(lipo, ['-verify_arch', arch, output]);
 
 if (build) {
     const plugin = join(work, 'plugin');
@@ -64,10 +57,8 @@ if (build) {
     console.log('Local Photoshop UXP plugin', plugin);
 } else {
     const cleanup = join(work, 'cleanup');
-    run('c++', ['-std=c++20', '-Wall', '-Wextra', '-Werror', 'cleanup.cpp', cpp, rust, '-o', cleanup]);
+    run(cxx, ['-std=c++20', '-Wall', '-Wextra', '-Werror', 'cleanup.cpp', cpp, rust, '-o', cleanup]);
     run(cleanup, []);
-    assert.throws(() => includes(undefined), /UXP_HYBRID_SDK/);
-    assert.throws(() => includes(work), /Missing UxpAddon.h/);
     const addon = createRequire(import.meta.url)(output);
     assert.deepEqual(check(addon), { cpp: '42 İzmir\0🌊', rust: '42 İzmir\0🌊' });
     assert.throws(() => check({ cpp: addon.cpp }), /Missing export rust/);

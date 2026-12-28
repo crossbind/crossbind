@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { before, test } from 'node:test';
@@ -9,9 +9,9 @@ import { parseHTML } from 'linkedom';
 import config from './crossbind.config.mjs';
 
 let code, html;
+const pkg = new URL(import.meta.resolve('crossbind/package.json'));
+const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg)).bin.crossbind, pkg));
 before(() => {
-    const pkg = new URL(import.meta.resolve('crossbind/package.json'));
-    const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg)).bin.crossbind, pkg));
     execFileSync(process.execPath, [cli, 'build', '-o', 'figma'], { cwd: import.meta.dirname, timeout: 20000 });
     const dir = new URL('./dist/figma/', import.meta.url);
     assert.deepEqual(fs.readdirSync(dir).sort(), ['code.js', 'manifest.json', 'ui.html']);
@@ -19,6 +19,15 @@ before(() => {
     assert.deepEqual(manifest.networkAccess.allowedDomains, ['none']);
     code = fs.readFileSync(new URL(manifest.main, dir), 'utf8');
     html = fs.readFileSync(new URL(manifest.ui, dir), 'utf8');
+});
+
+test('a directory supplied as WASM_CXX leaves the last working UI intact', () => {
+    const result = spawnSync(process.execPath, [cli, 'build', '-o', 'figma'], {
+        cwd: import.meta.dirname, encoding: 'utf8', timeout: 20000, env: { ...process.env, WASM_CXX: import.meta.dirname },
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /WASM_CXX.*clang\+\+.*wasm-ld/);
+    assert.equal(fs.readFileSync(new URL('./dist/figma/ui.html', import.meta.url), 'utf8'), html);
 });
 
 // The sandbox has no Wasm. Only the isolated UI frame can run C++.

@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { name } from '../backend-nodejs-native/addon.mjs';
-import { addSource, buildAdd, wasmCompiler } from '../platform-web/wasm.mjs';
+import { addSource, buildAdd } from '../platform-web/wasm.mjs';
+import { executable, pluginCompiler } from '../platform-web/plugin-tools.mjs';
 
 const root = import.meta.dirname;
 const dist = path.join(root, 'dist');
@@ -14,6 +15,7 @@ export const host = `${process.platform}-${process.arch}`;
 export const archive = target => path.join(dist, `crossbind-double-${target}.vsix`);
 const hostFiles = [`${name}.${host}.node`, `${name}.native.cjs`];
 const license = path.resolve(root, '../../LICENSE');
+const packager = () => executable('vsce', 'Put the vsce executable from @vscode/vsce 4.1.1 on PATH.');
 
 export function entry(web) {
     const files = [web ? 'browser.js' : 'desktop.js', 'command.js'];
@@ -23,6 +25,7 @@ export function entry(web) {
 
 function stage(target, work) {
     const web = target === 'web';
+    const vsce = packager();
     const folder = path.join(work, target);
     fs.mkdirSync(folder);
     const manifest = {
@@ -38,7 +41,7 @@ function stage(target, work) {
     fs.writeFileSync(path.join(folder, 'extension.js'), entry(web));
     fs.copyFileSync(license, path.join(folder, 'LICENSE'));
     if (web) {
-        const run = ([command, ...args], options) => execFileSync(command, args, { cwd: options.in });
+        const run = ([command, ...args], options) => execFileSync(pluginCompiler(command), args, { cwd: options.in });
         fs.writeFileSync(path.join(folder, 'add.wasm'), buildAdd({ work, run }));
     } else {
         if (!fs.lstatSync(native, { throwIfNoEntry: false })?.isDirectory()) {
@@ -56,7 +59,7 @@ function stage(target, work) {
         execFileSync(process.execPath, ['-e', probe, `./${name}.native.cjs`], { cwd: folder, timeout: 30000 });
     }
     const output = path.join(work, path.basename(archive(target)));
-    execFileSync('vsce', ['package', '--no-dependencies', '--target', target, '--out', output], { cwd: folder, stdio: 'inherit' });
+    execFileSync(vsce, ['package', '--no-dependencies', '--target', target, '--out', output], { cwd: folder, stdio: 'inherit' });
     return output;
 }
 
@@ -68,9 +71,10 @@ export const vscode = {
     compiles: true,
     inputs({ platform }) {
         const web = platform === 'wasm';
-        const scripts = ['package.mjs', 'command.js', web ? 'browser.js' : 'desktop.js'];
-        const files = web ? [addSource, path.join(root, '../platform-web/wasm.mjs'), wasmCompiler()] : hostFiles.map(file => path.join(native, file));
-        return [license, ...scripts.map(file => path.join(root, file)), ...files];
+        const vsce = packager();
+        const scripts = ['package.mjs', '../platform-web/plugin-tools.mjs', 'command.js', web ? 'browser.js' : 'desktop.js'];
+        const files = web ? [addSource, path.join(root, '../platform-web/wasm.mjs'), pluginCompiler()] : hostFiles.map(file => path.join(native, file));
+        return [license, vsce, ...scripts.map(file => path.join(root, file)), ...files];
     },
     build({ platform, work }) {
         const scratch = fs.mkdtempSync(path.join(work, 'vsix-'));

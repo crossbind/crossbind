@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -9,6 +9,14 @@ import { Worker } from 'node:worker_threads';
 import { exercise } from './exercise.mjs';
 import { name } from '../backend-nodejs-native/addon.mjs';
 import { archive, entry, host, vscode } from './package.mjs';
+
+test('a missing VSIX packager reports the package and executable before building', () => {
+    const result = spawnSync(process.execPath, ['package.mjs', '-p', 'host'], {
+        cwd: import.meta.dirname, env: { ...process.env, PATH: '' }, encoding: 'utf8', timeout: 20000,
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /vsce.*@vscode\/vsce 4\.1\.1.*PATH/);
+});
 
 test('the provider isolates the local desktop and single-threaded wasm32 builds', () => {
     const job = { platform: 'wasm', arch: 'wasm32', threading: 'st', buildType: 'release' };
