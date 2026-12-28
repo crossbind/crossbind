@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../src/actions/run.js', () => ({ EXEC_MAX_BUFFER: 1024 * 1024 }));
 // xcodebuild writes its output where its stdio points, and an archive's app with Hermes in it; codesign signs as
-// `xcode.signFailure` says; plutil reads a plist as the JSON it is here, and Xcode's settings hold `xcode.teams`.
+// `xcode.signFailure` says; plutil reads a plist as the JSON it is here, and Xcode's settings hold `xcode.teams` and
+// dates, from which macOS 15's plutil extracts no JSON, not even of a value without one.
 const xcode = {};
 const spawnSync = vi.fn((program, args, options) => {
     if (program === 'xcodebuild') {
@@ -24,9 +25,12 @@ const spawnSync = vi.fn((program, args, options) => {
         xcode.signed.push(args);
         return xcode.signFailure ?? { status: 0, stderr: '' };
     }
-    if (program === 'plutil' && args[0] === '-convert') return { status: 0, stdout: fs.readFileSync(args[4], 'utf8') };
+    if (program === 'plutil' && args[0] === '-convert') return { status: 0, stdout: args[4] === '-' ? options.input : fs.readFileSync(args[4], 'utf8') };
     if (program === 'defaults') return { status: xcode.teams ? 0 : 1, stdout: Buffer.from('<plist/>') };
-    if (program === 'plutil' && args[0] === '-extract') return { status: 0, stdout: JSON.stringify(xcode.teams) };
+    if (program === 'plutil' && args[0] === '-extract') {
+        if (args[2] === 'json') return { status: 1, stdout: '<stdin>: invalid object in plist for destination format\n' };
+        return { status: 0, stdout: JSON.stringify(xcode.teams) };
+    }
     return { status: 1, stdout: '' };
 });
 vi.mock('node:child_process', async (importOriginal) => ({ ...await importOriginal(), spawnSync }));
