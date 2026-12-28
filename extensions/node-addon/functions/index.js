@@ -1,9 +1,10 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { dirname, join } from 'node:path';
 import nodeAddon from '../index.js';
 import { checkAddon, checkArch, checkVercel, stage, writeOutput, zipFunction } from './files.js';
 import { handlerSource } from './handler.js';
-import { stageRuntimePackages } from './runtimePackages.js';
+import { checkRuntimePackages, stageRuntimePackages } from './runtimePackages.js';
 
 const addon = nodeAddon().outputs['node-addon'];
 
@@ -43,8 +44,31 @@ async function stageFunction(project, target, script, source, runtimePackages) {
 function descriptor(name, handler, runtimePackages, packager) {
     const form = name + '-function';
     const aws = name === 'lambda';
+    const sourceFor = (project, arches) => handlerSource(project, handler, aws ? 'handler' : 'default', runtimePackages, arches);
     return {
         name, contract: 13, root: dirname(import.meta.dirname), options: { handler, runtimePackages },
+        async doctor({ project, config }) {
+            if (config.output && ![config.output].flat().includes(name)) return [];
+            const lines = [];
+            try {
+                checkProject(project);
+                // Resolve imports and check the export in memory, before building any native code.
+                const selected = typeof config.arch === 'function'
+                    ? config.arch({ platform: 'linux', output: name, threading: 'mt', buildType: 'release' })
+                    : config.arch;
+                const arches = selected == null ? ['x64', 'arm64'] : [selected].flat().filter(arch => arch === 'x64' || arch === 'arm64');
+                if (!arches.length) throw new Error('Select x64 or arm64 for Linux functions.');
+                for (const arch of arches) checkRuntimePackages(project.root, arch, runtimePackages);
+                await sourceFor(project, arches);
+                lines.push({ ok: `Handler ${handler} bundles for ${name}.` });
+            } catch (error) {
+                lines.push({ fail: `Cannot bundle ${handler}. ${error.message}` });
+            }
+            if (aws && spawnSync('zip', ['-v'], { stdio: 'ignore', timeout: 5000, env: { ...process.env, ZIPOPT: '' } }).status !== 0) {
+                lines.push({ fail: 'Install zip on the build host and put it on PATH to package the Lambda function.' });
+            }
+            return lines;
+        },
         outputs: {
             [name]: {
                 runsOn: ({ platform, machine, arch, buildType }) => platform === 'linux' && machine?.variant === 'gnu'
@@ -60,7 +84,7 @@ function descriptor(name, handler, runtimePackages, packager) {
                     return { [file]: {} };
                 },
                 async assemble({ project, targets, outDir }) {
-                    const source = await handlerSource(project, handler, aws ? 'handler' : 'default', runtimePackages);
+                    const source = await sourceFor(project, targets.map(target => target.arch));
                     const outputs = {};
                     for (const target of targets) {
                         const { arch } = target;
