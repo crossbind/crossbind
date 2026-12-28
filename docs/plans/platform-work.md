@@ -2,7 +2,49 @@
 
 [Yürütme planı ve ajan sırası](platform-expansion.md) · [33 teslim kaleminin doğrulama tablosu](platform-expansion.md#hedeflerin-doğrulama-durumu) · [8 ortak iş](#ortak-işler)
 
-Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Onuncu turda çevrimdışı oyun ve paket kontrolleri genişletildi, watchOS arşivi düzeltildi. On birinci turda üç uzantı bağımsız paketler olarak sınandı. On ikinci turda dört yeni paketle beş çıktı aynı projede üretildi. On üçüncü turda Lambda, Vercel, Raspberry Pi ve FreeBSD paketleri bağımsız bir projeye kuruldu. On dördüncü turda iki Android ve üç Apple paketi aynı projede sınandı. On beşinci turda dört oyun motoru ile Steam Deck için paketler eklendi. On altıncı turda Adobe UXP ve HarmonyOS paketleri eklendi. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Onuncu turda çevrimdışı oyun ve paket kontrolleri genişletildi, watchOS arşivi düzeltildi. On birinci turda üç uzantı bağımsız paketler olarak sınandı. On ikinci turda dört yeni paketle beş çıktı aynı projede üretildi. On üçüncü turda Lambda, Vercel, Raspberry Pi ve FreeBSD paketleri bağımsız bir projeye kuruldu. On dördüncü turda iki Android ve üç Apple paketi aynı projede sınandı. On beşinci turda dört oyun motoru ile Steam Deck için paketler eklendi. On altıncı turda Adobe UXP ve HarmonyOS paketleri eklendi. On yedinci turda 33 kalem birleştirme öncesinde incelendi. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+
+## On yedinci tur
+
+[12 paralel inceleme](platform-expansion.md#on-yedinci-turda-görev-devri) 33 teslim kalemini kapsadı. [PR #882](https://github.com/crossbind/crossbind/pull/882) dalı ana dalın `d3cf500d0` sürümüyle birleştirildi. Godot’un üç dosyasında çakışma vardı. Ana dalın `buildProfile` seçeneği, PR’ın mimari ve dışa aktarma ayarlarıyla birlikte çalışıyor. Ana dala yazılmadı.
+
+### Paketleri uygulamaya ekleme
+
+Android TV ve Wear OS, CLI paketleri keşfederken proje ayarları henüz yoksa hata veriyordu. Doğrudan bağımlılık olan paketlerde `crossbind build --help` bile duruyor, geliştirme bağımlılıklarında `crossbind add` çalışmıyordu. [Android paketleri](../../extensions/app/src/devices/index.js) artık ayarlar verilmeden de tanınabiliyor. Eksik veya geçersiz uygulama ayarları derlemeden önce reddediliyor.
+
+82 yerel paket arşiviyle 147 çalışma alanı bağımlılığı ve 34 dış bağımlılık sürümü kontrol edildi. Üçüncü taraf bağımlılıkları yerel depodan bağlandı. 23 yeni paket ayrı ayrı ve birlikte CLI’ye eklendi. Tekrarlanan ekleme ikinci bir kayıt oluşturmadı. Node 24.20.0 ve 26.15.1 birleşik yapılandırmayı yükledi.
+
+### Doğrulanan düzeltmeler
+
+| Kalem | Sorun ve doğrulama |
+|---|---|
+| R01, R02 | [Rust bildirimleri](../../extensions/rust/src/rustBridgeGen.js) ayrılmış ve yinelenen parametre adları için benzersiz adlar veriyor. JSON koleksiyonlarındaki geniş tamsayılar `number`, doğrudan `u64` dönüşü `bigint` oldu. TypeScript 6 ve 7, Deno tür denetimi ve macOS ARM64’te Node, Bun, Deno çağrıları geçti. |
+| R03–R06 | [Vercel](../../extensions/node-addon/functions/files.js) özel yönlendirme içeren `config.json` dosyasını üzerine yazmadan reddetti. [QuickJS](../../extensions/quickjs/index.js) proje kökündeki başlığın tırnakla eklediği yerel başlık değişince 7 yerine 8 döndürdü. Fastly C++ ve Rust Wasm çıktıları çevrimdışı paketlendi. Lambda ve Vercel’in mevcut işlevleri iki Linux mimarisinde işlev başına 16 eşzamanlı isteği karşıladı. |
+| P01–P03, D01, D02 | [Firefox dönüşümü](../../extensions/web-extension/src/extension.mjs) modül türünü korudu. Hazırlama kancasının liste dışı dosyası reddedildi. İki önceki ZIP korundu. Safari için dört imzasız uygulama derlendi. [webOS](../../extensions/tv/src/webos.js) paketleyicisinin sessizce atladığı `package-properties/app.js` yolu artık açık hata veriyor. |
+| P04–P06 | [VS Code](../../extensions/vscode/index.js) platform adı içeren `.debug.node` dosyalarını da denetledi. Yanlış platform adı taşıyan kitaplık reddedildi. Figma ve Obsidian aynı projede boyutu ve tarihi değişmeyen Wasm güncellemesini aldı. |
+| P07, D06 | [UXP](../../extensions/uxp/src/native.js) ve [HarmonyOS](../../extensions/harmonyos/src/build.js) derleyici ortamı değiştiğinde yeniden derlendi. İki Node modülünde sonuç 41, 42 ve 43 oldu. OpenHarmony’de beş ek başlık izleniyor. ARM64 kitaplıkları, ArkTS ve imzasız test HAP’ı yeniden doğrulandı. |
+| D03–D05, D07, D08 | [SwiftUI projesi](../../core/mobile/swiftui/app.js) iç içe başlıklar için C++ ile aynı arama dizinlerini kullandı. tvOS’un cihaz ve simülatör uygulamaları ile arşivleri üretildi. [Android CLI örneği](../../e2e/platform-android/cli.mjs) iki paketi de doğrudan bağımlılık olarak ekleyerek APK ve AAB üretti. |
+| D09–D11, G06 | [Steam Deck](../../extensions/steam-deck/index.js) kaynak dizinine dönen çıktı bağlantısını reddetti. [Steam önizlemesi](../../e2e/platform-steam/official.mjs) artık alt dizindeki aynı adlı dosyayı kökteki başlatıcı olarak kabul etmiyor. Taşınan oyun, mevcut Pi ve FreeBSD çıktıları incelendi. Steamworks oturumu kullanılmadı. |
+| G01W, G01L, G01A, G01I | [Godot](../../extensions/godot/src/native.js) profil kaldırılınca CMake’in hatırladığı profili temizledi. Aynı dizinde profille 85, kaldırılınca 2.109 dosya seçildi. Elle verilen profil de çalıştı. macOS ARM64 eklentisi derlendi. Android ve iOS’ta zorunlu dışa aktarma ayarlarıyla çelişen katkılar reddedildi. Mevcut ARM64 ve x64 kitaplıklarıyla APK ve AAB oluşturuldu. |
+| G02–G05 | [Defold](../../extensions/defold/index.js) C++ ve Rust dosya adlarındaki geçici derleme yollarını kaldırdı. İki dizinde üretilen arşivler eşleşti. Başsız Defold, Unity Mono, Cocos JSB ve Win64 ZIP denetimleri geçti. Windows’ta yeniden çalıştırma yapılmadı. |
+
+### Ortak kontroller ve sınırlar
+
+[Dört iş akışının filtrelerinde](../../scripts/ci/test/platform-tests.test.mjs) 26 dosya ve iki olay türü için 116 eşleşme denetlendi. İlk durumda eksik olan 62 eşleşme tamamlandı. Kontroller yerelde yapıldı. Uzak CI izlenmedi.
+
+[71 dosyalık platform matrisinde](../../scripts/ci/platform-tests.mjs) macOS’ta 317 testin 316’sı geçti. Linux glibc gerektiren test dahil beş ZIP testi ağsız ARM64 ve x64 Linux konuklarında geçti. Linux örneklerinin derlemeleri ve seçili Node geliştirme ve üretim testleri geçti. Grafik arayüz testlerinin tamamı çalıştırılmadı.
+
+Çekirdekte 4.278 test geçti, 2 test atlandı. Kapsam eşikleri, 58 iş akışı betiği testi, 265 sürüm testi, 22 site üretimi testi ve 4.703 site testi geçti. 16 dilde 1.056 kod bloğu eşleşti. 4.925 sayfada bağlantılar, yönlendirmeler ve dil eşleşmeleri doğrulandı. `pnpm run check` geçti. Ajan testlerinde 6 mevcut TODO var. Dağıtım çıktısı bulunmayan 12 pakette K4 içerik kuralı değerlendirilemedi.
+
+[Hedef tablosundaki](platform-expansion.md#hedeflerin-doğrulama-durumu) cihaz, lisanslı editör, imzalama ve canlı hizmet kontrolleri açık. Bu turda cihaz veya mağaza hesabı kullanılmadı. npm’e, mağazalara ve Steam’e gönderim yapılmadı.
+
+### On yedinci turu tekrarlama
+
+- `pnpm install --frozen-lockfile --ignore-scripts` ile kur. `pnpm --filter crossbind test:coverage`, `pnpm run check:ci` ve `pnpm run check:release` çalıştır.
+- `pnpm --filter crossbind exec vitest run test/godotOutput.test.js test/godotAndroidOutput.test.js test/godotIosOutput.test.js test/runtimeEntries.test.js` ile çekirdek regresyonlarını denetle.
+- Apple Silicon’da `extensions/godot/test/desktop` dizininden `GODOT_ADDON_ONLY=1 CROSSBIND_RUNNER=local node ../../../../core/crossbind/src/cli.js build -o godot -p macos -a arm64 -b debug` çalıştır.
+- [On dördüncü turdaki](#on-dördüncü-turu-tekrarlama) Android araçlarıyla `node e2e/platform-android/cli.mjs`, [on altıncı turdaki](#on-altıncı-turu-tekrarlama) OpenHarmony araçlarıyla `node e2e/platform-harmony/arkts.mjs` çalıştır.
+- [Platform iş akışındaki](../../.github/workflows/test-platforms.yml) hazırlıkları ilgili işletim sisteminde tamamla. `node scripts/ci/platform-tests.mjs` komutuna ilgili grubun adını ver. Win64 dosya doğrulaması [Windows işinde](../../.github/workflows/test-platform-windows.yml) çalışır.
 
 ## On altıncı tur
 

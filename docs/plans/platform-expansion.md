@@ -1,8 +1,10 @@
 # crossbind için 30 hedefin paralel uygulama planı
 
-28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On altı tur · 12 paralel alt ajan ve ana ajan
+28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On yedi tur · 12 paralel alt ajan ve ana ajan
 
-**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On altıncı turda](platform-work.md#on-altıncı-tur) Adobe UXP ve HarmonyOS için iki isteğe bağlı paket eklendi. UXP örneği macOS’ta Node ile çalıştı. OpenHarmony API 12 araçlarıyla iki ARM64 kitaplığı ve ArkTS çıktısı içeren imzasız bir test HAP’ı doğrulandı. Photoshop ve HarmonyOS NEXT cihaz testleri bekliyor.
+**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On yedinci turda](platform-work.md#on-yedinci-tur) 33 kalem yeniden incelendi. Ana dalla çakışan üç Godot dosyası uzlaştırıldı. 23 yeni paket ayrı projelerde ve tek yapılandırmada CLI ile doğrulandı. Önceki turlardaki cihaz ve servis gereksinimleri aşağıdaki tabloda izleniyor.
+
+[On altıncı turda](platform-work.md#on-altıncı-tur) Adobe UXP ve HarmonyOS için iki isteğe bağlı paket eklendi. UXP örneği macOS’ta Node ile çalıştı. OpenHarmony API 12 araçlarıyla iki ARM64 kitaplığı ve ArkTS çıktısı içeren imzasız bir test HAP’ı doğrulandı. Photoshop ve HarmonyOS NEXT cihaz testleri bekliyor.
 
 [On beşinci turda](platform-work.md#on-beşinci-tur) Unity, Unreal Engine, Defold, Cocos Creator ve Steam Deck için beş isteğe bağlı paket eklendi. Bağımsız kurulumda beş örnek ve hepsini kullanan tek proje çalıştı. Steam Deck önizlemesi ağsız Linux’ta iki profille sınandı.
 
@@ -311,6 +313,25 @@ F, G ve L referans çevirilerini beşer dil olarak paylaşır. Üç paket projey
 | J | P07, D06 | Katalogda iki paket için sayfa ve yapılandırma bağlantılarını doğrula. |
 | K | P07, D06 | Bağımsız kurulumlarda örnekleri ayrı ayrı ve birlikte çalıştır, çıktıların eşleştiğini denetle. |
 | L | K0 | Beş test dosyasını platform matrisine bağla, sürüm planını ve iş filtrelerini denetle. |
+
+### On yedinci turda görev devri
+
+[Birleştirme öncesi inceleme](platform-work.md#on-yedinci-tur) 33 teslim kalemini kapsadı. 12 alt ajan aynı worktree’de sorumlu oldukları kodu, testleri ve paketleri karşılaştırdı. Ana ajan güncel ana dalı PR dalına aldı, Godot çakışmalarını çözdü ve ortak kontrolleri çalıştırdı.
+
+| Ajan | Hedef | Görev |
+|---|---|---|
+| A | R01, R02 | Rust bildirimlerini Node, Bun ve Deno’daki gerçek değerlerle karşılaştır. |
+| B | R03–R06 | Yerel başlıklardaki değişiklikleri, paket içeriğini ve kullanıcı yapılandırmasının korunduğunu denetle. |
+| C | P01–P03, D01, D02 | Tarayıcı ve TV paketlerinin dosyalarını, modül ayarlarını ve paketleyici filtrelerini doğrula. |
+| D | P04–P06 | Yerel modül adlarını, VSIX arşivini ve iki Wasm eklentisinin birleşik derlemesini sına. |
+| E | P07, D06 | Derleyici değişkenleri ve SDK başlıkları değiştiğinde ilgili kitaplıkların yenilendiğini doğrula. |
+| F | D03–D05, D07, D08 | Android paketlerinin keşfini ve SwiftUI köprü başlıklarının arama dizinlerini denetle. |
+| G | D09–D11, G06 | Linux ve FreeBSD paketlerini, Steam kaynak dizinini ve çevrimdışı önizleme envanterini sına. |
+| H | G01W, G01L, G01A, G01I | Godot’un dört platformunu, dışa aktarma seçeneklerini ve profil değişikliklerini denetle. |
+| I | G02–G05 | Oyun motoru paketlerinin taşınmasını ve farklı dizinlerde üretilen yerel arşivleri karşılaştır. |
+| J | K0 | Dört iş akışının dosya filtrelerini gerçek girdilerle ve yerel testlerle denetle. |
+| K | 23 paket | Paketleri ayrı bir projeye kur. CLI ile ayrı ayrı ve birlikte ekle, doğrudan bağımlılık olarak sına. |
+| L | 16 dil | Referans kodunu paketlerle karşılaştır, önbellek ve çevrimdışı kullanım ayarlarını doğrula. |
 
 ## Ortak teknik kararlar
 
