@@ -12,6 +12,8 @@ on:
             - e2e/app-publish/icon.png
             - e2e/backend-nodejs-native/**
             - e2e/conformance*/**
+            - examples/backend-nodejs-wasm/**
+            - examples/lib-prebuilt-matrix/**
             - core/**
             - extensions/**
             - tooling/**
@@ -31,6 +33,8 @@ on:
             - e2e/app-publish/icon.png
             - e2e/backend-nodejs-native/**
             - e2e/conformance*/**
+            - examples/backend-nodejs-wasm/**
+            - examples/lib-prebuilt-matrix/**
             - core/**
             - extensions/**
             - tooling/**
@@ -119,11 +123,17 @@ jobs:
                   node e2e/platform-web/bindings/run.mjs
                   echo "TV_BINDINGS=1" >> "$GITHUB_ENV"
                   echo "EXTENSION_BINDINGS=1" >> "$GITHUB_ENV"
-            - name: Build the Linux addon shared by the Lambda and desktop VSIX tests
+            - name: Build the Linux addon and Wasm entries for native consumers
               if: matrix.group == 'native'
               env:
                   CROSSBIND_RUNNER: docker
-              run: pnpm --dir e2e/backend-nodejs-native exec crossbind build -p linux -a x64
+              run: |
+                  pnpm --dir e2e/backend-nodejs-native exec crossbind build -p linux -a x64
+                  pnpm --filter @crossbind/example-lib-prebuilt-matrix run build:wasm
+                  pnpm --filter @crossbind/example-backend-nodejs-wasm run build
+            - name: Check Bun and Deno imports and FFI permissions in isolated Linux containers
+              if: matrix.group == 'native'
+              run: node e2e/backend-nodejs-native/e2e/linux-runtimes.mjs --entries --arch x64
             - name: Package the Linux and web VSIX archives
               if: matrix.group == 'native'
               run: |

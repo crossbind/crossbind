@@ -12,10 +12,17 @@ on:
             - package.json
             - pnpm-lock.yaml
             - pnpm-workspace.yaml
+            - core/crossbind/src/actions/writeRuntimeEntry.js
+            - core/crossbind/src/assets/node-import-hooks.mjs
+            - core/crossbind/src/utils/moduleDts.js
+            - core/crossbind/src/utils/runtimeEntries.js
+            - core/embind-napi/js/**
             - e2e/backend-nodejs-native/**
             - e2e/platform-abi/**
             - e2e/platform-unreal/**
+            - examples/backend-nodejs-wasm/**
             - extensions/windows/**
+            - extensions/rust/src/rustBridgeGen.js
             - extensions/rust/src/toolchain-digests.json
             - extensions/node/node.cpp
     push:
@@ -29,10 +36,17 @@ on:
             - package.json
             - pnpm-lock.yaml
             - pnpm-workspace.yaml
+            - core/crossbind/src/actions/writeRuntimeEntry.js
+            - core/crossbind/src/assets/node-import-hooks.mjs
+            - core/crossbind/src/utils/moduleDts.js
+            - core/crossbind/src/utils/runtimeEntries.js
+            - core/embind-napi/js/**
             - e2e/backend-nodejs-native/**
             - e2e/platform-abi/**
             - e2e/platform-unreal/**
+            - examples/backend-nodejs-wasm/**
             - extensions/windows/**
+            - extensions/rust/src/rustBridgeGen.js
             - extensions/rust/src/toolchain-digests.json
             - extensions/node/node.cpp
 
@@ -79,8 +93,14 @@ jobs:
                   path: |
                       e2e/backend-nodejs-native/dist/*.win32-*.node
                       e2e/backend-nodejs-native/dist/*.native.cjs
+                      e2e/backend-nodejs-native/dist/node/hooks.mjs
+                      e2e/backend-nodejs-native/dist/node/napi.register.mjs
+                      e2e/backend-nodejs-native/dist/node/napi.mjs
+                      e2e/backend-nodejs-native/dist/node/napi.d.mts
                       examples/backend-nodejs-wasm/dist/*.node.js
                       examples/backend-nodejs-wasm/dist/*.node.wasm
+                      examples/backend-nodejs-wasm/dist/node/wasm.mjs
+                      examples/backend-nodejs-wasm/dist/node/wasm.d.mts
                       e2e/platform-unreal/dist/CrossbindProbe-Win64.zip
                       e2e/platform-unreal/dist/CrossbindProbeHost.exe
 
@@ -142,3 +162,5 @@ jobs:
                   bun --version
                   deno --version
                   node e2e/backend-nodejs-native/e2e/host-runtimes.mjs
+            - name: Check installed TypeScript entries and native preloads in Bun and Deno
+              run: node e2e/backend-nodejs-native/e2e/entries.mjs

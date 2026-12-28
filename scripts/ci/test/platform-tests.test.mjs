@@ -15,6 +15,14 @@ test('the platform matrix runs every discovered group once with its prerequisite
     assert.deepEqual([...jobs.map(([name]) => name), 'win64'].sort(), [...new Set(files.map(groupFor))].sort());
     const runners = Object.fromEntries(jobs);
     assert.ok(files.includes('e2e/platform-apple/check.mjs'));
+    for (const [file, group] of [
+        ['extensions/quickjs/test/source.test.mjs', 'darwin'],
+        ['extensions/web-extension/test/package.test.js', 'web'],
+        ['e2e/platform-fastly/fastly.test.mjs', 'portable'],
+    ]) {
+        assert.ok(files.includes(file), file);
+        assert.equal(groupFor(file), group);
+    }
     for (const fixture of ['apple', 'cocos', 'defold', 'quickjs', 'steam', 'unity']) {
         assert.match(runners[groupFor('e2e/platform-' + fixture + '/probe.test.mjs')], /^macos-/);
     }
