@@ -497,6 +497,33 @@ function desktopTarget(platform, arch, buildType) {
     return { platform, arch, buildType, work, files: { [file]: {} } };
 }
 
+test.each([['linux', 'Linux'], ['windows', 'Windows Desktop']])('doctor and build explain how to match the %s preset CPU', (platform, display) => {
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'PC', '', display) + presetText(1, 'ARM', 'binary_format/architecture="arm64"', display) });
+    const project = { root: game, name: 'probe' };
+    const presets = { [platform]: 'ARM' };
+    const extension = godot({ presets });
+    const config = { platforms: [platform], output: 'godot', extensions: [extension] };
+    const facts = args => extension.outputs.godot.product.facts({ platform, project, targets: selectJobs(config, args) });
+    const doctor = options => extension.doctor({ project, config: { ...config, ...options } });
+    const hint = /ARM.*binary_format\/architecture.*arm64.*-a arm64.*arch: 'arm64'/;
+    expect(facts).toThrow(hint);
+    expect(doctor()).toContainEqual({ fail: expect.stringMatching(hint) });
+    expect(facts({ arch: ['arm64'] }).executable).toBe(platform === 'windows' ? 'probe.exe' : 'probe.arm64');
+    const clean = [{ ok: 'project.godot for Godot 4.7' }];
+    expect(doctor({ arch: 'arm64' })).toEqual(clean);
+    expect(doctor({ arch: ['arm64', 'x64'] })).toEqual(clean);
+    expect(doctor({ arch: ({ platform: target, output, threading, buildType }) =>
+        target === platform && output === 'godot' && threading === 'mt' && buildType === 'release' ? 'arm64' : undefined })).toEqual(clean);
+    expect(doctor({ arch: () => undefined })).toContainEqual({ fail: expect.stringMatching(hint) });
+    expect(doctor({ output: 'node-addon' })).toEqual(clean);
+    expect(godot({ addonOnly: true, presets }).doctor({ project, config })).toEqual(clean);
+    const x64 = godot({ presets: { [platform]: 'PC' } });
+    expect(x64.doctor({ project, config })).toEqual(clean);
+    expect(x64.doctor({ project, config: { ...config, arch: 'arm64' } })).toContainEqual({ fail: expect.stringMatching(/x86_64.*-a x64/) });
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'ARM', 'binary_format/architecture="arm32"', display) });
+    expect(doctor()).toContainEqual({ fail: expect.stringMatching(/arm32.*Choose x86_64 or arm64/) });
+});
+
 test('doctor checks mobile tools and export settings only for requested Godot platforms', () => {
     const { doctor } = godot({ androidBundle: true });
     const context = { project: { root: game }, config: { platforms: ['macos'] } };

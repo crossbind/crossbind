@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { bundleId, hideSigning } from './android.js';
 import { checkBundleTemplate, toolsFor } from './androidTools.js';
 import { editorFor, findGodot } from './editor.js';
+import { desktopArch } from './facts.js';
+import { HOST } from './folder.js';
 import { presetFor, projectOf } from './project.js';
 
 // A project can still export an APK for testing with an older release template.
@@ -24,8 +26,11 @@ export function checkGodot({ project: { root }, config, platforms }, { presets, 
     const project = projectOf(root);
     const lines = [{ ok: `project.godot for Godot ${project.godot ?? '4'}` }];
     if (addonOnly) return lines;
-    for (const platform of [config.platforms ?? platforms ?? []].flat()) {
-        if (platform !== 'ios' && !(platform === 'android' && androidBundle)) continue;
+    for (const name of [config.platforms ?? platforms ?? []].flat()) {
+        const platform = name === 'host' ? HOST : name;
+        const desktop = platform === 'linux' || platform === 'windows';
+        if (desktop && config.output && ![config.output].flat().includes('godot')) continue;
+        if (!desktop && platform !== 'ios' && !(platform === 'android' && androidBundle)) continue;
         let preset;
         try {
             preset = presetFor(root, platform, presets);
@@ -33,7 +38,16 @@ export function checkGodot({ project: { root }, config, platforms }, { presets, 
             lines.push({ warn: error.message });
             continue;
         }
-        if (platform === 'ios') {
+        if (desktop) {
+            try {
+                // Without CLI overrides, a desktop export builds the release for x64 unless arch selects another CPU.
+                const arch = typeof config.arch === 'function'
+                    ? config.arch({ platform, output: 'godot', threading: 'mt', buildType: 'release' }) : config.arch;
+                desktopArch({ preset, platform, archs: [arch ?? 'x64'].flat() });
+            } catch (error) {
+                lines.push({ fail: error.message });
+            }
+        } else if (platform === 'ios') {
             if (process.platform !== 'darwin') lines.push({ warn: 'iOS export needs a Mac with Xcode and the iOS SDK.' });
             if (!preset.options['application/export_project_only']) {
                 lines.push({ fail: `Set application/export_project_only=true in ${preset.name} for unsigned iOS builds.` });
