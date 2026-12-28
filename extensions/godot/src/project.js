@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseConfig } from './configFile.js';
-import { platformOf } from './platform.js';
+import { GODOT_ARCHS, platformOf } from './platform.js';
 
 const readConfig = (file) => parseConfig(fs.readFileSync(file, 'utf8'));
 
@@ -31,8 +31,12 @@ export function presetsOf(root) {
         .map((name) => ({ ...config[name], section: name, options: config[`${name}.options`] ?? {} }));
 }
 
-// The platform's only preset, or the one the config names where there are more.
-export function presetFor(root, platform, named = {}) {
+// The CPU a Windows or Linux preset exports for.
+export const cpuIn = (preset) => preset.options['binary_format/architecture'] ?? 'x86_64';
+
+// The platform's only preset, or the one the config names where there are more. Windows and Linux may have one for each CPU:
+// then the build's CPU picks it.
+export function presetFor(root, platform, named = {}, archs = []) {
     const godotName = platformOf(platform).name;
     const all = presetsOf(root).filter((preset) => preset.platform === godotName);
     const names = all.map(({ name }) => name).join(', ');
@@ -43,6 +47,8 @@ export function presetFor(root, platform, named = {}) {
     }
     if (all.length === 1) return all[0];
     if (!all.length) throw new Error(`crossbind: the Godot project has no ${godotName} export preset, which crossbind exports with: add one in Godot's Project > Export.`);
+    const fitting = ['windows', 'linux'].includes(platform) ? all.filter((preset) => archs.some((arch) => GODOT_ARCHS[arch] === cpuIn(preset))) : [];
+    if (fitting.length === 1) return fitting[0];
     throw new Error(`crossbind: the Godot project has ${all.length} ${godotName} export presets, ${names}: name the one crossbind exports with in crossbind.config.js, as godot({ presets: { ${platform}: '${all[0].name}' } }).`);
 }
 

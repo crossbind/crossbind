@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { hasKey } from './androidSigner.js';
 import { cpuOf, GODOT_ARCHS } from './platform.js';
+import { cpuIn } from './project.js';
 
 const MINIMUMS = { arm64: 'application/min_macos_version_arm64', x64: 'application/min_macos_version_x86_64' };
 const SANDBOX = 'codesign/entitlements/app_sandbox/enabled';
@@ -126,7 +127,7 @@ export function androidFacts({ project, preset, settings, buildType, name, ...as
 
 // A project can request both machines. A desktop preset exports one of them.
 export function desktopArch({ preset, platform, archs }) {
-    const selected = preset.options['binary_format/architecture'] ?? 'x86_64';
+    const selected = cpuIn(preset);
     const arch = Object.keys(GODOT_ARCHS).find(key => GODOT_ARCHS[key] === selected);
     if (arch && archs.includes(arch)) return arch;
     const message = `crossbind: Godot preset ${preset.name} for ${platform} has binary_format/architecture="${selected}".`;

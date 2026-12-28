@@ -188,8 +188,8 @@ export default {
         'AAB için Godot 4.6.3 ile eşleşen şablonları kullanın. Derleme için `targetSdkVersion` en az 36, `compileSdkVersion` ise en az bu hedef sürüm kadar olmalıdır.',
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         "Diğer hedefler için `platforms` değerini değiştirin. macOS derlemeleri varsayılan olarak evrenseldir. Windows ve Linux'ta her ön ayar `binary_format/architecture` ile tek bir işlemci mimarisi seçer (`x86_64` ya da `arm64`).",
-    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.':
-        'Linux ve Windows’ta varsayılan mimari x64’tür. ARM64 için `-a arm64` seçeneğini ekleyin ve ön ayarda `binary_format/architecture` değerini `arm64` yapın.',
+    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset. In a project with a preset for each CPU, `-a` picks the preset.':
+        'Linux ve Windows’ta varsayılan mimari x64’tür. ARM64 için `-a arm64` seçeneğini ekleyin ve ön ayarda `binary_format/architecture` değerini `arm64` yapın. Her işlemci için ayrı ön ayarı olan bir projede ön ayarı `-a` seçer.',
     'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
         "Xcode kurulu bir Mac'te iOS ön ayarında `application/export_project_only=true` değerini ve `application/bundle_identifier` alanını ayarlayın. Cihaz derlemesi imzasız bir `.xcarchive`, simülatör derlemesi imzasız bir `.app` üretir.",
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':

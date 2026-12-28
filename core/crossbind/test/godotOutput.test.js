@@ -293,6 +293,25 @@ test('Godot retains universal Mac and Android defaults independently of desktop 
     expect(arches('android', { androidBundle: true })).toEqual(['arm64', 'x64']);
 });
 
+test.each([['linux', 'Linux'], ['windows', 'Windows Desktop']])("the build's CPU picks between a project's two %s presets", (platform, display) => {
+    const arm = 'binary_format/architecture="arm64"';
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'PC', '', display) + presetText(1, 'Steam Frame', arm, display) + presetText(2, 'Quest', '', 'Android') });
+    const picked = (archs, named) => presetFor(game, platform, named, archs).name;
+    expect([picked(['x64']), picked(['arm64'])]).toEqual(['PC', 'Steam Frame']);
+    expect(picked(['arm64'], { [platform]: 'PC' })).toBe('PC');
+    for (const archs of [undefined, ['x64', 'arm64']]) expect(() => picked(archs)).toThrow('PC, Steam Frame: name the one');
+
+    const extension = godot();
+    const project = { root: game, name: 'spike' };
+    const facts = (...archs) => extension.outputs.godot.product.facts({ platform, project, targets: archs.map(arch => ({ arch })) });
+    expect([facts('x64').executable, facts('arm64').executable]).toEqual(platform === 'linux' ? ['spike.x86_64', 'spike.arm64'] : ['spike.exe', 'spike.exe']);
+    const doctor = (arch) => extension.doctor({ project, config: { platforms: [platform], output: 'godot', arch } });
+    for (const arch of [undefined, 'arm64']) expect(doctor(arch)).toEqual([{ ok: 'project.godot for Godot 4.7' }]);
+
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'Frame A', arm, display) + presetText(1, 'Frame B', arm, display) });
+    for (const arch of ['x64', 'arm64']) expect(() => picked([arch])).toThrow('Frame A, Frame B: name the one');
+});
+
 test('prepares an editor library for a host with no export preset or templates', () => {
     expect(() => godot({ addonOnly: 'false' })).toThrow('takes a boolean');
     const outputs = outputsOf([godot({ addonOnly: true })]);

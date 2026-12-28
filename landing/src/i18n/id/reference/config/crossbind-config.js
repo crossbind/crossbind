@@ -188,8 +188,8 @@ export default {
         'Untuk AAB, gunakan Godot 4.6.3 dengan templat yang sesuai. Build memerlukan `targetSdkVersion` minimal 36 dan `compileSdkVersion` yang sama atau lebih tinggi.',
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         'Ubah `platforms` untuk target lain. Secara default, build macOS bersifat universal. Di Windows dan Linux, setiap preset memilih satu arsitektur CPU melalui `binary_format/architecture` (`x86_64` atau `arm64`).',
-    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.':
-        'Linux dan Windows memakai x64 secara bawaan. Untuk ARM64, berikan `-a arm64` dan atur `binary_format/architecture` ke `arm64` dalam preset.',
+    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset. In a project with a preset for each CPU, `-a` picks the preset.':
+        'Linux dan Windows memakai x64 secara bawaan. Untuk ARM64, berikan `-a arm64` dan atur `binary_format/architecture` ke `arm64` dalam preset. Dalam proyek yang punya preset untuk tiap CPU, `-a` memilih presetnya.',
     'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
         'Di Mac dengan Xcode, atur `application/export_project_only=true` dan `application/bundle_identifier` di preset iOS. Build untuk perangkat menghasilkan `.xcarchive` tanpa tanda tangan dan build untuk simulator menghasilkan `.app` tanpa tanda tangan.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':

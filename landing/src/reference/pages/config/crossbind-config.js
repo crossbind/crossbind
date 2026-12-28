@@ -763,7 +763,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.',
+            text: 'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset. In a project with a preset for each CPU, `-a` picks the preset.',
         },
         {
             type: 'p',

@@ -41,8 +41,9 @@ export default function output({ presets, addonOnly = false, androidBundle = fal
             const forEditor = context.buildType === 'debug' && context.platform === editor.platform && context.arch === editor.arch;
             if (!addonOnly && picksMachine(context) && !forEditor) {
                 const { project, platform, targets } = context;
-                const preset = presetFor(project.root, platform, presets);
-                if (desktopArch({ preset, platform, archs: targets.map(target => target.arch) }) !== context.arch) return [];
+                const archs = targets.map(target => target.arch);
+                const preset = presetFor(project.root, platform, presets, archs);
+                if (desktopArch({ preset, platform, archs }) !== context.arch) return [];
             }
             return buildLibrary(context, androidBundle, buildProfile);
         },
@@ -58,10 +59,13 @@ export default function output({ presets, addonOnly = false, androidBundle = fal
         product: {
             setIn: ({ platform }) => platforms[platform].setIn ?? {},
             ask: { isSigned: (context) => context.platform === 'android' ? askForKey(context) : {} },
-            facts: ({ project, platform, settings, forms, needs, number, targets, buildType }) => platforms[platform].facts({
-                project: projectOf(project.root), preset: presetFor(project.root, platform, presets), settings, platform, name: project.name,
-                archs: [...new Set(targets.map(({ arch }) => arch))], number, needs, forms, buildType,
-            }),
+            facts: ({ project, platform, settings, forms, needs, number, targets, buildType }) => {
+                const archs = [...new Set(targets.map(({ arch }) => arch))];
+                return platforms[platform].facts({
+                    project: projectOf(project.root), preset: presetFor(project.root, platform, presets, archs), settings, platform, name: project.name,
+                    archs, number, needs, forms, buildType,
+                });
+            },
         },
     };
 }

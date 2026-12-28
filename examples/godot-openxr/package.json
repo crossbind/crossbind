@@ -11,7 +11,8 @@
         "build:xr": "crossbind build -o godot -p linux,windows,android -b debug",
         "build:android": "crossbind build -o godot -p android -b debug",
         "build:windows": "crossbind build -o godot -p windows -b debug",
-        "build:linux": "crossbind build -o godot -p linux -b debug"
+        "build:linux": "crossbind build -o godot -p linux -b debug",
+        "build:steam-frame": "crossbind build -o godot -p linux -a arm64 -b debug"
     },
     "devDependencies": {
         "@crossbind/extension-godot": "workspace:^",

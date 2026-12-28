@@ -128,8 +128,8 @@ export function assemble(context, presets) {
     fs.mkdirSync(out, { recursive: true });
     ignoreFolders(root, [path.join(root, 'node_modules'), out]);
     const project = projectOf(root);
-    const preset = presetFor(root, platform, presets);
     const archs = [...new Set(targets.map(({ arch }) => arch))];
+    const preset = presetFor(root, platform, presets, archs);
     const mac = platform === 'macos';
     const android = platform === 'android';
     const arch = mac || android ? archs[0] : desktopArch({ preset, platform, archs });
