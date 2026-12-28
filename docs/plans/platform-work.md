@@ -2,7 +2,27 @@
 
 [Yürütme planı ve ajan sırası](platform-expansion.md) · [33 teslim kaleminin doğrulama tablosu](platform-expansion.md#hedeflerin-doğrulama-durumu) · [8 ortak iş](#ortak-işler)
 
-Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Onuncu turda hesap gerektirmeyen oyun ve paket denetimleri genişletildi, watchOS arşivi düzeltildi. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+
+## Onuncu tur
+
+[İş bölümü](platform-expansion.md#onuncu-turda-çevrimdışı-doğrulama) dört teslim kalemini kapsadı. Steamworks hesabı olmadan yerel paket ve oyun testleri tamamlanabiliyor. Bu turda SteamCMD oturumu açılmadı, mağazaya istek gönderilmedi ve hiçbir paket yayımlanmadı.
+
+| İş | Doğrulanan sonuç | Kapsam dışında kalanlar |
+|---|---|---|
+| G06 | [Denetleyici](../../e2e/platform-steam/verify.mjs) arşivden farklı bir dizine açılan tek depot’ta 4 dosyayı ve 71.641.978 baytı ayrı envanterle eşleştirdi. VDF, AppID, DepotID, hedef, dosya yolu, boyut, SHA-256 ve Linux çalıştırma izinlerini kontrol etti. Aynı boyutta değişiklik, eksik ve fazla dosya, kayıp çalıştırma izni ve hatalı rapor özeti reddedildi. | Yerel envanter Valve manifesti yerine geçmez. Yetkili SteamCMD önizlemesi, gerçek BuildID, yükleme ve yayın ayrı işlemlerdir. |
+| D10 | [Başlatıcı testi](../../e2e/platform-steam/deck-session.sh) ağsız Linux x64 QEMU konuğunda normal kullanıcıyla salt okunur oyunu dört kez başlattı. İki profil birbirinin verisini görmedi. Silinen önbellek yenilendi. PCK eksikken oyun hata verdi. Dosya geri gelince kayıt işaretiyle yeniden açıldı. | Kayıt işareti kullanıcı dizinindeki bir test dosyası. Başsız çalıştırmada 1280×800 istendi. Fiziksel Steam Deck, SteamOS, görüntü, kumanda ve uyku testi açık. |
+| G01A | [Android kontrolü](../../e2e/platform-godot-android/play.mjs) Godot ve Google Play uzantılarının açık arayüzlerini karşılaştırdı. Test anahtarlı AAB, `jarsigner -verify -strict` ve `bundletool validate` kontrollerinden geçti. Manifestte uygulama kimliği, sürüm, API 24 ve 35 doğrulandı. Yanlış sürüm numarası reddedildi. Boş ayarlarla kimlik bilgisi eksikliği görüldü. | Mevcut APK ve AAB dosyalarıyla tekrarlandı. Mağaza kabulü, gerçek anahtar ve yeni cihaz kurulumu yok. |
+| D08 | [macOS işindeki uyuşmazlık](https://github.com/crossbind/crossbind/actions/runs/52212182883/job/161458425595) için [arşiv testi](../../e2e/platform-apple/check.mjs) iki dilin nesnelerinde de minimum sürümü okudu. ARM64 cihazda 26.0, arm64_32 cihaz ve ARM64 simülatörde 11.5 doğrulandı. [İş akışı](../../.github/workflows/test-platforms.yml) Xcode 26.3 seçiyor ve SDK sürümünü denetliyor. | Yerelde SDK 27.3 kullanıldı. Eski SDK reddi birim testiyle sınandı. Fiziksel saatte kurulum veya çalıştırma yapılmadı. |
+
+Yerel matriste 184 testin 183’ü macOS’ta geçti. Linux glibc gerektiren tek ZIP testi atlandı. [Önceki Linux çalışmasında](https://github.com/crossbind/crossbind/actions/runs/52212182883) bu testin yer aldığı grup geçti. Steam’e ait 21 test, 54 CI testi, 265 sürüm testi ve `pnpm run check` geçti. Paket denetiminde derlenmiş çıktısı olmayan 12 paketin K4 kuralı değerlendirilemedi. Bu sonuçlar son sürümün uzak CI durumunu göstermez.
+
+### Onuncu turu tekrarlama
+
+- Godot Linux x64 release çıktısı hazırken `node e2e/platform-steam/run.mjs` çalıştır. Bu komut oyunu paketler, dışa aktarılan dosyalardan ayrı bir referans çıkarır ve arşivi yeni bir dizinde karşılaştırır. Linux x64’te normal kullanıcıyla `sh e2e/platform-steam/deck-session.sh` çalıştır. Ağ yalıtımını konuk sistem sağlar. [Godot masaüstü işi](../../.github/workflows/test-godot-desktop.yml) iki komutu da x64 release çıktısı üzerinde çalıştırır.
+- Taşınacak bir önizleme için önce `node e2e/platform-steam/verify.mjs "$vdf" --inventory > "$rapor"` ile güvenilen VDF’den başvuru dosyası çıkar. Raporun SHA-256 özetini paketten ayrı sakla. Taşıdıktan sonra `node e2e/platform-steam/verify.mjs "$yeni_vdf" --report "$rapor" --sha256 "$ozet"` çalıştır. Varsayılan rapor yerel benzetimin yazdığı `output/preview.json` dosyasıdır. Doğrulama paketi veya raporu değiştirmez.
+- [Android işindeki](../../.github/workflows/test-godot-android.yml) JDK, SDK, test anahtarı ve `BUNDLETOOL_CLASSPATH` ile `CROSSBIND_RUNNER=local node e2e/platform-godot-android/export.mjs --release --verify-only` çalıştır. İlk üretimde `--verify-only` seçeneğini çıkar.
+- Apple arşivlerini ve Swift köprüsünü denemek için watchOS 26 veya daha yeni bir SDK ve `rust-src` olan nightly kullan. `CROSSBIND_APPLE_RUST_TOOLCHAIN=nightly node --test e2e/platform-apple/check.mjs` çalıştır.
 
 ## Dokuzuncu tur
 

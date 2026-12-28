@@ -1,10 +1,12 @@
 # crossbind için 30 hedefin paralel uygulama planı
 
-28 Aralık 2026 · Başlangıç kodu `0ca67714a` · Sekiz geliştirme turu ve bağımsız inceleme · 12 paralel alt ajan ve ana ajan
+28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On tur · 12 paralel alt ajan ve ana ajan
 
-**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [Sekizinci turda](platform-work.md#sekizinci-tur) platform testleri dört paralel işe ve mevcut Windows işine bağlandı. Bun yerel içe aktarımları, Lambda ve Vercel paketleri, tarayıcı eklentileri ve SDK denetimleri güncellendi. [Dokuzuncu turdaki incelemede](platform-work.md#dokuzuncu-tur) derleme öncesi denetimler ve örnek komutlar düzeltildi. Yerel matriste macOS’ta 177 test, yalnız Linux’ta çalışan test dahil beş ZIP testi de Linux ARM64 ve x64’te geçti.
+**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [Onuncu turda](platform-work.md#onuncu-tur) taşınan Steam paketinin bütünlüğünü, Linux’ta iki oyun profilini ve Android AAB’sini mağaza hesabı kullanmadan denetledik. watchOS ARM64 cihaz arşivinde C++ ve Rust aynı minimum sürümü hedefliyor.
 
-[Yedinci turda](platform-work.md#yedinci-tur) on başlığın dokuzunda planlanan doğrulamalar geçti. SteamCMD yetkili oturum bekliyor. [Godot masaüstü denemesinde](https://github.com/crossbind/crossbind/actions/runs/52196397591) 10 iş geçti. x64 ve ARM64 Windows editörleri ilk kez kendi oyun paketlerini üretti. [Android x64 emülatöründe](https://github.com/crossbind/crossbind/actions/runs/52198051432) tek APK ve dört AAB parçası ayrı kurulumlarda aynı sonuçları verdi. Bun ve Deno için 76 tip bildirimi, Lambda ve Vercel için dinamik npm paketi ve QuickJS için nesne sahipliği doğrulandı. FreeBSD 14.4, sabit sürümlü köprü paketindeki SWIG ile Node-API eklentisini kaynaktan derleyip çalıştırdı.
+[Sekizinci turda](platform-work.md#sekizinci-tur) platform testleri dört paralel işe ve mevcut Windows işine bağlandı. Bun yerel içe aktarımları, Lambda ve Vercel paketleri, tarayıcı eklentileri ve SDK denetimleri güncellendi. [Dokuzuncu turdaki incelemede](platform-work.md#dokuzuncu-tur) derleme öncesi denetimler ve örnek komutlar düzeltildi. Yerel matriste macOS’ta 177 test, yalnız Linux’ta çalışan test dahil beş ZIP testi de Linux ARM64 ve x64’te geçti.
+
+[Yedinci turda](platform-work.md#yedinci-tur) on başlığın dokuzunda planlanan doğrulamalar geçti. O turda SteamCMD oturum olmadan manifest üretmedi. [Godot masaüstü denemesinde](https://github.com/crossbind/crossbind/actions/runs/52196397591) 10 iş geçti. x64 ve ARM64 Windows editörleri ilk kez kendi oyun paketlerini üretti. [Android x64 emülatöründe](https://github.com/crossbind/crossbind/actions/runs/52198051432) tek APK ve dört AAB parçası ayrı kurulumlarda aynı sonuçları verdi. Bun ve Deno için 76 tip bildirimi, Lambda ve Vercel için dinamik npm paketi ve QuickJS için nesne sahipliği doğrulandı. FreeBSD 14.4, sabit sürümlü köprü paketindeki SWIG ile Node-API eklentisini kaynaktan derleyip çalıştırdı.
 
 [Altıncı turda](platform-work.md#altıncı-tur) 19 kalemde ilerleme kaydedildi. [Godot masaüstü testlerindeki 12 iş de geçti](https://github.com/crossbind/crossbind/actions/runs/52193774022). Windows ve Linux’ta x64 ve ARM64 için debug ve release oyunları çalıştı. QuickJS’e C++ ve Rust sınıfları, Node işlevlerine npm bağımlılıkları eklendi. Apple örneği cihaz ve simülatör paketlerini CLI üzerinden üretti.
 
@@ -176,6 +178,12 @@ G06 için yedinci turdaki oturum engeli sürüyor. Hesap, mağaza, imza, lisansl
 
 İlk teslimi yapan ajanın dışındaki inceleyenler Bun ve Deno yüklemesini, paket çözümlemeyi, temiz CI koşucularını ve örnek komutları sınar. Ana ajan bulguları geri gönderir, düzeltmelerden sonra [toplu kontrolleri](platform-work.md#dokuzuncu-tur) tekrarlar. [PR #882](https://github.com/crossbind/crossbind/pull/882) taslak kalır.
 
+### Onuncu turda çevrimdışı doğrulama
+
+- **G06 ve D10** için iki ayrı test yapılır. Biri taşınmış oyun dosyalarını güvenilen envanterle karşılaştırır. Diğeri arşivi ağsız Linux x64 konuğunda iki ayrı kullanıcı diziniyle çalıştırır. Steamworks oturumu bu işleri engellemez. Valve tarafındaki önizleme, yükleme ve yayın ayrı tutulur.
+- **G01A** için Godot çıktısının Google Play uzantısının yerel koşullarını karşıladığı, paket imzası ve manifesti üzerinden sınanır. Test anahtarı kullanılır.
+- **D08** için C++ ve Rust nesnelerinin minimum sürümü her mimaride ayrı okunur. macOS işinin kullandığı SDK bu gereksinime göre seçilir. [Doğrulama komutları ve kalan işler](platform-work.md#onuncu-tur) aynı PR’da izlenir.
+
 ## Ortak teknik kararlar
 
 1. **Sözleşme 13 ile başla.** [Hedef seçimi](../../core/crossbind/src/config/targets.js) projenin listelediği platformları ekleyebiliyor. Farklı makine, SDK veya ABI gerekiyorsa `platform` kullan. Yeni ürün için `outputs`, dosya dönüşümü için `packager`, mağaza için `publisher` kullan. Bun ve Deno'da önce var olan çıktıları çalıştır. İhtiyaç ortaya çıkarsa adaptör ekle.
@@ -248,9 +256,9 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 | D05 Apple TV | tvOS | ARM64 | 27.3 | C ABI | C ABI | QuickJS | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
 | D06 HarmonyOS NEXT | OHOS | ARM64 | — | Mac’te Node-API | OHOS arşivi | ArkTS alt kümesi | CMake projesi | Mac’te Node | Huawei SDK ve HAP bekliyor |
 | D07 Saat | Wear OS | ARM64, x64 | API 33 | JNI | — | Hermes | APK ve AAB | Wear OS 4 ARM64 emülatörü | Test anahtarı |
-| D08 Apple Watch | watchOS | ARM64, ayrıca arm64_32 arşivi | 27.3 | C ABI | C ABI | QuickJS | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
+| D08 Apple Watch | watchOS | ARM64, ayrıca arm64_32 arşivi | Arşivde ARM64 26.0, arm64_32 11.5 | C ABI | C ABI | QuickJS | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
 | D09 Raspberry Pi | Linux GNU | ARM64 | — | — | — | Yerel sayfa | DEB | Debian 13, Weston, labwc ve WebKitGTK | Pi bekliyor |
-| D10 Steam Deck | Linux | x64 | — | Godot | — | — | Başlatıcı | Debian konteyneri | Deck bekliyor |
+| D10 Steam Deck | Linux | x64 | — | Godot | — | — | Salt okunur oyun ve başlatıcı | Ağsız QEMU’da iki profil ve paket onarımı | Deck donanımı bekliyor |
 | D11 FreeBSD | FreeBSD 14.4 | x64 | — | Yerel Clang ve sabit sürümlü SWIG | Yerel rustc | Node 26.15.1 | CLI ve `-O3` ile .node | Ağsız QEMU konuğu | Yerel |
 
 ### Oyunlar
@@ -259,10 +267,10 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 |---|---|---|---|---|---|---|---|---|---|
 | G01W Godot | Windows | x64, ARM64 | — | DLL | — | GDScript | EXE ve PCK | Windows editöründe debug ve release dışa aktarma ve çalıştırma | GitHub Actions |
 | G01L Godot | Linux | x64, ARM64 | — | SO | — | GDScript | Oyun ve PCK | Linux’ta debug ve release | GitHub Actions ve yerel Steam önizlemesi |
-| G01A Godot | Android | ARM64, x64 | API 24 | SO | — | GDScript | APK ve AAB’den dört parça | Android 15 emülatörleri, ARM64 (16 KB) ve x64 (KVM) | Test anahtarı |
+| G01A Godot | Android | ARM64, x64 | API 24 | SO | — | GDScript | APK ve AAB’den dört parça | Android 15 emülatörleri, ARM64 (16 KB) ve x64 (KVM) | Test anahtarı ve yerel Play kontrolü |
 | G01I Godot | iOS | ARM64, x64 | 15.1 | XCFramework | — | GDScript | XCArchive ve uygulama | iOS 18.5 x64 simülatörü | İmzasız yerel paket |
 | G02 Unity | macOS | ARM64 | — | C ABI | C ABI | C# | UPM | Taşınan pakette Mono | Player bekliyor |
 | G03 Unreal | Windows | x64 | — | DLL | DLL | C++ | Eklenti ZIP’i | Paket denetimi ve bağımsız program | UBT ve UAT bekliyor |
 | G04 Defold | macOS | ARM64 | — | C ABI | C ABI | Lua | İki uzantı | Başsız oyun | Extender bekliyor |
 | G05 Cocos | macOS | ARM64 | — | JSB | JSB | TypeScript | Taşınan JSB arşivi | Node ve V8 | Creator bekliyor |
-| G06 SteamPipe | Linux | x64 | — | Godot | — | — | Depot ve VDF | Arşivden oyun ve resmî SteamCMD | Yetkili oturum bekliyor |
+| G06 SteamPipe | Linux | x64 | — | Godot | — | — | Depot, VDF ve ayrı envanter | Dosya, izin ve SHA-256 denetimi | Çevrimdışı doğrulandı, yüklenmedi |
