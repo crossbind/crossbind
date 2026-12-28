@@ -168,11 +168,11 @@ export default function googlePlay() {
                 const promoted = await withPlayConsole(context, credentials, (current) => promoteRelease(id, current, { status, userFraction, expectedBuild: context.expectedBuild }));
                 const app = `${id} versionCode ${promoted.versionCode}${promoted.name ? ` (${promoted.name})` : ''}, from the ${promoted.from} track,`;
                 if (promoted.status === 'inProgress') {
-                    log(`crossbind: ${app} is out to ${share}% of the users of Google Play's production track: Play Console raises the share, under Test and release.`);
+                    log(`crossbind: ${app} is out to ${share}% of the users of Google Play's ${promoted.to} track: Play Console raises the share, under Test and release.`);
                 } else if (promoted.status === 'draft') {
-                    log(`crossbind: ${app} is a draft on Google Play's production track: Play takes drafts alone until an app's first release is out, so roll it out once in Play Console, under Test and release.`);
+                    log(`crossbind: ${app} is a draft on Google Play's ${promoted.to} track: Play takes drafts alone until an app's first release is out, so roll it out once in Play Console, under Test and release.`);
                 } else {
-                    log(`crossbind: ${app} is out on Google Play's production track.`);
+                    log(`crossbind: ${app} is out on Google Play's ${promoted.to} track.`);
                 }
             },
 
@@ -182,7 +182,7 @@ export default function googlePlay() {
             async state({ statusBuild, product: { id }, session: { credentials } }) {
                 const released = (await playTracks(id, credentials)).filter(({ releases = [] }) => releases.length > 0);
                 if (statusBuild) {
-                    return released.filter(({ track }) => track === 'production')
+                    return released.filter(({ track }) => PRODUCTION.test(track))
                         .flatMap(({ releases }) => releases.filter(one => one.versionCodes?.some(code => String(code) === String(statusBuild)))
                             .map(one => one.status));
                 }

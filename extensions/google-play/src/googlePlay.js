@@ -313,10 +313,11 @@ export async function sendListing(appId, credentials, { listings = [], details =
     }
 }
 
-// Puts out on the production track the newest release Play's testing tracks have out to testers, the one of the highest
+// Puts out on production the newest release Play's testing tracks have out to testers, the one of the highest
 // versionCode, with its name and notes, to the share of users userFraction gives while in progress. An app never
 // released takes a draft alone, which Play Console rolls out, so its release becomes one. Gives its versionCode, its
-// name, the track it came from and the status it took.
+// name, the track it came from, the one it went to and the status it took. A form factor's track has a production of its own:
+// android_xr:qa goes to android_xr:production.
 export async function promoteRelease(appId, credentials, { status, userFraction = null, expectedBuild }) {
     const call = await playCaller(appId, credentials, [PRODUCTION_RIGHTS]);
     const editUrl = `${API}/${appId}/edits/${(await call('POST', `${API}/${appId}/edits`, {})).id}`;
@@ -333,14 +334,15 @@ export async function promoteRelease(appId, credentials, { status, userFraction 
         if (expectedBuild !== undefined && (versionCodes.length !== 1 || String(versionCodes[0]) !== String(expectedBuild))) {
             throw new Error('crossbind: the tested release differs from the approved build. Review the new build first.');
         }
+        const to = newest.track.includes(':') ? newest.track.replace(/:.*/, ':production') : 'production';
         const promote = async (releaseStatus) => {
             const share = releaseStatus === 'inProgress' ? { userFraction } : {};
             const named = name ? { name } : {};
             const noted = releaseNotes?.length > 0 ? { releaseNotes } : {};
-            await call('PUT', `${editUrl}/tracks/production`, { track: 'production', releases: [{ versionCodes, status: releaseStatus, ...share, ...named, ...noted }] });
+            await call('PUT', `${editUrl}/tracks/${to}`, { track: to, releases: [{ versionCodes, status: releaseStatus, ...share, ...named, ...noted }] });
             await call('POST', `${editUrl}:commit`);
             return {
-                versionCode: newest.versionCode, name: name ?? null, from: newest.track, status: releaseStatus,
+                versionCode: newest.versionCode, name: name ?? null, from: newest.track, to, status: releaseStatus,
             };
         };
         try {

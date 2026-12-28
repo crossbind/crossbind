@@ -462,7 +462,7 @@ describe('a release on Google Play put out on production', () => {
     test("is the newest release the testing tracks have out to testers, with its name and notes, at the share given", async () => {
         answers['GET /edits/E1/tracks'] = () => json(200, tested);
         expect(await promoteRelease('dev.example.app', credentials(), { status: 'inProgress', userFraction: 0.1 }))
-            .toEqual({ versionCode: 1000006, name: '1.0.6', from: 'beta', status: 'inProgress' });
+            .toEqual({ versionCode: 1000006, name: '1.0.6', from: 'beta', to: 'production', status: 'inProgress' });
         expect(productionOf()).toEqual([{ versionCodes: ['1000006'], status: 'inProgress', userFraction: 0.1, name: '1.0.6' }]);
         expect(requests.at(-1).route).toBe('POST /edits/E1:commit');
 
@@ -470,6 +470,17 @@ describe('a release on Google Play put out on production', () => {
         answers['GET /edits/E1/tracks'] = () => json(200, { tracks: [tested.tracks[0]] });
         await promoteRelease('dev.example.app', credentials(), { status: 'completed' });
         expect(productionOf()).toEqual([{ versionCodes: ['1000004'], status: 'completed', name: '1.0.4', releaseNotes: [{ language: 'en-US', text: 'Fixes.' }] }]);
+    });
+
+    test("of a headset's own track goes to that headset's production, never to the phones'", async () => {
+        answers['GET /edits/E1/tracks'] = () => json(200, {
+            tracks: [tested.tracks[0], { track: 'android_xr:qa', releases: [{ status: 'completed', versionCodes: ['1000009'] }] }, { track: 'android_xr:production' }],
+        });
+        answers['PUT /edits/E1/tracks/android_xr:production'] = () => json(200, {});
+        expect(await promoteRelease('dev.example.app', credentials(), { status: 'completed' })).toMatchObject({ versionCode: 1000009, from: 'android_xr:qa', to: 'android_xr:production' });
+        const sent = requests.find(({ route }) => route === 'PUT /edits/E1/tracks/android_xr:production');
+        expect(JSON.parse(sent.init.body)).toEqual({ track: 'android_xr:production', releases: [{ versionCodes: ['1000009'], status: 'completed' }] });
+        expect(productionOf()).toEqual([]);
     });
 
     test("of an app never released is a draft, which Play Console rolls out", async () => {

@@ -45,7 +45,7 @@ test.each(['completed', 'draft'])('sends the bundle and its symbols by form, the
 
 test.each([[null, null], [12.5, 0.125], [0.01, 0.0001]])('release converts %s percent to the fraction Play takes', async (rollout, userFraction) => {
     const status = rollout === null ? 'completed' : 'inProgress';
-    api.promoteRelease.mockResolvedValue({ status, versionCode: 12, from: 'internal' });
+    api.promoteRelease.mockResolvedValue({ status, versionCode: 12, from: 'internal', to: 'production' });
     await publisher.release({ ...context, rollout });
     expect(api.promoteRelease).toHaveBeenCalledWith(product.id, credentials, { status, userFraction });
 });
@@ -69,7 +69,7 @@ test('numbered status only includes the matching production release', async () =
 });
 
 test('a pinned release passes its approval to Play without sending the listing', async () => {
-    api.promoteRelease.mockResolvedValue({ status: 'completed', versionCode: 42, from: 'internal' });
+    api.promoteRelease.mockResolvedValue({ status: 'completed', versionCode: 42, from: 'internal', to: 'production' });
     await publisher.release({ ...context, rollout: null, expectedBuild: 42, session: { credentials, page: {} } });
     expect(api.promoteRelease).toHaveBeenCalledWith(product.id, credentials, expect.objectContaining({ expectedBuild: 42 }));
 });
