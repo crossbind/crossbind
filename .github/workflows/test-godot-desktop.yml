@@ -5,12 +5,14 @@ on:
         branches: [main]
         paths:
             - .github/workflows/test-godot-desktop.yml
+            - e2e/platform-steam/**
             - extensions/godot/**
             - core/crossbind/test/godotOutput.test.js
     push:
         branches: [test/godot/desktop-exports]
         paths:
             - .github/workflows/test-godot-desktop.yml
+            - e2e/platform-steam/**
             - extensions/godot/**
             - core/crossbind/**
 
@@ -78,6 +80,13 @@ jobs:
                   echo "SUFFIX=$suffix" >> "$GITHUB_ENV"
                   # No embedded PCK or modified resources. Windows can reuse this exact official template.
                   cmp "dist/godot-probe.win32-$ARCH$suffix/godot-probe.exe" "$RUNNER_TEMP/godot/editor_data/export_templates/4.6.1.stable/windows_${PROFILE}_${CPU}.exe"
+            - name: Verify the offline Steam preview and isolated Deck profiles
+              if: matrix.profile == 'release' && matrix.arch == 'x64'
+              env:
+                  CROSSBIND_RUNNER: local
+              run: |
+                  node e2e/platform-steam/run.mjs
+                  sh e2e/platform-steam/deck-session.sh
             - name: Stage the generated addon and project once per Windows host
               if: matrix.profile == 'debug'
               working-directory: extensions/godot/test/desktop

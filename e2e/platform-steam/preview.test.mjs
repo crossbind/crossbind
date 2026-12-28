@@ -52,10 +52,11 @@ test('the offline publisher inventories both staged depots without issuing a Bui
     const output = [];
     const result = await publisher.upload({ ...context, log: line => output.push(line) });
     const report = fs.readFileSync(result.report, 'utf8');
-    const expected = context.files.map(({ name: target, platform }) => ({
+    const expected = context.files.map(({ name: target, platform, file }) => ({
         target, depotId: options.depots[target],
         files: [['data/level', platform], ['game', target]].map(([name, bytes]) => ({
             name, bytes: Buffer.byteLength(bytes), sha256: createHash('sha256').update(bytes).digest('hex'),
+            ...(platform === 'linux' ? { executeBits: fs.statSync(path.join(file, name)).mode & 0o111 } : {}),
         })),
     }));
     assert.deepEqual(JSON.parse(report), { appId: options.appId, depots: expected });
