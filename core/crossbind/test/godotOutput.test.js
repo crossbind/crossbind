@@ -778,6 +778,7 @@ test('offers an arm64 APK and a bundle, reads Android facts from the selected pr
     }
     expect(() => facts('apk_expansion/enable=true')).toThrow('without APK expansion');
     expect(() => facts('gradle_build/export_format=1')).toThrow('Use Gradle Build');
+    expect(() => facts('gradle_build/export_format=2')).toThrow('Export APK or Export AAB');
     expect(() => facts('', { forms: ['aab'] })).toThrow('Use Gradle Build');
     expect(facts('gradle_build/use_gradle_build=true', { forms: ['aab'] }).isSigned).toBe(true);
 });

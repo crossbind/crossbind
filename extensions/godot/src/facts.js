@@ -97,6 +97,7 @@ export function androidExport({ preset, archs, number, forms, needs = {} }) {
         throw new Error(`crossbind: export without APK expansion in Godot's Android export preset ${preset.name}.`);
     }
     const form = formOf({ preset, forms });
+    if (!form) throw new Error(`crossbind: choose Export APK or Export AAB in Godot's Android export preset ${preset.name}.`);
     if (form === 'aab' && !options['gradle_build/use_gradle_build']) {
         throw new Error(`crossbind: an app bundle needs the Android build template and Use Gradle Build enabled in Godot's Android export preset ${preset.name}, or godot({ androidBundle: true }) with the stock template.`);
     }
