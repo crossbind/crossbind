@@ -53,6 +53,8 @@ export default {
         'استخدم [إضافة QuickJS](/extensions/quickjs/) لبناء ملف تنفيذي في وضع الإصدار على macOS أو لنظام Linux بمعمارية ARM64. حدّد ملف Rust أو ملف ترويسة C++ يحتوي على التصريحات ضمن نطاق الأسماء `quickjs_api`، أو كليهما. يستخدم هذا المثال لغة Rust على جهاز Mac بمعالج Apple silicon.',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'يطبع البرنامج النصي `42`. يعمل كل برنامج نصي في سياق مستقل. لاستخدام C++، أضف `header` إلى `quickjs()` وأدرج مجلدات الشيفرة المصدرية في `nativeDir`.',
+    'Set `CROSSBIND_QUICKJS_CACHE` to an absolute directory outside `node_modules` to store the QuickJS source archive. The default is `~/.crossbind/cache/quickjs`.':
+        'لتخزين أرشيف مصدر QuickJS، اضبط `CROSSBIND_QUICKJS_CACHE` على مسار مطلق لمجلد خارج `node_modules`. المسار الافتراضي هو `~/.crossbind/cache/quickjs`.',
     'AWS Lambda': 'AWS Lambda',
     'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
         'تُحزّم [إضافة Lambda](/extensions/lambda/) الملف `index.mjs` بنقطة الدخول `index.handler`. يمكن اختيار ملف مصدر آخر باستخدام `handler`. ولإجراء [بناء من المصدر](/guide/node/#functions)، يمكن حذف `prebuilt`.',
@@ -74,6 +76,8 @@ export default {
         'تُنشئ [إضافة Fastly](/extensions/fastly/) حزمة لمعالج طلبات HTTP محليًا. استخدم اسم المشروع نفسه الوارد في `fastly.toml`. يجب أن تُصدّر وحدة Wasm المبنية مسبقًا `_start` وأن تستورد `fastly_http_resp.send_downstream`.',
     'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
         'شغّل `npx crossbind build` لإنشاء `handler.tar.gz`. للبناء من المصدر، اختر `fastly-cpp` لملف `main.cpp` أو `fastly-rust` لملف `main.rs` مع `Cargo.toml` و`Cargo.lock`. استخدم `cpp` أو `rust` لتغيير هذه المسارات وأدرج ملفات المصدر الإضافية في `inputs`.',
+    '`fastly-rust` requires Rust 1.99.1. To change the cache directory from `~/.crossbind/cache/fastly`, set `CROSSBIND_FASTLY_CACHE` to an absolute path. With `CROSSBIND_FASTLY_OFFLINE=1`, missing archives stop the build and Cargo uses `--frozen`.':
+        'يتطلب `fastly-rust` إصدار Rust 1.99.1. لتغيير مجلد التخزين المؤقت من `~/.crossbind/cache/fastly`، اضبط `CROSSBIND_FASTLY_CACHE` على مسار مطلق. عند ضبط `CROSSBIND_FASTLY_OFFLINE=1`، يتوقف البناء إذا كان أي أرشيف مطلوب مفقودًا ويستخدم Cargo الخيار `--frozen`.',
     'Browser extensions': 'إضافات المتصفح',
     'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
         'تنسخ [حزمة إضافات المتصفح](/extensions/web-extension/) الملفات التي تدرجها في القائمة من المجلد `source`. أضف نافذة منبثقة وعامل خدمة وفق مواصفات Manifest V3. يستخدم Firefox عامل الخدمة كبرنامج نصي يعمل في الخلفية. صرّح بالبيانات التي تجمعها إضافتك فعليًا.',

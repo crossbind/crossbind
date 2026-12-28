@@ -50,6 +50,8 @@ export default {
         '使用 [QuickJS 擴充功能](/extensions/quickjs/)在 macOS 上建置發行版執行檔，也可以為 Linux ARM64 建置。請提供 Rust 檔案或在 `quickjs_api` 命名空間中包含宣告的 C++ 標頭檔，也可以同時提供兩者。本例在搭載 Apple 晶片的 Mac 上使用 Rust。',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         '指令碼會輸出 `42`。每個指令碼都有獨立的執行環境。若要使用 C++，請將 `header` 加入 `quickjs()`，並在 `nativeDir` 中列出原始碼資料夾。',
+    'Set `CROSSBIND_QUICKJS_CACHE` to an absolute directory outside `node_modules` to store the QuickJS source archive. The default is `~/.crossbind/cache/quickjs`.':
+        '若要儲存 QuickJS 原始碼壓縮檔，請將 `CROSSBIND_QUICKJS_CACHE` 設為 `node_modules` 以外的目錄的絕對路徑。預設路徑為 `~/.crossbind/cache/quickjs`。',
     'AWS Lambda': 'AWS Lambda',
     'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
         '[Lambda 擴充套件](/extensions/lambda/)將 `index.mjs` 打包，進入點為 `index.handler`。用 `handler` 選擇其他原始檔。若要[從原始碼建置](/guide/node/#functions)，請省略 `prebuilt`。',
@@ -71,6 +73,8 @@ export default {
         '[Fastly 擴充功能](/extensions/fastly/)會在本機封裝 HTTP 處理常式。請確認專案名稱與 `fastly.toml` 中的名稱一致。預先建置的 Wasm 模組必須匯出 `_start` 並匯入 `fastly_http_resp.send_downstream`。',
     'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
         '執行 `npx crossbind build` 即可產生 `handler.tar.gz`。從原始碼建置時，選擇 `fastly-cpp` 會使用 `main.cpp`，選擇 `fastly-rust` 則會同時使用 `main.rs`、`Cargo.toml` 和 `Cargo.lock`。可以透過 `cpp` 或 `rust` 覆寫預設路徑，並在 `inputs` 中列出其他原始碼檔案。',
+    '`fastly-rust` requires Rust 1.99.1. To change the cache directory from `~/.crossbind/cache/fastly`, set `CROSSBIND_FASTLY_CACHE` to an absolute path. With `CROSSBIND_FASTLY_OFFLINE=1`, missing archives stop the build and Cargo uses `--frozen`.':
+        '`fastly-rust` 需要 Rust 1.99.1。若要變更預設快取目錄 `~/.crossbind/cache/fastly`，請將 `CROSSBIND_FASTLY_CACHE` 設為絕對路徑。設定 `CROSSBIND_FASTLY_OFFLINE=1` 後，如果缺少必要的壓縮檔，建置就會停止，Cargo 會使用 `--frozen`。',
     'Browser extensions': '瀏覽器擴充功能',
     'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
         '[瀏覽器擴充功能套件](/extensions/web-extension/)會從 `source` 複製你列出的檔案。請納入符合 Manifest V3 規範的彈出視窗和 service worker。Firefox 會將這個 worker 當作背景指令碼使用。請聲明擴充功能實際收集的資料。',

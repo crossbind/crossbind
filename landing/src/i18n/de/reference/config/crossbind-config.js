@@ -53,6 +53,8 @@ export default {
         'Mit der [QuickJS-Erweiterung](/extensions/quickjs/) erstellst du unter macOS oder für Linux auf ARM64 eine ausführbare Datei im Release-Modus. Gib eine Rust-Datei, eine C++-Header-Datei mit Deklarationen im Namensraum `quickjs_api` oder beides an. Dieses Beispiel verwendet Rust auf einem Mac mit Apple-Chip.',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'Das Skript gibt `42` aus. Jedes Skript läuft in seinem eigenen Kontext. Wenn du C++ verwendest, füge `header` als Option zu `quickjs()` hinzu und liste die Quellordner in `nativeDir` auf.',
+    'Set `CROSSBIND_QUICKJS_CACHE` to an absolute directory outside `node_modules` to store the QuickJS source archive. The default is `~/.crossbind/cache/quickjs`.':
+        'Setze `CROSSBIND_QUICKJS_CACHE` auf den absoluten Pfad eines Verzeichnisses außerhalb von `node_modules`, um das QuickJS-Quellarchiv dort abzulegen. Der Standardpfad ist `~/.crossbind/cache/quickjs`.',
     'AWS Lambda': 'AWS Lambda',
     'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
         'Die [Lambda-Erweiterung](/extensions/lambda/) verpackt `index.mjs` mit dem Einstiegspunkt `index.handler`. Mit `handler` wählst du eine andere Quelldatei. Lass `prebuilt` weg, um [aus dem Quellcode zu bauen](/guide/node/#functions).',
@@ -74,6 +76,8 @@ export default {
         'Die [Fastly-Erweiterung](/extensions/fastly/) verpackt einen HTTP-Handler lokal. Verwende in `fastly.toml` denselben Projektnamen. Ein vorkompiliertes Wasm-Modul muss `_start` exportieren und `fastly_http_resp.send_downstream` importieren.',
     'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
         'Führe `npx crossbind build` aus, um `handler.tar.gz` zu erstellen. Für einen Build aus dem Quellcode wählst du `fastly-cpp` für `main.cpp` oder `fastly-rust` für `main.rs` mit `Cargo.toml` und `Cargo.lock`. Mit `cpp` oder `rust` kannst du diese Pfade überschreiben. Liste weitere Quelldateien in `inputs` auf.',
+    '`fastly-rust` requires Rust 1.99.1. To change the cache directory from `~/.crossbind/cache/fastly`, set `CROSSBIND_FASTLY_CACHE` to an absolute path. With `CROSSBIND_FASTLY_OFFLINE=1`, missing archives stop the build and Cargo uses `--frozen`.':
+        '`fastly-rust` erfordert Rust 1.99.1. Um das Cache-Verzeichnis von `~/.crossbind/cache/fastly` zu ändern, setze `CROSSBIND_FASTLY_CACHE` auf einen absoluten Pfad. Mit `CROSSBIND_FASTLY_OFFLINE=1` bricht der Build bei fehlenden Archiven ab und Cargo verwendet `--frozen`.',
     'Browser extensions': 'Browser-Erweiterungen',
     'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
         'Das [Paket für Browser-Erweiterungen](/extensions/web-extension/) kopiert die aufgelisteten Dateien aus `source`. Füge für Manifest V3 ein Pop-up und einen Service Worker hinzu. Firefox verwendet den Worker als Hintergrundskript. Gib an, welche Daten deine Erweiterung tatsächlich erhebt.',

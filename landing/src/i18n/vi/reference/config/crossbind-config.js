@@ -53,6 +53,8 @@ export default {
         'Dùng [extension QuickJS](/extensions/quickjs/) để tạo file thực thi bản release trên macOS hoặc cho Linux ARM64. Bạn có thể cung cấp file Rust, file header C++ chứa các khai báo trong namespace `quickjs_api` hoặc cả hai. Ví dụ này dùng Rust trên máy Mac có chip Apple silicon.',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'Script in ra `42`. Mỗi script chạy trong một ngữ cảnh riêng. Để dùng C++, hãy thêm `header` vào `quickjs()` và liệt kê các thư mục mã nguồn trong `nativeDir`.',
+    'Set `CROSSBIND_QUICKJS_CACHE` to an absolute directory outside `node_modules` to store the QuickJS source archive. The default is `~/.crossbind/cache/quickjs`.':
+        'Để lưu tệp nén chứa mã nguồn QuickJS, hãy đặt `CROSSBIND_QUICKJS_CACHE` thành đường dẫn tuyệt đối đến một thư mục bên ngoài `node_modules`. Đường dẫn mặc định là `~/.crossbind/cache/quickjs`.',
     'AWS Lambda': 'AWS Lambda',
     'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
         '[Tiện ích Lambda](/extensions/lambda/) đóng gói `index.mjs` với điểm vào `index.handler`. Dùng `handler` để chọn tệp nguồn khác. Bỏ `prebuilt` để [biên dịch từ mã nguồn](/guide/node/#functions).',
@@ -74,6 +76,8 @@ export default {
         '[Extension Fastly](/extensions/fastly/) đóng gói trình xử lý HTTP ngay trên máy của bạn. Đặt tên dự án trùng với tên trong `fastly.toml`. Module Wasm đã build sẵn phải export `_start` và import `fastly_http_resp.send_downstream`.',
     'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
         'Chạy `npx crossbind build` để tạo `handler.tar.gz`. Khi build từ mã nguồn, chọn `fastly-cpp` để dùng `main.cpp` hoặc `fastly-rust` để dùng `main.rs` cùng với `Cargo.toml` và `Cargo.lock`. Dùng `cpp` hoặc `rust` để thay đổi các đường dẫn này và liệt kê các file mã nguồn bổ sung trong `inputs`.',
+    '`fastly-rust` requires Rust 1.99.1. To change the cache directory from `~/.crossbind/cache/fastly`, set `CROSSBIND_FASTLY_CACHE` to an absolute path. With `CROSSBIND_FASTLY_OFFLINE=1`, missing archives stop the build and Cargo uses `--frozen`.':
+        '`fastly-rust` yêu cầu Rust 1.99.1. Để đổi thư mục bộ nhớ đệm mặc định `~/.crossbind/cache/fastly`, hãy đặt `CROSSBIND_FASTLY_CACHE` thành một đường dẫn tuyệt đối. Với `CROSSBIND_FASTLY_OFFLINE=1`, quá trình dựng dừng lại nếu thiếu tệp nén và Cargo dùng `--frozen`.',
     'Browser extensions': 'Tiện ích mở rộng trình duyệt',
     'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
         '[Gói tiện ích mở rộng trình duyệt](/extensions/web-extension/) sao chép các file bạn liệt kê từ `source`. Hãy đưa cửa sổ bật lên và service worker theo chuẩn Manifest V3 vào gói. Firefox dùng service worker này làm script chạy nền. Hãy khai báo những dữ liệu mà tiện ích thực sự thu thập.',

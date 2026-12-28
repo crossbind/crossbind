@@ -98,6 +98,10 @@ print(doubleIt(21));`,
             type: 'p',
             text: 'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.',
         },
+        {
+            type: 'p',
+            text: 'Set `CROSSBIND_QUICKJS_CACHE` to an absolute directory outside `node_modules` to store the QuickJS source archive. The default is `~/.crossbind/cache/quickjs`.',
+        },
         { type: 'h2', id: 'lambda', text: 'AWS Lambda' },
         {
             type: 'p',
@@ -223,6 +227,10 @@ export default {
         {
             type: 'p',
             text: 'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.',
+        },
+        {
+            type: 'p',
+            text: '`fastly-rust` requires Rust 1.99.1. To change the cache directory from `~/.crossbind/cache/fastly`, set `CROSSBIND_FASTLY_CACHE` to an absolute path. With `CROSSBIND_FASTLY_OFFLINE=1`, missing archives stop the build and Cargo uses `--frozen`.',
         },
         { type: 'h2', id: 'web-extension', text: 'Browser extensions' },
         {
