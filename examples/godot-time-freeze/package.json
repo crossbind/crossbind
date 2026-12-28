@@ -1,0 +1,21 @@
+{
+    "name": "@crossbind/example-godot-time-freeze",
+    "private": true,
+    "version": "0.0.0",
+    "description": "Time Freeze Lab, a Quest game that stops an explosion in the air, with its physics in C++",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/examples/godot-time-freeze#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "scripts": {
+        "postinstall": "crossbind godot ignore",
+        "build:editor": "GODOT_ADDON_ONLY=1 crossbind build -o godot -p host -b debug",
+        "build:android": "crossbind build -o godot -p android -b release"
+    },
+    "devDependencies": {
+        "@crossbind/extension-conan": "workspace:^",
+        "@crossbind/extension-godot": "workspace:^",
+        "@crossbind/extension-openxr": "workspace:^",
+        "crossbind": "workspace:^"
+    }
+}

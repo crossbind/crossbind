@@ -74,12 +74,15 @@ test('a template decides on every package that runs a script on install, and on 
     }
 });
 
+// A game with 20 MB of art, which the package does not carry.
+const NOT_A_TEMPLATE = ['examples/godot-time-freeze'];
+
 test('every example is a template', () => {
     const sources = new Set(MANIFEST.map((entry) => entry.source));
     const examples = fs.readdirSync(path.join(REPO_ROOT, 'examples'), { withFileTypes: true })
         .filter((dirent) => dirent.isDirectory())
         .map((dirent) => `examples/${dirent.name}`);
-    assert.deepEqual(examples.filter((example) => !sources.has(example)), []);
+    assert.deepEqual(examples.filter((example) => !sources.has(example)), NOT_A_TEMPLATE);
 });
 
 test('no template ships a lockfile', () => {

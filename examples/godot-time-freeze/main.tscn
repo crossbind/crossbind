@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1"]
+
+[node name="TimeFreezeLab" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Rig" type="XROrigin3D" parent="."]
+
+[node name="Head" type="XRCamera3D" parent="Rig"]
+near = 0.05
+far = 30.0
+
+[node name="Left" type="XRController3D" parent="Rig"]
+tracker = &"left_hand"
+pose = &"grip"
+
+[node name="Right" type="XRController3D" parent="Rig"]
+tracker = &"right_hand"
+pose = &"grip"

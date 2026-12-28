@@ -1,0 +1,48 @@
+config_version=5
+
+[application]
+
+config/name="Time Freeze Lab"
+config/version="1.0.0"
+config/icon="res://icon.png"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+run/main_scene="res://main.tscn"
+boot_splash/bg_color=Color(0.02, 0.025, 0.03, 1)
+boot_splash/show_image=false
+
+[audio]
+
+general/3d_panning_strength=1.0
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/crossbind/plugin.cfg")
+
+[physics]
+
+3d/physics_engine="Dummy"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)
+
+[xr]
+
+openxr/enabled=true
+openxr/reference_space=2
+openxr/foveation_level=3
+openxr/foveation_dynamic=true
+openxr/startup_alert=false
+openxr/extensions/hand_tracking=true
+openxr/extensions/hand_tracking_unobstructed_data_source=true
+openxr/extensions/hand_tracking_controller_data_source=false
+shaders/enabled=true

@@ -1,0 +1,3 @@
+{
+    "enabled_classes": ["DirAccess", "FileAccess", "Image", "Mesh", "OS", "ProjectSettings", "RefCounted"]
+}

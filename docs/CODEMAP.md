@@ -310,6 +310,7 @@ To add a new `extensions/<X>`: see `docs/playbooks/new-port.md` (uses `extension
 | `examples/web-threejs-vr` | Ripple, the Three.js WebXR template with JavaScript and React scenes |
 | `examples/app-openxr` | Signal lights, the Android and Windows OpenXR app with optional hand tracking and passthrough |
 | `examples/godot-openxr` | Pulse, the Godot OpenXR scene with a C++ GDExtension and Android, Linux and Windows exports |
+| `examples/godot-time-freeze` | Time Freeze Lab, a Quest 3 game: Jolt Physics from ConanCenter in a GDExtension, on threads of its own |
 | `examples/backend-nodejs-wasm` | Node.js consumer |
 | `examples/backend-nodejs-native` | Node.js app that builds its own addon (`-p host -e node`, `build:desktop` for every desktop platform) |
 | `examples/backend-nodejs-standalone` | Node.js app on the Node-API addons `@crossbind/example-lib-prebuilt-matrix` ships (`/node/napi`), nothing to build |
