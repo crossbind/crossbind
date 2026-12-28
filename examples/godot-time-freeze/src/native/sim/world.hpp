@@ -19,11 +19,12 @@ struct Event {
 };
 
 struct Hand {
-    static constexpr int POINTS = 11; // the palm, five knuckles, five fingertips
+    static constexpr int POINTS = 20; // the palm, five knuckles, five fingertips, nine joints between them
     bool isTracked = false;
     bool isGrabbing = false;
     Pose palm;
     std::array<Vec3, POINTS> points{};
+    float size = 1; // a hand far out is larger
 };
 
 struct BulletView {

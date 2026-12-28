@@ -144,7 +144,8 @@ World::Impl::Mover* World::Impl::nearest(Vec3 to) {
         found = &mover;
     };
     for (auto& bullet : bullets) if (!bullet.isSpent) consider(bullet, length(bullet.current.position - to), BULLET_REACH);
-    for (auto& piece : pieces) if (piece.isLoose) consider(piece, length(piece.current.position - to) - piece.radius, PIECE_REACH);
+    // A bullet comes before the concrete around it.
+    if (!found) for (auto& piece : pieces) if (piece.isLoose) consider(piece, length(piece.current.position - to) - piece.radius, PIECE_REACH);
     return found == grips[0].mover || found == grips[1].mover ? nullptr : found;
 }
 
@@ -181,6 +182,11 @@ void World::Impl::moveHands(float seconds) {
         touchRest[side] = std::max(0.f, touchRest[side] - seconds);
         const Hand& hand = hands[side];
         const bool isEntering = hand.isTracked && !isHandIn[side];
+        const float size = std::round(hand.size * 4) / 4;
+        if (hand.isTracked && size != handSizes[side]) {
+            for (int i = 0; i < Hand::POINTS; ++i) bodies.SetShape(handBodies[side][i], new SphereShape(handRadius(i) * size), false, EActivation::DontActivate);
+            handSizes[side] = size;
+        }
         for (int i = 0; i < Hand::POINTS; ++i) {
             const RVec3 at(toJolt(hand.points[i]));
             const auto id = handBodies[side][i];
@@ -195,7 +201,7 @@ void World::Impl::moveHands(float seconds) {
             }
         }
         isHandIn[side] = hand.isTracked;
-        if (hand.isTracked) crumbs.push(hand.points[0], 0.09f);
+        if (hand.isTracked) crumbs.push(hand.points[0], 0.09f * hand.size);
         moveGrip(side, seconds);
     }
 }

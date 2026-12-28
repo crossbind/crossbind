@@ -99,7 +99,7 @@ World::Impl::Impl(const Config& requested)
     auto& bodies = system.GetBodyInterfaceNoLock();
     for (int side = 0; side < 2; ++side) {
         for (int i = 0; i < Hand::POINTS; ++i) {
-            BodyCreationSettings hand(new SphereShape(i == 0 ? 0.045f : 0.014f), RVec3(0, -10, 0), JPH::Quat::sIdentity(), EMotionType::Kinematic, layer::Hand);
+            BodyCreationSettings hand(new SphereShape(handRadius(i)), RVec3(0, -10, 0), JPH::Quat::sIdentity(), EMotionType::Kinematic, layer::Hand);
             hand.mUserData = tag(Owner::Hand, side);
             handBodies[side][i] = bodies.CreateBody(hand)->GetID();
         }

@@ -370,10 +370,11 @@ void hangABulletInDebris(Lab& lab) {
         const Vec3 at{pieces[i], pieces[i + 1], pieces[i + 2]};
         if (length(at - Vec3{0, 1.3f, -4}) < length(nearest - Vec3{0, 1.3f, -4})) nearest = at;
     }
-    lab.world.fire(nearest + Vec3{0.2f, 0, -0.1f}, {0, 0, 1}, 22);
+    lab.world.fire(nearest + Vec3{0.2f, 0.05f, -0.05f}, {0, 0, 1}, 22);
     lab.run(0.014f);
     lab.world.setFlow(0);
     lab.run(1);
+    CHECK(!lab.world.bullets()[0].isSpent);
 }
 
 void debrisDoesNotKnockABulletAway() {

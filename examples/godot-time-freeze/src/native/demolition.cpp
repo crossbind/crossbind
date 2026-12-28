@@ -77,7 +77,7 @@ protected:
         ClassDB::bind_method(D_METHOD("explode", "center", "radius", "speed"), &Demolition::explode);
         ClassDB::bind_method(D_METHOD("fire", "from", "direction", "speed"), &Demolition::fire);
         ClassDB::bind_method(D_METHOD("set_flow", "flow"), &Demolition::set_flow);
-        ClassDB::bind_method(D_METHOD("set_hand", "side", "is_tracked", "is_grabbing", "palm", "points"), &Demolition::set_hand);
+        ClassDB::bind_method(D_METHOD("set_hand", "side", "is_tracked", "is_grabbing", "palm", "points", "size"), &Demolition::set_hand);
         ClassDB::bind_method(D_METHOD("is_holding", "side"), &Demolition::is_holding);
         ClassDB::bind_method(D_METHOD("set_limits", "solid_pieces", "crumbs"), &Demolition::set_limits);
         ClassDB::bind_method(D_METHOD("begin", "delta"), &Demolition::begin);
@@ -154,11 +154,12 @@ public:
     void explode(Vector3 center, float radius, float speed) { world.explode(of(center), radius, speed); }
     void fire(Vector3 from, Vector3 direction, float speed) { world.fire(of(from), of(direction), speed); }
     void set_flow(float flow) { world.setFlow(flow); }
-    void set_hand(int side, bool is_tracked, bool is_grabbing, const Transform3D& palm, const PackedVector3Array& points) {
+    void set_hand(int side, bool is_tracked, bool is_grabbing, const Transform3D& palm, const PackedVector3Array& points, float size) {
         lab::Hand hand;
         hand.isTracked = is_tracked && points.size() == lab::Hand::POINTS;
         hand.isGrabbing = is_grabbing;
         hand.palm = of(palm);
+        hand.size = size;
         for (int i = 0; hand.isTracked && i < lab::Hand::POINTS; ++i) hand.points[i] = of(points[i]);
         world.setHand(side, hand);
     }
