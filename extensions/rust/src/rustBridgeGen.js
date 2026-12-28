@@ -680,15 +680,32 @@ function cfgEnabled(cfg, enabled) {
     return cfg === null || cfgValue(cfg, enabled) === true;
 }
 
+// Strings (including raw strings) and character literals can contain comment or delimiter tokens.
+const rustLiteral = /r(#{0,255})"[\s\S]*?"\1|"(?:\\[\s\S]|[^"\\])*"|'(?:\\.|[^'\\\n])'/;
+const enumTokens = new RegExp(rustLiteral.source + '|[{}()[\\],]', 'g');
+
+// Attributes can contain arrays, e.g. #[num_enum(alternatives = [2, 3])].
+function attributeEnd(text) {
+    let depth = 0;
+    for (const match of text.matchAll(enumTokens)) {
+        if (match[0] === '[') depth += 1;
+        if (match[0] === ']') {
+            depth -= 1;
+            if (!depth) return match.index + 1;
+        }
+    }
+    return -1;
+}
+
 // An enum or a variant may start on the same line as its attributes.
 function enumItem(text) {
     const attrs = [];
     let item = text.trim();
     while (item.startsWith('#[')) {
-        const attr = item.match(/^#\[(?:"(?:\\.|[^"\\])*"|[^\]"])*\]/)?.[0];
-        if (!attr) break;
-        attrs.push(attr);
-        item = item.slice(attr.length).trimStart();
+        const end = attributeEnd(item);
+        if (end < 0) break;
+        attrs.push(item.slice(0, end));
+        item = item.slice(end).trimStart();
     }
     return { attrs, item };
 }
@@ -702,7 +719,7 @@ function enumVariants(lines, start) {
     for (let end = start; end < lines.length; end += 1) {
         const line = lines[end];
         let from = 0;
-        for (const match of line.matchAll(/"(?:\\.|[^"\\])*"|[{}()[\],]/g)) {
+        for (const match of line.matchAll(enumTokens)) {
             const token = match[0];
             if (depth === 0) {
                 if (token !== '{') continue;
@@ -733,15 +750,14 @@ function scanSource(src, acc, { collectTypes, log, modPath = [], enabled = new S
     const here = modPath.join('::');
     const mods = [];
     const reexportedFrom = new Set();
-    // Strip line comments; join multi-line `pub fn` signatures (to their brace), multi-line
+    // Join multi-line `pub fn` signatures (to their brace), multi-line
     // `pub use` re-export lists (to their semicolon) and multi-line attributes (to their bracket).
-    const rawLines = src.split('\n').map(stripLineComment);
+    const rawLines = stripComments(src).split('\n');
     const lines = [];
-    const unclosed = (line) => (line.match(/\[/g) ?? []).length > (line.match(/\]/g) ?? []).length;
     for (let i = 0; i < rawLines.length; i += 1) {
         let line = rawLines[i];
         if (/^\s*#!?\[/.test(line)) {
-            while (unclosed(line) && i + 1 < rawLines.length) {
+            while (attributeEnd(line) < 0 && i + 1 < rawLines.length) {
                 i += 1;
                 line = `${line} ${rawLines[i].trim()}`;
             }
@@ -1237,25 +1253,28 @@ function implFns(lines, i, enabled) {
     return { header, fns, end: end - 1 };
 }
 
-// A line without its `//` comment. A `//` inside a string or char literal stays: a URL in an
-// attribute or a const is not a comment.
-function stripLineComment(line) {
-    let inString = false;
-    for (let i = 0; i < line.length; i += 1) {
-        const c = line[i];
-        if (inString) {
-            if (c === '\\') i += 1;
-            else if (c === '"') inString = false;
-        } else if (c === '"') {
-            inString = true;
-        } else if (c === "'") {
-            const char = line.slice(i).match(/^'(?:\\.[^']*|[^\\'])'/);
-            if (char) i += char[0].length - 1;
-        } else if (c === '/' && line[i + 1] === '/') {
-            return line.slice(0, i);
+// Rust block comments nest. Only the opening and closing markers have meaning inside them.
+function stripComments(src) {
+    const tokens = new RegExp(rustLiteral.source + '|//[^\\n]*|/\\*', 'g');
+    const markers = /\/\*|\*\//g;
+    let from = 0;
+    let out = '';
+    for (let match = tokens.exec(src); match; match = tokens.exec(src)) {
+        if (!match[0].startsWith('/')) continue;
+        out += src.slice(from, match.index) + ' ';
+        if (match[0] === '/*') {
+            markers.lastIndex = tokens.lastIndex;
+            let depth = 1;
+            while (depth) {
+                const marker = markers.exec(src);
+                if (!marker) return out;
+                depth += marker[0] === '/*' ? 1 : -1;
+            }
+            tokens.lastIndex = markers.lastIndex;
         }
+        from = tokens.lastIndex;
     }
-    return line;
+    return out + src.slice(from);
 }
 
 // The `pub name: Type` fields of the struct body opened on line i, minus those a cfg leaves out,
