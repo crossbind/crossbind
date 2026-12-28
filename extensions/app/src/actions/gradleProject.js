@@ -79,11 +79,10 @@ const ANDROID_PERMISSIONS = {
     microphone: ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS'],
     location: ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'],
 };
+export const androidPermissions = (permissions) => permissions.flatMap((name) => ANDROID_PERMISSIONS[name]).map((permission) => `android.permission.${permission}`);
 // The permissions the app asks for beside INTERNET, each once: app({ permissions })' and its extensions'.
-const usesPermissions = (permissions, extensionPermissions) => [...new Set([
-    ...permissions.flatMap((name) => ANDROID_PERMISSIONS[name]).map((permission) => `android.permission.${permission}`),
-    ...extensionPermissions,
-])].filter((permission) => permission !== 'android.permission.INTERNET')
+const usesPermissions = (permissions, extensionPermissions) => [...new Set([...androidPermissions(permissions), ...extensionPermissions])]
+    .filter((permission) => permission !== 'android.permission.INTERNET')
     .map((permission) => `    <uses-permission android:name="${permission}" />`);
 // The hardware Google Play takes those permissions to need, and hides the app from a device without it. The page asks for a
 // device as it first uses it, so the app needs none of it, but where an extension's manifest names the hardware itself.
@@ -94,6 +93,13 @@ const optionalFeatures = (permissions, manifests) => {
     return permissions.flatMap((name) => PERMISSION_FEATURES[name]).map((feature) => `android.hardware.${feature}`)
         .filter((feature) => !named.has(feature))
         .map((feature) => `    <uses-feature android:name="${feature}" android:required="false" />`);
+};
+
+// The window the app opens in on a headset, a tablet or a desktop, which a phone shows full screen.
+const windowLayout = ({ width, height, minWidth, minHeight }) => {
+    const sizes = { defaultWidth: width, defaultHeight: height, minWidth, minHeight };
+    const attributes = Object.entries(sizes).filter(([, size]) => size).map(([key, size]) => `android:${key}="${size}dp"`);
+    return `            <layout ${attributes.join(' ')} />`;
 };
 
 // What an extension's own manifest adds to the app's: the elements of its manifest, and those of its application, which
@@ -307,12 +313,16 @@ ${libraries.map((library) => `    implementation '${library}'\n`).join('')}}
 // class in it the activity calls.
 export default function writeGradleProject(to, {
     parts, id, label, version, icons = null, urlSchemes = [], fileTypes = [], links = [], shortcutItems = [], background = null, darkBackground = null,
-    permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], maven = [], cleartext = false, strings = {}, languages = [],
+    permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], maven = [], cleartext = false, strings = {}, languages = [], window = null,
 }) {
     const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the Android app ${name} is built, so there is no Gradle project to write.`);
     // What the extensions add is read before the project goes, which a manifest crossbind refuses then leaves as it was.
     const added = manifests.map(({ name: extension, file }) => manifestParts(extension, file));
+    // Only immersive OpenXR apps need a headset.
+    const immersive = extensionPermissions.includes('org.khronos.openxr.permission.OPENXR')
+        && added.some((part) => /<uses-feature\b(?=[^>]*android:name=["']android\.hardware\.vr\.headtracking["'])[^>]*android:required=["']true["']/.test(part.manifest));
+    if (immersive && window) throw new Error(`crossbind: ${window.owner} gives the app a window, and an immersive OpenXR app has none: list one of them in crossbind.config.js.`);
     // An app whose extensions ask Maven for libraries checks every file Gradle resolves, which it then resolves online.
     const verification = maven.length > 0 ? mergedVerification(
         fs.readFileSync(path.join(resolveAppHostRoot(), 'android-verification-metadata.xml'), 'utf8'),
@@ -328,10 +338,7 @@ export default function writeGradleProject(to, {
     const libraries = [...new Set(maven.flatMap(({ coordinates }) => coordinates))];
     const manifest = path.join(main, 'AndroidManifest.xml');
     let text = fs.readFileSync(manifest, 'utf8');
-    // Only immersive OpenXR apps need a headset. Both categories belong to the
-    // launcher's MAIN filter, which an extension cannot add a second time.
-    const immersive = extensionPermissions.includes('org.khronos.openxr.permission.OPENXR')
-        && added.some((part) => /<uses-feature\b(?=[^>]*android:name=["']android\.hardware\.vr\.headtracking["'])[^>]*android:required=["']true["']/.test(part.manifest));
+    // Both categories belong to the launcher's MAIN filter, which an extension cannot add a second time.
     if (immersive) {
         text = text.replace('<activity android:name="dev.crossbind.app.CrossbindActivity"',
             '$& android:screenOrientation="landscape" android:resizeableActivity="false"')
@@ -385,7 +392,7 @@ ${exclusions}
         ].join('\n'))
         .replace(ACTIVITY_END, () => [
             ...(urlSchemes.length > 0 ? [urlFilter(urlSchemes)] : []), ...fileFilters(fileTypes), ...linkFilters(links),
-            ...(shortcutItems.length > 0 ? [SHORTCUTS_META] : []), ACTIVITY_END,
+            ...(shortcutItems.length > 0 ? [SHORTCUTS_META] : []), ...(window ? [windowLayout(window)] : []), ACTIVITY_END,
         ].join('\n'))
         .replace(APPLICATION_END, () => [...own('application', '        '), APPLICATION_END].join('\n')));
     fs.writeFileSync(path.join(main, 'java', 'dev', 'crossbind', 'app', 'Extensions.java'), extensionsJava(java));

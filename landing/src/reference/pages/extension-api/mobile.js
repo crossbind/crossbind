@@ -70,6 +70,10 @@ public final class ClipboardExtension implements Extension {
             type: 'p',
             text: 'These three stay with the Java, as Android\'s WebView asks for them in Java. The C++ of the holders of `page-navigation`, `page-authentication` and `page-downloads` takes the page\'s navigations, authentications and downloads on Android as everywhere, as the activity hands them over.',
         },
+        {
+            type: 'p',
+            text: '`window` opens the app at that size, in dp, where the system shows apps in windows, as a headset does: `{ width: 1024, height: 640, minWidth: 360, minHeight: 500 }`, the last two optional. One extension of an app gives it. `prohibitedPermissions` lists the Android permissions the extension\'s store takes no app with: the build warns of each one that `app({ permissions })` or an extension asks for.',
+        },
 
         { type: 'h2', id: 'ios-app-extensions', text: 'iOS app extensions' },
         {

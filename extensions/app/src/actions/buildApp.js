@@ -15,12 +15,12 @@ import {
     appleInfoTexts, appleLanguageKeys, archiveSources,
     carriedFilesOf, copyCarriedFiles, extensionCmakeArgs, extensionPart, fileTypeOwners, findFiles, getContentHash,
     getFilesFingerprint, iosAppGroup, iosMultipleWindows, linkOwners, macDocumentTypes, macEntitlements,
-    macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource, shortcutItemOwners,
+    macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, prohibitedLines, registrationSource, shortcutItemOwners,
     suppressNodeBuiltinWarnings, unreasonedApis, unreasonedWarning, urlSchemeOwners, usageDescriptions, writeIfChanged,
     appConfig, host,
 } from '../crossbind.js';
 import writeXcodeProject, { HERMES_SLICES, writeInfoTexts } from './xcodeProject.js';
-import writeGradleProject from './gradleProject.js';
+import writeGradleProject, { androidPermissions } from './gradleProject.js';
 import { packageAndroidRelease } from './androidGradle.js';
 import { compileSwift, swiftLinkArgs } from './appSwift.js';
 import { unpackPackages } from './linuxPackages.js';
@@ -412,8 +412,9 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
         const extensions = extensionsOf('android');
         writeGradleProject(to, {
             ...options, java: extensions.java, extensionPermissions: extensions.permissions, manifests: extensions.manifests, resources: extensions.resources, maven: extensions.maven,
-            cleartext: extensions.cleartext, strings: extensions.strings,
+            cleartext: extensions.cleartext, strings: extensions.strings, window: extensions.window,
         });
+        prohibitedLines(extensions.prohibited, [['app({ permissions })', androidPermissions(options.permissions)], ...extensions.permissionOwners]).forEach((line) => console.warn(line));
     } else if (path.resolve(to) !== path.resolve(built)) {
         replaceApp(to, built, appLayout(target).executable);
         if (target.platform === 'darwin' && group?.length > 1) {
