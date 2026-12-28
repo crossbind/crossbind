@@ -33,3 +33,28 @@ test('an absent HarmonyOS SDK cannot fall back to building host modules', () => 
     assert.equal(result.status, 1);
     assert.match(result.stderr, /OHOS_NDK_HOME.*openharmony\/native/);
 });
+
+test('doctor identifies a missing target std and SDK independently without running CMake', () => {
+    const result = spawnSync(process.execPath, ['run.mjs', '--doctor', '--ohos'], {
+        cwd: import.meta.dirname, encoding: 'utf8', timeout: 10000,
+        env: { ...process.env, OHOS_NDK_HOME: entry, OHOS_RUST_SYSROOT: entry },
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /aarch64-unknown-linux-ohos.*OHOS_RUST_SYSROOT/);
+    assert.match(result.stderr, /OHOS_NDK_HOME.*ohos\.toolchain\.cmake/);
+    assert.doesNotMatch(result.stdout, /Host|Configuring|Building/);
+});
+
+test('doctor rejects an invalid host include directory and unexpected build switches', () => {
+    for (const [args, message] of [
+        [['--doctor'], /NODE_INCLUDE_DIR.*node_api\.h|requires macOS or Linux/],
+        [['--doctor', '--phone'], /Usage/],
+    ]) {
+        const result = spawnSync(process.execPath, ['run.mjs', ...args], {
+            cwd: import.meta.dirname, encoding: 'utf8', timeout: 5000, env: { ...process.env, NODE_INCLUDE_DIR: entry },
+        });
+        assert.equal(result.status, 1);
+        assert.match(result.stderr, message);
+        assert.equal(result.stdout, '');
+    }
+});

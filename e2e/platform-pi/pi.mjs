@@ -2,16 +2,15 @@ import fs from 'node:fs';
 import { join, resolve } from 'node:path';
 import app from '../../extensions/app/index.js';
 import deb, { debianName } from '../../extensions/deb/index.js';
+import { checkProgram } from '../platform-abi/elf.mjs';
 import { copyPage } from '../platform-web/page.mjs';
 import { autostart } from './labwc.mjs';
 
 export function checkHost(elf) {
-    const aarch64 = elf.length >= 64 && elf.toString('latin1', 0, 7) === '\x7fELF\x02\x01\x01'
-        && [2, 3].includes(elf.readUInt16LE(16)) && elf.readUInt16LE(18) === 0xb7;
-    if (!aarch64) throw new Error('Expected a little-endian AArch64 ELF64 executable');
-    for (const library of ['/lib/ld-linux-aarch64.so.1', 'libc.so.6', 'libwebkit2gtk-4.1.so.0', 'libgtk-3.so.0']) {
-        if (!elf.includes(library + '\0')) throw new Error('Missing ' + library);
-    }
+    checkProgram(elf, {
+        target: 'Linux AArch64', machine: 183, loader: '/lib/ld-linux-aarch64.so.1',
+        libraries: ['libc.so.6', 'libwebkit2gtk-4.1.so.0', 'libgtk-3.so.0'],
+    });
 }
 
 // Reuse the Debian installer. A labwc snippet is a separate opt-in file, never a package script.
@@ -22,7 +21,7 @@ export function piDeb({ root, labwc = false }) {
         name: 'pi-deb', contract: 13, root, options: { labwc },
         packager: {
             ...installer.packager,
-            inputs: () => [import.meta.filename, join(installer.root, 'index.js'),
+            inputs: () => [import.meta.filename, join(installer.root, 'index.js'), join(import.meta.dirname, '../platform-abi/elf.mjs'),
                 ...(labwc ? [join(import.meta.dirname, 'labwc.mjs')] : [])],
             make(context) {
                 const { platform, arch, file, product, project, work, name } = context;
@@ -31,9 +30,10 @@ export function piDeb({ root, labwc = false }) {
                 if (product.executable !== project.name || !/^[a-zA-Z0-9_+.-]+$/.test(project.name)) {
                     throw new Error('Expected the Linux app executable in the app root.');
                 }
+                if (typeof name !== 'string' || !/^[a-z0-9_+][a-z0-9_+.-]*$/i.test(name)) throw new Error('Invalid Pi package name.');
                 const executable = join(file, product.executable);
                 if (!fs.lstatSync(executable).isFile()) throw new Error('Expected a regular Linux app executable.');
-                checkHost(fs.readFileSync(executable));
+                checkHost(executable);
                 const files = installer.packager.make(context);
                 if (labwc) {
                     const snippet = join(work, name + '.labwc');

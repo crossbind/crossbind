@@ -14,11 +14,21 @@ function game(t, machine = 62) {
     fs.mkdirSync(work);
     const name = "Pilot's Game.x86_64";
     const file = path.join(source, name);
-    const elf = Buffer.alloc(64);
+    const elf = Buffer.alloc(288);
     elf.write('\x7fELF\x02\x01\x01');
     elf.writeUInt16LE(3, 16);
     elf.writeUInt16LE(machine, 18);
-    elf.writeBigUInt64LE(0x1000n, 24);
+    elf.writeUInt32LE(1, 20);
+    elf.writeBigUInt64LE(0x1100n, 24);
+    elf.writeBigUInt64LE(64n, 32);
+    elf.writeUInt16LE(64, 52);
+    elf.writeUInt16LE(56, 54);
+    elf.writeUInt16LE(1, 56);
+    elf.writeUInt32LE(1, 64); // PT_LOAD, readable and executable
+    elf.writeUInt32LE(5, 68);
+    elf.writeBigUInt64LE(0x1000n, 80);
+    elf.writeBigUInt64LE(BigInt(elf.length), 96);
+    elf.writeBigUInt64LE(BigInt(elf.length), 104);
     fs.writeFileSync(file, elf, { mode: 0o644 });
     fs.writeFileSync(path.join(source, 'game.pck'), 'levels');
     return { root, source, work, file, name };
@@ -52,27 +62,67 @@ test('refuses ARM64 and an existing launcher before copying files', t => {
     assert.deepEqual(fs.readdirSync(x64.work), []);
 });
 
+test('a truncated or non-executable load segment and a foreign interpreter fail before staging', t => {
+    const { file, work } = game(t);
+    const elf = fs.readFileSync(file);
+    fs.writeFileSync(file, elf.subarray(0, 128));
+    assert.throws(() => deck(file, work), /beyond the file/);
+    elf.writeUInt32LE(4, 68);
+    fs.writeFileSync(file, elf);
+    assert.throws(() => deck(file, work), /executable PT_LOAD/);
+    elf.writeUInt32LE(5, 68);
+    elf.writeUInt16LE(2, 56);
+    elf.writeUInt32LE(3, 120); // PT_INTERP
+    elf.writeBigUInt64LE(176n, 128);
+    const loader = '/lib/ld-musl-x86_64.so.1\0';
+    elf.writeBigUInt64LE(BigInt(loader.length), 152);
+    elf.write(loader + '/lib64/ld-linux-x86-64.so.2\0', 176);
+    fs.writeFileSync(file, elf);
+    assert.throws(() => deck(file, work), /ld-linux-x86-64/);
+    assert.deepEqual(fs.readdirSync(work), []);
+});
+
 test('the offline packager rejects unsafe product facts and removes staging after a tar failure', t => {
     const { root, source, work, name } = game(t);
     const { packager } = steamDeck({ root, appId: 1234, depotId: 4321 });
     const make = changes => packager.make({
-        project: { root }, file: source, work, arch: 'x64', name: 'demo', product: { executable: name },
+        project: { root }, file: source, work, platform: 'linux', arch: 'x64', name: 'demo', product: { executable: name },
         run(argv, { image }) {
             assert.equal(image, null);
             const folder = argv[argv.indexOf('-C') + 1];
             const script = fs.readFileSync(path.join(folder, 'app_build_1234.vdf'), 'utf8');
             assert.match(script, /"4321"/);
             assert.match(script, /"Preview" "1"/);
+            fs.writeFileSync(argv[argv.indexOf('-czf') + 1], 'partial');
             throw new Error('tar failed');
         },
         ...changes,
     });
     assert.throws(() => make({ arch: 'arm64' }), /Linux x64/);
+    assert.throws(() => make({ platform: 'linuxmusl' }), /Linux x64/);
     assert.throws(() => make({ name: '../escape' }), /archive name/);
     for (const executable of ['../outside', 'dir\\file', '.', 'bad\nname']) {
         assert.throws(() => make({ product: { executable } }), /executable filename/);
     }
-    assert.throws(() => make({}), /tar failed/);
+    assert.throws(() => make({ run() {} }), /Missing or empty/);
     assert.deepEqual(fs.readdirSync(work), []);
+    const archive = path.join(work, 'demo.steam.tar.gz');
+    fs.writeFileSync(archive, 'previous');
+    assert.throws(() => make({}), /tar failed/);
+    assert.equal(fs.readFileSync(archive, 'utf8'), 'previous');
+    assert.deepEqual(fs.readdirSync(work), ['demo.steam.tar.gz']);
     assert.deepEqual(fs.readdirSync(source).sort(), [name, 'game.pck'].sort());
+});
+
+test('the local tar contains the game, data, preview and launcher without staging artifacts', t => {
+    const { root, source, work, name } = game(t);
+    const { packager } = steamDeck({ root, appId: 1234, depotId: 4321 });
+    const [archive] = packager.make({
+        project: { root }, file: source, work, platform: 'linux', arch: 'x64', name: 'demo', product: { executable: name },
+        run([command, ...args], { env }) { execFileSync(command, args, { env: { ...process.env, ...env } }); },
+    });
+    const entries = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).trim().split(/\r?\n/)
+        .map(entry => entry.replace(/^\.\//, '')).filter(entry => !entry.endsWith('/'));
+    assert.deepEqual(entries.sort(), ['app_build_1234.vdf', ...[name, 'game.pck', 'launch.sh'].map(f => 'content/linux-x64/' + f)].sort());
+    assert.deepEqual(fs.readdirSync(work), ['demo.steam.tar.gz']);
 });

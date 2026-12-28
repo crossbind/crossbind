@@ -8,15 +8,24 @@
         script.src = './native.js';
         script.onerror = function () { status.textContent += ' · Failed to load native.js'; };
         script.onload = function () {
-            var bytes = Uint8Array.from(atob(window.tvWasm), function (c) { return c.charCodeAt(0); });
+            var encoded = window.tvWasm;
             delete window.tvWasm;
-            return WebAssembly.compile(bytes).then(function (wasm) {
+            return Promise.resolve().then(function () {
+                if (!encoded || !window.Crossbind || typeof window.Crossbind.initNative !== 'function') {
+                    throw new Error('Incomplete native.js');
+                }
+                var bytes = Uint8Array.from(atob(encoded), function (c) { return c.charCodeAt(0); });
+                return WebAssembly.compile(bytes);
+            }).then(function (wasm) {
                 return window.Crossbind.initNative({
                     useWorker: false, fs: { opfs: false }, getWasmFunction: function () { return wasm; },
                 });
             }).then(function (native) {
-                status.textContent += ' · C++ ' + native.cppHalf(84) + ' · Rust ' + native.rustHalf(84);
-            }).catch(function (error) { status.textContent += ' · ' + error.message; });
+                var cpp = native.cppHalf(84);
+                var rust = native.rustHalf(84);
+                if (cpp !== 42 || rust !== 42) throw new Error('Expected 42 from C++ and Rust');
+                status.textContent += ' · C++ ' + cpp + ' · Rust ' + rust;
+            }).catch(function (error) { status.textContent += ' · Native check failed: ' + (error && error.message || error); });
         };
         document.body.appendChild(script);
     }
@@ -29,7 +38,12 @@
         var simd = WebAssembly.validate(new Uint8Array(module.concat([10, 9, 1, 7, 0, 65, 0, 253, 15, 26, 11])));
         // Declare a tag with the same signature and throw it.
         var exceptions = WebAssembly.validate(new Uint8Array(module.concat([13, 3, 1, 0, 0, 10, 6, 1, 4, 0, 8, 0, 11])));
-        if (simd && exceptions && document.currentScript && document.currentScript.hasAttribute('data-native')) loadBindings();
+        if (simd && exceptions && document.currentScript && document.currentScript.hasAttribute('data-native')) {
+            if (typeof Promise === 'undefined' || !WebAssembly.compile || typeof atob !== 'function') {
+                return 'The offline native loader is unavailable.';
+            }
+            loadBindings();
+        }
         return 'WebAssembly SIMD ' + (simd ? 'available' : 'unavailable') +
             ' · Exceptions ' + (exceptions ? 'available' : 'unavailable');
     }

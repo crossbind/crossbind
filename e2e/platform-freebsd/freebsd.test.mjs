@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import executable from '../../extensions/executable/index.js';
 import nodeAddon from '../../extensions/node-addon/index.js';
@@ -65,11 +67,52 @@ test('a missing or incomplete FreeBSD SDK fails before falling back to host head
     }
 });
 
-test('reject Linux amd64, FreeBSD arm64, truncated and incorrectly typed ELF files', () => {
+function elfHeader(type) {
     const elf = Buffer.alloc(64);
     elf.write('\x7fELF\x02\x01\x01\x09');
-    elf.writeUInt16LE(3, 16);
+    elf.writeUInt16LE(type, 16);
     elf.writeUInt16LE(62, 18);
+    return elf;
+}
+
+test('the cross SDK must match the FreeBSD release, architecture and loader', t => {
+    const dir = fs.mkdtempSync(join(import.meta.dirname, 'sdk-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const sdk = join(dir, 'base');
+    const toolchain = () => freebsd(sdk).platform.toolchain();
+    const write = (file, data) => {
+        const path = join(sdk, file);
+        fs.mkdirSync(dirname(path), { recursive: true });
+        fs.writeFileSync(path, data);
+    };
+    const version = 'usr/include/sys/param.h';
+    write(version, '#define __FreeBSD_version 1304000\n');
+    assert.throws(toolchain, /14\.4 headers/);
+    write(version, '#define\t__FreeBSD_version 1404001\n');
+    assert.throws(toolchain, /missing usr\/include\/c\+\+/);
+    write('usr/include/c++/v1/vector', '// vector');
+    write('usr/lib/libc.so', 'GROUP ( /lib/libc.so.7 )');
+    write('usr/lib/libc++.so', 'GROUP ( /lib/libc++.so.1 /usr/lib/libcxxrt.so )');
+    write('usr/lib/crt1.o', elfHeader(1));
+    assert.throws(toolchain, /missing libexec\/ld-elf/);
+    for (const file of ['libexec/ld-elf.so.1', 'lib/libc.so.7', 'lib/libc++.so.1', 'usr/lib/libcxxrt.so']) write(file, elfHeader(3));
+    const { cmake, compileFlags } = toolchain();
+    assert.equal(cmake.CMAKE_SYSROOT, sdk);
+    assert.ok(compileFlags.includes('--target=x86_64-unknown-freebsd14.4'));
+    const linux = elfHeader(3);
+    linux[7] = 0;
+    write('lib/libc.so.7', linux);
+    assert.throws(toolchain, /libc\.so\.7.*FreeBSD amd64/);
+    if (process.platform !== 'win32') {
+        fs.writeFileSync(join(dir, 'host.so'), elfHeader(3));
+        fs.unlinkSync(join(sdk, 'lib/libc.so.7'));
+        fs.symlinkSync('../../host.so', join(sdk, 'lib/libc.so.7'));
+        assert.throws(toolchain, /outside FreeBSD sysroot/);
+    }
+});
+
+test('reject Linux amd64, FreeBSD arm64, truncated and incorrectly typed ELF files', () => {
+    const elf = elfHeader(3);
     checkElf(elf, [3]);
     assert.throws(() => checkElf(elf.subarray(0, 8), [3]), /FreeBSD amd64/);
     assert.throws(() => checkElf(elf, [1]), /FreeBSD amd64/);

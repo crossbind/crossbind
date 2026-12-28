@@ -18,9 +18,12 @@ function verified(cache, group, name, version, file, digest) {
     return archive;
 }
 
-export function prepareHermes({ cache, project, assets, run, bin }) {
-    const hermes = verified(cache, 'com.facebook.hermes', 'hermes-android', HERMES.version,
+export function cachedHermes(cache) {
+    return verified(cache, 'com.facebook.hermes', 'hermes-android', HERMES.version,
         'hermes-android-' + HERMES.version + '-release.aar', HERMES_ANDROID.sha256);
+}
+
+export function prepareHermes({ hermes, project, assets, run, bin }) {
     run('unzip', ['-q', hermes, 'prefab/modules/hermesvm/include/*', 'jni/*/libhermesvm.so']);
     mkdirSync(assets);
     for (const [component, file] of [['jsi', 'LICENSE'], ['fbjni', 'LICENSE'], ['libcxx', 'LICENSE.TXT']]) {

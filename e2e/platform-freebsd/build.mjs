@@ -6,6 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:
 import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { download } from 'crossbind/kit';
+import { checkProgram } from '../platform-abi/elf.mjs';
 import { checkElf } from './project/freebsd.mjs';
 
 const root = import.meta.dirname;
@@ -59,9 +60,11 @@ for (const output of ['executable', 'node-addon']) {
 const binary = join(root, 'dist/probe.freebsd-x64');
 const program = readFileSync(binary);
 const addon = readFileSync(binary + '.node');
-checkElf(program, [2, 3]);
+checkProgram(program, {
+    target: 'FreeBSD amd64', machine: 62, abi: [9], loader: '/libexec/ld-elf.so.1',
+    libraries: ['libc.so.7'],
+});
 checkElf(addon, [3]);
-assert.ok(program.includes('/libexec/ld-elf.so.1\0'));
 assert.ok(addon.includes('napi_register_module_v1\0'));
 assert.ok(existsSync(join(root, 'dist/probe.native.cjs')));
 if (!cross) await import('./verify.mjs');

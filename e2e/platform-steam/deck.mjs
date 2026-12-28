@@ -1,25 +1,15 @@
 // node e2e/platform-steam/deck.mjs path/to/export/game.x86_64
 import fs from 'node:fs';
 import path from 'node:path';
+import { checkProgram } from '../platform-abi/elf.mjs';
 import { writeSteamPreview } from './preview.mjs';
 import { checkSteamCmd } from './publisher.mjs';
 
 const demo = { appId: 1000, depots: { 'linux-x64': 1001 } };
 
-// A Linux PIE and an ordinary shared object both use ET_DYN. Require an entry point.
 function checkGame(file) {
     if (!fs.lstatSync(file).isFile()) throw new Error('Expected a regular game executable.');
-    const fd = fs.openSync(file, 'r');
-    try {
-        const elf = Buffer.alloc(64);
-        if (fs.readSync(fd, elf) !== elf.length || elf.toString('latin1', 0, 7) !== '\x7fELF\x02\x01\x01'
-            || ![0, 3].includes(elf[7]) || ![2, 3].includes(elf.readUInt16LE(16))
-            || elf.readUInt16LE(18) !== 62 || elf.readBigUInt64LE(24) === 0n) {
-            throw new Error('Expected a Linux x64 ELF game executable.');
-        }
-    } finally {
-        fs.closeSync(fd);
-    }
+    checkProgram(file, { target: 'Linux x64', machine: 62, loader: '/lib64/ld-linux-x86-64.so.2', allowStatic: true });
 }
 
 function stage(executable, work, root, options) {
@@ -59,9 +49,10 @@ export function steamDeck({ root, appId, depotId }) {
         packager: {
             from: { linux: 'app' }, makes: 'steam-deck',
             needs: { executable: { why: 'the Steam Deck launcher needs the game executable' } },
-            inputs: () => [import.meta.filename, path.join(import.meta.dirname, 'preview.mjs')],
-            make({ file, work, arch, name, project, product, run }) {
-                if (arch !== 'x64') throw new Error('Steam Deck needs one Linux x64 app.');
+            inputs: () => [import.meta.filename, path.join(import.meta.dirname, 'preview.mjs'),
+                path.join(import.meta.dirname, '../platform-abi/elf.mjs')],
+            make({ file, work, platform, arch, name, project, product, run }) {
+                if (platform !== 'linux' || arch !== 'x64') throw new Error('Steam Deck needs one Linux x64 app.');
                 if (typeof name !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/i.test(name)) throw new Error('Invalid Steam archive name.');
                 const entry = product.executable;
                 if (typeof entry !== 'string' || !entry || /[/\\:\p{Cc}]/u.test(entry) || ['.', '..'].includes(entry)) {
@@ -71,8 +62,12 @@ export function steamDeck({ root, appId, depotId }) {
                 const preview = path.dirname(script);
                 try {
                     const archive = path.join(work, name + '.steam.tar.gz');
-                    run(['tar', '--no-xattrs', '-czf', archive, '-C', preview, './' + path.basename(script), './content', './output'],
+                    const staged = path.join(preview, 'package.tar.gz');
+                    run(['tar', '--no-xattrs', '-czf', staged, '-C', preview, './' + path.basename(script), './content', './output'],
                         { image: null, env: { COPYFILE_DISABLE: '1' } });
+                    const output = fs.lstatSync(staged, { throwIfNoEntry: false });
+                    if (!output?.isFile() || !output.size) throw new Error('Missing or empty Steam Deck archive.');
+                    fs.renameSync(staged, archive);
                     return [archive];
                 } finally {
                     fs.rmSync(preview, { recursive: true, force: true });

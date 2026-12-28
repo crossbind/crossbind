@@ -29,6 +29,27 @@ test('the packaged page reports the two Wasm features independently', () => {
     assert.match(open(undefined).ids.features.textContent, /WebAssembly is unavailable/);
 });
 
+test('a broken offline loader reports the problem without disabling the remote', async () => {
+    const page = wasm => screen(html.replace('<script src=', '<script data-native src='), script, wasm);
+    const incomplete = page({ validate: () => true });
+    assert.equal(incomplete.scripts.length, 0);
+    assert.match(incomplete.ids.features.textContent, /loader is unavailable/);
+    for (const [source, message] of [
+        ['', /Incomplete native\.js/],
+        ['window.tvWasm = "?"; window.Crossbind = { initNative() {} };', /Native check failed/],
+        ['window.tvWasm = "AGFzbQEAAAA="; window.Crossbind = { initNative: () => ({ cppHalf: () => 42, rustHalf: () => 41 }) };',
+            /Expected 42 from C\+\+ and Rust/],
+    ]) {
+        const loaded = page(WebAssembly);
+        await loaded.load(source);
+        assert.match(loaded.ids.features.textContent, message);
+        loaded.press(39);
+        loaded.press(13);
+        assert.equal(loaded.ids.title.textContent, loaded.buttons[1].textContent);
+        assert.equal(loaded.press(461), true);
+    }
+});
+
 test('keyboard and remote navigation stop at each edge and return to the selected film', () => {
     const { document, ids, buttons, press } = open(WebAssembly);
     assert.equal(document.activeElement, buttons[0]);

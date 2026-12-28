@@ -4,12 +4,45 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { outputDir } from './probe.mjs';
+import { outputDir, rustTarget, rustVendor } from './probe.mjs';
 import config from './project/crossbind.config.mjs';
 import swiftUI from './provider.mjs';
 
 const descriptor = name => config.extensions.find(item => item.name === name);
 const output = descriptor('swiftui').outputs.swiftui;
+const cwd = join(import.meta.dirname, 'project');
+
+function cli(args, env = {}) {
+    const pkg = new URL(import.meta.resolve('crossbind/package.json'));
+    const file = fileURLToPath(new URL(JSON.parse(readFileSync(pkg, 'utf8')).bin.crossbind, pkg));
+    return spawnSync(process.execPath, [file, ...args], {
+        cwd, encoding: 'utf8', timeout: 20000,
+        env: { ...process.env, CROSSBIND_RUNNER: 'local', DEVELOPER_DIR: join(cwd, 'missing-xcode'), ...env },
+    });
+}
+
+test('Rust target checks keep device and simulator ABIs distinct and reject incomplete rust-src', () => {
+    for (const [sdk, target] of [['xros', 'visionos'], ['appletvos', 'tvos'], ['watchos', 'watchos']]) {
+        const simulator = descriptor(target).platform.machines.simulator.sdk;
+        assert.equal(rustTarget({ sdk, arch: 'arm64' }), 'aarch64-apple-' + target);
+        assert.equal(rustTarget({ sdk: simulator, arch: 'arm64' }), 'aarch64-apple-' + target + '-sim');
+    }
+    assert.equal(rustTarget({ sdk: 'watchos', arch: 'arm64_32' }), 'arm64_32-apple-watchos');
+    assert.throws(() => rustVendor(cwd), /rustup component add rust-src --toolchain/);
+});
+
+test('doctor reports every unavailable SDK and the configured Rust toolchain before a build',
+    { skip: process.platform !== 'darwin' }, () => {
+        const result = cli(['doctor'], { CROSSBIND_APPLE_RUST_TOOLCHAIN: 'missing-apple-nightly', RUSTUP_AUTO_INSTALL: '0' });
+        assert.equal(result.status, 1, result.stderr);
+        for (const platform of config.platforms) {
+            for (const { sdk } of Object.values(descriptor(platform).platform.machines)) {
+                assert.ok(result.stdout.includes('swiftui: Cannot run xcrun --sdk ' + sdk + ' '), result.stdout);
+            }
+        }
+        assert.match(result.stdout, /DEVELOPER_DIR/);
+        assert.match(result.stdout, /rustup run missing-apple-nightly rustc/);
+    });
 
 test('the SwiftUI output selects only the matching release SDK for each Apple platform', () => {
     const expected = {
@@ -65,15 +98,10 @@ test('the CLI cache tracks both native implementations and the selected JS bridg
 
 test('CLI refuses a missing visionOS SDK without replacing the last simulator archive',
     { skip: process.platform !== 'darwin' }, () => {
-        const cwd = join(import.meta.dirname, 'project');
-        const pkg = new URL(import.meta.resolve('crossbind/package.json'));
-        const cli = fileURLToPath(new URL(JSON.parse(readFileSync(pkg, 'utf8')).bin.crossbind, pkg));
         const archive = join(cwd, 'dist/visionos/simulator/libxrsimulator-arm64.a');
         const read = () => existsSync(archive) ? readFileSync(archive) : null;
         const before = read();
-        const build = arch => spawnSync(process.execPath, [cli, 'build', '-o', 'swiftui', '-p', 'visionos', '-a', arch], {
-            cwd, encoding: 'utf8', timeout: 20000, env: { ...process.env, DEVELOPER_DIR: join(cwd, 'missing-xcode') },
-        });
+        const build = arch => cli(['build', '-o', 'swiftui', '-p', 'visionos', '-a', arch]);
         const wrong = build('x64');
         assert.equal(wrong.status, 1);
         assert.match(wrong.stderr, /nothing to do|arch/);

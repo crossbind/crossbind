@@ -13,6 +13,8 @@ const targets = {
     watchos: ['watchos', 'WATCHOS'],
     watchsimulator: ['watchos', 'WATCHOSSIMULATOR'],
 };
+export const rustToolchain = process.env.CROSSBIND_APPLE_RUST_TOOLCHAIN || 'nightly';
+
 export function selectSDKs(selected, available = Object.keys(targets)) {
     for (const sdk of selected) {
         if (!available.includes(sdk)) throw Error(`Unknown SDK ${sdk}. Choose from ${available.join(', ')}.`);
@@ -40,20 +42,33 @@ export function verifyMachine(file, { arch, platform, version }, members = 1) {
     return headers;
 }
 
-// Nightly and rust-src supply core and its vendored dependencies for targets
-// without prebuilt std. Keep the Cargo cache local and never install a target.
-export function rustObject(out, { os, arch, sdk, version }, rust = join(import.meta.dirname, 'rust')) {
+export function rustTarget({ sdk, os = targets[sdk][0], arch }) {
     const cpu = arch === 'arm64' ? 'aarch64' : arch;
     const platform = { xros: 'visionos', macos: 'darwin' }[os] ?? os;
-    const target = cpu + '-apple-' + platform + (sdk.endsWith('simulator') ? '-sim' : '');
+    return cpu + '-apple-' + platform + (sdk.endsWith('simulator') ? '-sim' : '');
+}
+
+// Nightly and rust-src supply core and its vendored dependencies for targets
+// without prebuilt std. Keep the Cargo cache local and never install a target.
+export function rustVendor(sysroot) {
+    const library = join(sysroot, 'lib', 'rustlib', 'src', 'rust', 'library');
+    const vendor = join(library, 'vendor');
+    if (!existsSync(join(library, 'core', 'Cargo.toml')) || !statSync(vendor, { throwIfNoEntry: false })?.isDirectory()) {
+        throw new Error(`Missing core or vendor sources. Run rustup component add rust-src --toolchain ${rustToolchain}.`);
+    }
+    return vendor;
+}
+
+export function rustObject(out, machine, rust = join(import.meta.dirname, 'rust')) {
+    const { os, version } = machine;
+    const target = rustTarget(machine);
     const object = join(out, target + '.o');
-    const sysroot = execFileSync('rustup', ['run', 'nightly', 'rustc', '--print', 'sysroot'], { encoding: 'utf8' }).trim();
-    const vendor = join(sysroot, 'lib', 'rustlib', 'src', 'rust', 'library', 'vendor');
-    if (!existsSync(vendor)) throw new Error('Apple probes require nightly Rust with the rust-src component.');
+    const sysroot = execFileSync('rustup', ['run', rustToolchain, 'rustc', '--print', 'sysroot'], { encoding: 'utf8' }).trim();
+    const vendor = rustVendor(sysroot);
     const cache = join(import.meta.dirname, 'dist', 'rust');
     const variable = { ios: 'IPHONEOS', macos: 'MACOSX' }[os] ?? os.toUpperCase();
-    execFileSync('cargo', [
-        '+nightly', 'rustc', '--frozen', '-j', '2', '-Zbuild-std=core', '--release', '--target', target,
+    execFileSync('rustup', [
+        'run', rustToolchain, 'cargo', 'rustc', '--frozen', '-j', '2', '-Zbuild-std=core', '--release', '--target', target,
         '--config', 'source.crates-io.replace-with="rust-src"',
         '--config', 'source.rust-src.directory=' + JSON.stringify(vendor),
         '--target-dir', cache, '--', '--emit=obj=' + object,

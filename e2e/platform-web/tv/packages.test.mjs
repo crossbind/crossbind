@@ -10,7 +10,9 @@ import { screen } from './screen.mjs';
 const cwd = import.meta.dirname;
 const manifest = new URL(import.meta.resolve('crossbind/package.json'));
 const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(manifest, 'utf8')).bin.crossbind, manifest));
-const build = output => execFileSync(process.execPath, [cli, 'build', '-o', output], { cwd, timeout: 30000 });
+const build = (output, env = {}) => execFileSync(process.execPath, [cli, 'build', '-o', output], {
+    cwd, timeout: 30000, env: { ...process.env, ...env },
+});
 
 const bindings = process.env.TV_BINDINGS === '1';
 const assets = ['index.html', 'tv.js', ...(bindings ? ['native.js'] : [])];
@@ -51,7 +53,7 @@ test('the unsigned Samsung widget contains only the TV page, its manifest and ic
     return checkPage(read);
 });
 
-const missing = spawnSync('ares-package', ['--version']).error?.code === 'ENOENT';
+const missing = ['ares-config', 'ares-package'].some(tool => spawnSync(tool, ['--version']).error?.code === 'ENOENT');
 test('the LG CLI builds a TV IPK with the same offline page', { skip: missing && 'needs @webos-tools/cli on PATH' }, () => {
     build('webos');
     const id = 'dev.crossbind.offlinetv';
@@ -91,6 +93,50 @@ test('neither packager can substitute a missing TV asset', async t => {
     }
 });
 
+test('rebuilding without bindings removes the previous loader from the archive and page', { skip: !bindings }, () => {
+    for (const output of missing ? ['tizen'] : ['tizen', 'webos']) {
+        const folder = path.join(cwd, 'dist', output);
+        const native = path.join(folder, 'native.js');
+        build(output);
+        assert.ok(fs.existsSync(native));
+        try {
+            build(output, { TV_BINDINGS: '0', ZIPOPT: '-x tv.js' });
+            assert.ok(!fs.existsSync(native));
+            assert.doesNotMatch(fs.readFileSync(path.join(folder, 'index.html'), 'utf8'), /data-native/);
+            const listing = output === 'tizen'
+                ? execFileSync('unzip', ['-Z1', 'dist/offline-tv-unsigned.wgt'], { cwd, encoding: 'utf8' })
+                : execFileSync('tar', ['-tzf', '-'], {
+                    input: execFileSync('ar', ['-p', 'dist/dev.crossbind.offlinetv_1.0.0_all.ipk', 'data.tar.gz'], { cwd }),
+                    encoding: 'utf8',
+                });
+            assert.doesNotMatch(listing, /native\.js/);
+            assert.match(listing, /tv\.js/);
+        } finally {
+            build(output);
+        }
+        assert.ok(fs.existsSync(native));
+    }
+});
+
+test('Tizen preserves its last widget on missing tools and stale archive entries', async t => {
+    const { tizen } = config.extensions.find(item => item.name === 'tizen').outputs;
+    const work = fs.mkdtempSync(path.join(cwd, 'fixture-'));
+    t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+    const previous = path.join(work, 'offline-tv-unsigned.wgt');
+    fs.writeFileSync(previous, 'previous');
+    const assemble = run => tizen.assemble({ work, page: cwd, run });
+    await assert.rejects(assemble(() => { throw new Error('ENOENT'); }), /zip and unzip/);
+    let entries;
+    await assert.rejects(assemble(([tool, flag, archive, ...files], options) => {
+        if (tool === 'zip') {
+            entries = files;
+            fs.writeFileSync(path.join(options.in, archive), 'invalid');
+        }
+        if (flag === '-Z1') return [...entries, 'stale.js'].join('\n');
+    }), /Unexpected files/);
+    assert.equal(fs.readFileSync(previous, 'utf8'), 'previous');
+});
+
 test('webOS rejects a missing CLI, a non-TV profile and stale IPK output', async t => {
     const { webos } = config.extensions.find(item => item.name === 'webos').outputs;
     const work = fs.mkdtempSync(path.join(cwd, 'fixture-'));
@@ -101,5 +147,14 @@ test('webOS rejects a missing CLI, a non-TV profile and stale IPK output', async
     const stale = path.join(work, 'dev.crossbind.offlinetv_1.0.0_all.ipk');
     fs.writeFileSync(stale, 'previous');
     await assert.rejects(assemble(() => 'Current profile set to tv'), /Expected ares-package to write/);
+    await assert.rejects(assemble(([tool]) => {
+        if (tool === 'ares-config') return 'Current profile set to tv';
+        throw new Error('ENOENT');
+    }), /ares-package on PATH/);
+    await assert.rejects(assemble(([tool, flag, , directory]) => {
+        if (tool === 'ares-config') return 'Current profile set to tv';
+        if (flag === '--info') return 'Package: other.app';
+        fs.writeFileSync(path.join(directory, path.basename(stale)), 'wrong package');
+    }), /Unexpected webOS TV archive/);
     assert.equal(fs.readFileSync(stale, 'utf8'), 'previous');
 });
