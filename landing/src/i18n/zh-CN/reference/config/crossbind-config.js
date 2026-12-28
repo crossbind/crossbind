@@ -185,8 +185,8 @@ export default {
         '构建 AAB 时，请使用 Godot 4.6.3 及对应的模板。构建要求 `targetSdkVersion` 至少为 36，且 `compileSdkVersion` 不低于该目标版本。',
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         '如需针对其他目标构建，请修改 `platforms`。macOS 默认生成通用构建。在 Windows 和 Linux 上，每个预设通过 `binary_format/architecture` 选择一种 CPU 架构（`x86_64` 或 `arm64`）。',
-    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.':
-        'Linux 和 Windows 默认使用 x64。如需 ARM64，请传入 `-a arm64`，并在预设中将 `binary_format/architecture` 设为 `arm64`。',
+    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset. In a project with a preset for each CPU, `-a` picks the preset.':
+        'Linux 和 Windows 默认使用 x64。如需 ARM64，请传入 `-a arm64`，并在预设中将 `binary_format/architecture` 设为 `arm64`。如果项目为每种 CPU 各有一个预设，则由 `-a` 选择预设。',
     'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
         '在安装了 Xcode 的 Mac 上，在 iOS 预设中设置 `application/export_project_only=true` 和 `application/bundle_identifier`。真机构建会生成未签名的 `.xcarchive`，模拟器构建会生成未签名的 `.app`。',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':

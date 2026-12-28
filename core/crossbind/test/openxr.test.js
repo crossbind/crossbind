@@ -23,8 +23,9 @@ async function pulseExport(device) {
 test('the Godot XR example exports for desktop and generic Android without a vendor plugin', async () => {
     const optionsOf = await pulseExport();
     const project = projectOf(root);
-    for (const platform of ['android', 'windows', 'linux']) {
-        const preset = presetFor(root, platform);
+    for (const [platform, arch] of [['android', 'arm64'], ['windows', 'x64'], ['linux', 'x64'], ['linux', 'arm64']]) {
+        const preset = presetFor(root, platform, {}, [arch]);
+        if (platform === 'linux') expect([preset.name, preset.options['binary_format/architecture']]).toEqual(arch === 'x64' ? ['Linux x64', 'x86_64'] : ['Steam Frame', 'arm64']);
         const options = optionsOf({ platform, preset, project, config: project.config });
         expect(options).toEqual(platform === 'android' ? { 'xr_features/xr_mode': 1 } : {});
     }

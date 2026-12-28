@@ -186,8 +186,8 @@ export default {
         'AAB에는 Godot 4.6.3과 해당 버전의 템플릿을 사용하세요. 빌드에는 36 이상의 `targetSdkVersion`과 그 이상의 `compileSdkVersion`이 필요합니다.',
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         '다른 대상을 빌드하려면 `platforms`를 변경합니다. macOS 빌드는 기본적으로 유니버설 빌드입니다. Windows와 Linux에서는 프리셋마다 `binary_format/architecture`으로 CPU 아키텍처를 하나 선택합니다(`x86_64` 또는 `arm64`).',
-    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.':
-        'Linux와 Windows의 기본값은 x64입니다. ARM64의 경우 `-a arm64`를 전달하고 프리셋에서 `binary_format/architecture`를 `arm64`로 설정하세요.',
+    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset. In a project with a preset for each CPU, `-a` picks the preset.':
+        'Linux와 Windows의 기본값은 x64입니다. ARM64의 경우 `-a arm64`를 전달하고 프리셋에서 `binary_format/architecture`를 `arm64`로 설정하세요. CPU마다 프리셋이 있는 프로젝트에서는 `-a`가 프리셋을 고릅니다.',
     'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
         'Xcode가 설치된 Mac에서 iOS 프리셋에 `application/export_project_only=true`와 `application/bundle_identifier`를 설정합니다. 기기용 빌드는 서명되지 않은 `.xcarchive`를, 시뮬레이터용 빌드는 서명되지 않은 `.app`을 생성합니다.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':

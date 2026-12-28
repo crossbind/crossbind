@@ -31,19 +31,20 @@ export function checkGodot({ project: { root }, config, platforms }, { presets, 
         const desktop = platform === 'linux' || platform === 'windows';
         if (desktop && config.output && ![config.output].flat().includes('godot')) continue;
         if (!desktop && platform !== 'ios' && !(platform === 'android' && androidBundle)) continue;
+        // Without CLI overrides, a desktop export builds the release for x64 unless arch selects another CPU.
+        const arch = desktop && typeof config.arch === 'function'
+            ? config.arch({ platform, output: 'godot', threading: 'mt', buildType: 'release' }) : config.arch;
+        const archs = [arch ?? 'x64'].flat();
         let preset;
         try {
-            preset = presetFor(root, platform, presets);
+            preset = presetFor(root, platform, presets, archs);
         } catch (error) {
             lines.push({ warn: error.message });
             continue;
         }
         if (desktop) {
             try {
-                // Without CLI overrides, a desktop export builds the release for x64 unless arch selects another CPU.
-                const arch = typeof config.arch === 'function'
-                    ? config.arch({ platform, output: 'godot', threading: 'mt', buildType: 'release' }) : config.arch;
-                desktopArch({ preset, platform, archs: [arch ?? 'x64'].flat() });
+                desktopArch({ preset, platform, archs });
             } catch (error) {
                 lines.push({ fail: error.message });
             }

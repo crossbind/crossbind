@@ -188,8 +188,8 @@ export default {
         'Để tạo AAB, dùng Godot 4.6.3 với các mẫu tương ứng. Bản dựng yêu cầu `targetSdkVersion` tối thiểu là 36 và `compileSdkVersion` bằng hoặc cao hơn.',
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         'Thay đổi `platforms` cho các nền tảng đích khác. Theo mặc định, bản dựng macOS là bản universal. Trên Windows và Linux, mỗi cấu hình xuất chọn một kiến trúc CPU bằng `binary_format/architecture` (`x86_64` hoặc `arm64`).',
-    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.':
-        'Linux và Windows mặc định dùng x64. Để dùng ARM64, truyền `-a arm64` và đặt `binary_format/architecture` thành `arm64` trong cấu hình xuất.',
+    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset. In a project with a preset for each CPU, `-a` picks the preset.':
+        'Linux và Windows mặc định dùng x64. Để dùng ARM64, truyền `-a arm64` và đặt `binary_format/architecture` thành `arm64` trong cấu hình xuất. Trong dự án có cấu hình xuất riêng cho từng CPU, `-a` chọn cấu hình xuất.',
     'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
         'Trên máy Mac có Xcode, đặt `application/export_project_only=true` và `application/bundle_identifier` trong cấu hình xuất iOS. Bản dựng cho thiết bị tạo ra `.xcarchive` chưa ký và bản dựng cho trình mô phỏng tạo ra `.app` chưa ký.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':

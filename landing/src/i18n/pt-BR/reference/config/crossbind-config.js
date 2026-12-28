@@ -189,8 +189,8 @@ export default {
         'Para um AAB, use o Godot 4.6.3 com os modelos correspondentes. A compilação exige `targetSdkVersion` de pelo menos 36 e `compileSdkVersion` igual ou superior.',
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         'Altere `platforms` para outros destinos. No macOS, os builds são universais por padrão. No Windows e no Linux, cada predefinição seleciona uma arquitetura de CPU com `binary_format/architecture` (`x86_64` ou `arm64`).',
-    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset.':
-        'Linux e Windows usam x64 por padrão. Para ARM64, passe `-a arm64` e defina `binary_format/architecture` como `arm64` na predefinição.',
+    'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset. In a project with a preset for each CPU, `-a` picks the preset.':
+        'Linux e Windows usam x64 por padrão. Para ARM64, passe `-a arm64` e defina `binary_format/architecture` como `arm64` na predefinição. Em um projeto com uma predefinição para cada CPU, `-a` escolhe a predefinição.',
     'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
         'Em um Mac com Xcode, defina `application/export_project_only=true` e `application/bundle_identifier` na predefinição do iOS. O build para dispositivo gera um `.xcarchive` sem assinatura e o do simulador gera um `.app` sem assinatura.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
