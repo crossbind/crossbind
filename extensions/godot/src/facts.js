@@ -108,7 +108,7 @@ export function androidFacts({ project, preset, name, archs, number }) {
     };
 }
 
-// The CLI offers both machines by default. A desktop preset exports one of them.
+// A project can request both machines. A desktop preset exports one of them.
 export function desktopArch({ preset, platform, archs }) {
     const selected = preset.options['binary_format/architecture'] ?? 'x86_64';
     const cpus = archs.map(arch => cpuOf({ platform, arch }));

@@ -1,6 +1,23 @@
-import { bundleId } from './android.js';
-import { toolsFor } from './androidTools.js';
+import { execFileSync } from 'node:child_process';
+import { bundleId, hideSigning } from './android.js';
+import { checkBundleTemplate, toolsFor } from './androidTools.js';
+import { editorFor, findGodot } from './editor.js';
 import { presetFor, projectOf } from './project.js';
+
+// A project can still export an APK for testing with an older release template.
+function bundleTemplate(project, preset, tools) {
+    const settings = { GODOT: process.env.CROSSBIND_GODOT || findGodot() };
+    if (!settings.GODOT) return { warn: 'Set CROSSBIND_GODOT to check the API 36 release template for Google Play.' };
+    const run = ([command, ...args]) => execFileSync(command, args, {
+        encoding: 'utf8', stdio: 'pipe', timeout: 10000, windowsHide: true, env: { ...process.env, ...hideSigning },
+    });
+    try {
+        const { template } = editorFor({ settings, run, platform: 'android', buildType: 'release', arch: 'arm64', project, preset });
+        return { ok: `Android release template targets API ${checkBundleTemplate(run, tools, template)}.` };
+    } catch (error) {
+        return { warn: error.message };
+    }
+}
 
 // Inspect only requested exports. A project can build the editor addon without a mobile SDK.
 export function checkGodot({ project: { root }, config, platforms }, { presets, androidBundle, addonOnly }) {
@@ -34,6 +51,7 @@ export function checkGodot({ project: { root }, config, platforms }, { presets, 
                 const tools = toolsFor(false);
                 lines.push({ ok: `Android SDK Build Tools at ${tools.aapt}` });
                 lines.push({ ok: `Godot Android archive tools use ${tools.python} on the host.` });
+                if ([config.buildType ?? 'release'].flat().includes('release')) lines.push(bundleTemplate(project, preset, tools));
                 if (!tools.bundletool) lines.push({ warn: 'Set BUNDLETOOL_CLASSPATH to produce an Android App Bundle.' });
             } catch (error) {
                 lines.push({ fail: error.message });

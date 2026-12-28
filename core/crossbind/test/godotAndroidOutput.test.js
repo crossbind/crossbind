@@ -61,8 +61,8 @@ function run(argv, options = {}) {
     if (argv.some(arg => arg.startsWith('--export-'))) fs.writeFileSync(argv.at(-1), 'unsigned');
     if (argv.includes('--out')) fs.writeFileSync(argv[argv.indexOf('--out') + 1], 'signed');
     if (argv.includes('build-bundle')) fs.writeFileSync(argv.find(arg => arg.startsWith('--output=')).slice(9), 'bundle');
-    if (argv.includes('badging')) return "package: name='com.example.game' versionCode='12' versionName='3.1'";
-    if (argv.includes('manifest')) return '<manifest package="com.example.game" android:versionCode="12"/>';
+    if (argv.includes('badging')) return "package: name='com.example.game' versionCode='12' versionName='3.1' compileSdkVersion='36'\ntargetSdkVersion:'36'\n";
+    if (argv.includes('manifest')) return '<manifest package="com.example.game" android:versionCode="12" android:compileSdkVersion="36"><uses-sdk android:targetSdkVersion="36"/></manifest>';
     return '';
 }
 
@@ -123,6 +123,22 @@ test('a missing Python fails before the editor runs and APK expansion cannot lea
     expect(() => output.product.facts(context)).toThrow('disable APK expansion');
     await expect(output.assemble(context)).rejects.toThrow('disable APK expansion');
     expect(calls).toHaveLength(0);
+});
+
+test.skipIf(process.platform === 'win32')('doctor warns about old release templates without preventing a debug APK', () => {
+    const aapt = upath.join(sdk, 'build-tools/35.0.0/aapt2');
+    const probe = (file, text) => {
+        fs.writeFileSync(file, '#!/bin/sh\necho "' + text + '"\n', { mode: 0o755 });
+        fs.chmodSync(file, 0o755);
+    };
+    probe(editor, '4.6.1.stable.official.14d19694e');
+    vi.stubEnv('CROSSBIND_GODOT', editor);
+    const doctor = buildType => godot({ androidBundle: true }).doctor({ project: { root: game }, config: { platforms: 'android', buildType } });
+    probe(aapt, "package: name='com.godot.game' compileSdkVersion='35'\ntargetSdkVersion:'35'");
+    expect(doctor('release')).toContainEqual({ warn: expect.stringContaining('API 36') });
+    expect(doctor('debug').some(line => line.warn || line.fail)).toBe(false);
+    probe(aapt, "package: name='com.godot.game' compileSdkVersion='37'\ntargetSdkVersion:'37'");
+    expect(doctor('release')).toContainEqual({ ok: expect.stringContaining('API 37') });
 });
 
 test('the stock bundle exporter is opt-in and never silently drops Android XR requirements', async () => {
@@ -215,6 +231,28 @@ test('a Play bundle does not emit a spare APK and never falls back to the debug 
     await expect(output.assemble(context)).rejects.toThrow(/upload key/);
     expect(Object.values(await output.assemble({ ...context, settings: signed() }))).toEqual([{ name: 'sample.android.aab', form: 'aab' }]);
     expect(calls.some(({ argv }) => argv.includes('sign'))).toBe(false);
+});
+
+test.each([
+    "package: name='com.godot.game' compileSdkVersion='35'\ntargetSdkVersion:'35'",
+    "package: name='com.godot.game' compileSdkVersion='35'\ntargetSdkVersion:'36'",
+    "package: name='com.godot.game' compileSdkVersion='36'\ntargetSdkVersion:'35'",
+    "package: name='com.godot.game' compileSdkVersion='36'",
+])('rejects old or incomplete stock templates before importing or signing a Play release (%s)', async badging => {
+    const context = { ...fixture('release'), settings: signed() };
+    context.run = (argv, options) => argv.includes('badging') && argv.at(-1).endsWith('android_release.apk') ? badging : run(argv, options);
+    await expect(output.assemble(context)).rejects.toThrow(/API 36.*4\.6\.3/);
+    expect(calls.some(({ argv }) => argv.includes('--import') || argv.includes('sign') || argv.includes('build-bundle'))).toBe(false);
+    const files = await output.assemble({ ...context, settings: { GODOT: editor } });
+    expect(Object.values(files).map(file => file.form)).toEqual(['apk']);
+});
+
+test.each(['compileSdkVersion', 'targetSdkVersion'])('checks the final Play manifest %s independently of the template', async key => {
+    const context = { ...fixture('release'), settings: signed(), forms: ['aab'] };
+    context.run = (argv, options) => argv.includes('manifest')
+        ? run(argv, options).replace(`${key}="36"`, `${key}="35"`) : run(argv, options);
+    await expect(output.assemble(context)).rejects.toThrow(/bundle.*API 36/);
+    expect(fs.existsSync(upath.join(context.work, 'export/export.json'))).toBe(false);
 });
 
 test('fails before starting Godot if a requested Android library is absent or the wrong CPU', async () => {

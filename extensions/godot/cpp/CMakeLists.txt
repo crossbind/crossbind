@@ -33,9 +33,10 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         endif()
         list(APPEND archives "$<TARGET_FILE:${dependency}>")
     endforeach()
+    set(merge "${CMAKE_CURRENT_SOURCE_DIR}/merge-ios.cmake")
     add_custom_command(OUTPUT "${CROSSBIND_GODOT_FILE}"
-        COMMAND xcrun libtool -static -o "${CROSSBIND_GODOT_FILE}" ${archives}
-        DEPENDS ${archives} VERBATIM)
+        COMMAND "${CMAKE_COMMAND}" "-Darchives=${archives}" "-Doutput=${CROSSBIND_GODOT_FILE}" -P "${merge}"
+        DEPENDS ${archives} "${merge}" VERBATIM)
     add_custom_target(godot_ios_extension ALL DEPENDS "${CROSSBIND_GODOT_FILE}")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR ANDROID)
     target_link_options("${PROJECT_NAME}" PRIVATE "LINKER:--no-undefined" "LINKER:--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports.map")

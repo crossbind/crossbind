@@ -1,6 +1,6 @@
 // Run with --release for a test-signed APK and AAB or without it for the debug APK.
 // Add --verify-only to reuse dist. Release checks still need the fixture key, JDK and BUNDLETOOL_CLASSPATH.
-// Use a self-contained Godot 4.6.1 editor with Android templates, JDK 17 and SDK Build Tools 35+.
+// Use a self-contained Godot 4.6.3 editor with matching Android templates, JDK 17 and SDK Build Tools 36.
 // ANDROID_HOME and CROSSBIND_GODOT select the SDK and editor. BUNDLETOOL_CLASSPATH supplies bundletool for release.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

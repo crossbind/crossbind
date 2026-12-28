@@ -72,7 +72,8 @@ def check_splits(apks, device, abi, tools, signing, certificate):
                 assert len(entries) == len(archive.infolist()), apk
                 assert not any(path.endswith((".keystore", ".jks", ".p12", ".pfx")) for path in entries)
                 if name == "base":
-                    assert "targetSdkVersion:'35'" in info and "application-debuggable" not in info, apk
+                    assert "compileSdkVersion='36'" in info and "targetSdkVersion:'36'" in info, apk
+                    assert "application-debuggable" not in info, apk
                     assert "classes.dex" in entries and b"--headless" in archive.read("assets/_cl_")
                     assert archive.read("assets/addons/crossbind/bin/data/probe.txt").strip() == b"42"
                 for path in entries:

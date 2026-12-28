@@ -29,7 +29,7 @@ export function result(log, marker) {
         const match = /^\s*\d+\.\d+\s+(\d+)\s+\d+\s+I\s+godot\s*:\s*(.*)$/.exec(line);
         if (!match) continue;
         const [, pid, text] = match;
-        if (text.startsWith('Godot Engine v4.6.1.stable.')) messages.set(pid, new Set());
+        if (text.startsWith('Godot Engine v4.6.3.stable.')) messages.set(pid, new Set());
         const seen = messages.get(pid);
         if (!seen) continue;
         seen.add(text.trim());

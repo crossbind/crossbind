@@ -7,7 +7,7 @@ import { editorFor } from './editor.js';
 import { applyExportOptions, appStamp, assertPlugin, importProject, PLUGIN, readRecord } from './export.js';
 import { isLower } from './facts.js';
 import { FOLDER, GDEXTENSION } from './folder.js';
-import { filesOf, ignoreFolders, presetFor, projectOf, stampOf } from './project.js';
+import { fileHash, filesOf, ignoreFolders, presetFor, projectOf, stampOf } from './project.js';
 
 const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const machines = {
@@ -75,8 +75,10 @@ function sliceCPUs({ run, log }, folder, arch) {
     if (advertised.some(cpu => !cpus.includes(cpu))) {
         log(`godot: ${id}/${file} advertises ${advertised.join(', ')} in Info.plist but contains only ${cpus.join(', ')}.`);
     }
+    const supported = cpus.filter(cpu => machines[arch].cpus.includes(cpu));
+    if (!supported.length) throw new Error(`crossbind: no supported iOS ${arch} architecture in ${archive} (${cpus}).`);
     // An arm64 object can target either iOS or its simulator. lipo alone cannot tell the two apart.
-    for (const cpu of cpus.filter(cpu => machines[arch].cpus.includes(cpu))) {
+    for (const cpu of supported) {
         // Thousands of load commands exceed the CLI's read buffer. Pass paths as arguments to a
         // fixed pipeline and keep only the platform records, propagating failures from otool.
         const commands = read(run, '/bin/bash', '-o', 'pipefail', '-c',
@@ -86,7 +88,7 @@ function sliceCPUs({ run, log }, folder, arch) {
             throw new Error(`crossbind: expected ${machines[arch].platform} Mach-O objects for ${cpu} in ${archive}.`);
         }
     }
-    return cpus;
+    return supported;
 }
 
 function checkArchive(run, archive, name, cpu, info, commands) {
@@ -112,7 +114,12 @@ function buildApp(context, { arch, app, archive, derived, map }, { dir, name, fr
     const engine = sliceCPUs(context, path.join(dir, name + '.xcframework'), arch);
     const extension = framework && sliceCPUs(context, framework, arch);
     const cpu = cpus.find(item => engine.includes(item) && (!extension || extension.includes(item)));
-    if (!cpu) throw new Error(`crossbind: no common iOS ${arch} architecture for Godot (${engine}) and the extension (${extension}).`);
+    if (!cpu) {
+        const reason = `no common iOS ${arch} architecture for Godot (${engine}) and the extension (${extension}). `
+            + 'Use a Godot template matching the extension and its native dependencies.';
+        if (arch === 'simulator' && context.targets.some(target => target.arch === 'device')) return reason;
+        throw new Error('crossbind: ' + reason);
+    }
     if (arch === 'simulator' && cpu === 'x86_64') {
         log('godot: this app requires an iOS Simulator runtime supporting x86_64. For an arm64-only runtime, use an arm64 simulator template and extension.');
     }
@@ -178,7 +185,9 @@ export async function assembleIos(context, presets) {
         }
     }
     const archs = [...new Set(targets.map(item => item.arch))];
-    const { program, version, template } = editorFor({ settings, run, platform: 'ios', arch: archs[0], buildType, project });
+    const { program, version, template } = editorFor({
+        settings, run, platform: 'ios', arch: archs[0], buildType, project, preset: { options: { ...preset.options, ...overrides } },
+    });
     // Godot 4.6.1's "Same as Logo" reads the removed boot_splash/fullsize setting and falls back to
     // Center. Ask for that same mode directly in the export only, keeping explicit choices untouched.
     if (version.text.startsWith('4.6.1.stable.official.') && !preset.options['storyboard/image_scale_mode'] &&
@@ -204,13 +213,19 @@ export async function assembleIos(context, presets) {
     });
     const record = path.join(work, 'export.json');
     const previous = readRecord(record);
-    const { size, mtimeMs } = fs.statSync(template);
-    const tools = [VERSION, program, version.text, template, size, mtimeMs, read(run, 'xcodebuild', '-version'), fs.readFileSync(import.meta.filename, 'utf8')];
+    const tools = [VERSION, program, version.text, template, await fileHash(template),
+        read(run, 'xcodebuild', '-version'), fs.readFileSync(import.meta.filename, 'utf8')];
     const key = () => createHash('sha256').update(JSON.stringify([tools, made, overrides, preset.name, stampOf(project, filesOf(project))])).digest('hex');
-    const stamps = () => Object.keys(made).map(file => appStamp(file));
-    if (previous?.key === key() && stamps().every((stamp, i) => stamp && stamp === previous.stamps?.[i])) {
+    // Include both requested machines in the key even when only the device archive can be built.
+    const products = skipped => skipped ? Object.fromEntries(Object.entries(made).filter(([, item]) => item.arch !== 'simulator')) : made;
+    const stamps = skipped => Object.keys(products(skipped)).map(file => appStamp(file));
+    const result = skipped => {
+        if (skipped) log('godot: skipping the simulator app: ' + skipped);
+        return products(skipped);
+    };
+    if (previous?.key === key() && stamps(previous.skipped).every((stamp, i) => stamp && stamp === previous.stamps?.[i])) {
         log(`godot: ${name} for iOS is up to date.`);
-        return made;
+        return result(previous.skipped);
     }
     importProject({ program, run, project, files: filesOf(project) });
     fs.rmSync(dir, { recursive: true, force: true });
@@ -220,7 +235,8 @@ export async function assembleIos(context, presets) {
         { env: { CROSSBIND_GODOT_OVERRIDES: JSON.stringify(overrides) } });
     const framework = native && path.join(dir, name, 'dylibs', FOLDER, 'bin', library);
     const infoFile = infoSettings(run, dir, name);
-    for (const target of outputs) buildApp(context, target, { dir, name, framework, infoFile });
-    fs.writeFileSync(record, JSON.stringify({ key: key(), stamps: stamps() }));
-    return made;
+    let skipped;
+    for (const target of outputs) skipped = buildApp(context, target, { dir, name, framework, infoFile }) ?? skipped;
+    fs.writeFileSync(record, JSON.stringify({ key: key(), stamps: stamps(skipped), skipped }));
+    return result(skipped);
 }

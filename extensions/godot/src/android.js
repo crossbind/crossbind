@@ -2,25 +2,19 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { KEY, releaseKey } from '@crossbind/extension-android-key/signing';
-import { packageAndroid, toolsFor } from './androidTools.js';
+import { checkBundleTemplate, packageAndroid, toolsFor } from './androidTools.js';
 import { parseConfig } from './configFile.js';
 import { assertBinary, libraryOf } from './platform.js';
 import { editorFor } from './editor.js';
 import { applyExportOptions, assertPlugin, importProject, readRecord } from './export.js';
 import { FOLDER, GDEXTENSION, libraryNameOf, tagOf } from './folder.js';
 import { dataOf } from './native.js';
-import { filesOf, ignoreFolders, presetFor, projectOf, stampOf } from './project.js';
+import { fileHash, filesOf, ignoreFolders, presetFor, projectOf, stampOf } from './project.js';
 
 const ABIS = { arm64: 'arm64-v8a', x64: 'x86_64' };
 const descriptor = `${FOLDER}/${GDEXTENSION}`;
 const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-const hideSigning = Object.fromEntries(KEY.map(name => [`CROSSBIND_${name}`, '']));
-
-async function fileHash(file) {
-    const hash = crypto.createHash('sha256');
-    for await (const chunk of fs.createReadStream(file)) hash.update(chunk);
-    return hash.digest('hex');
-}
+export const hideSigning = Object.fromEntries(KEY.map(name => [`CROSSBIND_${name}`, '']));
 
 export const androidSetIn = {
     id: "package/unique_name in the Godot Android export preset",
@@ -117,6 +111,7 @@ export async function assembleAndroid(context, presets) {
     assertPlugin(project, options.overrides, context.data);
     const tools = toolsFor(bundle, run);
     const { program, version, template } = editorFor({ settings, run, platform: 'android', arch: archs[0], buildType, project, preset });
+    if (bundle) checkBundleTemplate(run, tools, template);
     const out = path.resolve(root, context.outDir);
     fs.mkdirSync(out, { recursive: true });
     ignoreFolders(root, [path.join(root, 'node_modules'), out, work]);

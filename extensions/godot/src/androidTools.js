@@ -6,6 +6,21 @@ const archive = path.join(import.meta.dirname, 'androidArchive.py');
 const executable = process.platform === 'win32' ? '.exe' : '';
 const java = name => process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin', name + executable) : name;
 
+// Stock APKs take these levels from the template. Godot's target_sdk setting only applies to Gradle builds.
+function checkPlaySdk(source, compile, target) {
+    if (Number(target) >= 36 && Number(compile) >= Number(target)) return;
+    throw new Error(`crossbind: ${source} has compile SDK ${compile ?? 'unknown'} and target SDK ${target ?? 'unknown'}. `
+        + 'Google Play phone bundles need target API 36 or later and a matching or newer compile SDK. Use Godot 4.6.3 or later with matching export templates.');
+}
+
+export function checkBundleTemplate(run, tools, template) {
+    const badging = run([tools.aapt, 'dump', 'badging', template], { isRead: true });
+    const compile = badging.match(/^package: .*\bcompileSdkVersion='(\d+)'/m)?.[1];
+    const target = badging.match(/^targetSdkVersion:'(\d+)'/m)?.[1];
+    checkPlaySdk('the Godot Android release template', compile, target);
+    return target;
+}
+
 export function toolsFor(bundle, run) {
     const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
     if (!sdk) throw new Error('crossbind: set ANDROID_HOME to the Android SDK used by Godot.');
@@ -63,6 +78,8 @@ function signBundle(run, { tools, folder, unsigned, options }, { key, alias, sec
     run([...signer, '-verify', '-strict', bundle, alias], { secrets });
     run([...bundletool, 'validate', `--bundle=${bundle}`], { isRead: true });
     const manifest = run([...bundletool, 'dump', 'manifest', `--bundle=${bundle}`], { isRead: true });
+    checkPlaySdk('the Android bundle', manifest.match(/<manifest\b[^>]*\bandroid:compileSdkVersion="(\d+)"/)?.[1],
+        manifest.match(/<uses-sdk\b[^>]*\bandroid:targetSdkVersion="(\d+)"/)?.[1]);
     if (manifest.match(/<manifest\b[^>]*\bpackage="([^"]+)"/)?.[1] !== options.id || !manifest.includes(`android:versionCode="${options.code}"`) || /android:debuggable="true"/.test(manifest)) {
         throw new Error('crossbind: the Android bundle must have the requested package id and build number and must not be debuggable.');
     }

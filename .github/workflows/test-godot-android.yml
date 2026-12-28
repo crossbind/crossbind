@@ -60,21 +60,21 @@ jobs:
                   test "$RUNNER_ARCH" = X64
                   test -c /dev/kvm
                   sudo chown "$(id -u)" /dev/kvm
-                  bash tooling/docker/retry-network.sh "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-35' 'build-tools;35.0.0' 'ndk;30.0.16248370'
+                  bash tooling/docker/retry-network.sh "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.1.0' 'ndk;30.0.16248370'
                   echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-            - name: Verify Godot 4.6.1 and bundletool 1.18.3 with its dependencies
+            - name: Verify Godot 4.6.3 and bundletool 1.18.3 with its dependencies
               shell: bash
               run: |
                   mkdir "$RUNNER_TEMP/godot"
                   cd "$RUNNER_TEMP/godot"
-                  url=https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable
+                  url=https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable/Godot_v4.6.3-stable
                   curl -fsSL --retry 3 "${url}_linux.x86_64.zip" -o editor.zip
                   curl -fsSL --retry 3 "${url}_export_templates.tpz" -o templates.tpz
-                  echo 'a76fd0fe1d44a2dd6c065b6f7b434ad75f5593c07bda3d3017f8304f2d069acbcf0f39cb5d0976f0434b56e9ea852032ddbcbdb7e0ce1c75a47e1dacb6794bd7  editor.zip' | sha512sum -c -
-                  echo 'd80001711c07973b1fd3e88077ba99644e19db7c9e52627e16f38a2937879f809f94dbd8493936fb8204908bbc57a521d41173dce5208061fe4c99772490c541  templates.tpz' | sha512sum -c -
+                  echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  editor.zip' | sha512sum -c -
+                  echo 'da606b61c10157844f8300172df374472665f95015495cb1a7cd132c40ede404faa96cc1016a4b9662db9909ddea69632c4948b2cd11163438dad4808881fb68  templates.tpz' | sha512sum -c -
                   unzip -q editor.zip
                   touch _sc_
-                  templates=editor_data/export_templates/4.6.1.stable
+                  templates=editor_data/export_templates/4.6.3.stable
                   mkdir -p "$templates" bundletool
                   unzip -qj templates.tpz templates/android_release.apk templates/android_debug.apk templates/android_source.zip templates/version.txt -d "$templates"
                   cat > editor_data/editor_settings-4.6.tres <<EOF
@@ -90,7 +90,7 @@ jobs:
                       curl -fsSL --retry 3 --proto '=https' "$source" -o "$jar"
                       echo "$sha  $jar" | sha256sum -c -
                   done < "$GITHUB_WORKSPACE/e2e/platform-godot-android/bundletool.lock"
-                  echo "CROSSBIND_GODOT=$PWD/Godot_v4.6.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+                  echo "CROSSBIND_GODOT=$PWD/Godot_v4.6.3-stable_linux.x86_64" >> "$GITHUB_ENV"
                   echo "BUNDLETOOL_CLASSPATH=$PWD/bundletool/*" >> "$GITHUB_ENV"
             - name: Build the Linux x64 editor extension
               working-directory: extensions/godot/test/desktop

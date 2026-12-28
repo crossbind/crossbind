@@ -27,6 +27,7 @@ export default function output({ presets, addonOnly = false, androidBundle = fal
     const platforms = androidBundle ? { ...defaults, android: bundle } : defaults;
     const library = {
         runsOn: ({ platform, arch }) => Object.hasOwn(platforms, platform) && (platforms[platform].machines?.includes(arch) ?? true),
+        optIn: ({ platform, arch }) => ['windows', 'linux'].includes(platform) && arch === 'arm64',
         // Use each platform's compiler for its library. The editor always runs on the host.
         image: ({ platform }) => ['macos', 'ios'].includes(platform) ? null : undefined,
         // godot-cpp's generated headers and options reach the project's sources only in one CMake tree with them.

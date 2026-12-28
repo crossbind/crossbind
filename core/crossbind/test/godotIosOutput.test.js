@@ -1,3 +1,4 @@
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import upath from 'upath';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -179,6 +180,32 @@ test('reports a missing iOS template before importing the project', async () => 
     expect(calls.map(({ args }) => args[1])).toEqual(['--version']);
 });
 
+test('tracks the selected external iOS template by content without requiring the stock template', async () => {
+    fs.unlinkSync(upath.join(root, 'editor_data/export_templates/4.6.1.stable/ios.zip'));
+    const custom = upath.join(root, 'custom ios.zip');
+    const write = text => {
+        fs.writeFileSync(custom, text);
+        fs.utimesSync(custom, 123456, 123456);
+    };
+    writeFiles(context.project.root, { 'export_presets.cfg': preset + `custom_template/debug="unused.zip"\ncustom_template/release="${custom}"\n` });
+    write('one');
+    await spec.assemble(context);
+    await spec.assemble(context);
+    const exports = () => calls.filter(({ args }) => args.includes('--export-release'));
+    expect(exports()).toHaveLength(1);
+    write('two');
+    await spec.assemble(context);
+    expect(exports()).toHaveLength(2);
+});
+
+test('checks a project-relative iOS template override before importing even when the stock template is installed', async () => {
+    context.given = { 'godot:export': [{ name: 'other', value: () => ({ 'custom_template/release': 'res://my-ios.zip' }) }] };
+    await expect(spec.assemble(context)).rejects.toThrow('my-ios.zip');
+    expect(calls.map(({ args }) => args[1])).toEqual(['--version']);
+    writeFiles(context.project.root, { 'my-ios.zip': 'custom' });
+    await spec.assemble(context);
+});
+
 test('applies an unsigned team placeholder and the required OS version without editing the preset', async () => {
     const input = preset.replace('application/app_store_team_id="XXXXXXXXXX"', '');
     writeFiles(context.project.root, { 'export_presets.cfg': input });
@@ -247,6 +274,45 @@ test('rejects incompatible simulator binaries before Xcode starts', async () => 
     await expect(spec.assemble(context)).rejects.toThrow('no common iOS simulator architecture');
     expect(calls.some(({ args }) => args.includes('-scheme'))).toBe(false);
 });
+
+test('keeps the device archive when the simulator template cannot link the extension', async () => {
+    context.simulatorCPUs = 'arm64';
+    context.targets.reverse();
+    const made = await spec.assemble(context);
+    expect(Object.values(made)).toEqual([{ name: 'Probe.ios.xcarchive', form: 'xcarchive', arch: 'device' }]);
+    expect(await spec.assemble(context)).toEqual(made);
+    expect(calls.filter(({ args }) => args.includes('-scheme'))).toHaveLength(1);
+    expect(messages.filter(message => /no common iOS simulator architecture.*x86_64.*arm64/.test(message))).toHaveLength(2);
+    context.targets.pop();
+    await expect(spec.assemble(context)).rejects.toThrow('no common iOS simulator architecture');
+});
+
+test('a broken simulator archive still fails a combined export', async () => {
+    context.simulatorCPUs = 'i386';
+    await expect(spec.assemble(context)).rejects.toThrow('no supported iOS simulator architecture');
+});
+
+const simulator = process.platform === 'darwin' && spawnSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path']).status === 0;
+const cmake = simulator && spawnSync('cmake', ['--version'], { encoding: 'utf8' }).stdout;
+const [, major, minor] = String(cmake).match(/cmake version (\d+)\.(\d+)/) ?? [];
+test.runIf(major > 3 || (major === '3' && minor >= 28))('an arm64 dependency restricts the actual simulator archive to arm64', () => {
+    const script = upath.resolve(import.meta.dirname, '../../../extensions/godot/cpp/merge-ios.cmake');
+    const run = (program, ...args) => execFileSync(program, args, { cwd: root, encoding: 'utf8' }).trim();
+    const clang = (...args) => run('xcrun', '--sdk', 'iphonesimulator', 'clang', '-mios-simulator-version-min=15.1', ...args);
+    writeFiles(root, {
+        'main.c': 'int dependency(void); int main(void) { return dependency(); }',
+        'lib.c': 'int dependency(void) { return 0; }',
+    });
+    clang('-arch', 'arm64', '-arch', 'x86_64', '-c', 'main.c');
+    run('xcrun', 'libtool', '-static', '-o', 'project.a', 'main.o');
+    for (const archs of [['arm64', 'x86_64'], ['arm64']]) {
+        clang(...archs.flatMap(cpu => ['-arch', cpu]), '-c', 'lib.c');
+        run('xcrun', 'libtool', '-static', '-o', 'my library.a', 'lib.o');
+        run('cmake', '-Darchives=project.a;my library.a', '-Doutput=extension.a', '-P', script);
+        expect(run('xcrun', 'lipo', '-archs', 'extension.a').split(/\s+/).sort()).toEqual(archs);
+        for (const arch of archs) clang('-arch', arch, 'extension.a', '-o', 'probe');
+    }
+}, 30000);
 
 test('does not publish an app with an embedded provisioning profile', async () => {
     context.targets.pop();

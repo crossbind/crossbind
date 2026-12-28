@@ -11,6 +11,8 @@ import { apiVersionOf, apiVersions, dataOf, dataSource } from '../../../extensio
 import godotOutput from '../../../extensions/godot/src/output.js';
 import { filesOf, ignoreFolders, needsRecovery, presetFor, projectOf } from '../../../extensions/godot/src/project.js';
 import { outputFor, outputsOf } from '../src/config/outputs.js';
+import { selectJobs } from '../src/config/jobs.js';
+import { jobsFor } from '../src/config/targets.js';
 import { checkCommands } from '../src/run/extensionCommands.js';
 
 const isWindows = process.platform === 'win32';
@@ -265,6 +267,29 @@ test('offers a universal Mac app and x64 and ARM64 desktop apps with their own p
     const files = extension.outputs.godot.into.files({ project: { root: game }, work, targets: builtTargets(), run: lipo, data: {} });
     const gdextensionFile = Object.keys(files).find((file) => files[file] === 'bin/crossbind.gdextension');
     expect(parseConfig(fs.readFileSync(gdextensionFile, 'utf8')).configuration.compatibility_minimum).toBe('4.7');
+});
+
+test.each(['windows', 'linux'])('Godot on %s selects only x64 by default, before preparing its native dependencies', platform => {
+    for (const addonOnly of [false, true]) {
+        const extensions = [godot({ addonOnly })];
+        const project = { platforms: [platform], output: 'godot', extensions };
+        const arches = jobs => jobs.map(job => job.arch).sort();
+        expect(arches(selectJobs(project))).toEqual(['x64']);
+        expect(arches(selectJobs({ ...project, arch: 'arm64' }))).toEqual(['arm64']);
+        expect(arches(selectJobs(project, { arch: ['arm64'] }))).toEqual(['arm64']);
+        expect(arches(selectJobs({ ...project, arch: () => ['arm64', 'x64'] }))).toEqual(['arm64', 'x64']);
+        expect(arches(jobsFor(extensions).filter(job => job.output === 'godot' && job.platform === platform && job.buildType === 'release')))
+            .toEqual(['arm64', 'x64']);
+        expect(arches(selectJobs({ ...project, output: 'node-addon' }))).toEqual(['arm64', 'x64']);
+    }
+});
+
+test('Godot retains universal Mac and Android defaults independently of desktop selection', () => {
+    const arches = (platform, options) => selectJobs({ output: 'godot', platforms: [platform], extensions: [godot(options)] })
+        .map(job => job.arch).sort();
+    expect(arches('macos')).toEqual(['arm64', 'x64']);
+    expect(arches('android')).toEqual(['arm64']);
+    expect(arches('android', { androidBundle: true })).toEqual(['arm64', 'x64']);
 });
 
 test('prepares an editor library for a host with no export preset or templates', () => {
@@ -611,7 +636,7 @@ test('rejects a preset for a different machine before compiling and keeps Apple 
     expect(() => extensionOutput().product.facts({ ...options, project: { root: game, name: '../other' } })).toThrow('invalid Godot executable name');
 });
 
-test.each([['linux', 'Linux'], ['windows', 'Windows Desktop']])('the %s preset picks one native build when the project leaves arch open', (platform, display) => {
+test.each([['linux', 'Linux'], ['windows', 'Windows Desktop']])('the %s preset picks one native build when both architectures are requested', (platform, display) => {
     const output = extensionOutput();
     const options = { platform, project: { root: game, name: 'spike' }, targets: [{ arch: 'arm64' }, { arch: 'x64' }], args: [] };
     writeFiles(game, { 'export_presets.cfg': presetText(0, 'PC', '', display) });

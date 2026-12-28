@@ -37,7 +37,8 @@ export async function checkPlay(project, key, bundle) {
     assert.equal(manifest.match(/android:versionCode="(\d+)"/)?.[1], String(number), 'The AAB versionCode must match the Godot build number.');
     assert.equal(manifest.match(/android:versionName="([^"]+)"/)?.[1], product.version);
     assert.match(manifest, /<uses-sdk\b[^>]*android:minSdkVersion="24"/);
-    assert.match(manifest, /<uses-sdk\b[^>]*android:targetSdkVersion="35"/);
+    assert.match(manifest, /<manifest\b[^>]*android:compileSdkVersion="36"/);
+    assert.match(manifest, /<uses-sdk\b[^>]*android:targetSdkVersion="36"/);
     assert.doesNotMatch(manifest, /android:debuggable="true"/);
 
     // Empty settings exclude stored credentials. Without a terminal the publisher cannot offer sign-in.
