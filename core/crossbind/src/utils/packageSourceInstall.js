@@ -17,12 +17,12 @@ import {
     declaredSources, dependenciesKey, declarationOf, dependenciesOf,
 } from './packageSources.js';
 import {
-    installedPackages, stagePackage, writeSourceManifest, readSourceManifest,
+    hasNdebugHeaders, installedPackages, stagePackage, writeSourceManifest, readSourceManifest,
 } from './packageSourceStage.js';
 import { sourceStageDir } from './packageSourceImport.js';
 
 // Bumped when the stage changes shape, so a stage an older crossbind made is made again.
-const STAGE_FORMAT = 4;
+const STAGE_FORMAT = 5;
 const MAX_LOCK_LENGTH = 8 * 1024 * 1024;
 
 const lockFileOf = (config, name) => upath.join(config.paths.project, `${name}.lock`);
@@ -117,7 +117,7 @@ async function installTarget(source, config, stageDir, target) {
             key: dependenciesKey(dependencies),
             packages: packages.map(({
                 packageFolder, includedirs, libdirs, ...entry
-            }) => entry),
+            }) => ({ ...entry, hasNdebugHeaders: hasNdebugHeaders(stageDir, entry.name, target.path) })),
         });
         writeLock(name, lockFile, installed.lock);
         writeIfChanged(stampFile, `${JSON.stringify({ key: stampKey(source, config, target) })}\n`);

@@ -21,6 +21,7 @@ const URL = /^https?:\/\/[^\s"'<>`\\]+$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const MAX_TEXT = 1000;
 const TARGET_PATH = /^[A-Za-z0-9_-]+$/;
+const NDEBUG_CONDITION = /^[ \t]*#[ \t]*(?:el)?if.*\bNDEBUG\b/m;
 
 // The CMake target of a package; package names may carry '.', '+' and '-'.
 export const sourceTargetName = (source, name) => `${source}_${name.replace(/[^A-Za-z0-9_]/g, '_')}`;
@@ -75,6 +76,7 @@ export function packageEntry(source, entry) {
         systemLibs: [...systemLibs],
         frameworks: [...frameworks],
         defines: [...defines],
+        ...(entry.hasNdebugHeaders === true && { hasNdebugHeaders: true }),
     };
 }
 
@@ -229,6 +231,13 @@ export function stagePackage(source, pkg, {
             .replace('___PROJECT_LIBS___', () => `\${${hostLibs}\${PROJECT_TARGET_HOST}}`)
             .replace('___PROJECT_WHOLE_ARCHIVE___', () => ''),
     ].join('\n'));
+}
+
+// Whether a staged package's headers change with NDEBUG, as Jolt's do: code that uses them has to compile as its archive did.
+export function hasNdebugHeaders(stageDir, name, targetPath) {
+    const include = upath.join(sourcePackageDir(stageDir, name), 'dist', 'prebuilt', targetPath, 'include');
+    return fs.readdirSync(include, { recursive: true, withFileTypes: true })
+        .some((entry) => entry.isFile() && NDEBUG_CONDITION.test(fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8')));
 }
 
 const manifestsOf = (stageDir) => upath.join(stageDir, MANIFESTS);

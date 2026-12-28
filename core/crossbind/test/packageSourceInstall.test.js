@@ -175,6 +175,22 @@ describe('installing the declared Conan packages', () => {
         expect(settingsUser).toBe('compiler:\n  apple-clang:\n    version: ["ANY"]\n');
     });
 
+    test.each([
+        ['#ifndef NDEBUG', true],
+        ['#  if defined(A) && !defined(NDEBUG)', true],
+        ['#elif !defined NDEBUG', true],
+        ['// NDEBUG turns the checks off', false],
+        ['#if defined(PNG_NDEBUG_X)', false],
+    ])('the manifest says whether a header of the package has %s: %s', async (line, hasNdebugHeaders) => {
+        writePackage('zlib', { 'include/deep/inner.h': `#pragma once\r\n${line}\r\n#endif\r\n` });
+        const { installPackageSources } = await importFresh();
+
+        await installPackageSources(configWith({ libpng: '1.6.58' }), [TARGET]);
+
+        const manifest = JSON.parse(fs.readFileSync(upath.join(stageDir(), 'manifests', `${TARGET.path}.json`), 'utf8'));
+        expect(manifest.packages.map((p) => [p.name, p.hasNdebugHeaders])).toEqual([['libpng', false], ['zlib', hasNdebugHeaders]]);
+    });
+
     test('a wasm install keeps the settings its Conan release ships', async () => {
         const { installPackageSources } = await importFresh();
         let hasSettingsUser;
