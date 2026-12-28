@@ -1,1 +1,1 @@
-export { copyPage, localPage } from '../../extensions/web-extension/src/page.mjs';
+export { copyPage, localPage } from 'crossbind/kit';

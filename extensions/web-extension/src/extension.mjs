@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkFiles, copyPage, localPage } from './page.mjs';
+import { checkFiles, copyPage, localPage } from 'crossbind/kit';
 
 function checkNames(files) {
     const collision = files.find(file => typeof file === 'string' && /^(?:build\.txt|package\.zip|source\.zip)(?:\/|$)/i.test(file));
