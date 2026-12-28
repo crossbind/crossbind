@@ -46,6 +46,15 @@ test('two ways to make a file must not overlap and an adapter must have a consum
     expect(() => outputsOf([{ outputs: { broken: { runsOn: () => true } } }])).toThrow(/assemble/);
 });
 
+test('only a product that owns its native inputs can opt out of the project build', () => {
+    const product = {};
+    const of = fields => () => outputsOf([{ name: 'shell', outputs: { shell: { ...output, native: false, ...fields } } }]);
+    expect(of({ product })).not.toThrow();
+    for (const fields of [{}, { product, compiles: true }, { product, binding: {} }, { product, native: 'false' }]) {
+        expect(of(fields)).toThrow(/shell\.native/);
+    }
+});
+
 test('a folder of the project is written by an output with a product or a page, from a folder and its files', () => {
     const files = () => ({});
     const of = (into, fields = { product: {} }) => () => outputsOf([{ name: 'shell', outputs: { shell: { ...output, ...fields, into } } }]);

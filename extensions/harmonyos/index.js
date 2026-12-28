@@ -4,7 +4,7 @@ import { checkTools, compile, compilerInputs } from './src/build.js';
 import { configure, inputs, stage } from './src/project.js';
 import { ndk } from './src/sdk.js';
 
-const host = process.platform === 'darwin' ? 'macos' : process.platform;
+const host = { darwin: 'macos', win32: 'windows' }[process.platform] ?? process.platform;
 
 // The source project needs no SDK. Resolve the target compiler only for native builds.
 function toolchain({ arch = 'arm64', settings = {} } = {}) {
@@ -24,6 +24,7 @@ function descriptor(output, options) {
     const node = output === 'harmonyos-node';
     const form = source ? 'harmonyos-project' : output;
     return {
+        native: false,
         runsOn({ platform, arch, buildType, threading = 'st' }) {
             if (buildType !== 'release') return false;
             if (node) return ['macos', 'linux'].includes(platform) && platform === host && arch === process.arch;

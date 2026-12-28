@@ -184,6 +184,8 @@ async function loaderTargets(config, outputs, spec, base, jobs) {
 // A shell may supply a build step that only handles its own files. It can run without a compiler or platform image until
 // the project adds native inputs, and so can an output that would compile them in its own tree.
 function hasNativeBuild(config, spec) {
+    // Some products compile their own declared inputs independently of the project's native tree.
+    if (spec.native === false) return false;
     return spec.binding || config.library || config.allDependencies.length > 0
         || spec.adapters.some(adapter => adapter.sources.length || adapter.linkFlags.length)
         || declaredSources(config).length || config.paths.cmake !== config.paths.cliCMakeListsTxt || nativeFiles(config).length > 0;

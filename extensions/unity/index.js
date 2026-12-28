@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { basename, isAbsolute, join } from 'node:path';
-import { checkFiles, copyPage } from 'crossbind/kit';
+import { appleCompilerEnvironment, checkFiles, copyPage } from 'crossbind/kit';
 
 const cpus = { arm64: 'ARM64', x64: 'x86_64' };
 const plugins = 'Runtime/Plugins/macOS';
@@ -67,6 +67,7 @@ function compilerInputs({ work, machine }, libraries) {
     if (!cpp && !rust) return [];
     const versions = {
         machine,
+        environment: appleCompilerEnvironment(machine),
         sdk: run('xcrun', ['--sdk', 'macosx', '--show-sdk-version']).trim(),
         cpp: cpp ? run('c++', ['--version']).trim() : undefined,
         rust: rust ? run('rustc', ['--version', '--verbose']).trim() : undefined,
@@ -231,6 +232,7 @@ export default function unity({
         },
         outputs: {
             unity: {
+                native: false,
                 runsOn: ({ platform, arch, buildType }) => platform === 'macos' && arch === process.arch && !!cpus[arch] && buildType === 'release',
                 product: { facts: () => ({}) },
                 forms: { macos: ['upm'] },

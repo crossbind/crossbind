@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import unreal from '@crossbind/extension-unreal';
 
 const descriptor = 'Counter/Counter.uplugin';
@@ -80,6 +81,21 @@ test('packages exactly the declared plugin files and preserves their bytes acros
     fs.utimesSync(join(root, dll), 1000000000, 1000000000);
     build();
     assert.deepEqual(fs.readFileSync(join(work, zip)), original);
+});
+
+test('the CLI packages Win64 DLLs without compiling an unrelated src/native tree', t => {
+    const { root, write } = project(t);
+    write('src/native/unrelated.cpp', '#error not part of this plugin\n');
+    write('package.json', '{"name":"demo","private":true,"version":"1.0.0"}');
+    write('crossbind.config.mjs', `import unreal from '@crossbind/extension-unreal';
+        export default { platforms: ['windows'], arch: 'x64', output: 'unreal',
+            extensions: [unreal({ name: 'Counter', files: ${JSON.stringify(files)} })] };`);
+    const pkg = new URL(import.meta.resolve('crossbind/package.json'));
+    const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg, 'utf8')).bin.crossbind, pkg));
+    execFileSync(process.execPath, [cli, 'build'], {
+        cwd: root, timeout: 30000, env: { PATH: process.env.PATH, HOME: root, CROSSBIND_RUNNER: 'local' },
+    });
+    assert.deepEqual(execFileSync('unzip', ['-p', join(root, 'dist', zip), dll]), image());
 });
 
 test('rejects unsafe plugin paths, missing sources, duplicate files and linked replacements', t => {

@@ -7,6 +7,7 @@ import { configure, readPlugin, stageAssets } from './src/plugin.js';
 function output(options, node) {
     const form = node ? 'uxp-node' : 'uxp-plugin';
     return {
+        native: false,
         runsOn: ({ platform, arch, buildType }) => platform === 'macos' && buildType === 'release'
             && process.platform === 'darwin' && ['arm64', 'x64'].includes(arch) && arch === process.arch,
         forms: { macos: [form] },

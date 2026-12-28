@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import uxp from '@crossbind/extension-uxp';
 
 const mac = { skip: process.platform !== 'darwin' };
@@ -42,6 +43,7 @@ test('both UXP outputs load without addons, a project, SDK or toolchain', () => 
     assert.deepEqual(extension.doctor({ config: { output: 'app' } }), []);
     assert.deepEqual(Object.keys(extension.outputs), ['uxp', 'uxp-node']);
     for (const output of Object.values(extension.outputs)) {
+        assert.equal(output.native, false);
         const target = { arch: process.arch, buildType: 'release', platform: 'macos' };
         assert.equal(output.runsOn(target), process.platform === 'darwin');
         for (const change of [{ platform: 'windows' }, { arch: 'ia32' }, { buildType: 'debug' }]) {
@@ -136,6 +138,18 @@ test('the prebuilt layout contains only the selected files and a separate macOS 
         ['manifest.json', 'main.js', 'mac', 'mac/' + process.arch, binary, 'icons', 'icons/logo.svg'].sort());
     assert.deepEqual(fs.readFileSync(join(directory, binary)), original);
     assert.equal(fs.readFileSync(join(directory, 'icons/logo.svg'), 'utf8'), '<svg/>');
+    fs.mkdirSync(join(root, 'src/native'), { recursive: true });
+    fs.writeFileSync(join(root, 'src/native/unrelated.cpp'), '#error not part of this plugin\n');
+    fs.writeFileSync(join(root, 'package.json'), '{"name":"demo","private":true,"version":"1.0.0"}');
+    fs.writeFileSync(join(root, 'crossbind.config.mjs'), `import uxp from '@crossbind/extension-uxp';
+        export default { platforms: ['macos'], arch: process.arch, output: 'uxp',
+            extensions: [uxp(${JSON.stringify({ files, prebuilt })})] };`);
+    const pkg = new URL(import.meta.resolve('crossbind/package.json'));
+    const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg, 'utf8')).bin.crossbind, pkg));
+    execFileSync(process.execPath, [cli, 'build'], {
+        cwd: root, timeout: 30000, env: { PATH: process.env.PATH, HOME: root, CROSSBIND_RUNNER: 'local' },
+    });
+    assert.deepEqual(fs.readFileSync(join(root, 'dist', manifest.id, binary)), original);
     fs.writeFileSync(join(root, prebuilt), 'invalid');
     assert.throws(() => outputs.uxp.build({ work }), /DYLIB/);
     assert.deepEqual(fs.readFileSync(join(directory, binary)), original);

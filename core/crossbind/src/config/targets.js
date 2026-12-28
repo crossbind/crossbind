@@ -62,6 +62,8 @@ function jobs(extensions, byPlatform) {
             const request = { ...job, output };
             const spec = outputFor(outputs, request);
             if (!spec) continue;
+            // Keep optional machines discoverable. A single output can narrow its own defaults.
+            if (spec.optIn?.(request)) request.optIn = true;
             const target = { ...base, output };
             // The native host links the project and the bridge as archives in the same build.
             if (spec.extension.host) target.libType = 'static';

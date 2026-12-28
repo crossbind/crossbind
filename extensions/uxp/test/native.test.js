@@ -68,7 +68,12 @@ test('the Node build links Rust with a C++ bridge and never falls back from Adob
     const root = folder.path;
     const output = join(root, 'out', 'math.node');
     const options = { root, addon, cpp: ['bridge.cpp'], rust: 'multiply.rs', headers: [], output, node: true };
-    fs.writeFileSync(join(root, 'multiply.rs'), '#[unsafe(no_mangle)] pub extern "C" fn twice(x: i32) -> i32 { x * 2 }');
+    // Pull in std's debug records, which can leak the randomly named staging directory into Mach-O.
+    fs.writeFileSync(join(root, 'multiply.rs'), `
+#[unsafe(no_mangle)] pub extern "C" fn twice(x: i32) -> i32 {
+    if x < 0 { println!("negative input: {x}"); }
+    x * 2
+}`);
     fs.writeFileSync(join(root, 'bridge.cpp'), `
 #ifndef CROSSBIND_NODE_CHECK
 #error missing host marker
@@ -84,6 +89,10 @@ NAPI_MODULE_INIT() {
     buildNative(options);
     assert.equal(createRequire(import.meta.url)(output), 42);
     const bytes = fs.readFileSync(output);
+    assert.ok(!bytes.includes(root));
+    const rebuilt = join(root, 'another', 'math.node');
+    buildNative({ ...options, output: rebuilt });
+    assert.ok(fs.readFileSync(rebuilt).equals(bytes));
     assert.throws(() => buildNative({ ...options, node: false, sdk: root }), /UXP_HYBRID_SDK/);
     assert.throws(() => buildNative({ ...options, prebuilt: 'out/math.node' }), /needs C\+\+ source/);
     assert.throws(() => buildNative({ ...options, node: false, prebuilt: 'out/math.node' }), /DYLIB/);

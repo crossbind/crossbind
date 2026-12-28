@@ -28,6 +28,7 @@ export default function cocos({ root = process.cwd(), name, files } = {}) {
     }
 
     const output = {
+        native: false,
         runsOn: ({ platform, arch, buildType }) => platform === 'macos' && arch === process.arch
             && ['arm64', 'x64'].includes(arch) && buildType === 'release',
         product: { facts: () => ({}) },

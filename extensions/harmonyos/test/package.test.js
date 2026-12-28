@@ -23,6 +23,15 @@ function project(t) {
     return { root, modules, headers: ['native/sum.h'], ets: ['Example.ets'] };
 }
 
+test('the target toolchain uses the public Windows host name', () => {
+    const found = execFileSync(process.execPath, ['--input-type=module', '-e', `
+        Object.defineProperty(process, 'platform', { value: 'win32' });
+        const { default: harmonyos } = await import('@crossbind/extension-harmonyos');
+        process.stdout.write(harmonyos().platform.host);
+    `], { cwd: import.meta.dirname, encoding: 'utf8' });
+    assert.equal(found, 'windows');
+});
+
 test('discovery selects only release arm64 OHOS and keeps the Node host separate', () => {
     execFileSync(process.execPath, ['--no-addons', '--input-type=module', '-e',
         "import h from '@crossbind/extension-harmonyos'; if (!h().platform) process.exit(1);"],
@@ -119,6 +128,9 @@ test('shared inputs are copied once, with declarations for each library and no S
 test('the CLI retires removed sources while retaining unrelated files and the last valid module', t => {
     const options = project(t);
     const { root } = options;
+    // An unrelated default native tree must not make an SDK-free project build consult the NDK.
+    fs.mkdirSync(join(root, 'src/native'), { recursive: true });
+    fs.writeFileSync(join(root, 'src/native/unrelated.cpp'), '#error not part of this module\n');
     const pkg = new URL(import.meta.resolve('crossbind/package.json'));
     const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg, 'utf8')).bin.crossbind, pkg));
     fs.writeFileSync(join(root, 'package.json'), '{"name":"demo","private":true,"version":"1.0.0"}');

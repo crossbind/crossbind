@@ -28,7 +28,7 @@ const read = (file) => fs.readFileSync(upath.join(root, file), 'utf8');
 // A shell whose build makes one file per machine and build type, and whose folder step lists every target of the
 // config with what its latest build made, which assemble then reads from the project's folder. The machines are in
 // machines.txt, which is not the extension's code, and the folder in FOLDER.
-const config = ({ compiles = false } = {}) => `import fs from 'node:fs';
+const config = ({ compiles = false, native } = {}) => `import fs from 'node:fs';
 const ext = (name, fields) => ({ name, root: import.meta.dirname, contract: 13, ...fields });
 const note = text => fs.appendFileSync('.crossbind/events', text + '\\n');
 const machines = Object.fromEntries(fs.readFileSync('machines.txt', 'utf8').trim().split(' ').map(arch => [arch, { os: 'desk', cpu: arch }]));
@@ -38,7 +38,7 @@ const platform = ext('desk', { platform: {
 } });
 const shell = ext('shell', { outputs: { shell: {
     runsOn: ({ platform }) => platform === 'desk',
-    forms: { any: ['bundle'] }, product: { facts: () => ({}) }, compiles: ${compiles},
+    forms: { any: ['bundle'] }, product: { facts: () => ({}) }, compiles: ${compiles}, native: ${native},
     inputs: ({ project }) => [project.root + '/game.txt'],
     build({ arch, buildType, work, project, toolchain, args }) {
         note('built ' + arch + '.' + buildType + (toolchain || args ? ' natively' : ''));
@@ -120,4 +120,21 @@ test('an output that compiles its tree with the project\'s builds nothing native
     writeFiles(root, { 'crossbind.config.mjs': config({ compiles: true }), 'machines.txt': 'small' });
     build();
     expect(events().filter(event => event.startsWith('built'))).toEqual(['built small.release']);
+}, 30000);
+
+test('a product that owns its inputs builds and caches only those files even beside native code', () => {
+    // A separate extension package keeps project sources out of the extension's own code stamp.
+    writeFiles(root, {
+        'crossbind.config.mjs': config({ native: false }).replace('root: import.meta.dirname', "root: import.meta.dirname + '/tool'"),
+        'tool/package.json': { name: 'tool', version: '1.0.0', keywords: ['crossbind-extension'] },
+        'machines.txt': 'small',
+        'src/native/other.cpp': '#error unrelated',
+    });
+    build();
+    writeFiles(root, { 'src/native/other.cpp': '#error changed' });
+    build();
+    expect(events().filter(event => event.startsWith('built'))).toEqual(['built small.release']);
+    writeFiles(root, { 'game.txt': 'changed' });
+    build();
+    expect(read('plugins/shell/lib/small.release')).toBe('small.release:changed');
 }, 30000);

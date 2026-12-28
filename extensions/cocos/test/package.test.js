@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import cocos, { install } from '@crossbind/extension-cocos';
 
 const name = 'Inventory';
@@ -55,6 +56,25 @@ test('Creator discovery needs neither an engine nor native addons', () => {
     for (const change of [{ platform: 'linux' }, { arch: 'other' }, { buildType: 'debug' }]) {
         assert.equal(runsOn({ ...target, ...change }), false);
     }
+});
+
+test('the CLI packages Creator sources in src/native without compiling them', t => {
+    const { root } = fixture(t);
+    const cpp = 'src/native/Inventory.cpp';
+    const bytes = '#include "cocos/bindings/jswrapper/SeApi.h"\n';
+    fs.mkdirSync(join(root, 'src/native'), { recursive: true });
+    fs.writeFileSync(join(root, cpp), bytes);
+    fs.writeFileSync(join(root, 'package.json'), '{"name":"demo","private":true,"version":"1.0.0"}');
+    fs.writeFileSync(join(root, 'crossbind.config.mjs'), `import cocos from '@crossbind/extension-cocos';
+        export default { platforms: ['macos'], arch: process.arch, output: 'cocos',
+            extensions: [cocos(${JSON.stringify({ name, files: { ...files, [plugin]: cpp } })})] };`);
+    const pkg = new URL(import.meta.resolve('crossbind/package.json'));
+    const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg, 'utf8')).bin.crossbind, pkg));
+    execFileSync(process.execPath, [cli, 'build'], {
+        cwd: root, timeout: 30000, env: { PATH: process.env.PATH, HOME: root, CROSSBIND_RUNNER: 'local' },
+    });
+    const archive = join(root, 'dist/Inventory-Creator-3.8.7.zip');
+    assert.equal(execFileSync('unzip', ['-p', archive, plugin], { encoding: 'utf8' }), bytes);
 });
 
 test('the builder and installer both reject unsafe or colliding destination lists', () => {

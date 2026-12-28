@@ -45,6 +45,7 @@ test('Unity discovery needs no editor, toolchain, project files or native addons
     const extension = unity();
     assert.equal(extension.contract, 13);
     assert.equal(extension.root, join(import.meta.dirname, '..'));
+    assert.equal(extension.outputs.unity.native, false);
     assert.deepEqual(extension.outputs.unity.forms, { macos: ['upm'] });
     assert.deepEqual(extension.doctor({ config: { output: 'app' } }), []);
     assert.match(extension.doctor({ config: { output: 'unity' } })[0].fail, /package name/);
@@ -86,7 +87,7 @@ test('Unity inputs include only declared files and reject invalid names, paths, 
     assert.deepEqual(fs.readdirSync(work), []);
 });
 
-test('only selected source compilers and the macOS SDK participate in cache matching', mac, t => {
+test('Unity tracks selected compilers, search paths and the macOS SDK only for source builds', mac, t => {
     const { native, work, output } = fixture(t);
     fs.writeFileSync(join(native, 'count.rs'), '');
     fs.writeFileSync(join(native, 'count.dylib'), '');
@@ -102,6 +103,14 @@ test('only selected source compilers and the macOS SDK participate in cache matc
     assert.ok(cpp.sdk && cpp.cpp && !cpp.rust);
     const rust = versions('native/count.rs');
     assert.ok(rust.sdk && !rust.cpp && rust.rust);
+    const previous = process.env.CPATH;
+    t.after(() => {
+        if (previous === undefined) delete process.env.CPATH;
+        else process.env.CPATH = previous;
+    });
+    process.env.CPATH = native;
+    assert.notDeepEqual(versions('native/counter.cpp'), cpp);
+    assert.equal(versions('native/count.dylib'), undefined);
 });
 
 test('Unity packages C++ and Rust with explicit headers, scripts, tests and stable asset GUIDs', mac, t => {

@@ -1,3 +1,4 @@
+export { appleCompilerEnvironment } from './appleCompilerEnvironment.js';
 export { default as cacheDir } from './cacheDir.js';
 export { default as download } from './download.js';
 export { default as findFiles } from './findFiles.js';

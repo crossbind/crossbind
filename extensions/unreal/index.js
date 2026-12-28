@@ -94,6 +94,7 @@ export default function unreal({ root = process.cwd(), name, files = [] } = {}) 
         name: 'unreal', contract: 13, root: import.meta.dirname, options: name === undefined ? {} : options,
         outputs: {
             unreal: {
+                native: false,
                 runsOn: ({ platform, arch, buildType }) => platform === 'windows' && arch === 'x64' && buildType === 'release',
                 product: { facts: () => ({}) },
                 forms: { windows: ['unreal-plugin'] },

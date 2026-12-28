@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { hash } from 'node:crypto';
 import fs from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { appleCompilerEnvironment } from 'crossbind/kit';
 import { nativeHeaders } from './sdk.js';
 
 function run(tool, args, env) {
@@ -60,12 +60,9 @@ function toolchain(options, context) {
         return { paths: [file] };
     }
     const { paths } = includes(options);
-    // The compiler also inherits search paths outside its explicit command line.
-    const keys = ['CPATH', 'CPLUS_INCLUDE_PATH', 'LIBRARY_PATH', 'SDKROOT', 'DEVELOPER_DIR'];
-    if (!context.machine?.version) keys.push('MACOSX_DEPLOYMENT_TARGET');
     const tools = {
         machine: context.machine, arch, node: options.node ? process.version : undefined,
-        environment: hash('sha256', JSON.stringify(keys.map(key => process.env[key]))),
+        environment: appleCompilerEnvironment(context.machine),
         sdk: run('xcrun', ['--sdk', 'macosx', '--show-sdk-version']),
         cpp: run('c++', ['--version']),
         rust: options.rust ? run('rustc', ['--version', '--verbose']) : undefined,
@@ -103,8 +100,9 @@ function compile(options, context, arch, file) {
         sources.push(archive);
     }
     const link = node ? ['-bundle', '-undefined', 'dynamic_lookup'] : ['-dynamiclib', '-install_name', '@rpath/' + addon];
+    // Strip the linker debug map, which records the temporary path to Rust's standard library objects.
     run('c++', ['-arch', arch, '-std=c++20', '-fPIC', '-O2', '-ffile-prefix-map=' + root + '=.',
-        ...flags, '-I', root, ...sources, '-Wl,-dead_strip', ...link, '-o', file], env);
+        ...flags, '-I', root, ...sources, '-Wl,-dead_strip,-S', ...link, '-o', file], env);
     run('codesign', ['--force', '--sign', '-', file]);
 }
 

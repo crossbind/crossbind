@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { basename, isAbsolute, join } from 'node:path';
-import { checkFiles, copyPage } from 'crossbind/kit';
+import { appleCompilerEnvironment, checkFiles, copyPage } from 'crossbind/kit';
 
 const cppFile = /\.(?:cpp|cc|cxx)$/;
+// Use Apple's archiver even when GNU binutils precedes the system tools on PATH.
+const ar = '/usr/bin/ar';
 
 function members(files, pattern, kind) {
     if (!Array.isArray(files) || !files.every(file => typeof file === 'string' && pattern.test(file))) {
@@ -30,7 +32,7 @@ function checkBridge(root, { manifest, sources }) {
 function compilers({ work, machine, run }, { cpp, rust }) {
     if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Defold needs a macOS arm64 builder.');
     const version = (...argv) => run(argv, { isRead: true }).trim();
-    const tools = [machine, version('xcrun', '--sdk', 'macosx', '--show-sdk-version')];
+    const tools = [machine, appleCompilerEnvironment(machine), version('xcrun', '--sdk', 'macosx', '--show-sdk-version')];
     if (cpp) tools.push(version('c++', '--version'));
     if (rust) tools.push(version('rustc', '--version', '--verbose'));
     const stamp = join(work, 'compilers.json');
@@ -64,7 +66,7 @@ function build({ work, machine, run }, options, files) {
             const object = join(scratch.path, 'producer.o');
             run(['c++', '-arch', 'arm64', '-mmacosx-version-min=' + machine.version, '-std=c++17', '-O2',
                 '-ffile-prefix-map=' + prefix, '-I' + join(directory, 'include'), '-c', source, '-o', object]);
-            run(['ar', 'rcs', lib, object], { env: { ZERO_AR_DATE: '1' } });
+            run([ar, 'rcs', lib, object], { env: { ZERO_AR_DATE: '1' } });
         } else {
             run(['rustc', '--target=aarch64-apple-darwin', '--edition=2024', '--crate-type=staticlib',
                 '--remap-path-prefix', prefix, '-O', source, '-o', lib], { env: { MACOSX_DEPLOYMENT_TARGET: machine.version } });
@@ -116,6 +118,7 @@ export default function defold(settings) {
         return paths.map(file => join(options.root, file));
     }
     const output = {
+        native: false,
         runsOn: ({ platform, arch, buildType }) => platform === 'macos' && arch === 'arm64' && buildType === 'release',
         product: { facts: () => ({}) },
         forms: { macos: ['defold-extension'] },
@@ -134,7 +137,7 @@ export default function defold(settings) {
                 checkBridge(options.root, options);
                 if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Defold needs a macOS arm64 builder.');
                 const tools = ['xcrun', 'lipo'];
-                if (options.cpp) tools.push('c++', 'ar');
+                if (options.cpp) tools.push('c++', ar);
                 if (options.rust) tools.push('rustc');
                 const missing = tools.filter(tool => spawnSync('which', [tool], { stdio: 'ignore', timeout: 5000 }).status !== 0);
                 if (missing.length) throw new Error('Missing Defold packaging tools: ' + missing.join(', '));

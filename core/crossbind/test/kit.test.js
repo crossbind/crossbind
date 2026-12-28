@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import manifest from '../package.json' with { type: 'json' };
 import * as kit from 'crossbind/kit';
 import { UNBOUND_MESSAGE } from 'crossbind/runtime/adapters/unboundMessage.js';
@@ -6,10 +6,30 @@ import { UNBOUND_MESSAGE as original } from '../src/runtime/adapters/unboundMess
 
 test('the kit exposes the shared file, page and recipe helpers', () => {
     expect(Object.keys(kit).sort()).toEqual([
-        'cacheDir', 'checkFiles', 'checkProgram', 'cmake', 'configure', 'copyPage', 'copySource', 'download', 'embedWasm', 'findFiles',
+        'appleCompilerEnvironment', 'cacheDir', 'checkFiles', 'checkProgram', 'cmake', 'configure', 'copyPage', 'copySource',
+        'download', 'embedWasm', 'findFiles',
         'iconIco', 'iconPng', 'joinPrograms', 'localPage', 'make', 'withLock', 'withLockSync', 'writeIfChanged',
     ]);
     for (const helper of Object.values(kit)) expect(typeof helper).toBe('function');
+});
+
+test('Apple builds track inherited search paths and only the effective deployment target', () => {
+    const machine = { version: '11.0' };
+    try {
+        for (const key of ['CPATH', 'CPLUS_INCLUDE_PATH', 'LIBRARY_PATH', 'SDKROOT', 'DEVELOPER_DIR']) {
+            const before = kit.appleCompilerEnvironment(machine);
+            vi.stubEnv(key, (process.env[key] ?? '') + '/alternate');
+            expect(kit.appleCompilerEnvironment(machine)).not.toBe(before);
+        }
+        vi.stubEnv('MACOSX_DEPLOYMENT_TARGET', '12.0');
+        const inherited = kit.appleCompilerEnvironment();
+        const fixed = kit.appleCompilerEnvironment(machine);
+        vi.stubEnv('MACOSX_DEPLOYMENT_TARGET', '13.1');
+        expect(kit.appleCompilerEnvironment()).not.toBe(inherited);
+        expect(kit.appleCompilerEnvironment(machine)).toBe(fixed);
+    } finally {
+        vi.unstubAllEnvs();
+    }
 });
 
 test('the runtime subpath serves the adapter used by the app host', () => {
