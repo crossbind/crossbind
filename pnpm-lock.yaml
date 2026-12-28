@@ -3080,8 +3080,8 @@ importers:
         specifier: workspace:^
         version: link:../zip
       '@fontsource/geist':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.1
+        version: 6.0.1
       '@fontsource/geist-mono':
         specifier: 6.0.0
         version: 6.0.0
@@ -9594,8 +9594,8 @@ importers:
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource/geist':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.1
+        version: 6.0.1
       '@fontsource/geist-mono':
         specifier: 6.0.0
         version: 6.0.0
@@ -11094,8 +11094,8 @@ packages:
   '@fontsource/geist-mono@6.0.0':
     resolution: {integrity: sha512-5NU0l6cgrhvtJYQBkVYc+MOgL8xXwwguSAq0AR8h1HijkRTZfu2C4PXvqn0hYDQn0tFjD4Nu71nJvchVD6PFww==}
 
-  '@fontsource/geist@5.3.1':
-    resolution: {integrity: sha512-6qMzazwZ7/0dEGlaMOdLrTa79YpWIEs/OLQ7OOD2K2dSnAguZj08gcVa6/6rviX7Gp+OLMaUYRpA8xnW37A0+w==}
+  '@fontsource/geist@6.0.1':
+    resolution: {integrity: sha512-h6hGmfEm5lMd8PFJ6+Bc3iR1AydF/LdbhGahs5M9of9eFB/czNxns++zCk+foBsAdkOWTo5+vambtulS179vSg==}
 
   '@hapi/hoek@9.3.0':
     resolution: {integrity: sha512-/c6rf4UJlmHlC9b5BaNvzAcFv7HZ2QHaV0D4/HNlBdvFnvQq8RI4kYdhyPCl7Xj+oWvTWQ8ujhqS53LIgAe6KQ==}
@@ -20878,7 +20878,7 @@ snapshots:
 
   '@fontsource/geist-mono@6.0.0': {}
 
-  '@fontsource/geist@5.3.1': {}
+  '@fontsource/geist@6.0.1': {}
 
   '@hapi/hoek@9.3.0': {}
 
