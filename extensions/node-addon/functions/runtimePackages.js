@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { isBuiltin } from 'node:module';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
-import { checkAddon, checkArch, stage } from './files.js';
+import { checkArch, checkRuntimeFile, stage } from './files.js';
 import { dependency } from './handler.js';
 
 // The package root may be a pnpm link. Below it reject even links back into
@@ -65,9 +65,7 @@ function runtimeFiles(root, arch, runtimePackages = {}, output) {
 
 // Doctor must not create a function directory or execute any selected dependency.
 export function checkRuntimePackages(root, arch, runtimePackages) {
-    for (const { path, from } of runtimeFiles(root, arch, runtimePackages)) {
-        if (path.toLowerCase().endsWith('.node')) checkAddon(from, arch);
-    }
+    for (const { from } of runtimeFiles(root, arch, runtimePackages)) checkRuntimeFile(from, arch);
 }
 
 export function stageRuntimePackages(root, dir, arch, runtimePackages) {
@@ -84,7 +82,7 @@ export function stageRuntimePackages(root, dir, arch, runtimePackages) {
             const to = join(temp, path);
             fs.mkdirSync(dirname(to), { recursive: true });
             stage(from, to);
-            if (path.toLowerCase().endsWith('.node')) checkAddon(to, arch);
+            checkRuntimeFile(to, arch);
         }
         fs.chmodSync(temp, 0o755);
         fs.renameSync(temp, destination);

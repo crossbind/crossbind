@@ -80,6 +80,41 @@ test('a relocated handler initializes once and calls both languages through the 
     assert.equal((await handler({ message: 'ok', value: 1, minimumNode: '22.0.0' })).doubled, 2);
 });
 
+test('native imports share initNative and reject a missing named binding at module load', async t => {
+    const root = workspace(t);
+    fs.writeFileSync(join(root, 'api.h'), 'int doubled(int n);');
+    fs.writeFileSync(join(root, 'api.rs'), 'pub fn doubled(n: i32) -> i32 { n + n }');
+    for (const source of ['./api.h', './api.rs', 'crossbind/native']) {
+        const compile = async name => {
+            const dir = workspace(t);
+            fs.writeFileSync(join(dir, 'sample.native.cjs'), `
+                let calls = 0;
+                module.exports = async () => {
+                    if (++calls !== 1) throw new Error('second init');
+                    return { doubled: n => n * 2 };
+                };
+            `);
+            fs.writeFileSync(join(root, 'index.mjs'), `
+                import { initNative, ${name} as fn } from '${source}';
+                export async function handler(value) {
+                    const [first, second] = await Promise.all([initNative(), initNative()]);
+                    return [first === second, first.doubled === fn, fn(value)];
+                }
+                export default handler;
+            `);
+            const bundle = await handlerSource({ ...project, root }, 'index.mjs', 'handler', {}, ['x64'],
+                source === 'crossbind/native' ? 'native' : undefined);
+            const file = join(dir, name + '.mjs');
+            fs.writeFileSync(file, bundle);
+            return import(pathToFileURL(file));
+        };
+        const module = await compile('doubled');
+        assert.deepEqual(await module.handler(21), [true, true, 42]);
+        assert.deepEqual(await module.default(3), [true, true, 6]);
+        await assert.rejects(compile('tpyo'), /missing.*tpyo/i);
+    }
+});
+
 test('function staging rejects an output directory nested under its own data', t => {
     const root = workspace(t);
     const nested = join(root, 'app');
@@ -170,6 +205,62 @@ test('only configured runtime packages can be loaded by a computed name in a rel
             await assert.rejects(invoke(input), /Unknown function runtime package/);
         }
     }
+});
+
+test('CommonJS optional dependencies fall back only under a guarded require', async t => {
+    const root = workspace(t);
+    const pkg = join(root, 'node_modules', 'probe');
+    fs.mkdirSync(pkg, { recursive: true });
+    fs.writeFileSync(join(root, 'package.json'), JSON.stringify({ dependencies: { probe: '1' } }));
+    fs.writeFileSync(join(root, 'index.mjs'), "export { default as handler } from 'probe';");
+    const write = code => fs.writeFileSync(join(pkg, 'index.cjs'), code);
+    const compile = () => handlerSource({ ...project, root }, 'index.mjs', 'handler');
+    const metadata = {
+        name: 'probe', main: 'index.cjs', optionalDependencies: { 'missing-addon': '1' },
+        peerDependenciesMeta: { 'missing-peer': { optional: true } },
+    };
+    fs.writeFileSync(join(pkg, 'package.json'), JSON.stringify(metadata));
+    write(`module.exports = () => {
+        try { return require('missing-addon'); }
+        catch (error) {
+            try { return require('missing-peer'); }
+            catch (peer) { return [error.code, peer.code]; }
+        }
+    };`);
+    const file = join(workspace(t), 'entry.mjs');
+    fs.writeFileSync(file, await compile());
+    assert.deepEqual((await import(pathToFileURL(file))).handler(), ['MODULE_NOT_FOUND', 'MODULE_NOT_FOUND']);
+    write("module.exports = require('missing-addon');");
+    await assert.rejects(compile(), /Install the handler dependency/);
+    write("try { module.exports = require('not-declared'); } catch { module.exports = 42; }");
+    await assert.rejects(compile(), /Declare a runtime dependency/);
+    const addon = join(pkg, 'node_modules', 'missing-addon');
+    fs.mkdirSync(addon, { recursive: true });
+    fs.writeFileSync(join(addon, 'package.json'), JSON.stringify({ name: 'missing-addon', main: 'index.cjs' }));
+    fs.writeFileSync(join(addon, 'index.cjs'), 'module.exports = 42;');
+    write("module.exports = () => { try { return require('missing-addon'); } catch { return -1; } };");
+    const installed = join(workspace(t), 'installed.mjs');
+    fs.writeFileSync(installed, await compile());
+    fs.renameSync(addon, addon + '-unavailable');
+    assert.equal((await import(pathToFileURL(installed))).handler(), 42);
+});
+
+test('a dependency using CommonJS file globals needs runtimePackages, but local names are safe', async t => {
+    const root = workspace(t);
+    const pkg = join(root, 'node_modules', 'probe');
+    fs.mkdirSync(pkg, { recursive: true });
+    fs.writeFileSync(join(root, 'package.json'), JSON.stringify({ dependencies: { probe: '1' } }));
+    fs.writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: 'probe', main: 'index.cjs' }));
+    fs.writeFileSync(join(root, 'index.mjs'), "export { default as handler } from 'probe';");
+    const write = code => fs.writeFileSync(join(pkg, 'index.cjs'), code);
+    const compile = runtime => handlerSource({ ...project, root }, 'index.mjs', 'handler', runtime);
+    for (const name of ['__dirname', '__filename']) {
+        write('module.exports = () => ' + name + ';');
+        await assert.rejects(compile(), new RegExp('probe.*' + name + '.*runtimePackages'));
+        assert.match(await compile({ probe: ['index.cjs'] }), /from ['"]probe['"]/);
+    }
+    write('module.exports = (__filename) => ({ __dirname: __filename }).__dirname;');
+    await compile();
 });
 
 test('handler dependencies cannot import unrelated files or undeclared packages', async t => {

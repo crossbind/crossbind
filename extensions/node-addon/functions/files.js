@@ -8,12 +8,30 @@ export function checkArch(arch) {
     if (typeof arch !== 'string' || !Object.hasOwn(machines, arch)) throw new Error('Expected x64 or arm64.');
 }
 
+function matchesMachine(elf, arch) {
+    return elf.length >= 64 && elf.toString('latin1', 0, 7) === '\x7fELF\x02\x01\x01' && elf.readUInt16LE(18) === machines[arch];
+}
+
+// A runtime package can also load companion shared libraries without a .node suffix.
+export function checkRuntimeFile(file, arch) {
+    if (file.toLowerCase().endsWith('.node')) return checkAddon(file, arch);
+    const fd = fs.openSync(file, 'r');
+    try {
+        const header = Buffer.alloc(64);
+        const bytes = header.subarray(0, fs.readSync(fd, header));
+        if (bytes.toString('latin1', 0, 4) === '\x7fELF' && !matchesMachine(bytes, arch)) {
+            throw new Error('Expected an ELF64 runtime file for ' + arch + ' at ' + file);
+        }
+    } finally {
+        fs.closeSync(fd);
+    }
+}
+
 // Check the staged bytes before compression. These markers catch a renamed musl build or
 // another shared library. The actual loader check still needs Node on matching glibc Linux.
 export function checkAddon(file, arch) {
     const elf = fs.readFileSync(file);
-    if (elf.length < 64 || elf.toString('latin1', 0, 7) !== '\x7fELF\x02\x01\x01'
-        || elf.readUInt16LE(16) !== 3 || elf.readUInt16LE(18) !== machines[arch]
+    if (!matchesMachine(elf, arch) || elf.readUInt16LE(16) !== 3
         || !elf.includes('libc.so.6\0') || !elf.includes('napi_register_module_v1\0')) {
         throw new Error('Expected a Linux glibc ELF64 Node-API addon for ' + arch);
     }

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import test from 'node:test';
-import { stageRuntimePackages } from '../../extensions/node-addon/functions/runtimePackages.js';
+import { checkRuntimePackages, stageRuntimePackages } from '../../extensions/node-addon/functions/runtimePackages.js';
 import { elf, workspace } from './fixture.mjs';
 
 const name = '@probe/runtime';
@@ -126,6 +126,18 @@ test('check every addon and leave no staged files after a failed validation', t 
     fs.writeFileSync(join(pkg, 'build/arm64/probe.node'), elf(0xb7, 'libc.musl-aarch64.so.1'));
     assert.throws(() => stage({ [name]: files }, 'arm64'), /ELF64.*arm64/);
     assert.deepEqual(fs.readdirSync(dir), []);
+});
+
+test('doctor and staging check the target of ELF files without requiring Node-API symbols', t => {
+    const { root, dir, pkg, stage } = fixture(t);
+    const library = join(pkg, 'data/libprobe.so.1');
+    const selected = { [name]: ['index.cjs', 'data/libprobe.so.1'] };
+    fs.writeFileSync(library, elf(0x3e).subarray(0, 64));
+    assert.throws(() => checkRuntimePackages(root, 'arm64', selected), /ELF64.*arm64/);
+    assert.throws(() => stage(selected, 'arm64'), /ELF64.*arm64/);
+    assert.deepEqual(fs.readdirSync(dir), []);
+    checkRuntimePackages(root, 'x64', selected);
+    stage(selected);
 });
 
 test('never stage into the source package or follow an existing output link', t => {

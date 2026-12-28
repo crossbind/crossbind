@@ -19,7 +19,7 @@ function packageName(source) {
 }
 
 // Resolve only dependencies declared by the importing package.
-function installed(owner, source) {
+function installed(owner, source, allowMissingOptional = false) {
     const parts = source.split('/');
     const name = packageName(source);
     if (!/^(?:@[\w.-]+\/)?[\w.-]+$/.test(name) || parts.some(part => !part || part === '.' || part === '..' || /[\\%?#:]/.test(part))) {
@@ -27,14 +27,56 @@ function installed(owner, source) {
     }
     const file = path.join(owner, 'package.json');
     const manifest = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
-    if (!['dependencies', 'optionalDependencies', 'peerDependencies'].some(key => Object.hasOwn(manifest[key] ?? {}, name))) {
+    const optional = Object.hasOwn(manifest.optionalDependencies ?? {}, name) || manifest.peerDependenciesMeta?.[name]?.optional === true;
+    if (!optional && !['dependencies', 'peerDependencies'].some(key => Object.hasOwn(manifest[key] ?? {}, name))) {
         throw new Error('Unsupported handler import. Declare a runtime dependency on ' + name);
     }
     for (let dir = owner; ; dir = path.dirname(dir)) {
         const dirOfPackage = path.join(dir, 'node_modules', name);
         if (existsSync(path.join(dirOfPackage, 'package.json'))) return dirOfPackage;
-        if (dir === path.dirname(dir)) throw new Error('Install the handler dependency ' + name);
+        if (dir === path.dirname(dir)) {
+            if (optional && allowMissingOptional) return;
+            throw new Error('Install the handler dependency ' + name);
+        }
     }
+}
+
+function guarded(node) {
+    for (let child = node; child.parent; child = child.parent) {
+        if (child.parent.type === 'TryStatement' && child === child.parent.block && child.parent.handler) return true;
+        if (child.parent.type.includes('Function')) break;
+    }
+    return false;
+}
+
+// Inspect the dependency before CommonJS converts require calls to imports.
+// A missing optional package must throw at the call site, inside the package's catch.
+async function checkDependency(plugin, code, owner, runtime) {
+    if (!/\b(?:__dirname|__filename|require)\b/.test(code)) return;
+    let changed = false;
+    const { codeEditor } = await plugin.parseAndWalk(code, {
+        Identifier(node, { scope }) {
+            const { name, parent } = node;
+            if ((name !== '__dirname' && name !== '__filename') || scope.contains(name)) return;
+            if (!parent.computed && (parent.property === node || (parent.key === node && !parent.shorthand))) return;
+            if (parent.type === 'UnaryExpression' && parent.operator === 'typeof') return;
+            const { name: pkg } = JSON.parse(readFileSync(path.join(owner, 'package.json'), 'utf8'));
+            throw new Error(`Dependency ${pkg} uses ${name}. List its files in runtimePackages.`);
+        },
+        CallExpression(node, { scope, codeEditor }) {
+            const { callee, arguments: args } = node;
+            const direct = callee.name === 'require' && !scope.contains('require');
+            const method = callee.object?.name === 'module' && !callee.computed && callee.property.name === 'require' && !scope.contains('module');
+            if ((!direct && !method) || args.length !== 1 || !guarded(node)) return;
+            const source = args[0].type === 'TemplateLiteral' && !args[0].expressions.length ? args[0].quasis[0].value.cooked : args[0].value;
+            if (typeof source !== 'string' || source.startsWith('.') || isBuiltin(source) || runtime.has(packageName(source))) return;
+            if (installed(owner, source, true)) return;
+            const message = JSON.stringify('Cannot find module ' + source);
+            codeEditor.overwrite(node.start, node.end, `(() => { throw Object.assign(new Error(${message}), { code: 'MODULE_NOT_FOUND' }); })()`);
+            changed = true;
+        },
+    }, { allowReturnOutsideFunction: true, collectScopes: true, codeEditor: true });
+    if (changed) return { code: codeEditor.toString(), map: null };
 }
 
 // A pnpm link may point at the store, so check files against the resolved package directory.
@@ -107,6 +149,7 @@ export async function handlerSource(project, handler, entry, runtimePackages = {
     const owners = new Map();
     const runtime = new Set(Object.keys(runtimePackages));
     const requests = new Map();
+    const required = new Set();
 
     // Keep the package's own module context for require(), data and .node files.
     // Never replace a nested dependency with another version from the project.
@@ -180,6 +223,26 @@ export async function handlerSource(project, handler, entry, runtimePackages = {
         plugins: [{
             name: 'crossbind-function',
             resolveId,
+            transform(code, id) {
+                const owner = owners.get(id);
+                if (owner) return checkDependency(this, code, owner, runtime);
+            },
+            moduleParsed({ id, ast }) {
+                if (owners.has(id) || id.startsWith('\0')) return;
+                for (const node of ast.body) {
+                    const source = node.source?.value;
+                    if (source !== 'crossbind/native' && !/^\.{1,2}\/.*\.(?:h|hpp|rs)$/.test(source)) continue;
+                    for (const specifier of node.specifiers ?? []) {
+                        const key = specifier.imported ?? (specifier.type === 'ExportSpecifier' && specifier.local);
+                        const name = key?.name ?? key?.value;
+                        if (name && name !== 'initNative') required.add(name);
+                    }
+                }
+            },
+            resolveImportMeta(property, { moduleId }) {
+                // All importers have been parsed by the time Rollup renders the virtual module.
+                if (moduleId === native && property === 'requiredBindings') return JSON.stringify([...required].sort());
+            },
             resolveDynamicImport(source, importer, { attributes }) {
                 if (typeof source === 'string') {
                     if (runtime.has(packageName(source))) return external(source, owners.get(importer), attributes);
@@ -208,8 +271,12 @@ export async function handlerSource(project, handler, entry, runtimePackages = {
                 return {
                     syntheticNamedExports: 'bindings',
                     code: `import { createRequire } from 'node:module';
-const initNative = createRequire(import.meta.url)(${loader});
-export const bindings = await initNative();`,
+const ready = Promise.resolve(createRequire(import.meta.url)(${loader})());
+export function initNative() { return ready; }
+export const bindings = await ready;
+for (const name of import.meta.requiredBindings) {
+    if (!(name in bindings)) throw new Error('Missing native binding ' + name);
+}`,
                 };
             },
         },
