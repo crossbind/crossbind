@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+        // This document has an opaque origin. Only the first message, from
+        // the embedding device, supplies the bundle and a private reply port.
+        addEventListener('message', async ({ source, data, ports }) => {
+            if (source !== parent || !ports.length) return;
+            const [port] = ports;
+            const fail = (error) => port.postMessage({ type: 'log', stream: 'error', text: String(error) });
+            addEventListener('error', (event) => fail(event.error || event.message));
+            addEventListener('unhandledrejection', (event) => fail(event.reason));
+            try {
+                const url = URL.createObjectURL(new Blob([data.runtime], { type: 'text/javascript' }));
+                const { start } = await import(url);
+                await start(port, data, url);
+            } catch (error) {
+                fail(error);
+            }
+        }, { once: true });
+    </script>
+</head>
+<body></body>
+</html>

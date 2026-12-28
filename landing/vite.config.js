@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { prerenderPages } from '../scripts/site/prerender-pages.mjs';
 import { sandboxPage } from '../tooling/learn/vite.js';
+import { previewDemos } from './preview.mjs';
 // Both of these read the generated release snapshot (landing/generated/release-snapshot.js), which
 // `pnpm run resolve:release` writes before dev and build. A missing-module error here means that
 // step did not run, or the release metadata failed verification and the build must not go on.
@@ -246,7 +247,7 @@ export default defineConfig(({ isPreview }) => {
     }
     return {
         plugins: [
-            preact(), sitemap(), releaseSnapshot(), agentFiles(), movedPageRedirects(), securityTxt(), demoDirectories(), previewRoutes(), sandboxPage(), themeHead(),
+            preact(), sitemap(), releaseSnapshot(), agentFiles(), movedPageRedirects(), securityTxt(), demoDirectories(), previewRoutes(), previewDemos(), sandboxPage(), themeHead(),
         ],
         // @crossbind/learn's components (tooling/learn) import React's names too, which resolve to the site's Preact.
         resolve: { dedupe: ['preact'] },

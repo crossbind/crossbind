@@ -8,16 +8,17 @@ import { CONFIG } from './ProjectPanel.jsx';
 // screens the switch between the files, the code and the console, of which one shows at a time (styles.css).
 
 const VIEWS = Object.freeze([{ id: 'files', label: msg('Files') }, { id: 'code', label: msg('Code') }, { id: 'console', label: msg('Console') }]);
+const APP_VIEWS = [...VIEWS, { id: 'preview', label: msg('Preview') }];
 
 export const shortName = (name) => name.replace(/^native\//, '');
 
 export function ViewSwitch({
-    view, onView, style, buttonStyle,
+    view, onView, style, buttonStyle, app = false,
 }) {
     const { t } = useI18n();
     return (
         <div className="playground-views" style={style}>
-            {VIEWS.map(({ id, label }) => (
+            {(app ? APP_VIEWS : VIEWS).map(({ id, label }) => (
                 <button key={id} type="button" aria-pressed={view === id} onClick={() => onView(id)} className="tap-target" style={buttonStyle(view === id)}>
                     {t(label)}
                 </button>

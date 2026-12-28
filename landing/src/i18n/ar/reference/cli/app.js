@@ -1,5 +1,13 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Arabic, keyed by its English.
 export default {
+    'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
+        'يمكن إضافة هذا الخيار إلى `app preview --web --snapshot <id>` لعرض رابط خاص. يحتاج المستلم إلى مفتاح مشروع خاص به مع إذن `snapshots:read`. يعرض المتصفح نسخة الويب التي تعمل دون اتصال في بيئة معزولة. لاستخدام المحاكي المحلي، يمكن حذف `--link`.',
+    'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':
+        'يمكنك استخدام `crossbind app preview --web` أو `crossbind app dev --web` لمحاكاة عناصر التحكم الأصلية في المتصفح دون تسجيل الدخول. يقدّم الأمر نسخة الويب على 127.0.0.1 ولا يقبل `--cloud` أو `--remove`. يمكن التحقق من المظهر وميزات النظام باستخدام `app dev`.',
+    'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.':
+        'يمكنك استخدام `app preview --web` لفتح نسخة موثوقة من قائمة `crossbind cloud previews`. يتطلب ذلك إذن `snapshots:read`. يجب أن تعمل النسخة دون اتصال وأن تضمّ `index.html` في المجلد الجذر. تتيح أداة سطر الأوامر النسخة من الذاكرة عبر منفذ محلي جديد. لا يُستخدم `--host` أو `--port` هنا.',
+    'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.':
+        'يتطلب `--snapshot` تحديد المعرّفين أو ضبط `CROSSBIND_WORKSPACE` و`CROSSBIND_PROJECT`.',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         'ارفع المجلد المحفوظ باستخدام `--stage-package` دون إعادة البناء. حدّد متجرًا واحدًا ومنصة واحدة.',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':

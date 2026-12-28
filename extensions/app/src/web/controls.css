@@ -1,0 +1,180 @@
+:host { all: initial; display: contents; color-scheme: inherit }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:host > div {
+    --paper: light-dark(#fafafa, #252526);
+    --field: light-dark(#fff, #353536);
+    --ink: light-dark(#1c1c1e, #f3f3f4);
+    --edge: light-dark(#0002, #fff3);
+    --muted: light-dark(#62626a, #b4b4bb);
+    --tint: color-mix(in srgb, var(--accent) 12%, var(--field));
+    --radius: 8px;
+    --gap: 12px;
+    --keyboard: 0px;
+    --accent: light-dark(#006be6, #6fb4ff);
+    font: 14px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    accent-color: var(--accent);
+}
+:host > .mobile { font-size: 16px; --radius: 12px; --gap: 16px }
+:host > .android {
+    --paper: light-dark(#f6f2fb, #211f26); --accent: light-dark(#625195, #cebaff);
+    --radius: 18px; font-family: Roboto, "Noto Sans", sans-serif;
+}
+:host > .windows { --radius: 4px; --accent: light-dark(#0067c0, #60cdff); font-family: "Segoe UI", sans-serif }
+:host > .linux { --radius: 6px; --accent: light-dark(#2374cf, #78aeef); font-family: Cantarell, Ubuntu, sans-serif }
+:host > .macos { --radius: 7px; font-size: 13px; --paper: light-dark(#f4f4f5, #29292a) }
+button, input, select, progress { font: inherit; color: inherit; border-radius: var(--radius); min-width: 0; max-width: 100% }
+button, input, select { padding: 7px 12px; border: 1px solid var(--edge); background: var(--field) }
+button { font-weight: 500; cursor: pointer }
+.mobile button, .mobile input, .mobile select { min-height: 42px }
+.android button { border-radius: 99px }
+.windows input:focus { border-bottom: 2px solid var(--accent) }
+.macos button { padding-block: 4px; box-shadow: 0 1px 2px #0001 }
+.linux button { font-weight: 600; background: linear-gradient(#fff1, #0001), var(--field) }
+button.primary, button[aria-pressed=true] { background: var(--accent); color: white; border-color: transparent }
+.android button.primary, .windows button.primary { color: light-dark(white, #111) }
+button:hover { filter: brightness(.95) }
+button:active { filter: brightness(.87) }
+button:disabled, input:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+input[type=checkbox] {
+    appearance: none; cursor: pointer; width: 40px; height: 24px; flex: none; min-height: 0; padding: 2px;
+    border-radius: 40px; background: light-dark(#c6c6cc,#606063); transition: background .15s;
+}
+input[type=checkbox]::before { content: ""; display: block; width: 18px; height: 18px; background: white; border-radius: 50%; box-shadow: 0 1px 3px #0003; transition: transform .16s }
+input[type=checkbox]:checked { background: var(--accent) }
+input[type=checkbox]:checked::before { transform: translateX(16px) }
+.macos input[type=checkbox]:checked { background: #34c759 }
+.field, .entry, .row, .segments, header, nav { display: flex; align-items: center; gap: 10px }
+.field { justify-content: space-between; overflow-wrap: anywhere }
+.field > :last-child:not([type=checkbox]) { flex: 1 }
+.field > input:not([type=checkbox]) { max-width: 65% }
+/* The native tree uses each control's label for accessibility. Only the
+   switch row also renders the label beside the control. */
+.mobile .tree .field:is(.input,.search,.slider,.date,.picker,.progress) > span,
+.mobile .tree .switch > span:empty { display: none }
+.mobile .tree .field > :is(input:not([type=checkbox]),select,progress) { max-width: 100%; width: 100%; min-width: 0 }
+.mobile .tree .slider input {
+    margin: 0; padding: 0; background: transparent; border: 0;
+    --fill: linear-gradient(to right, var(--track) var(--progress), var(--rest) var(--progress));
+}
+.mobile .tree .slider input:dir(rtl) { --fill: linear-gradient(to left, var(--track) var(--progress), var(--rest) var(--progress)) }
+@supports selector(input::-webkit-slider-thumb) {
+    .mobile .tree .slider input { appearance: none }
+    .mobile .tree .slider input::-webkit-slider-runnable-track {
+        height: var(--line); background: var(--fill); border-radius: 4px;
+    }
+}
+.row { width: 100%; text-align: start }
+.row img { width: 38px; height: 38px; object-fit: cover }
+.column { display: flex; flex: 1; flex-direction: column; min-width: 0 }
+.column > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+small { color: var(--muted) }
+.badge { padding: 3px 7px; border-radius: 99px; background: var(--tint); color: var(--accent) }
+.choice { flex: 1; width: 100%; background: var(--field); border: none; text-align: start }
+.choices { display: grid; gap: 1px; background: var(--edge); border-radius: var(--radius); overflow: hidden }
+.choices .choice { border-radius: 0; padding: 12px 16px }
+.entry { height: 52px; border-bottom: 1px solid var(--edge) }
+.segments { background: var(--edge); padding: 3px; border-radius: var(--radius); gap: 2px }
+.segments button { flex: 1; background: transparent; border: 0 }
+.segments button[aria-pressed=true] { background: var(--field); color: var(--ink); box-shadow: 0 1px 3px #0002 }
+dialog {
+    padding: 0; color: inherit; background: var(--paper); width: min(420px, 92vw);
+    max-height: calc(95dvh - var(--keyboard)); max-width: none; border: 1px solid var(--edge);
+    border-radius: calc(var(--radius) + 6px); box-shadow: 0 20px 90px #0004; font: inherit;
+}
+dialog::backdrop { background: #06080d66 }
+dialog[open] { display: flex; flex-direction: column }
+.mobile dialog:not(.message) {
+    margin: auto auto var(--keyboard); width: 100%; bottom: 0; border: 0;
+    border-radius: 24px 24px 0 0; padding-bottom: 10px;
+}
+.mobile dialog[data-size=large] { height: calc(94dvh - var(--keyboard)) }
+.mobile dialog[data-size=medium] { height: min(54dvh, 95dvh - var(--keyboard)) }
+.android dialog { border-radius: 28px }
+.android dialog header { font-size: 20px }
+.macos dialog header b, .linux dialog header b { text-align: center; padding-inline-start: 40px }
+.macos dialog header { flex-direction: row-reverse; height: 36px; background: var(--field) }
+.macos dialog header b { padding: 0 24px 0 0 }
+.macos dialog header .close { width: 13px; min-height: 13px; font-size: 0; background: #ff6058 }
+.windows dialog header { font-size: 18px; border: 0; padding-block-start: 10px }
+.windows dialog header .close { background: transparent; border-radius: 2px }
+.windows dialog header .close:hover { background: #d52030; color: white }
+.linux dialog header { background: linear-gradient(#fff1, #0001), var(--paper) }
+.android .choice { background: var(--paper) }
+.form { display: flex; flex-direction: column; overflow: auto; gap: var(--gap); padding: 18px; overflow-wrap: anywhere }
+.form > * { flex-shrink: 0 }
+.form > .field { background: var(--field); padding: 10px 14px; border-radius: var(--radius) }
+.form .error { color: light-dark(#b51428,#ff9191) }
+.error:empty, .handle { display: none }
+.mobile .handle { display: block; background: none; border: none; padding: 9px; min-height: 0; align-self: center }
+.handle::after { content: ""; display: block; width: 36px; height: 5px; background: var(--edge); border-radius: 5px }
+header, nav { flex: none; background: var(--paper); padding: 0 16px; height: 48px; border-bottom: 1px solid var(--edge) }
+header b { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+header button, nav button, nav button[aria-pressed=true] { background: transparent; border: none; color: var(--accent); box-shadow: none }
+header .close { padding: 0; width: 30px; min-height: 30px; font-size: 20px; border-radius: 50%; background: var(--edge); color: var(--ink) }
+nav { order: 3; padding: 5px; height: 56px; border-top: 1px solid var(--edge); gap: 1px }
+nav button { flex: 1; padding: 3px; font-size: 12px; color: var(--muted) }
+nav svg { display: block; width: 22px; margin: 0 auto 2px; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8 }
+nav button[aria-pressed=true] { font-weight: 700 }
+.bars header, .bars nav { position: absolute; left: 0; right: 0; z-index: 10; pointer-events: auto }
+.bars header { top: 34px }
+.bars nav { bottom: 0 }
+.mobile .bars header { top: 36px }
+.mobile .bars nav { bottom: var(--safe-bottom); visibility: var(--tab-visibility, visible) }
+.bars { position: absolute; inset: 0; pointer-events: none }
+.surface { min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; background: var(--field) }
+.surface.anchor, .screen { position: fixed; z-index: 2147483646 }
+.screen { inset: 0 0 var(--keyboard); display: flex; flex-direction: column; background: var(--paper) }
+.screen > .surface { flex: 1 }
+.screen.with-list > .tree { flex: 0 1 auto }
+.stack, .scroll { display: flex; min-width: 0; min-height: 0 }
+.tree > .stack { min-height: 100% }
+.scroll { overflow: auto }
+.stepper { display: inline-flex; align-self: flex-start; align-items: center; font-variant-numeric: tabular-nums }
+.stepper output { min-width: 3ch; text-align: center; margin-inline: 8px }
+.stepper button { width: 32px; padding: 0; font-size: 18px; line-height: 1.4 }
+.mobile .stepper button { width: 44px; font-size: 22px; color: var(--accent) }
+.ios .stepper output { order: -1 }
+.ios .stepper button { width: 47px; color: var(--ink); border: 0; background: var(--wash); min-height: 32px; border-radius: 16px; border-start-end-radius: 0; border-end-end-radius: 0 }
+.ios .stepper button:last-child { border-radius: 16px; border-start-start-radius: 0; border-end-start-radius: 0; border-inline-start: 1px solid var(--edge) }
+.spinner {
+    display: inline-block; width: 22px; height: 22px; flex: none; align-self: center;
+    border-radius: 50%; border: 3px solid var(--edge); border-top-color: var(--accent);
+}
+.ios .spinner, .macos .spinner {
+    border: 0; background: conic-gradient(transparent, var(--muted));
+    mask: repeating-conic-gradient(black 0 20deg, transparent 20deg 45deg), radial-gradient(transparent 36%, black 40%);
+    mask-composite: intersect; animation-timing-function: steps(8);
+}
+.refresh {
+    position: fixed; z-index: 2147483647; pointer-events: none; inset: 12px 0 auto;
+    margin: auto; width: 40px; height: 40px; display: grid; place-items: center;
+}
+.android .refresh { background: var(--paper); border-radius: 50%; box-shadow: 0 2px 5px #0004 }
+@media (prefers-reduced-motion: no-preference) {
+    .spinner { animation: spin .85s linear infinite }
+    .mobile .keys:not([hidden]) { animation: keyboard-rise .2s cubic-bezier(.2,.75,.3,1) }
+}
+@keyframes spin { to { transform: rotate(1turn) } }
+@keyframes keyboard-rise { from { transform: translateY(100%) } }
+.stack > *, .scroll > * { flex-shrink: 0 }
+.surface.text input { width: 100%; height: 100% }
+.keys {
+    position: absolute; inset: auto var(--safe-side) var(--safe-bottom); direction: ltr;
+    max-height: var(--keyboard-limit, 65%); overflow-y: auto; overscroll-behavior: contain;
+    z-index: 2147483647; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    background: light-dark(#d5d8de,#35353b); padding: var(--key-gap) 4px 0;
+}
+.keys div { display: flex; justify-content: center; gap: 5px; margin: 0 0 var(--key-gap) }
+.keys button { padding: 3px; flex: 1; border-radius: 6px; box-shadow: 0 1px 1px #0003 }
+.mobile .keys button { min-height: var(--key-height) }
+.mobile .keys:is(:lang(tr),:lang(ar)) div:not(:last-of-type) { gap: 4px }
+.mobile .keys:is(:lang(tr),:lang(ar)) button:not([data-key]) { font-size: 20px; padding-inline: 0 }
+.mobile .keys:is(:lang(tr),:lang(ar)) button[data-key=Return] { font-size: 15px }
+.mobile .keys button:active { filter: brightness(.87) }
+.mobile .keys button.dismiss { display: block; margin: -4px 14px 0 auto; width: 44px; font-size: 24px; line-height: 1; min-height: 32px; padding: 0; border: none; background: none; box-shadow: none }
+.mobile .keys.numpad div { margin-inline: auto; max-width: 480px }
+.mobile .keys.numpad div button { flex: 1 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

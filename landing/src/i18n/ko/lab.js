@@ -1,4 +1,15 @@
 export default {
+    'Try {app} in your browser': '브라우저에서 {app} 사용해 보기',
+    'Open in Playground': '플레이그라운드에서 열기',
+    'Try Lab in your browser. Install the app to sign in and preview your own projects.':
+        '브라우저에서 Lab을 사용해 보세요. 로그인하고 내 프로젝트를 미리 보려면 앱을 설치하세요.',
+    'Sample data only. SQLite is unavailable in this build.':
+        '예제 데이터만 표시됩니다. 이 빌드에서는 SQLite를 사용할 수 없습니다.',
+    'No tables found.': '테이블을 찾을 수 없습니다.',
+    'Simulate native controls in your browser or preview your project on a device in crossbind Lab.':
+        '브라우저에서 네이티브 컨트롤을 시뮬레이션하거나 기기에서 crossbind Lab으로 프로젝트를 미리 보세요.',
+    'Run this command in your project folder and open the local link. No sign-in is needed.':
+        '프로젝트 폴더에서 이 명령을 실행하고 로컬 링크를 여세요. 로그인할 필요가 없습니다.',
     'crossbind Lab': 'crossbind Lab',
     'A mobile and desktop app for learning, coding and previewing crossbind projects.':
         '학습과 코딩을 하고 crossbind 프로젝트를 미리 볼 수 있는 모바일 및 데스크톱 앱입니다.',

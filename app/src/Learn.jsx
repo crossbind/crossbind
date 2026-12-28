@@ -14,9 +14,9 @@ import { isSnap, takePicture } from './camera.js';
 import { DEVICE_STEPS, isDeviceStep, namesOf } from './device.js';
 import { i18n, t } from './i18n/index.js';
 import { usePages } from './pages.js';
-import { impact } from './phone.js';
+import { IN_APP, impact } from './phone.js';
 import {
-    COMPILE_OFF, TOKENS, appPrebuilt, sectionsOf, stepsOf,
+    COMPILE_OFF, SITE_DEMO, TOKENS, appPrebuilt, sectionsOf, stepsOf,
 } from './parts.js';
 import { compilingOf } from './projects.js';
 import { askedWords, relayRun } from './relay.js';
@@ -62,7 +62,7 @@ const perform = async (name, made, ended) => PERFORMED[name](made, ended);
 const made = new Map();
 function lessons() {
     if (!made.has(i18n.lang)) {
-        const steps = stepsOf(__CROSSBIND_VERSION__);
+        const steps = stepsOf(__CROSSBIND_VERSION__, IN_APP && !SITE_DEMO);
         const sections = sectionsOf(steps);
         made.set(i18n.lang, { steps, sections, numbers: new Map(sections.flatMap((section) => section.pages.map((page) => [page.path, page.number]))) });
     }

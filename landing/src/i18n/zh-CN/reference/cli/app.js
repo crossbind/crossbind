@@ -1,5 +1,13 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Chinese (China), keyed by its English.
 export default {
+    'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
+        '在 `app preview --web --snapshot <id>` 后添加此选项可输出私密链接。接收者需要使用自己拥有 `snapshots:read` 权限的项目密钥。浏览器会在沙盒中显示离线 Web 构建。要使用本地模拟器，请省略 `--link`。',
+    'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':
+        '使用 `crossbind app preview --web` 或 `crossbind app dev --web` 可在浏览器中模拟原生控件，无需登录。该命令在 127.0.0.1 上提供 Web 构建，不能与 `--cloud` 或 `--remove` 同时使用。请用 `app dev` 检查外观和系统功能。',
+    'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.':
+        '用 `app preview --web` 打开 `crossbind cloud previews` 列表中可信的构建。你需要 `snapshots:read` 权限。构建必须能离线运行，且根目录下要有 `index.html`。CLI 通过新的本地端口提供内存中的构建。请省略 `--host` 和 `--port`。',
+    'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.':
+        '使用 `--snapshot` 时，请提供两个 ID，或设置 `CROSSBIND_WORKSPACE` 和 `CROSSBIND_PROJECT`。',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         '上传用 `--stage-package` 保存的目录，无需重新构建。指定一个商店和一个平台。',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':

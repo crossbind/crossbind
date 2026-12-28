@@ -1,4 +1,15 @@
 export default {
+    'Try {app} in your browser': 'Coba {app} di browser Anda',
+    'Open in Playground': 'Buka di Playground',
+    'Try Lab in your browser. Install the app to sign in and preview your own projects.':
+        'Coba Lab di browser Anda. Instal aplikasi untuk masuk dan melihat pratinjau proyek Anda sendiri.',
+    'Sample data only. SQLite is unavailable in this build.':
+        'Hanya data contoh. SQLite tidak tersedia dalam build ini.',
+    'No tables found.': 'Tidak ada tabel yang ditemukan.',
+    'Simulate native controls in your browser or preview your project on a device in crossbind Lab.':
+        'Simulasikan kontrol native di browser atau pratinjau proyek Anda di perangkat dengan crossbind Lab.',
+    'Run this command in your project folder and open the local link. No sign-in is needed.':
+        'Jalankan perintah ini di folder proyek Anda dan buka tautan lokal. Anda tidak perlu masuk.',
     'crossbind Lab': 'crossbind Lab',
     'A mobile and desktop app for learning, coding and previewing crossbind projects.':
         'Aplikasi seluler dan desktop untuk belajar, menulis kode, dan melihat pratinjau proyek crossbind.',

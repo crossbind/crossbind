@@ -1,5 +1,13 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Turkish, keyed by its English.
 export default {
+    'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
+        'Özel bir tarayıcı bağlantısı almak için `app preview --web --snapshot <id>` komutuna ekleyin. Alıcının `snapshots:read` izni olan kendi proje anahtarını kullanması gerekir. Tarayıcı çevrimdışı web derlemesini yalıtılmış bir alanda gösterir. Yerel simülatör için `--link` seçeneğini atlayın.',
+    'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':
+        'Oturum açmadan tarayıcıda native kontrolleri simüle etmek için `crossbind app preview --web` veya `crossbind app dev --web` komutunu çalıştırın. Komut web derlemesini 127.0.0.1 üzerinde sunar ve `--cloud` veya `--remove` ile kullanılamaz. Görünümü ve sistem özelliklerini `app dev` ile doğrulayın.',
+    'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.':
+        '`crossbind cloud previews` listesinden güvendiğiniz bir derlemeyi `app preview --web` ile açın. Bunun için `snapshots:read` izni gerekir. Derleme çevrimdışı çalışmalı ve kök dizininde `index.html` bulunmalıdır. Komut derlemeyi bellekten, yeni bir yerel portta sunar. `--host` ve `--port` seçeneklerini kullanmayın.',
+    'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.':
+        '`--snapshot` için iki kimliği de belirtin veya `CROSSBIND_WORKSPACE` ve `CROSSBIND_PROJECT` değişkenlerini ayarlayın.',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         '`--stage-package` ile kaydettiğiniz dizini yeniden derlemeden yükleyin. Tek bir mağaza ve platform belirtin.',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':

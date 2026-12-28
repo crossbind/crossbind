@@ -28,8 +28,7 @@ export const isLive = (id) => Boolean(DEMOS.get(id)?.script);
 // together; each load waits for the one before it and keeps its own module afterwards. `options`
 // reach initNative on the first load only (a demo that needs the page's thread passes
 // `useWorker: false`); later loads get the module already booted.
-export function loadDemo(id, options = {}) {
-    const demo = liveDemo(id);
+export function loadDemo(id, options = {}, demo = liveDemo(id)) {
     if (!demo?.script) return Promise.reject(new Error('this demo was not built into the site'));
     if (!booted.has(id)) {
         const ready = queue.then(async () => {

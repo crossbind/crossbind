@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>crossbind · Web preview</title>
+    <link rel="stylesheet" href="studio.css">
+    <script type="module" src="studio.js"></script>
+</head>
+<body>
+    <div id="dismiss" aria-hidden="true" hidden></div>
+    <button id="panel" aria-controls="toolbar" aria-expanded="false" aria-label="Show toolbar" title="Show toolbar" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="preview-bar" hidden>
+        <button id="device-menu" aria-controls="toolbar" aria-expanded="false">
+            <strong></strong>
+            <span></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+    </div>
+    <header id="toolbar">
+        <div class="brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-width="3.8" aria-hidden="true">
+                <defs>
+                    <linearGradient id="strand" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="var(--blue)"/><stop offset="1" stop-color="var(--violet)"/>
+                    </linearGradient>
+                </defs>
+                <path d="{{under}}" stroke="url(#strand)"/>
+                <path d="{{over}}" stroke="var(--mint)"/>
+            </svg>
+            <b>crossbind</b><span id="project"></span>
+        </div>
+        <nav aria-label="Platform">
+            <button id="ios">iOS</button>
+            <button id="android">Android</button>
+            <button id="macos">macOS</button>
+            <button id="windows">Windows</button>
+            <button id="linux">Linux</button>
+            <button id="web">Web</button>
+            <button id="all">Compare</button>
+        </nav>
+        <div class="tools">
+            <div id="size" role="group" aria-label="Device size" hidden>
+                <button data-size="Phone" data-group="mobile" aria-label="Phone">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 19h4"/>
+                    </svg>
+                    <span>Phone</span>
+                </button>
+                <button data-size="Tablet" data-group="mobile" aria-label="Tablet">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3.5" y="2" width="17" height="20" rx="2.5"/><path d="M10 19h4"/>
+                    </svg>
+                    <span>Tablet</span>
+                </button>
+                <button data-size="Laptop" data-group="desktop" aria-label="Laptop">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="4" width="16" height="12" rx="1.5"/><path d="m4 16-2.5 3h21L20 16"/>
+                    </svg>
+                    <span>Laptop</span>
+                </button>
+                <button data-size="Desktop" data-group="desktop" aria-label="Desktop">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/>
+                    </svg>
+                    <span>Desktop</span>
+                </button>
+                <button data-size="This browser" data-group="web" aria-label="This browser" title="Match this browser window as it resizes">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 8h20M5 5.5h.1M8 5.5h.1M12 17l6-6m-5 0h5v5"/>
+                    </svg>
+                    <span>This browser</span>
+                </button>
+            </div>
+            <button id="rotate" title="Rotate device" aria-label="Rotate device">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="8" height="14" rx="2" transform="rotate(40 12 12)"/><path d="M3 10V4h6m12 10v6h-6"/></svg>
+                <span>Rotate</span>
+            </button>
+            <button id="theme" title="Dark theme" aria-label="Dark theme" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14a9 9 0 0 1-10.5-11A9 9 0 1 0 20.5 14Z"/></svg>
+                <span>Theme</span>
+            </button>
+            <button id="system" popovertarget="settings" title="System settings" aria-label="System settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8"/>
+                    <circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="10.5" cy="18" r="2.5"/>
+                </svg>
+                <span>System</span>
+            </button>
+            <button id="reload" title="Reload app" aria-label="Reload app">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>
+                <span>Reload</span>
+            </button>
+            <button id="fullscreen" title="Fullscreen preview" aria-label="Fullscreen preview" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>
+                    <path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>
+                </svg>
+                <span>Fullscreen</span>
+            </button>
+        </div>
+        <div class="window-actions" hidden>
+            <a id="detach" target="_blank" rel="noopener noreferrer" title="Open in new tab" aria-label="Open in new tab">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg>
+                <span>New tab</span>
+            </a>
+            <button id="close" title="Close preview" aria-label="Close preview">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+                <span>Close</span>
+            </button>
+        </div>
+    </header>
+    <div id="settings" popover role="group" aria-labelledby="settings-title">
+        <div class="panel-title">
+            <h2 id="settings-title">System settings</h2>
+            <button popovertarget="settings" popovertargetaction="hide" aria-label="Close settings">×</button>
+        </div>
+        <label for="language">System language</label>
+        <select id="language" aria-describedby="language-note">
+            <option value="">Browser default</option>
+        </select>
+        <p id="language-note">An in-app language choice takes priority.</p>
+        <label for="direction">Layout direction</label>
+        <select id="direction">
+            <option value="">Automatic</option>
+            <option value="ltr">Left to right</option>
+            <option value="rtl">Right to left</option>
+        </select>
+        <label for="text-size">Text size <output for="text-size" id="scale" aria-hidden="true"></output></label>
+        <input id="text-size" type="range" min="80" max="160" step="10" value="100">
+        <label class="toggle">Increase contrast <input id="contrast" type="checkbox" role="switch"></label>
+        <label class="toggle">Reduce motion <input id="motion" type="checkbox" role="switch"></label>
+        <div class="panel-end">
+            <span>All previews in this tab</span>
+            <button id="defaults">Reset</button>
+        </div>
+    </div>
+    <main></main>
+    <template>
+        <section>
+            <div class="caption">
+                <button class="name"></button><output></output>
+                <div class="profiles" role="group" aria-label="Mobile web browser" hidden>
+                    <button type="button" data-browser="ios" title="Preview the Safari layout and iOS keyboard">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 4v1m0 14v1M4 12h1m14 0h1M17 7l-3.4 6.6L7 17l3.4-6.6z"/>
+                            <path d="M17 7l-3.4 6.6-3.2-3.2z" fill="currentColor"/>
+                        </svg>
+                        <span>iOS Safari</span>
+                    </button>
+                    <button type="button" data-browser="android" title="Preview the Chrome layout and Android keyboard">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.3"/>
+                            <path d="M12 7.7h9M8.3 14.2 3.6 6.6m12.1 7.6-4.5 7.7"/>
+                        </svg>
+                        <span>Android Chrome</span>
+                    </button>
+                </div>
+                <div class="dimensions" role="group" aria-label="Viewport size">
+                    <input type="number" aria-label="Viewport width" title="Width in pixels" min="1" max="16384" required>
+                    <span aria-hidden="true">×</span>
+                    <input type="number" aria-label="Viewport height" title="Height in pixels" min="1" max="16384" required>
+                </div>
+                <button class="back" title="Simulate back">← Back</button>
+                <button class="keyboard" aria-pressed="false">Keyboard</button>
+                <a class="open-web" target="_blank" rel="noopener" title="Open this page in a new tab at your browser’s actual size">
+                    Open in browser
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/>
+                    </svg>
+                </a>
+            </div>
+            <form class="browser" aria-label="Browser navigation" autocomplete="off">
+                <button type="button" class="previous" title="Go back" aria-label="Go back" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/><path class="chevron" d="M15 4 7 12l8 8"/></svg>
+                </button>
+                <button type="button" class="next" title="Go forward" aria-label="Go forward" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/><path class="chevron" d="m9 4 8 8-8 8"/></svg>
+                </button>
+                <button type="button" class="refresh" title="Reload page" aria-label="Reload page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>
+                </button>
+                <input class="address" aria-label="Local page address" inputmode="url" enterkeyhint="go" autocapitalize="none" spellcheck="false" autocomplete="off" required>
+            </form>
+            <div class="stage">
+              <div class="chassis">
+                <div class="device">
+                    <div class="chrome" aria-hidden="true">
+                        <span></span><i></i><span></span>
+                        <svg class="window-buttons" viewBox="0 0 138 30" stroke="currentColor" fill="none">
+                            <path d="M19 14.5h10M64.5 9.5h9v9h-9zM110.5 9.5l9 9m0-9-9 9"/>
+                        </svg>
+                        <svg class="signal" viewBox="0 0 66 14" fill="currentColor">
+                            <path d="M18 4q9-7 18 0l-9 10zM36 14 50 0v14zM58 2h2V0h4v2h2v12h-8z"/>
+                        </svg>
+                        <svg class="ios-signal" viewBox="0 0 76 14" fill="currentColor">
+                            <g transform="translate(0 1)">
+                                <rect y="7.5" width="3.5" height="4.5" rx="1"/>
+                                <rect x="5" y="5" width="3.5" height="7" rx="1"/>
+                                <rect x="10" y="2.5" width="3.5" height="9.5" rx="1"/>
+                                <rect x="15" width="3.5" height="12" rx="1"/>
+                            </g>
+                            <path d="M25 4.25a12.3 12.3 0 0 1 17 0l-2.1 2.2a9.3 9.3 0 0 0-12.8 0zm3.25 3.4a7.6 7.6 0 0 1 10.5 0l-2.1 2.2a4.6 4.6 0 0 0-6.3 0zm3.2 3.4a3 3 0 0 1 4.1 0l-1.7 1.8a.5.5 0 0 1-.7 0z"/>
+                            <rect x="49" y="1" width="24" height="12" rx="3.6" fill="none" stroke="currentColor" opacity=".38"/>
+                            <rect x="50.5" y="2.5" width="21" height="9" rx="2.3"/>
+                            <path opacity=".45" d="M74.5 5q3 2 0 4z"/>
+                        </svg>
+                    </div>
+                    <iframe></iframe>
+                    <div class="home" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+        </section>
+    </template>
+</body>
+</html>

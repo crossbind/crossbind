@@ -1,4 +1,6 @@
 import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
+import { DEFAULT_LANGUAGE, LANGUAGES } from '@crossbind/learn/src/i18n/languages.js';
+import { matchedLanguage } from '../../extensions/language/match.js';
 import { tutorialSections } from '@crossbind/learn/src/sections.js';
 import { tutorialSteps } from '@crossbind/learn/src/tutorial.js';
 import { hasHeaders, hasRustSource } from '../../tooling/playground/compiler/packages.js';
@@ -11,6 +13,14 @@ import { i18n, msg, t } from './i18n/index.js';
 // A build without Projects has the three others, from its first paint.
 const AREAS = Object.freeze([msg('Learn'), msg('Playground'), msg('Projects'), msg('Settings')]);
 export const areasOf = (hasProjects) => (hasProjects ? AREAS : AREAS.filter((name) => name !== 'Projects'));
+
+// The browser has no app language service. Follow the browser's preferences
+// until the reader picks a language for this page.
+const languages = LANGUAGES.map(({ code }) => code);
+export function browserLanguage(preferred, chosen = null) {
+    const current = chosen ?? matchedLanguage(languages, preferred) ?? DEFAULT_LANGUAGE;
+    return { current, chosen, languages };
+}
 
 // A page of the site in the language the app shows.
 export const siteUrl = (path) => `https://crossbind.dev${i18n.lang === 'en' ? '' : `/${i18n.lang}`}${path}`;
@@ -34,7 +44,7 @@ const stepIn = (step) => ({
 });
 
 // Learn's steps in the page's language: the tutorial's, then the app's own that use the device.
-export function stepsOf(crossbindVersion) {
+export function stepsOf(crossbindVersion, includeDevice = true) {
     const steps = tutorialSteps({
         lesson: (sample) => `/tutorial/${sample}/`,
         guide: (slug = '') => (slug ? `/guide/${slug}/` : '/guide/'),
@@ -44,16 +54,21 @@ export function stepsOf(crossbindVersion) {
         createCommand: createCommandOf(crossbindVersion),
         fill: t,
     });
-    return [...steps, ...DEVICE_STEPS].map(stepIn);
+    return (includeDevice ? [...steps, ...DEVICE_STEPS] : steps).map(stepIn);
 }
 
 export const sectionsOf = (steps) => tutorialSections(steps);
 
 // Where a sample's or a device step's module built ahead of time lies among the app's own files (scripts/samples.mjs).
 const CARRIED = new Set([...SAMPLE_LIST.map(({ id }) => id), ...DEVICE_STEPS.map(({ sample }) => sample)]);
-export const appPrebuilt = (id) => (CARRIED.has(id)
-    ? { script: `/samples/${id}/sample.js`, wasm: `/samples/${id}/sample.wasm`, imports: `/samples/${id}/imports.json` }
-    : null);
+// Only the public demo has this catalogue. It has no account or device services.
+const siteSamples = globalThis.__crossbind_site_samples ?? null;
+export const SITE_DEMO = siteSamples !== null;
+export function appPrebuilt(id) {
+    if (!CARRIED.has(id)) return null;
+    if (SITE_DEMO) return siteSamples[id] ?? null;
+    return { script: `/samples/${id}/sample.js`, wasm: `/samples/${id}/sample.wasm`, imports: `/samples/${id}/imports.json` };
+}
 
 // Why Run is off where a project needs a compile and no account is signed in: the app compiles nothing of its user's own
 // without one.

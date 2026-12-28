@@ -6,6 +6,9 @@ import { ENGLISH } from './text.js';
 // A project in the shape the playground compiler takes: { files: { 'main.js', 'native/<name>': text }, packages: [id] }.
 
 export const MAIN = 'main.js';
+export const APP_FILE = /^(?:index\.html|style\.css|[a-zA-Z_][\w-]{0,47}\.js)$/;
+export const isAppProject = (project) => Object.hasOwn(project.files, 'index.html');
+export const requiredFile = (name) => [MAIN, 'index.html', 'style.css'].includes(name);
 const BY_ID = new Map(PACKAGES.map((pkg) => [pkg.id, pkg]));
 const STARTERS = Object.freeze({ h: '#pragma once\n', hpp: '#pragma once\n' });
 
@@ -14,15 +17,18 @@ export const packageOf = (id) => BY_ID.get(id);
 export const fileNames = (project) => Object.keys(project.files)
     .sort((a, b) => Number(b === MAIN) - Number(a === MAIN) || a.localeCompare(b));
 
-// Why a new native file cannot be called `name`, or null when it can.
+// App scripts live alongside main.js. Compiler projects keep the native/ layout.
 export function newFileError(project, name, { t } = ENGLISH) {
-    if (!FILE_NAME.test(`native/${name}`)) return t('Name it like a C identifier, ending in .h, .hpp, .cpp, .cc or .rs.');
-    if (`native/${name}` in project.files) return t('There is a {name} already.', { name });
+    const app = isAppProject(project);
+    if (app && !(APP_FILE.test(name) && name.endsWith('.js'))) return t('Use a name like helpers.js.');
+    if (!app && !FILE_NAME.test(`native/${name}`)) return t('Name it like a C identifier, ending in .h, .hpp, .cpp, .cc or .rs.');
+    if ((app ? name : `native/${name}`) in project.files) return t('There is a {name} already.', { name });
     if (Object.keys(project.files).length >= MAX_FILES) return t('A project holds {count} files at most.', { count: MAX_FILES });
     return null;
 }
 
 export function addFile(project, name) {
+    if (isAppProject(project)) return setFile(project, name, '');
     const extension = name.slice(name.lastIndexOf('.') + 1);
     return { ...project, files: { ...project.files, [`native/${name}`]: STARTERS[extension] ?? '' } };
 }

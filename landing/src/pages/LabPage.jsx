@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import CommandChip from '../components/CommandChip.jsx';
+import LivePreview from '../components/LivePreview.jsx';
 import Tabs from '../components/Tabs.jsx';
 import { primaryButtonStyle } from '../components/ui.jsx';
 import { PLAYGROUND_URL, TUTORIAL_URL } from '../data.js';
@@ -10,30 +11,31 @@ import phone from './lab/playground.webp';
 import './lab.css';
 
 // The app's Learn lesson and Playground, captured at desktop and phone widths.
-function Screens() {
+function Screens({ demo }) {
     return (
-        <div className="lab-screens ltr" aria-hidden="true">
-            <div className="lab-window">
-                <div><i /><i /><i /></div>
-                <img src={desktop} alt="" width="2240" height="1340" />
-            </div>
-            <div className="lab-phone">
-                <img src={phone} alt="" width="720" height="1324" />
-            </div>
+        <div className="lab-screens ltr">
+            <LivePreview className="lab-desktop" demo={demo} platform="macos">
+                <div className="lab-window">
+                    <div aria-hidden="true"><i /><i /><i /></div>
+                    <img src={desktop} alt="" width="2240" height="1340" />
+                </div>
+            </LivePreview>
+            <LivePreview className="lab-mobile" demo={demo}>
+                <div className="lab-phone"><img src={phone} alt="" width="720" height="1324" /></div>
+            </LivePreview>
         </div>
     );
 }
 
 function Launch({ tokens, page }) {
-    const [heading, login, { tabs }, open] = page.blocks;
+    const [heading, { tabs }] = page.blocks;
     const [active, setActive] = useState(tabs[0].id);
-    const [instructions, command] = tabs.find((tab) => tab.id === active).blocks;
+    const { blocks } = tabs.find((tab) => tab.id === active);
     return (
         <section className="lab-launch" aria-labelledby={heading.id}>
             <div>
                 <h2 id={heading.id}>{heading.text}</h2>
                 <p>{page.lede}</p>
-                <CommandChip tokens={tokens} command={login.code} />
             </div>
             <div>
                 <Tabs
@@ -47,10 +49,11 @@ function Launch({ tokens, page }) {
                     tabStyle={() => ({ fontFamily: tokens.sans, fontSize: 15, fontWeight: 500, padding: '7px 12px' })}
                 />
                 <div role="tabpanel" id="lab-mode" aria-labelledby={`lab-mode-${active}`}>
-                    <p>{instructions.text}</p>
-                    <CommandChip key={active} tokens={tokens} command={command.code} />
+                    {blocks.map((block) => (block.type === 'code'
+                        ? <CommandChip key={block.code} tokens={tokens} command={block.code} />
+                        : <p key={block.text}>{block.text}</p>
+                    ))}
                 </div>
-                <p>{open.text}</p>
             </div>
         </section>
     );
@@ -83,6 +86,7 @@ export default function LabPage({ tokens, page }) {
                         <a className="tap-target" href={href(PLAYGROUND_URL)}>{t('Try in Playground →')}</a>
                     </div>
                     <div className="lab-availability">
+                        <strong>{t('Download')}</strong>
                         <ul className="lab-systems">
                             {systems.filter(([, url]) => url).map(([os, url]) => (
                                 <li key={os}><a className="tap-target" href={url}>{os}</a></li>
@@ -96,7 +100,10 @@ export default function LabPage({ tokens, page }) {
                         )}
                     </div>
                 </div>
-                <Screens />
+                <div className="lab-demos">
+                    <Screens demo={page.demo} />
+                    <p>{t('Try Lab in your browser. Install the app to sign in and preview your own projects.')}</p>
+                </div>
             </section>
             <Launch tokens={tokens} page={page} />
             <div className="lab-more">

@@ -39,9 +39,9 @@ export function previewScript(reach, token, inner, pathname = '/') {
     ].join('\n');
 }
 
-// A page with the script's tag first in its head, else first of all.
+// Keep the doctype first even on a page which omits the head tag.
 export function withPreviewScript(html) {
-    const head = HEAD_TAG.exec(html);
+    const head = HEAD_TAG.exec(html) ?? /<html(?:\s[^>]*)?>/i.exec(html) ?? /<!doctype\s[^>]*>/i.exec(html);
     if (!head) return `${SCRIPT_TAG}${html}`;
     const at = head.index + head[0].length;
     return `${html.slice(0, at)}${SCRIPT_TAG}${html.slice(at)}`;
@@ -88,7 +88,7 @@ function forwardedHeaders(req, inner) {
 
 // A request passed on to the tool, its page with the script's tag; one the tool does not answer, 502 with the reason. An
 // event stream a page opened under the sockets' token is another origin's to the page, which its answer lets read.
-function forward(req, res, {
+export function forward(req, res, {
     inner, path, ready, isStream = false,
 }) {
     ready.then(() => {
@@ -119,7 +119,7 @@ function forward(req, res, {
 }
 
 // A socket under the sockets' token passed on to the tool, as the page opened it to its own origin.
-function forwardSocket(req, socket, head, { inner, path, ready }) {
+export function forwardSocket(req, socket, head, { inner, path, ready }) {
     ready.then(() => {
         const upstream = net.connect({ port: inner, host: LOOPBACK }, () => {
             const lines = Object.entries(forwardedHeaders(req, inner)).filter(([name]) => name !== 'accept-encoding')

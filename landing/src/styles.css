@@ -138,14 +138,39 @@ h1:lang(ar) {
 /* The Turbo look's desktop: the project and packages windows over each other beside the editor, the output across
    the bottom. */
 .turbo-body {
+    --project-width: clamp(204px, 18vw, 270px);
+    --row-height: 28px;
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 270px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 170px;
+    grid-template-columns: var(--project-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) clamp(120px, 20svh, 170px);
     grid-template-areas: 'project editor' 'packages editor' 'output output';
-    gap: 18px 10px;
-    padding: 18px 10px 10px;
+    gap: 20px 12px;
+    padding: 18px 12px 12px;
+}
+
+.turbo-body .turbo-window-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.turbo-body :is(.turbo-project, .turbo-packages) :is(li, button) {
+    min-height: var(--row-height);
+    align-items: center;
+}
+
+.turbo-body :is(.turbo-project, .turbo-packages) button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.turbo-body .turbo-list-action { width: 100%; text-align: start; }
+.turbo-body button:disabled { opacity: .55; }
+
+@media (hover: hover) {
+    .turbo-body :is(.turbo-project, .turbo-packages) button:enabled:hover { background: #ffffff24; }
 }
 
 .turbo-project {
@@ -162,10 +187,6 @@ h1:lang(ar) {
 
 .turbo-output {
     grid-area: output;
-}
-
-.turbo-bar button {
-    background: none;
 }
 
 /* The Turbo package dialog's rows: the box, the name, then what the package is, with its version. */
@@ -1094,12 +1115,16 @@ li > .map-link:hover {
     }
 
     .turbo-body {
+        --row-height: 44px;
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: none;
         grid-auto-rows: minmax(0, 1fr);
         grid-template-areas: none;
         padding: 18px 8px 8px;
     }
+
+    .turbo-body .turbo-list-action.tap-target { justify-content: flex-start; }
+    .turbo-body li button[aria-label] { min-width: 44px; }
 
     .turbo-body > * {
         grid-area: auto;

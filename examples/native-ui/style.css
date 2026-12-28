@@ -14,3 +14,17 @@ ol { padding: 0; list-style: none; border-top: 1px solid; }
 li button { width: 100%; padding: 1.1em .25em; border: none; border-bottom: 1px solid #b3bdad; text-align: left; overflow-wrap: anywhere; }
 small { margin-left: auto; color: #a43b12; }
 [role=status] { color: #a43b12; }
+dialog { width: min(26rem, 80vw); color: inherit; background: inherit; border: 1px solid; border-radius: 1rem; }
+dialog::backdrop { background: #0c1a1780; }
+form, #picker div { display: grid; gap: .75rem; }
+form h2 { font: italic 2rem Georgia, serif; margin: 0; }
+form input:not([type=checkbox]) { box-sizing: border-box; width: 100%; font: inherit; padding: .6rem; border: 1px solid; border-radius: .5rem; }
+form button { padding: .5rem 1rem; border: 1px solid; border-radius: .75rem; overflow-wrap: anywhere; }
+footer { display: flex; gap: .5rem; justify-content: end; }
+footer button[value=save] { background: #213d34; color: white; }
+@media (prefers-color-scheme: dark) {
+    body { color-scheme: dark; background: #17251f; color: #eff4e5; }
+    small { color: #ffb18f; }
+    button:hover { background: #304237; }
+    #new, footer button[value=save] { background: #cce6db; color: #17251f; }
+}

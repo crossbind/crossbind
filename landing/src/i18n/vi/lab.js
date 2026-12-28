@@ -1,4 +1,15 @@
 export default {
+    'Try {app} in your browser': 'Dùng thử {app} trong trình duyệt',
+    'Open in Playground': 'Mở trong Playground',
+    'Try Lab in your browser. Install the app to sign in and preview your own projects.':
+        'Dùng thử Lab trong trình duyệt. Hãy cài ứng dụng để đăng nhập và xem trước dự án của bạn.',
+    'Sample data only. SQLite is unavailable in this build.':
+        'Chỉ hiển thị dữ liệu mẫu. Bản dựng này không có SQLite.',
+    'No tables found.': 'Không tìm thấy bảng nào.',
+    'Simulate native controls in your browser or preview your project on a device in crossbind Lab.':
+        'Mô phỏng các thành phần điều khiển gốc trong trình duyệt hoặc xem trước dự án trên thiết bị bằng crossbind Lab.',
+    'Run this command in your project folder and open the local link. No sign-in is needed.':
+        'Chạy lệnh này trong thư mục dự án rồi mở liên kết cục bộ. Bạn không cần đăng nhập.',
     'crossbind Lab': 'crossbind Lab',
     'A mobile and desktop app for learning, coding and previewing crossbind projects.':
         'Ứng dụng trên thiết bị di động và máy tính để học, viết mã và xem trước các dự án crossbind.',

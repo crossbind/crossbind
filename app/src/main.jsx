@@ -12,12 +12,13 @@ import Playground from './Playground.jsx';
 import Projects from './Projects.jsx';
 import Settings from './Settings.jsx';
 import SignIn from './SignIn.jsx';
-import { areasOf, followTheme } from './parts.js';
-import { IS_PHONE, mountTabs, selectTab } from './phone.js';
+import { SITE_DEMO, areasOf, browserLanguage, followTheme } from './parts.js';
+import { IN_APP, IS_PHONE, mountTabs, selectTab } from './phone.js';
 import { useWide } from './wide.js';
 import './styles.css';
 
-const AREAS = areasOf(__APP_PROJECTS__);
+const AREAS = areasOf(IN_APP && __APP_PROJECTS__);
+const accounts = IN_APP && !SITE_DEMO;
 
 // The app's own page: its areas as the system's tabs on a phone (phone.js) and a sidebar on a wide page, Learn first. Each
 // area keeps its state while another shows, and the area shown, chosen again, goes back to its root. The page knows the
@@ -31,7 +32,13 @@ function App({ started }) {
         await showIn(now.current);
         setShownLanguage(now);
     };
-    useEffect(() => events.on('active', () => appLanguage.read().then(showLanguage).catch(globalThis.reportError)), []);
+    useEffect(() => {
+        if (IN_APP) return events.on('active', () => appLanguage.read().then(showLanguage).catch(globalThis.reportError));
+        if (language?.chosen) return undefined;
+        const follow = () => showLanguage(browserLanguage(navigator.languages)).catch(globalThis.reportError);
+        window.addEventListener('languagechange', follow);
+        return () => window.removeEventListener('languagechange', follow);
+    }, [language?.chosen]);
     const [area, setArea] = useState(AREAS[0]);
     const [again, setAgain] = useState(0);
     const [tabs, setTabs] = useState(IS_PHONE ? 'coming' : 'page');
@@ -68,7 +75,8 @@ function App({ started }) {
     useEffect(() => {
         if (!IS_PHONE || isWide) return undefined;
         let isOver = false;
-        const mounted = globalThis.Crossbind.initNative().then(() => mountTabs(AREAS, area, (name) => choose.current(name)));
+        const ready = SITE_DEMO ? Promise.resolve() : globalThis.Crossbind.initNative();
+        const mounted = ready.then(() => mountTabs(AREAS, area, (name) => choose.current(name)));
         mounted.then(() => !isOver && setTabs('up'), (error) => {
             setTabs('page');
             globalThis.reportError(error);
@@ -84,6 +92,7 @@ function App({ started }) {
     }, [area, tabs]);
     // Listening first, then asking for what was held, which misses none.
     useEffect(() => {
+        if (!accounts) return undefined;
         let stops = [];
         (async () => {
             await globalThis.Crossbind.initNative();
@@ -155,7 +164,7 @@ function App({ started }) {
                 said={said}
                 cleared={cleared}
                 language={language}
-                onLanguage={async (code) => showLanguage(await appLanguage.choose(code))}
+                onLanguage={async (code) => showLanguage(IN_APP ? await appLanguage.choose(code) : browserLanguage(navigator.languages, code))}
                 onSignIn={startSignIn}
                 onSignedOut={readAccounts}
                 onUse={useAccount}
@@ -173,7 +182,7 @@ function App({ started }) {
                     ))}
                 </nav>
             )}
-            <SignIn attempt={signIn} onSignedIn={() => readAccounts(null)} />
+            {accounts && <SignIn attempt={signIn} onSignedIn={() => readAccounts(null)} />}
         </>
     );
 }
@@ -183,14 +192,15 @@ async function showIn(code) {
     await setLanguage(code);
     document.documentElement.lang = code;
     document.documentElement.dir = directionOf(code) ?? 'ltr';
-    await preview.setWords(nativeWords());
+    if (accounts) await preview.setWords(nativeWords());
 }
 
 async function start() {
     let language = null;
     try {
-        await globalThis.Crossbind.initNative();
-        language = await appLanguage.read();
+        // A direct /crossbind.js import has no header binding to supply Vite's asset name.
+        if (!SITE_DEMO) await globalThis.Crossbind.initNative(IN_APP ? undefined : { paths: { wasm: '/crossbind.wasm' } });
+        language = IN_APP ? await appLanguage.read() : browserLanguage(navigator.languages);
         await showIn(language.current);
     } catch (error) {
         globalThis.reportError(error);
@@ -200,4 +210,4 @@ async function start() {
 
 followTheme(document.documentElement, matchMedia('(prefers-color-scheme: dark)'));
 start();
-if (__APP_E2E__) import('../e2e/flow.js');
+if (IN_APP && __APP_E2E__) import('../e2e/flow.js');

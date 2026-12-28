@@ -1,0 +1,184 @@
+/* Keep the commands in a single row. Only the project title and status yield
+   space as the viewport narrows or an account or compiler message changes. */
+.turbo-bar {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    flex: none;
+    padding-inline: 4px;
+    min-width: 0;
+    background: #aaa;
+    color: #000;
+    font-size: 13px;
+    line-height: 22px;
+    --command-pad: 10px;
+    --command-height: 32px;
+}
+
+.turbo-bar button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.turbo-bar button:disabled { opacity: .55; cursor: default; }
+.turbo-bar button:focus-visible { outline: 2px solid #00009a; outline-offset: -2px; }
+.turbo-bar button:is([aria-expanded=true], [aria-pressed=true]) { background: #00aa00; }
+.turbo-initial { color: #850000; }
+.turbo-bar button:is([aria-expanded=true], [aria-pressed=true], :focus-visible) .turbo-initial { color: inherit; }
+@media (hover: hover) {
+    .turbo-bar button:hover:enabled .turbo-initial { color: inherit; }
+}
+
+.turbo-disclosure { position: relative; flex: none; display: flex; }
+.turbo-command {
+    display: inline-flex;
+    appearance: none;
+    border-radius: 0;
+    height: var(--command-height);
+    width: auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 var(--command-pad);
+    white-space: nowrap;
+}
+
+.turbo-caret {
+    width: 0;
+    border: 4px solid transparent;
+    border-bottom: 0;
+    border-top-color: currentColor;
+}
+[aria-expanded=true] .turbo-caret { transform: rotate(180deg); }
+
+.turbo-run { display: flex; flex: none; }
+.turbo-run-label { display: grid; }
+.turbo-run-label > span { grid-area: 1 / 1; text-align: center; }
+.turbo-run-label > [data-active=false] { visibility: hidden; }
+.turbo-run button:disabled { pointer-events: none; }
+.turbo-run-icon {
+    box-sizing: border-box;
+    width: 8px;
+    height: 10px;
+    border: 5px solid transparent;
+    border-right: 0;
+    border-left: 8px solid currentColor;
+}
+.turbo-run-icon[data-running=true] { height: 8px; background: currentColor; border: 0; }
+.turbo-bar .turbo-preview-command { flex: none; }
+
+.turbo-current, .turbo-status {
+    align-self: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+    padding-inline: 10px;
+}
+.turbo-current { border-inline-start: 1px solid #555; font-weight: 600; }
+.turbo-status { margin-inline-start: auto; flex-shrink: 4; }
+.turbo-account-wide { display: none; align-self: center; }
+.turbo-account-small { overflow-wrap: anywhere; }
+.turbo-account-wide .playground-account-name { max-width: 16vw; overflow: hidden; text-overflow: ellipsis; }
+
+.turbo-dropdown {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    z-index: 30;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    width: min(22rem, 100vw - 16px);
+    max-height: min(68dvh, 100dvh - var(--nav-h) - 60px);
+    background: #aaa;
+    border: 1px solid #000;
+    box-shadow: 5px 5px 0 #000;
+}
+
+.turbo-search {
+    display: block;
+    flex: none;
+    min-width: 0;
+    width: auto;
+    margin: 8px;
+    padding: 6px 10px;
+    font: inherit;
+    appearance: none;
+    color: #fff;
+    background: #00009a;
+    border: 1px solid #00009a;
+    caret-color: #ffff55;
+    border-radius: 0;
+}
+.turbo-search::placeholder { color: #fff; opacity: .8; }
+.turbo-search:focus { outline: 2px solid #55ffff; outline-offset: -2px; }
+
+.turbo-options {
+    min-height: 0;
+    overflow: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-block: 0 4px;
+    scrollbar-gutter: stable;
+}
+.turbo-category {
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    overflow-wrap: anywhere;
+    color: #00009a;
+    border-bottom: 1px solid #555;
+}
+.turbo-options section + section { margin-top: 6px; }
+.turbo-options > button, .turbo-options .turbo-option {
+    appearance: none;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--command-height);
+    width: 100%;
+    padding: 3px 12px;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.turbo-option > span { flex: none; width: 2ch; }
+.turbo-options .turbo-option[aria-current] { font-weight: 600; background: #55ffff; }
+.turbo-options .turbo-option[aria-current]:focus-visible,
+.turbo-options button:focus-visible { background: #00aa00; }
+@media (hover: hover) {
+    .turbo-options .turbo-option[aria-current]:enabled:hover { background: #00aa00; }
+}
+.turbo-details { padding: 8px 12px; border-top: 1px solid #555; overflow-wrap: anywhere; }
+
+@media (min-width: 1200px) {
+    .turbo-account-wide { display: block; flex: none; padding-inline: 8px; white-space: nowrap; }
+    .turbo-account-small { display: none; }
+}
+
+@media (max-width: 1000px) {
+    .turbo-bar { --command-height: 44px; }
+    .turbo-bar .turbo-preview-command { display: none; }
+    .turbo-search { font-size: 16px; min-height: 44px; }
+    .turbo-current { margin-inline-start: auto; border: none; }
+    /* The full text is available under File. Keep live changes announced. */
+    .turbo-status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); padding: 0; }
+}
+
+@media (max-width: 560px) {
+    .turbo-bar { --command-pad: 6px; }
+    .turbo-disclosure { position: static; }
+    .turbo-dropdown { inset-inline: 4px 10px; width: auto; }
+    .turbo-current { padding-inline: 4px; }
+}
+
+@media (max-width: 390px) {
+    .turbo-bar { --command-pad: 4px; }
+    .turbo-caret { display: none; }
+    .playground-views { --view-size: 12px; --view-pad: 2px; }
+}

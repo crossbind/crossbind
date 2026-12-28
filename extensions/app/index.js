@@ -35,14 +35,21 @@ export default function app(options = {}) {
         opens: ['app:part'],
         commands: {
             dev: {
-                help: 'opens the app as you edit it',
+                help: 'opens the app as you edit it, or its browser preview with --web',
                 platform: true,
                 options: {
+                    web: { isFlag: true, help: 'run the local browser simulator instead of a native host' },
                     device: { help: 'the iPhone or iPad the app opens on, by its name, where several are connected' },
                     port: { help: "the port the page's server takes" },
                     host: { help: "the address the page's server takes, as a phone reaches it" },
                 },
-                run: context => during(context, options, async () => (await import('./src/product/dev.js')).default(context)),
+                run: async context => {
+                    if (context.options.web) {
+                        if (context.options.device) throw new Error('crossbind: --device opens a physical device. Leave it out with --web.');
+                        return (await import('./src/actions/appPreview.js')).previewPage(context, options);
+                    }
+                    return during(context, options, async () => (await import('./src/product/dev.js')).default(context));
+                },
             },
             open: {
                 help: "opens the app the last build made in the iOS Simulator or on an Android device, with its page's console",
@@ -56,8 +63,13 @@ export default function app(options = {}) {
                 run: context => during(context, options, async () => (await import('./src/product/open.js')).default(context)),
             },
             preview: {
-                help: 'opens the page in the crossbind app on your own devices',
+                help: 'previews the page on your devices or in a local browser',
                 options: {
+                    web: { isFlag: true, help: 'simulate platforms in a browser without signing in for local projects' },
+                    snapshot: { help: 'with --web, open a trusted build by ID from crossbind cloud previews' },
+                    link: { isFlag: true, help: 'with --web --snapshot, print a private browser link for project members' },
+                    workspace: { help: 'the workspace ID for --snapshot (or CROSSBIND_WORKSPACE)' },
+                    project: { help: 'the project ID for --snapshot (or CROSSBIND_PROJECT)' },
                     host: { help: 'the address a device reaches this computer at' },
                     port: { help: 'the port the preview listens on' },
                     remove: { isFlag: true, help: 'remove the uploaded snapshot' },

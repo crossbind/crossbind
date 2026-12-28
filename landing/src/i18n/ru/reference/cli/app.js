@@ -1,5 +1,13 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Russian, keyed by its English.
 export default {
+    'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
+        'Добавьте этот параметр к `app preview --web --snapshot <id>`, чтобы получить приватную ссылку. Получателю нужен собственный ключ проекта с разрешением `snapshots:read`. Браузер показывает автономную веб-сборку в изолированной среде. Для локального симулятора опустите `--link`.',
+    'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':
+        'Команда `crossbind app preview --web` или `crossbind app dev --web` имитирует нативные элементы управления в браузере без входа в аккаунт. Она запускает веб-сборку на 127.0.0.1 и несовместима с `--cloud` и `--remove`. Проверьте внешний вид и системные функции с помощью `app dev`.',
+    'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.':
+        'С помощью `app preview --web` откройте доверенную сборку из списка `crossbind cloud previews`. Нужно разрешение `snapshots:read`. Сборка должна работать без сети, а файл `index.html` должен находиться в её корневом каталоге. CLI отдаёт сборку из памяти через новый локальный порт. Опустите `--host` и `--port`.',
+    'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.':
+        'Для `--snapshot` укажите оба идентификатора или задайте `CROSSBIND_WORKSPACE` и `CROSSBIND_PROJECT`.',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         'Загрузите каталог, сохранённый с помощью `--stage-package`, без повторной сборки. Укажите один магазин и одну платформу.',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':

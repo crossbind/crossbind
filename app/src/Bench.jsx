@@ -6,9 +6,9 @@ import { canRunPrebuilt } from '@crossbind/learn/src/prebuilt.js';
 import { sameProject } from '@crossbind/learn/src/project.js';
 import { i18n, t } from './i18n/index.js';
 import {
-    CONFIG, MAIN, TOKENS, appPrebuilt, filesOf, shortName,
+    CONFIG, MAIN, SITE_DEMO, TOKENS, appPrebuilt, filesOf, shortName,
 } from './parts.js';
-import { feelEnd } from './phone.js';
+import { IN_APP, feelEnd } from './phone.js';
 import { leftWords } from './projects.js';
 
 const LINE = '20px';
@@ -66,6 +66,7 @@ export default function Bench({
         return () => watch.disconnect();
     }, []);
     const run = () => {
+        if (!canRun || !isIdle) return;
         setAsking(false);
         runner.run({ sampleId: sample.id, project, original: sample.project }).then((ended) => {
             feelEnd(ended);
@@ -84,8 +85,9 @@ export default function Bench({
         }
     };
     let why = null;
-    if (!canRun && account === null) why = <>{t(offWords)}<button type="button" class="act" onClick={onSignIn}>{t('Sign in')}</button></>;
-    else if (!canRun) why = t(offWords);
+    if (!canRun && SITE_DEMO) why = <a href="/playground/" target="_blank" rel="noopener noreferrer">{t('Playground')} ↗</a>;
+    else if (!canRun && account === null) why = <>{t(offWords)}<button type="button" class="act" onClick={onSignIn}>{t('Sign in')}</button></>;
+    else if (!canRun && IN_APP) why = t(offWords);
     else if (!isServed && left !== null) why = leftWords(left);
     return (
         <div ref={bench} class={`bench${grow ? ' grow' : ''}`} onKeyDown={onKeyDown}>
@@ -123,7 +125,7 @@ export default function Bench({
                     <>
                         {runner.phase === 'running'
                             ? <button type="button" class="run" onClick={runner.stop}>{t('Stop')}</button>
-                            : <button type="button" class="run" disabled={!isIdle || !canRun} title={canRun ? undefined : t(offWords)} onClick={run}>{t('Run')}</button>}
+                            : <button type="button" class="run" disabled={!isIdle || !canRun} title={canRun || !IN_APP || SITE_DEMO ? undefined : t(offWords)} onClick={run}>{t('Run')}</button>}
                         {isEdited && isIdle && <button type="button" class="quiet" onClick={() => setAsking(true)}>{t('Reset')}</button>}
                         {onPackages && isIdle && <button type="button" class="quiet end" onClick={onPackages}>{t('Packages')}</button>}
                     </>

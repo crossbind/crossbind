@@ -1,4 +1,15 @@
 export default {
+    'Try {app} in your browser': '在浏览器中试用 {app}',
+    'Open in Playground': '在 Playground 中打开',
+    'Try Lab in your browser. Install the app to sign in and preview your own projects.':
+        '在浏览器中试用 Lab。安装应用即可登录并预览自己的项目。',
+    'Sample data only. SQLite is unavailable in this build.':
+        '此版本不支持 SQLite，仅显示示例数据。',
+    'No tables found.': '未找到表。',
+    'Simulate native controls in your browser or preview your project on a device in crossbind Lab.':
+        '在浏览器中模拟原生控件，或在设备上使用 crossbind Lab 预览项目。',
+    'Run this command in your project folder and open the local link. No sign-in is needed.':
+        '在项目文件夹中运行此命令，然后打开本地链接。无需登录。',
     'crossbind Lab': 'crossbind Lab',
     'A mobile and desktop app for learning, coding and previewing crossbind projects.':
         '用于学习、编写代码和预览 crossbind 项目的移动和桌面应用。',

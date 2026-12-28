@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-    MAIN, fileNames, newFileError, packageOf,
+    fileNames, isAppProject, newFileError, packageOf, requiredFile,
 } from '../../../tooling/learn/src/project.js';
 import { useI18n } from '../i18n/context.jsx';
 import { msg } from '../i18n/index.js';
@@ -57,8 +57,8 @@ function Row({
                     cursor: onSelect ? 'pointer' : 'default',
                 }}
             >
-                <span className="ltr" style={{ fontFamily: tokens.mono, fontSize: 12.5, overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
-                <span style={{ fontSize: 11.5, color: active ? (tokens.rowActiveText ?? tokens.textMuted) : tokens.textMuted, whiteSpace: 'nowrap' }}>{note}</span>
+                <span className="ltr" title={label} style={{ fontFamily: tokens.mono, fontSize: tokens.rowFontSize ?? 12.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
+                {note && <span style={{ fontSize: 11.5, color: active ? (tokens.rowActiveText ?? tokens.textMuted) : tokens.textMuted, whiteSpace: 'nowrap' }}>{note}</span>}
             </Item>
             {onRemove && (
                 <button type="button" onClick={onRemove} disabled={disabled} aria-label={removeLabel} title={removeLabel} style={{ ...plainButton, padding: '4px 8px', color: active ? (tokens.rowActiveText ?? tokens.textMuted) : tokens.textMuted }}>
@@ -90,7 +90,7 @@ function NewFile({
     return (
         <form onSubmit={submit} style={{ padding: '4px 10px 8px' }}>
             <label className="ltr" style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: tokens.mono, fontSize: 12.5, color: tokens.textMuted }}>
-                native/
+                {!isAppProject(project) && 'native/'}
                 <input
                     ref={input}
                     value={name}
@@ -101,7 +101,7 @@ function NewFile({
                     onKeyDown={(event) => {
                         if (event.key === 'Escape') onCancel();
                     }}
-                    placeholder="name.h"
+                    placeholder={isAppProject(project) ? 'helpers.js' : 'name.h'}
                     aria-label={t('New file name')}
                     aria-invalid={Boolean(error)}
                     spellcheck={false}
@@ -148,12 +148,12 @@ export function FileList({
                         label={name}
                         active={name === active}
                         onSelect={() => onOpen(name)}
-                        onRemove={name === MAIN ? null : () => onRemoveFile(name)}
+                        onRemove={requiredFile(name) ? null : () => onRemoveFile(name)}
                         removeLabel={t('Delete {name}', { name })}
                         disabled={disabled}
                     />
                 ))}
-                <Row tokens={tokens} label={CONFIG} active={active === CONFIG} onSelect={() => onOpen(CONFIG)} />
+                {!isAppProject(project) && <Row tokens={tokens} label={CONFIG} active={active === CONFIG} onSelect={() => onOpen(CONFIG)} />}
             </ul>
         </>
     );
@@ -163,7 +163,7 @@ export function PackageList({
     tokens, project, disabled, onRemovePackage,
 }) {
     const { t } = useI18n();
-    if (project.packages.length === 0) return <p style={{ margin: '4px 10px', fontSize: 12.5, color: tokens.textMuted }}>{t('None yet.')}</p>;
+    if (project.packages.length === 0) return <p style={{ margin: '4px 8px', fontSize: tokens.rowFontSize ?? 12.5, color: tokens.textMuted }}>{t('None yet.')}</p>;
     return (
         <ul style={LIST}>
             {project.packages.map((id) => packageOf(id)).map((pkg) => (

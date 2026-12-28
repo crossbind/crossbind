@@ -21,7 +21,7 @@ export default function Editor({
     const [focused, setFocused] = useState(false);
     const layer = {
         margin: 0,
-        padding: PADDING,
+        padding: tokens.editorPadding ?? PADDING,
         boxSizing: 'border-box',
         fontFamily: tokens.mono,
         fontSize: FONT_SIZE,

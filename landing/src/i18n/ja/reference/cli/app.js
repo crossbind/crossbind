@@ -1,5 +1,13 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Japanese, keyed by its English.
 export default {
+    'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
+        '`app preview --web --snapshot <id>` にこのオプションを追加すると、非公開リンクが表示されます。受信者には `snapshots:read` 権限を持つ自分のプロジェクトキーが必要です。ブラウザーはオフライン用のウェブビルドをサンドボックスで表示します。ローカルシミュレーターを使う場合は `--link` を省略してください。',
+    'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':
+        '`crossbind app preview --web` または `crossbind app dev --web` を使うと、サインインせずにブラウザーでネイティブコントロールをシミュレートできます。ウェブビルドを 127.0.0.1 で配信します。`--cloud` や `--remove` は併用できません。外観とシステム機能は `app dev` で確認してください。',
+    'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.':
+        '`app preview --web` で `crossbind cloud previews` の一覧から信頼できるビルドを開きます。`snapshots:read` 権限が必要です。ビルドはオフラインで動作し、ルートに `index.html` が必要です。CLI はメモリ上のビルドを新しいローカルポートで配信します。`--host` と `--port` は省略してください。',
+    'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.':
+        '`--snapshot` には両方の ID を指定するか、`CROSSBIND_WORKSPACE` と `CROSSBIND_PROJECT` を設定してください。',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         '`--stage-package` で保存したディレクトリを再ビルドせずにアップロードします。ストアとプラットフォームを 1 つずつ指定します。',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':

@@ -7,4 +7,4 @@ export const DEMOS_BUILT_AT = manifest.builtAt;
 
 // The demo build compiles every playground sample ahead of time as `sample-<id>`, so an unedited one runs without a
 // compile. A site built without its demos has none; its samples then compile like any other code.
-export const samplePrebuilt = (sampleId) => DEMOS.get(`sample-${sampleId}`);
+export const samplePrebuilt = (sampleId) => DEMOS.get(`sample-${sampleId}`) ?? import.meta.env?.CROSSBIND_LOCAL_SAMPLES?.[sampleId];

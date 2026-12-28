@@ -4,7 +4,7 @@ import {
     draftOf, editDraft, parseDrafts, projectOf, replacesEdits,
 } from '../src/drafts.js';
 import {
-    addFile, addPackage, removeFile, setFile,
+    addFile, addPackage, newFileError, removeFile, setFile,
 } from '../src/project.js';
 
 const SAMPLES = [
@@ -12,6 +12,23 @@ const SAMPLES = [
     { id: 'hero', project: { files: { 'main.js': 'hjs', 'native/greet.h': 'g' }, packages: ['port:sqlite3', 'crate:uuid'] } },
 ];
 const [HELLO, HERO] = SAMPLES;
+
+test('an app draft saves markup, styles and JS modules without acquiring compiler files or dependencies', () => {
+    const files = { 'main.js': '', 'index.html': '<main></main>', 'style.css': '', 'helper.js': '' };
+    const sample = { id: 'app', project: { files, packages: [] } };
+    assert.equal(newFileError(sample.project, 'extra.js'), null);
+    for (const file of ['../extra.js', 'extra.cpp', 'main.js', 'index.html']) assert.ok(newFileError(sample.project, file));
+    assert.equal(addFile(sample.project, 'extra.js').files['extra.js'], '');
+    const stored = { drafts: { app: {
+        files: { 'index.html': '<button>Save</button>', 'style.css': 'body {}', 'extra.js': 'export const x = 1;', 'native/foo.h': 'x' },
+        removed: Object.keys(files), packages: ['port:zlib'],
+    } } };
+    const { drafts } = parseDrafts(stored, [sample]);
+    assert.deepEqual(projectOf(sample, drafts.app), {
+        files: { 'main.js': '', 'index.html': '<button>Save</button>', 'style.css': 'body {}', 'extra.js': 'export const x = 1;' },
+        packages: [],
+    });
+});
 
 test('a draft holds only what differs from its sample: edited and added files, deleted ones, a changed package list', () => {
     const project = addPackage(removeFile(addFile(setFile(HELLO.project, 'main.js', 'edited'), 'more.rs'), 'native/native.cpp'), 'port:zlib');

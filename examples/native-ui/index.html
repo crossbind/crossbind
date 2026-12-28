@@ -15,5 +15,24 @@
         <p role="status"></p>
         <ol></ol>
     </main>
+    <dialog id="editor" aria-labelledby="editor-title">
+        <form method="dialog">
+            <h2 id="editor-title"></h2>
+            <label>Observation<input id="observation" required autofocus></label>
+            <label><input id="pin" type="checkbox"> Pin to top</label>
+            <footer>
+                <button type="button">Cancel</button>
+                <button value="save">Save note</button>
+            </footer>
+        </form>
+    </dialog>
+    <dialog id="picker" aria-labelledby="picker-title">
+        <form method="dialog">
+            <h2 id="picker-title"></h2>
+            <input type="search" aria-label="Find a note" placeholder="Search notes">
+            <div></div>
+            <button value="">Cancel</button>
+        </form>
+    </dialog>
     <script type="module" src="./main.js"></script>
 </html>
