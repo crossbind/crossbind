@@ -5592,6 +5592,9 @@ importers:
 
   extensions/godot:
     dependencies:
+      '@crossbind/extension-android':
+        specifier: workspace:^
+        version: link:../android
       '@crossbind/extension-android-key':
         specifier: workspace:^
         version: link:../android-key

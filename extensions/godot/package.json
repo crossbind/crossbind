@@ -20,6 +20,7 @@
         "category": "integrations"
     },
     "dependencies": {
+        "@crossbind/extension-android": "workspace:^",
         "@crossbind/extension-android-key": "workspace:^",
         "@crossbind/extension-macos": "workspace:^"
     },

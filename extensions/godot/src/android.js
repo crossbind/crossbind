@@ -90,6 +90,9 @@ function expectedFiles({ targets, buildType, data }, project, archs) {
     return plan;
 }
 
+// The name of the packages for every ABI, without their form.
+export const packageName = ({ name, buildType }) => `${name}.android${buildType === 'debug' ? '.debug' : ''}`;
+
 export async function assembleAndroid(context, presets) {
     const { project: { root, name }, buildType, targets, number, settings, forms = [], work, log } = context;
     // A Godot plugin can inspect its process environment. Only signing tools receive the selected key's passwords.
@@ -115,7 +118,7 @@ export async function assembleAndroid(context, presets) {
     const out = path.resolve(root, context.outDir);
     fs.mkdirSync(out, { recursive: true });
     ignoreFolders(root, [path.join(root, 'node_modules'), out, work]);
-    const base = `${name}.android${buildType === 'debug' ? '.debug' : ''}`;
+    const base = packageName({ name, buildType });
     const folder = path.join(work, 'export');
     fs.mkdirSync(folder, { recursive: true });
     const raw = path.join(folder, 'godot.apk');

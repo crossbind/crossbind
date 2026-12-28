@@ -11,6 +11,8 @@ export default {
     Use: '用法',
     "The build exports with Godot's editor of this machine, of the project's Godot version and with its export templates: the one `crossbind config set GODOT /path/to/Godot.app` names, else `godot` on the PATH, else `/Applications/Godot.app`. It exports with the platform's only export preset; `godot({ presets: { macos: 'Name' } })` names one where there are more. Where nothing changed, nothing is exported again.":
         "建置使用本機的 Godot 編輯器、專案的 Godot 版本及其匯出樣板進行匯出：編輯器是 `crossbind config set GODOT /path/to/Godot.app` 指定的那個，否則是 PATH 中的 `godot`，再否則是 `/Applications/Godot.app`。它使用平台唯一的匯出預設進行匯出；有多個時，以 `godot({ presets: { macos: 'Name' } })` 指定一個。沒有任何變更時，不會重新匯出任何內容。",
+    "`npx crossbind godot open -p android` installs the last build on the connected phone or headset, opens it and shows its log until the game ends. Ctrl+C ends the game too.":
+        "`npx crossbind godot open -p android` 會把最近一次建置安裝到已連接的手機或頭戴裝置上，開啟它，並顯示記錄直到遊戲結束。按 Ctrl+C 也會關閉遊戲。",
     "Before it exports, the build writes the project's `addons/crossbind`: crossbind's plugin and, for a game with C++, its libraries in `bin/`, which a `.gitignore` there keeps out of git. What crossbind sets over the preset, a build number and what a store asks of the app, the plugin gives Godot: commit its files and enable crossbind in Godot's Project > Project Settings > Plugins. Godot's editor turns off an enabled plugin that a clone lacks.":
         '匯出之前，建置會寫入專案的 `addons/crossbind`：crossbind 的外掛，以及含有 C++ 的遊戲放在 `bin/` 中的函式庫，那裡的 `.gitignore` 會讓它們不進入 git。crossbind 在預設之上設定的內容，即建置編號和應用程式商店對應用程式的要求，由外掛交給 Godot：請提交外掛的檔案，並在 Godot 的 Project > Project Settings > Plugins 中啟用 crossbind。Godot 編輯器會關閉複本中缺少的已啟用外掛。',
     'C++': 'C++',
