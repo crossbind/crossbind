@@ -64,8 +64,13 @@ export default {
         'تُحزّم [إضافة Lambda](/extensions/lambda/) الملف `index.mjs` بنقطة الدخول `index.handler`. يمكن اختيار ملف مصدر آخر باستخدام `handler`. ولإجراء [بناء من المصدر](/guide/node/#functions)، يمكن حذف `prebuilt`.',
     'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
         'يُحدّد `prebuilt` في Lambda وVercel مجلدًا بمسار نسبي من جذر المشروع. لكل `{arch}`، يجب تضمين الملفين `<name>.linux-<arch>.node` و`<name>.native.cjs` وأي ملفات في `data/`. يوضع اسم المشروع مكان `<name>`.',
-    'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
-        'لكلا المخرجين، يربط `runtimePackages` كل تبعية مباشرة بقائمة ملفات مساراتها نسبية إلى الحزمة. استخدمه للحزم التي تعتمد على `__dirname` أو `__filename`. يضمّن البناء `package.json` تلقائيًا ويستبدل `{arch}` بمعمارية المعالج المستهدف.',
+    'Lambda and Vercel dependencies': 'تبعيات Lambda وVercel',
+    'In installed dependencies, the build bundles JavaScript and JSON loaded by `import` or `require` with literal paths. `#imports` must resolve to files inside the same package. Project code cannot import relative `.json` files.':
+        'داخل التبعيات المثبّتة، يجمع البناء ملفات JavaScript وJSON التي يحمّلها `import` أو `require` بمسارات نصية ثابتة. يجب أن يشير `#imports` إلى ملفات داخل الحزمة نفسها. لا يمكن لشيفرة المشروع استيراد ملفات `.json` بمسارات نسبية.',
+    'Use `runtimePackages` for packages that read files at runtime, compute `require` paths or use `__dirname` or `__filename`. Map each direct dependency to package-relative files. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
+        'استخدم `runtimePackages` للحزم التي تقرأ الملفات وقت التشغيل أو تحسب مسارات `require` أو تستخدم `__dirname` أو `__filename`. اربط كل تبعية مباشرة بملفات مساراتها نسبية إلى الحزمة. يضمّن البناء `package.json` تلقائيًا ويستبدل `{arch}` بمعمارية المعالج المستهدف.',
+    'For a JSON file in `runtimePackages`, use `with { type: \'json\' }` in the ESM import. JSON exports only `default`.':
+        'لملف JSON في `runtimePackages`، استخدم `with { type: \'json\' }` عند الاستيراد بصيغة ESM. لا يصدّر JSON سوى `default`.',
     'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
         'وحدها دوال المعالجة المبنية باستخدام `prebuilt` تستطيع استيراد الارتباطات من الوحدة الافتراضية `crossbind/native`. لا يمكن لـ Node.js تحميلها مباشرةً. تستخدم الأمثلة إضافة تُصدّر `rustDouble`.',
     Vercel: 'Vercel',

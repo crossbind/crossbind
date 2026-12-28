@@ -61,8 +61,13 @@ export default {
         '[Lambda 扩展](/extensions/lambda/)将 `index.mjs` 打包，入口为 `index.handler`。用 `handler` 选择其他源文件。要[从源码构建](/guide/node/#functions)，请省略 `prebuilt`。',
     'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
         '对于 Lambda 和 Vercel，`prebuilt` 指定相对于项目根目录的目录。每个 `{arch}` 目录中都应包含 `<name>.linux-<arch>.node`、`<name>.native.cjs` 以及 `data/` 中的所有文件（如果有）。将 `<name>` 替换为项目名称。',
-    'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
-        '两种输出都通过 `runtimePackages` 将直接依赖项映射到相对于包目录的文件列表。依赖 `__dirname` 或 `__filename` 的包需使用此选项。构建会自动包含 `package.json`，并将 `{arch}` 替换为目标 CPU 架构。',
+    'Lambda and Vercel dependencies': 'Lambda 和 Vercel 依赖项',
+    'In installed dependencies, the build bundles JavaScript and JSON loaded by `import` or `require` with literal paths. `#imports` must resolve to files inside the same package. Project code cannot import relative `.json` files.':
+        '对于已安装的依赖包，构建会打包通过 `import` 或 `require` 使用字符串字面量路径加载的 JavaScript 和 JSON。`#imports` 必须指向同一包内的文件。项目代码不能通过相对路径导入 `.json` 文件。',
+    'Use `runtimePackages` for packages that read files at runtime, compute `require` paths or use `__dirname` or `__filename`. Map each direct dependency to package-relative files. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
+        '对于在运行时读取文件、动态计算 `require` 路径或使用 `__dirname` 或 `__filename` 的包，请使用 `runtimePackages`。将每个直接依赖项映射到相对于包目录的文件路径。构建会自动包含 `package.json`，并将 `{arch}` 替换为目标 CPU 架构。',
+    'For a JSON file in `runtimePackages`, use `with { type: \'json\' }` in the ESM import. JSON exports only `default`.':
+        '通过 ESM 导入 `runtimePackages` 中的 JSON 文件时，请使用 `with { type: \'json\' }`。JSON 仅导出 `default`。',
     'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
         '只有用 `prebuilt` 构建的处理函数才能从虚拟模块 `crossbind/native` 导入绑定。Node.js 无法直接加载该模块。以下示例使用导出 `rustDouble` 的原生插件。',
     Vercel: 'Vercel',

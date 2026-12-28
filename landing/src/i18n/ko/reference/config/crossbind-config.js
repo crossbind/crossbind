@@ -62,8 +62,13 @@ export default {
         '[Lambda 확장](/extensions/lambda/)은 `index.mjs` 파일을 패키징하고 `index.handler`를 진입점으로 사용합니다. 다른 소스 파일을 선택하려면 `handler`를 지정하세요. [소스에서 빌드](/guide/node/#functions)하려면 `prebuilt`를 생략하세요.',
     'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
         'Lambda와 Vercel에서 `prebuilt`에는 프로젝트 루트 기준의 상대 경로로 디렉터리를 지정합니다. 각 `{arch}`에 `<name>.linux-<arch>.node`와 `<name>.native.cjs`를 넣고 `data/`에 파일이 있으면 함께 포함하세요. `<name>`은 프로젝트 이름으로 바꾸세요.',
-    'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
-        '두 출력 모두 `runtimePackages`에서 직접 의존성을 패키지 기준 상대 파일 경로 목록에 연결합니다. `__dirname` 또는 `__filename`에 의존하는 패키지에 사용하세요. 빌드가 자동으로 `package.json`을 포함하고 `{arch}`를 대상 CPU 아키텍처로 바꿉니다.',
+    'Lambda and Vercel dependencies': 'Lambda 및 Vercel 의존성',
+    'In installed dependencies, the build bundles JavaScript and JSON loaded by `import` or `require` with literal paths. `#imports` must resolve to files inside the same package. Project code cannot import relative `.json` files.':
+        '설치된 의존성에서 `import` 또는 `require`가 문자열 리터럴 경로로 불러오는 JavaScript와 JSON을 번들에 포함합니다. `#imports`는 같은 패키지 안의 파일을 가리켜야 합니다. 프로젝트 코드에서는 상대 경로로 `.json` 파일을 가져올 수 없습니다.',
+    'Use `runtimePackages` for packages that read files at runtime, compute `require` paths or use `__dirname` or `__filename`. Map each direct dependency to package-relative files. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
+        '런타임에 파일을 읽거나 `require` 경로를 계산하거나 `__dirname` 또는 `__filename`을 사용하는 패키지에는 `runtimePackages`를 사용하세요. 각 직접 의존성에 패키지 기준 상대 파일 경로를 지정하세요. 빌드가 자동으로 `package.json`을 포함하고 `{arch}`를 대상 CPU 아키텍처로 바꿉니다.',
+    'For a JSON file in `runtimePackages`, use `with { type: \'json\' }` in the ESM import. JSON exports only `default`.':
+        '`runtimePackages`의 JSON 파일을 ESM으로 가져올 때 `with { type: \'json\' }`을 사용하세요. JSON은 `default`만 내보냅니다.',
     'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
         '`prebuilt`로 빌드한 핸들러에서만 가상 모듈 `crossbind/native`의 바인딩을 가져올 수 있습니다. Node.js에서 직접 불러올 수는 없습니다. 이 예제에서는 `rustDouble`을 내보내는 애드온을 사용합니다.',
     Vercel: 'Vercel',

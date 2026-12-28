@@ -62,8 +62,13 @@ export default {
         '[Lambda 拡張機能](/extensions/lambda/)は `index.mjs` をパッケージ化し、`index.handler` をエントリーポイントにします。別のソースファイルを使う場合は `handler` で指定します。[ソースからビルド](/guide/node/#functions)するには `prebuilt` を省略します。',
     'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
         'Lambda と Vercel の `prebuilt` にはプロジェクトルートからの相対パスでディレクトリを指定します。各 `{arch}` に `<name>.linux-<arch>.node` と `<name>.native.cjs` を置き、`data/` にファイルがあればそれも含めます。`<name>` はプロジェクト名に置き換えてください。',
-    'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
-        'どちらの出力でも、`runtimePackages` は直接依存するパッケージを、そのパッケージからの相対ファイルパスのリストに対応付けます。`__dirname` または `__filename` に依存するパッケージに使います。ビルド時に `package.json` が自動的に追加され、`{arch}` は対象の CPU アーキテクチャに置き換わります。',
+    'Lambda and Vercel dependencies': 'Lambda と Vercel の依存関係',
+    'In installed dependencies, the build bundles JavaScript and JSON loaded by `import` or `require` with literal paths. `#imports` must resolve to files inside the same package. Project code cannot import relative `.json` files.':
+        'インストール済みの依存パッケージでは、`import` または `require` がリテラルのパスで読み込む JavaScript と JSON をバンドルします。`#imports` は同じパッケージ内のファイルを指す必要があります。プロジェクトのコードから相対パスで `.json` ファイルをインポートすることはできません。',
+    'Use `runtimePackages` for packages that read files at runtime, compute `require` paths or use `__dirname` or `__filename`. Map each direct dependency to package-relative files. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
+        '実行時にファイルを読み込む、`require` のパスを組み立てる、または `__dirname` や `__filename` を使うパッケージには `runtimePackages` を使います。直接の依存関係ごとにパッケージからの相対ファイルパスを指定します。ビルド時に `package.json` が自動的に追加され、`{arch}` は対象の CPU アーキテクチャに置き換わります。',
+    'For a JSON file in `runtimePackages`, use `with { type: \'json\' }` in the ESM import. JSON exports only `default`.':
+        '`runtimePackages` に含まれる JSON ファイルを ESM でインポートするときは `with { type: \'json\' }` を使います。JSON がエクスポートするのは `default` だけです。',
     'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
         '仮想モジュール `crossbind/native` からバインディングをインポートできるのは、`prebuilt` でビルドしたハンドラーだけです。Node.js から直接読み込むことはできません。以下の例では `rustDouble` をエクスポートするアドオンを使います。',
     Vercel: 'Vercel',

@@ -12,8 +12,8 @@ export default {
         'Lambda 和 Vercel 函数',
     'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':
         '为使用 glibc 的 Linux 构建 Node.js 24 函数。`crossbind build -b release` 会为每种架构生成一个供 Lambda 使用的 ZIP 文件和一个供 Vercel 使用的目录。请根据运行函数的 CPU 选择对应的文件。',
-    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.':
-        '对于 Lambda，从 `index.mjs` 导出 `handler`。对于 Vercel，将 HTTP 处理器作为 `serve.mjs` 的默认导出。照常导入本地头文件和 Rust 文件。构建时会将声明为运行时依赖的 JavaScript 包打包在一起。',
+    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. Check [which dependencies the build can bundle](/reference/config/crossbind-config/#function-dependencies).':
+        '对于 Lambda，从 `index.mjs` 导出 `handler`。对于 Vercel，将 HTTP 处理器作为 `serve.mjs` 的默认导出。照常导入本地头文件和 Rust 文件。请查看[构建时可以打包哪些依赖项](/reference/config/crossbind-config/#function-dependencies)。',
     'For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.':
         '如果某个包在运行时加载文件，请将它声明为依赖，并列出每个所需文件相对于该包安装目录的路径。构建时，crossbind 会将该包的 `package.json` 一并打包，并将 `{arch}` 替换为 `arm64` 或 `x64`。请为每种 CPU 架构提供适用于 Linux glibc 环境的 Node-API 二进制文件。处理器中的 `import(name)` 只接受列表中的包名。',
     'The build creates the files locally. It does not deploy them.':

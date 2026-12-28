@@ -244,7 +244,7 @@ export default {
     extensions: [cpp(), rust(), lambda(), vercel()],
 };`,
         },
-        { type: 'p', text: 'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.' },
+        { type: 'p', text: 'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. Check [which dependencies the build can bundle](/reference/config/crossbind-config/#function-dependencies).' },
         { type: 'code', file: 'src/native/number.rs', code: 'pub fn rust_double(value: i32) -> i32 { value * 2 }' },
         {
             type: 'code',

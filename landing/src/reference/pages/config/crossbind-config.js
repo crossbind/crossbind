@@ -130,10 +130,6 @@ export default {
         },
         {
             type: 'p',
-            text: 'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.',
-        },
-        {
-            type: 'p',
             text: 'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.',
         },
         {
@@ -170,6 +166,19 @@ export default {
 export default function serve(request, response) {
     response.end(String(rustDouble(21)));
 }`,
+        },
+        { type: 'h2', id: 'function-dependencies', text: 'Lambda and Vercel dependencies' },
+        {
+            type: 'p',
+            text: 'In installed dependencies, the build bundles JavaScript and JSON loaded by `import` or `require` with literal paths. `#imports` must resolve to files inside the same package. Project code cannot import relative `.json` files.',
+        },
+        {
+            type: 'p',
+            text: 'Use `runtimePackages` for packages that read files at runtime, compute `require` paths or use `__dirname` or `__filename`. Map each direct dependency to package-relative files. The build includes `package.json` automatically and expands `{arch}` to the target CPU.',
+        },
+        {
+            type: 'p',
+            text: 'For a JSON file in `runtimePackages`, use `with { type: \'json\' }` in the ESM import. JSON exports only `default`.',
         },
         { type: 'h2', id: 'raspberry-pi', text: 'Raspberry Pi' },
         {

@@ -43,6 +43,24 @@ export default function toy() {
         },
         {
             type: 'p',
+            text: 'The optional `runtimeTypes(file, names)` hook returns `{ classes, types, values }` synchronously for the runtime entry’s `.d.mts` file. `names` holds the result of `surface` or is `undefined` for files handled by `bind`. Use the registered name (`wire` for an alias). Without this hook, crossbind calls `classes(file)`.',
+        },
+        {
+            type: 'code',
+            file: 'JavaScript',
+            code: `function runtimeTypes(file, names) {
+    return {
+        classes: [],
+        types: [{ name: 'Int', type: 'number' }],
+        values: [
+            { name: 'square', args: [{ name: 'x', type: 'Int' }], ret: 'Int' },
+            { name: 'answer', args: [], ret: 'Int' },
+        ],
+    };
+}`,
+        },
+        {
+            type: 'p',
             text: 'A language that builds packages of its own, as Rust a crate published as a prebuilt, gives `isPackage(options)`, true for the options of its call that make a project such a package, as `rust({ crate: \'.\' })`\'s, and the package\'s steps: `buildPackage(target, libdir)`, `packageSkip(target)`, the line a build says for a target it builds none for, or null, `stampPrebuilt(libdir, target)` and `isPrebuiltStale(dir, target)`, what a prebuilt was built against and whether a project builds it again, `linkMode(pkg)` and `keepSymbol(lib)`, how a link takes its archive, `runtime`, the name of what its prebuilts are built against, `entry(pkg)`, the file a bare import of the package is, and `serverOnly`, what of its build stays on a remote runner.',
         },
         {

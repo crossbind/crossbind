@@ -64,8 +64,13 @@ export default {
         '[Tiện ích Lambda](/extensions/lambda/) đóng gói `index.mjs` với điểm vào `index.handler`. Dùng `handler` để chọn tệp nguồn khác. Bỏ `prebuilt` để [biên dịch từ mã nguồn](/guide/node/#functions).',
     'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
         'Với Lambda và Vercel, `prebuilt` chỉ định thư mục theo đường dẫn tương đối từ thư mục gốc của dự án. Với mỗi `{arch}`, hãy thêm `<name>.linux-<arch>.node`, `<name>.native.cjs` và các tệp trong `data/` nếu có. Thay `<name>` bằng tên dự án.',
-    'For both outputs, `runtimePackages` maps direct dependencies to package-relative file lists. Use it for packages that rely on `__dirname` or `__filename`. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
-        'Với cả hai đầu ra, `runtimePackages` ánh xạ các phần phụ thuộc trực tiếp tới danh sách tệp có đường dẫn tương đối so với gói. Dùng tùy chọn này cho gói cần `__dirname` hoặc `__filename`. Quá trình dựng tự động thêm `package.json` và thay `{arch}` bằng kiến trúc CPU đích.',
+    'Lambda and Vercel dependencies': 'Các phần phụ thuộc của Lambda và Vercel',
+    'In installed dependencies, the build bundles JavaScript and JSON loaded by `import` or `require` with literal paths. `#imports` must resolve to files inside the same package. Project code cannot import relative `.json` files.':
+        'Trong các phần phụ thuộc đã cài đặt, quá trình dựng đóng gói JavaScript và JSON được tải bằng `import` hoặc `require` với đường dẫn ghi trực tiếp dưới dạng chuỗi. `#imports` phải trỏ đến tệp trong cùng gói. Mã dự án không thể nhập tệp `.json` bằng đường dẫn tương đối.',
+    'Use `runtimePackages` for packages that read files at runtime, compute `require` paths or use `__dirname` or `__filename`. Map each direct dependency to package-relative files. The build includes `package.json` automatically and expands `{arch}` to the target CPU.':
+        'Dùng `runtimePackages` cho các gói đọc tệp khi chạy, tạo đường dẫn cho `require` hoặc dùng `__dirname` hay `__filename`. Ánh xạ mỗi phần phụ thuộc trực tiếp tới các đường dẫn tệp tương đối so với gói. Quá trình dựng tự động thêm `package.json` và thay `{arch}` bằng kiến trúc CPU đích.',
+    'For a JSON file in `runtimePackages`, use `with { type: \'json\' }` in the ESM import. JSON exports only `default`.':
+        'Khi nhập tệp JSON trong `runtimePackages` bằng ESM, hãy dùng `with { type: \'json\' }`. JSON chỉ xuất `default`.',
     'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
         'Chỉ những hàm xử lý được biên dịch với `prebuilt` mới có thể nhập liên kết từ mô-đun ảo `crossbind/native`. Node.js không thể tải trực tiếp mô-đun này. Các ví dụ sau dùng addon xuất `rustDouble`.',
     Vercel: 'Vercel',
