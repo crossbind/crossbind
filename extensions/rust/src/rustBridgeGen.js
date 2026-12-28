@@ -380,11 +380,15 @@ export function createCrateImportBridge({
     for (const { modulePath: importPath } of imports) {
         writeImportDts({ cacheDir, crateName, modulePath: importPath, shared, dtsMode });
     }
+    const names = shared.exports.get(ownKey);
+    // Carry this import's linked model to the runtime entry. Only the names are
+    // enumerable, so the import hooks never serialize the model or its paths.
+    Object.defineProperty(names, 'rustSurface', { value: { model: shared.model, wireNames: shared.wireNames } });
     return {
         bridgeDir: dir,
         crateName: `${stem}_crossbind_app`,
         model: imports.find((i) => i.modulePath.join('::') === ownKey).model,
-        exports: shared.exports.get(ownKey),
+        exports: names,
     };
 }
 
@@ -523,7 +527,10 @@ function writeImportDts({ cacheDir, crateName, modulePath, shared, dtsMode }) {
     }
     const imports = [...borrowed].map(([from, types]) => (
         `import type { ${types.join(', ')} } from 'cargo:${[crateName, ...(from ? from.split('::') : [])].join('/')}';`));
-    const text = [...imports, body].join('\n').split('\n').map((l) => (l ? `    ${l}` : l)).join('\n');
+    // The surrounding declare module already creates an ambient context.
+    // TypeScript rejects a second declare here, but standalone .rs.d.ts files need it.
+    const ambient = body.replace(/^export declare /gm, 'export ');
+    const text = [...imports, ambient].join('\n').split('\n').map((l) => (l ? `    ${l}` : l)).join('\n');
     writeIfChanged(`${cacheDir}/rust-crates/types/${cargoMarkerName({ crateName, modulePath })}.d.ts`,
         `declare module 'cargo:${[crateName, ...modulePath].join('/')}' {\n${text}\n}\n`);
 }
@@ -788,8 +795,17 @@ function scanSource(src, acc, { collectTypes, log, modPath = [], enabled = new S
             // A variant only some targets compile shifts the implicit discriminants after it.
             let shifted = false;
             let targetDependent = false;
-            for (i += 1; i < lines.length && !/^\}/.test(lines[i].trim()); i += 1) {
-                const line = lines[i].trim();
+            // A compact enum ends on its declaration line. Do not consume the
+            // next item while looking for a standalone closing brace.
+            const inline = t.match(/\{(.*)\}\s*$/);
+            const variantsInSource = [];
+            if (inline) {
+                if (!/[({]/.test(inline[1])) variantsInSource.push(...inline[1].split(','));
+            } else {
+                for (i += 1; i < lines.length && !/^\}/.test(lines[i].trim()); i += 1) variantsInSource.push(lines[i]);
+            }
+            for (const variant of variantsInSource) {
+                const line = variant.trim();
                 if (line.startsWith('#[')) { variantAttrs.push(line); continue; }
                 const v = line.match(/^(\w+)(?:\s*=\s*(-?(?:0x[\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*)))?\s*,?$/);
                 const cfg = cfgOf(variantAttrs);
@@ -2083,6 +2099,7 @@ function emitBridge(model, {
 
     out.push('');
     out.push('embind_rs::bindings! {');
+    out.push('    @ctor [concat!("crossbind_ctor_", env!("CARGO_CRATE_NAME"))]');
     out.push(registrations.join('\n'));
     out.push('}');
     out.push('');
@@ -2093,20 +2110,21 @@ function emitBridge(model, {
 
 // A collection's TypeScript shape: an array for the sequence kinds, a Record for the maps, a
 // tuple for a tuple. Anything the mapping does not recognise stays `unknown`, which is honest.
-function tsCollection(ty) {
+function tsCollection(ty, inner) {
     const text = String(ty).trim();
+    const optional = text.match(/^Option<(.+)>$/);
+    if (optional) return `${tsCollection(optional[1], inner)} | null`;
     const map = text.match(/^(?:std::collections::)?(?:HashMap|BTreeMap)<\s*([^,]+),\s*(.+)>$/);
-    if (map) return `Record<${tsInner(map[1])}, ${tsInner(map[2])}>`;
-    const vec = text.match(/^Vec<(.+)>$/) || text.match(/^&?\s*\[(.+);\s*\d+\]$/) || text.match(/^&\s*\[(.+)\]$/);
-    if (vec) return `${tsInner(vec[1])}[]`;
+    if (map) return `Record<${inner(map[1]) === 'number' ? 'number' : 'string'}, ${inner(map[2])}>`;
+    const vec = text.match(/^(?:Vec|(?:std::collections::)?(?:HashSet|BTreeSet))<(.+)>$/)
+        || text.match(/^&?\s*\[(.+);\s*\d+\]$/) || text.match(/^&\s*\[(.+)\]$/);
+    if (vec) {
+        const item = inner(vec[1]);
+        return item.includes(' | ') ? `(${item})[]` : `${item}[]`;
+    }
     const tuple = text.match(/^\((.+)\)$/);
-    if (tuple) return `[${tuple[1].split(',').map((part) => tsInner(part)).join(', ')}]`;
+    if (tuple) return `[${splitTopLevel(tuple[1]).filter((part) => part.trim()).map(inner).join(', ')}]`;
     return 'unknown';
-}
-
-function tsInner(ty) {
-    const text = String(ty).trim();
-    return TS_TYPES[text] ?? (isCollection(text) ? tsCollection(text) : 'unknown');
 }
 
 const TS_TYPES = {
@@ -2117,21 +2135,18 @@ const TS_TYPES = {
     usize: 'number | bigint', isize: 'number | bigint', char: 'string',
 };
 
-// Editor-facing types for the package import (`import { X } from '<pkg>'`): the metro/vite
-// resolver serves the runtime proxy, this file serves TypeScript. Exports are typed post-init
-// (null until any init() resolves, which binds every imported module - same as the C++ .h flow).
-export function emitDts(model, vectors, mode = 'sync') {
-    const wrap = (t) => (mode === 'promise' ? `Promise<${t}>` : t);
-    const ts = (ty) => {
+function typeMapper(model, named = (name) => name) {
+    return function typeOf(ty) {
         const opt = ty.match(OPTION_PARAM_RE);
-        if (opt) return `${TS_TYPES[opt[1]] ?? opt[1]} | null | undefined`;
+        if (opt) return `${TS_TYPES[opt[1]] ?? named(opt[1])} | null | undefined`;
         const optView = ty.match(OPTION_VIEW_RE);
         if (optView) return `${optView[1] === 'u8' ? 'Uint8Array' : 'Float64Array'} | null | undefined`;
         if (nonZeroBase(ty)) return TS_TYPES[nonZeroBase(ty)];
         if (optionNonZero(ty)) return `${TS_TYPES[optionNonZero(ty).base]} | null | undefined`;
-        if (ty === JSON_TY) return 'JsonValue';
+        if (ty === JSON_TY || model.jsonTypes?.some((item) => item.name === ty)) return 'JsonValue';
+        if (isOptionalRecord(ty, model)) return `${typeOf(unwrapGeneric(ty, 'Option').trim())} | null`;
         const arc = ty.match(ARC_RE);
-        if (arc) return arc[1];  // Arc<X> is transparent in JS: the shared instance itself
+        if (arc) return named(arc[1]);  // Arc<X> is transparent in JS: the shared instance itself
         if (ty === 'JsValue') return 'unknown';
         if (ty === 'JsFunction') return '(...args: unknown[]) => unknown';
         const shape = String(ty).startsWith('__closure') ? JSON.parse(String(ty).slice('__closure'.length)) : null;
@@ -2141,18 +2156,100 @@ export function emitDts(model, vectors, mode = 'sync') {
         }
         const typed = typedArrayOf(ty);
         if (typed) return typed.wrapper === 'JsBytes' ? 'Uint8Array' : 'Float64Array';
-        if (isCollection(ty)) return tsCollection(ty);
+        if (isCollection(ty)) return tsCollection(ty, (part) => {
+            const item = part.trim();
+            if (isCollection(item) || model.valueObjects.some((v) => v.name === item)
+                || model.jsonTypes?.some((j) => j.name === item)) return typeOf(item);
+            return TS_TYPES[item] ?? 'unknown';
+        });
         const optStr = ty.replace(/\s+/g, '') === 'Option<&str>';
         if (optStr) return 'string | null | undefined';
         const optRef = ty.replace(/\s+/g, '').match(/^Option<&(\w+)>$/)?.[1];
-        if (optRef) return `${optRef} | null | undefined`;
+        if (optRef) return `${named(optRef)} | null | undefined`;
         const nt = (model.newtypes ?? []).find((n) => n.name === ty);
-        if (nt) return TS_TYPES[nt.inner] ?? nt.inner;
-        if (ty.startsWith('&')) return TS_TYPES[ty] ?? ty.slice(1);  // &OtherClass param
-        return TS_TYPES[ty] ?? ty;
+        if (nt) return TS_TYPES[nt.inner] ?? named(nt.inner);
+        if (ty.startsWith('&')) return TS_TYPES[ty] ?? named(ty.slice(1));  // &OtherClass param
+        return TS_TYPES[ty] ?? named(ty);
     };
+}
+
+// The per-import declaration and the runtime entry describe the same class surface.
+function typedClasses(model, ts, named = (name) => name) {
+    const args = (fn) => fn.args.map(({ name, ty }) => ({ name, type: ts(ty) }));
+    const method = (fn, isStatic) => ({
+        name: camel(fn.name), args: args(fn), ret: ts(fn.ret) + (fn.optionalRet ? ' | null' : ''), isStatic,
+    });
+    const classes = model.classes.map((cls) => {
+        const name = named(cls.name);
+        const methods = [
+            ...cls.factories.map((fn) => ({
+                name: camel(fn.name), args: args(fn), ret: name + (fn.optional ? ' | null' : ''), isStatic: true,
+            })),
+            ...(cls.statics ?? []).map((fn) => method(fn, true)),
+            ...cls.methods.map((fn) => method(fn, false)),
+        ];
+        if (cls.hasDisplay) methods.push({ name: 'toString', args: [], ret: 'string', isStatic: false });
+        const defaultCtor = !cls.shared && cls.hasDefault ? { args: [] } : null;
+        return {
+            name,
+            ctor: cls.ctor ? { args: args(cls.ctor) } : defaultCtor,
+            fields: (cls.fields ?? []).map(({ name, type }) => ({ name: camel(name), type: ts(type) })),
+            methods,
+        };
+    });
+    for (const stream of model.streams ?? []) {
+        const bytes = (name, params = []) => ({ name, args: params, ret: 'Uint8Array' });
+        const methods = stream.role === 'writer'
+            ? [bytes('write', [{ name: 'data', type: 'Uint8Array' }]), bytes('flush'), ...stream.finishers.map((f) => bytes(camel(f.name)))]
+            : [bytes('read', [{ name: 'max', type: 'number' }]), bytes('readAll')];
+        methods.push(...stream.methods.map((fn) => method(fn, false)));
+        classes.push({ name: named(stream.name), ctor: { args: args(stream.ctor) }, fields: [], methods });
+    }
+    return classes;
+}
+
+const JSON_TYPE = 'null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }';
+
+export function runtimeTypes(file, names) {
+    const crate = names?.rustSurface;
+    const model = crate?.model ?? parseSurface(fs.readFileSync(file, 'utf8'), () => {});
+    // The bridge registers items by defining module, including references in
+    // signatures borrowed from a sibling import and re-exports at the root.
+    const named = (name) => crate?.wireNames.get(name) ?? name;
+    const ts = typeMapper(model, named);
+    const classes = typedClasses(model, ts, named);
+    if (crate) {
+        const own = new Set(names.map(({ wire }) => wire));
+        for (const cls of classes) if (!own.has(cls.name)) cls.typeOnly = true;
+    }
+    const types = [];
+    if (model.usesJson) types.push({ name: 'JsonValue', type: JSON_TYPE });
+    for (const obj of model.valueObjects) {
+        const fields = obj.fields.map((f) => `${f.name}: ${ts(f.type)};`).join(' ');
+        types.push({ name: named(obj.name), type: `{ ${fields} }` });
+    }
+    const values = model.consts.map((c) => ({ name: named(c.name), type: ts(c.ty) }));
+    for (const item of model.enums) {
+        const name = named(item.name);
+        types.push({ name, type: `{ readonly __crossbindEnum?: '${name}'; }` });
+        const members = item.variants.map((v) => `readonly ${v.name}: ${name};`).join(' ');
+        values.push({ name, type: `{ ${members} }` });
+    }
+    for (const fn of model.freeFns) {
+        const args = fn.args.map((p) => ({ name: p.name, type: ts(p.ty) }));
+        values.push({ name: named(fn.jsName), args, ret: ts(fn.ret) + (fn.optionalRet ? ' | null' : '') });
+    }
+    return { classes, types, values };
+}
+
+// Editor-facing types for the package import (`import { X } from '<pkg>'`): the metro/vite
+// resolver serves the runtime proxy, this file serves TypeScript. Exports are typed post-init
+// (null until any init() resolves, which binds every imported module - same as the C++ .h flow).
+export function emitDts(model, vectors, mode = 'sync') {
+    const wrap = (t) => (mode === 'promise' ? `Promise<${t}>` : t);
+    const ts = typeMapper(model);
     const out = ['// Generated by crossbind rustBridgeGen - do not edit. Values are usable after init().', ''];
-    if (model.usesJson) out.push('export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };', '');
+    if (model.usesJson) out.push(`export type JsonValue = ${JSON_TYPE};`, '');
 
     for (const v of model.valueObjects) {
         out.push(`export interface ${v.name} { ${v.fields.map((f) => `${f.name}: ${ts(f.type)};`).join(' ')} }`);
@@ -2164,38 +2261,14 @@ export function emitDts(model, vectors, mode = 'sync') {
         out.push(`export interface ${e.name} { readonly __crossbindEnum?: '${e.name}'; }`);
         out.push(`export declare let ${e.name}: { ${e.variants.map((v) => `readonly ${v.name}: ${e.name};`).join(' ')} };`);
     }
-    for (const cls of model.classes) {
+    const params = (fn) => fn.args.map((p) => `${p.name}: ${p.type}`).join(', ');
+    for (const cls of typedClasses(model, ts)) {
         out.push(`export declare class ${cls.name} {`);
-        for (const f of cls.fields ?? []) out.push(`    ${camel(f.name)}: ${ts(f.type)};`);
-        if (cls.ctor) out.push(`    constructor(${cls.ctor.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')});`);
-        else if (!cls.shared && cls.hasDefault) out.push('    constructor();');
+        for (const f of cls.fields) out.push(`    ${f.name}: ${f.type};`);
+        if (cls.ctor) out.push(`    constructor(${params(cls.ctor)});`);
         else out.push('    private constructor();');
-        for (const f of cls.factories) {
-            out.push(`    static ${camel(f.name)}(${f.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')}): ${wrap(`${cls.name}${f.optional ? ' | null' : ''}`)};`);
-        }
-        for (const f of cls.statics ?? []) {
-            out.push(`    static ${camel(f.name)}(${f.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')}): ${wrap(`${ts(f.ret)}${f.optionalRet ? ' | null' : ''}`)};`);
-        }
         for (const m of cls.methods) {
-            out.push(`    ${camel(m.name)}(${m.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')}): ${wrap(`${ts(m.ret)}${m.optionalRet ? ' | null' : ''}`)};`);
-        }
-        if (cls.hasDisplay) out.push(`    toString(): ${wrap('string')};`);
-        out.push(`    delete(): ${wrap('void')};`);
-        out.push('}');
-    }
-    for (const s of model.streams ?? []) {
-        out.push(`export declare class ${s.name} {`);
-        out.push(`    constructor(${s.ctor.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')});`);
-        if (s.role === 'writer') {
-            out.push(`    write(data: Uint8Array): ${wrap('Uint8Array')};`);
-            out.push(`    flush(): ${wrap('Uint8Array')};`);
-            for (const f of s.finishers) out.push(`    ${camel(f.name)}(): ${wrap('Uint8Array')};`);
-        } else {
-            out.push(`    read(max: number): ${wrap('Uint8Array')};`);
-            out.push(`    readAll(): ${wrap('Uint8Array')};`);
-        }
-        for (const m of s.methods) {
-            out.push(`    ${camel(m.name)}(${m.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')}): ${wrap(`${ts(m.ret)}${m.optionalRet ? ' | null' : ''}`)};`);
+            out.push(`    ${m.isStatic ? 'static ' : ''}${m.name}(${params(m)}): ${wrap(m.ret)};`);
         }
         out.push(`    delete(): ${wrap('void')};`);
         out.push('}');

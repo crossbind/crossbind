@@ -160,7 +160,7 @@ pub fn __register_bindings(init: extern "C" fn()) {
 /// pulled into the link.
 #[macro_export]
 macro_rules! bindings {
-    ($($body:tt)*) => {
+    (@ctor [$($name:expr)?] $($body:tt)*) => {
         const _: () = {
             extern "C" fn __crossbind_embind_init() {
                 // Run at most once: the init-array constructor can be pulled in more than once
@@ -174,6 +174,9 @@ macro_rules! bindings {
             extern "C" fn __crossbind_embind_ctor() {
                 $crate::__register_bindings(__crossbind_embind_init);
             }
+            // Emscripten exposes this static's symbol to the loader. A generated bridge
+            // supplies one name per crate so its location cannot affect the JS output.
+            $(#[cfg_attr(target_os = "emscripten", export_name = $name)])?
             #[used]
             #[cfg_attr(target_vendor = "apple", link_section = "__DATA,__mod_init_func")]
             // The Windows CRT runs no .init_array; it calls what .CRT$XCU holds when the DLL loads.
@@ -181,6 +184,10 @@ macro_rules! bindings {
             #[cfg_attr(not(any(target_vendor = "apple", windows)), link_section = ".init_array")]
             static __CROSSBIND_EMBIND_CTOR: extern "C" fn() = __crossbind_embind_ctor;
         };
+    };
+    // Hand-written crates may register several independent blocks.
+    ($($body:tt)*) => {
+        $crate::bindings!(@ctor [] $($body)*);
     };
 }
 

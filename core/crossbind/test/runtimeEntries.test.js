@@ -144,6 +144,67 @@ describe('writeRuntimeEntry', () => {
         expect(read('node/wasm.d.mts')).toContain('    get(i: number): Promise<number>;');
     });
 
+    test('keeps Rust classes and single-line enums typed beside bound headers', () => {
+        const { file } = header('counter.rs', `
+            #[repr(i32)]
+            pub enum Mode { Fast = 0, Slow = 1 }
+            pub struct Counter { total: i32 }
+            impl Counter {
+                pub fn new(start: i32) -> Self { Self { total: start } }
+                pub fn add(&mut self, n: i32) -> i32 { self.total += n; self.total }
+                pub fn total(&self) -> i32 { self.total }
+                pub fn from_total(n: i32) -> Self { Self { total: n } }
+                pub fn equal(&self, other: &Counter) -> bool { self.total == other.total }
+                pub fn mode(&self) -> Mode { Mode::Fast }
+                pub fn first(&self) -> Option<(usize, usize)> { None }
+            }
+            pub fn make_id() -> Option<[u8; 6]> { None }
+        `);
+        const headers = [
+            header('Matrix.h', matrixHeader, ['Matrix']),
+            { file, names: ['Counter', 'Mode', 'makeId'] },
+        ];
+        writeRuntimeEntry(entryAt('node/napi.mjs'), headers, ENTRY_RUNTIMES.node('demo.native.cjs'));
+        const types = read('node/napi.d.mts');
+        expect(types).toContain('export declare class Matrix {');
+        expect(types).toContain('export declare class Counter {');
+        expect(types).toContain('    constructor(start: number);');
+        expect(types).toContain('    add(n: number): number;');
+        expect(types).toContain('    static fromTotal(n: number): Counter;');
+        expect(types).toContain('    equal(other: Counter): boolean;');
+        expect(types).toContain('    mode(): Mode;');
+        expect(types).toContain('readonly Fast: Mode; readonly Slow: Mode;');
+        expect(types).toContain('    Mode: typeof Mode;');
+        expect(types).toContain('    first(): [number | bigint, number | bigint] | null;');
+        expect(types).toContain('export declare function makeId(): number[] | null;');
+        expect(types).toContain('    Counter: typeof Counter;');
+        expect(types).not.toContain('export declare const Counter: any;');
+
+        writeRuntimeEntry(entryAt('node/wasm.mjs'), headers, ENTRY_RUNTIMES.node('demo.node.js'), 'promise');
+        expect(read('node/wasm.d.mts')).toContain('    total(): Promise<number>;');
+        expect(read('node/wasm.d.mts')).toContain('function makeId(): Promise<number[] | null>;');
+    });
+
+    test('keeps nested Rust records typed without inventing a runtime constructor', () => {
+        const { file } = header('point.rs', `
+            #[repr(C)]
+            #[derive(Clone, Copy, Default, Serialize, Deserialize)]
+            pub struct Point {
+                pub x: f64,
+                pub y: f64,
+            }
+            pub fn origin() -> Option<Point> { None }
+            pub fn points() -> Vec<Point> { vec![] }
+        `);
+        const headers = [{ file, names: ['origin', 'points'] }];
+        writeRuntimeEntry(entryAt('node/napi.mjs'), headers, ENTRY_RUNTIMES.node('demo.native.cjs'));
+        const types = read('node/napi.d.mts');
+        expect(types).toContain('type Point = { x: number; y: number; };');
+        expect(types).toContain('function origin(): Point | null;');
+        expect(types).toContain('function points(): Point[];');
+        expect(types).not.toContain('Point: typeof Point;');
+    });
+
     test('declares a class two headers both bind once', () => {
         const headers = [header('a/Matrix.h', matrixHeader, ['Matrix']), header('b/Matrix.h', matrixHeader, ['Matrix'])];
 

@@ -3,7 +3,7 @@ import {
 } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
+import upath from 'upath';
 
 // cargo metadata is what locates the crate source; the answer is faked so the test needs no network.
 vi.mock('../../../extensions/rust/src/runCargo.js', () => ({ default: vi.fn(), toHostPath: (p) => p }));
@@ -13,13 +13,13 @@ let crateDir;
 let cacheDir;
 
 beforeEach(() => {
-    work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-crate-import-'));
-    crateDir = path.join(work, 'fixture');
-    cacheDir = path.join(work, 'app/.crossbind');
-    fs.mkdirSync(path.join(crateDir, 'src'), { recursive: true });
-    fs.writeFileSync(path.join(crateDir, 'Cargo.toml'), '[package]\nname = "fixture"\nversion = "0.1.0"\n');
-    fs.writeFileSync(path.join(crateDir, 'src/lib.rs'), 'pub fn root_value() -> i32 { 1 }\npub mod fast;\n');
-    fs.writeFileSync(path.join(crateDir, 'src/fast.rs'), [
+    work = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-crate-import-')));
+    crateDir = upath.join(work, 'fixture');
+    cacheDir = upath.join(work, 'app/.crossbind');
+    fs.mkdirSync(upath.join(crateDir, 'src'), { recursive: true });
+    fs.writeFileSync(upath.join(crateDir, 'Cargo.toml'), '[package]\nname = "fixture"\nversion = "0.1.0"\n');
+    fs.writeFileSync(upath.join(crateDir, 'src/lib.rs'), 'pub fn root_value() -> i32 { 1 }\npub mod fast;\n');
+    fs.writeFileSync(upath.join(crateDir, 'src/fast.rs'), [
         'pub fn hash(input: &[u8], seed: u64) -> u64 { seed }',
         'pub struct Hasher { state: u64 }',
         'impl Hasher {',
@@ -43,31 +43,42 @@ async function bridgeFor(modulePath, { onCargo = () => {} } = {}) {
         return {
             status: 0,
             stdout: JSON.stringify({
-                packages: [{ name: 'fixture', id: 'fixture-id', manifest_path: path.join(crateDir, 'Cargo.toml') }],
+                packages: [{ name: 'fixture', id: 'fixture-id', manifest_path: upath.join(crateDir, 'Cargo.toml') }],
                 resolve: { nodes: [{ id: 'fixture-id', features: [] }] },
             }),
         };
     });
     const { createCrateImportBridge } = await import('../../../extensions/rust/src/rustBridgeGen.js');
     return createCrateImportBridge({
-        crateName: 'fixture', modulePath, spec: '0.1', cacheDir, projectDir: path.dirname(cacheDir), log: () => {},
+        crateName: 'fixture', modulePath, spec: '0.1', cacheDir, projectDir: upath.dirname(cacheDir), log: () => {},
     });
 }
 
-const writeLib = (lines) => fs.writeFileSync(path.join(crateDir, 'src/lib.rs'), `${lines.join('\n')}\n`);
+const writeLib = (lines) => fs.writeFileSync(upath.join(crateDir, 'src/lib.rs'), `${lines.join('\n')}\n`);
 const addMarker = (name) => {
     fs.mkdirSync(`${cacheDir}/rust-crates`, { recursive: true });
     fs.writeFileSync(`${cacheDir}/rust-crates/${name}.rs`, '// crossbind cargo crate import marker\n');
 };
 
+async function runtimeTypesFor(imports) {
+    const { default: writeRuntimeEntry } = await import('../src/actions/writeRuntimeEntry.js');
+    const { ENTRY_RUNTIMES } = await import('./runtimeLoaders.js');
+    const headers = Object.entries(imports).map(([name, { exports }]) => ({
+        file: upath.join(cacheDir, 'rust-crates', name + '.rs'), names: exports,
+    }));
+    const entry = upath.join(work, 'dist/node/napi.mjs');
+    writeRuntimeEntry(entry, headers, ENTRY_RUNTIMES.node('fixture.native.cjs'));
+    return fs.readFileSync(entry.replace('.mjs', '.d.mts'), 'utf8');
+}
+
 describe('createCrateImportBridge', () => {
     test("cargo metadata resolves the crate with the versions the project's crossbind.cargo.lock pins", async () => {
-        fs.mkdirSync(path.dirname(cacheDir), { recursive: true });
-        fs.writeFileSync(path.join(path.dirname(cacheDir), 'crossbind.cargo.lock'), '# pinned by the project\n');
+        fs.mkdirSync(upath.dirname(cacheDir), { recursive: true });
+        fs.writeFileSync(upath.join(upath.dirname(cacheDir), 'crossbind.cargo.lock'), '# pinned by the project\n');
         const seen = [];
 
         await bridgeFor([], {
-            onCargo: (args) => seen.push(fs.readFileSync(path.join(path.dirname(args[args.indexOf('--manifest-path') + 1]), 'Cargo.lock'), 'utf8')),
+            onCargo: (args) => seen.push(fs.readFileSync(upath.join(upath.dirname(args[args.indexOf('--manifest-path') + 1]), 'Cargo.lock'), 'utf8')),
         });
 
         expect(seen).toEqual(['# pinned by the project\n']);
@@ -90,7 +101,8 @@ describe('createCrateImportBridge', () => {
         expect(bridge).toContain('fixture::root_value(');
         const dts = fs.readFileSync(`${cacheDir}/rust-crates/types/fixture.fast.d.ts`, 'utf8');
         expect(dts).toContain("declare module 'cargo:fixture/fast'");
-        expect(dts).toContain('export declare function hash(');
+        expect(dts).toContain('export function hash(');
+        expect(dts).not.toContain('export declare ');
         expect(dts).not.toContain('rootValue');
     });
 
@@ -118,12 +130,17 @@ describe('createCrateImportBridge', () => {
         expect(root.exports).toContainEqual({ local: 'Hasher', wire: 'fixture__fast_Hasher' });
         const fast = await bridgeFor(['fast']);
         expect(fast.exports).toContainEqual({ local: 'Hasher', wire: 'fixture__fast_Hasher' });
+        const runtime = await runtimeTypesFor({ fixture: root, 'fixture.fast': fast });
+        expect(runtime.match(/export declare class fixture__fast_Hasher/g)).toHaveLength(1);
+        expect(runtime).toContain('export declare function fixture__fast_hash(input: Uint8Array, seed: bigint): bigint;');
+        expect(runtime).toContain('    fixture__fast_hash: typeof fixture__fast_hash;');
+        expect(runtime).not.toContain(': any;');
         await expect(bridgeFor(['gone'])).rejects.toThrow(/not found/);
     });
 
     test("a type that only another import exports is imported into this import's types", async () => {
         writeLib(['pub mod params;', 'pub use params::Params;']);
-        fs.writeFileSync(path.join(crateDir, 'src/params.rs'), [
+        fs.writeFileSync(upath.join(crateDir, 'src/params.rs'), [
             '#[derive(Clone, Copy)]',
             'pub struct Builder { m: u32 }',
             '#[derive(Clone, Copy)]',
@@ -140,9 +157,18 @@ describe('createCrateImportBridge', () => {
         addMarker('fixture');
         addMarker('fixture.params');
 
-        await bridgeFor([]);
+        const root = await bridgeFor([]);
         const dts = fs.readFileSync(`${cacheDir}/rust-crates/types/fixture.d.ts`, 'utf8');
         expect(dts).toContain("import type { Builder } from 'cargo:fixture/params';");
         expect(dts).toContain('static builder(): Builder;');
+
+        const runtime = await runtimeTypesFor({ fixture: root });
+        expect(runtime).toContain('export declare class fixture__params_Params {');
+        expect(runtime).toContain('    static builder(): fixture__params_Builder;');
+        expect(runtime).toContain('    build(): fixture__params_Params;');
+        expect(runtime).toContain('    fixture__params_Params: typeof fixture__params_Params;');
+        expect(runtime).toContain('export {};');
+        expect(runtime).not.toContain('export declare class fixture__params_Builder');
+        expect(runtime).not.toContain('    fixture__params_Builder: typeof fixture__params_Builder;');
     });
 });
