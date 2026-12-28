@@ -121,6 +121,7 @@ struct World::Impl final : JPH::ContactListener {
     std::array<Hand, 2> hands;
     std::array<Grip, 2> grips;
     std::array<std::array<JPH::BodyID, Hand::POINTS>, 2> handBodies;
+    std::array<float, 2> handSizes{1, 1};
     std::array<bool, 2> isHandIn{};
     std::array<float, 2> touchRest{};
 
@@ -131,6 +132,7 @@ struct World::Impl final : JPH::ContactListener {
 
 inline constexpr float STEP = 1.f / 72;
 inline constexpr float GRAVITY = 9.81f;
+inline constexpr float handRadius(int point) { return point == 0 ? 0.045f : 0.014f; }
 inline constexpr float PLATE_ASSIST = 0.12f; // radians a bullet's path bends to a plate it nearly hits
 
 } // namespace lab

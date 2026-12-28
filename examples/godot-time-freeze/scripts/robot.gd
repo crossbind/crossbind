@@ -1,8 +1,8 @@
 class_name Robot extends RefCounted
-# Plays the game with a hand of its own, no longer than a person's arm, through the same joints a player moves, for the
-# check without a headset.
+# Plays the game with a hand of its own, as a person does: the elbow bent, the wrist pointing. It moves the same joints a
+# player moves, for the check without a headset.
 
-const ARM := 0.56
+const BENT := Vector3(0.04, -0.2, -0.24) # from the shoulder to the hand
 const REACH_SECONDS := 0.5
 const SWEEP_SECONDS := 0.5
 const SWEEP := 0.18 # radians to each side
@@ -22,11 +22,11 @@ var _clock := 0.0
 
 
 func press_button(at: Vector3) -> void:
-	hand.palm.origin = at + Vector3(0, 0.02, 0.05)
+	hand.palm = Transform3D(Basis.IDENTITY, at + Vector3(0, 0.02, 0.05))
 
 
 func rest() -> void:
-	hand.palm = Transform3D(Basis.IDENTITY, Vector3(0.25, 1.1, -0.05))
+	hand.palm = Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3(0.25, 1.1, -0.05)) # points at the floor
 	hand.grab = false
 
 
@@ -80,17 +80,20 @@ func _nose(bullets: PackedFloat32Array, i: int) -> Vector3:
 
 func _sweep(shoulder: Vector3) -> void:
 	var share := clampf((_clock - 0.1) / SWEEP_SECONDS, 0, 1)
-	var ahead: Vector3 = (_task.at - shoulder).normalized().rotated(Vector3.UP, _task.side * SWEEP * (1 - 2 * share))
-	hand.palm = Transform3D(Basis.IDENTITY, shoulder + ahead * ARM)
+	_point(shoulder + BENT, _task.at, _task.side * SWEEP * (1 - 2 * share))
 	if share >= 1.0:
 		_finish()
+
+
+func _point(from: Vector3, at: Vector3, aside: float) -> void:
+	hand.palm = Transform3D(Basis.looking_at((at - from).rotated(Vector3.UP, aside)), from)
 
 
 # Points at the bullet, takes it, and turns the hand until the bullet looks at the plate.
 func _turn_bullet(delta: float, bullets: PackedFloat32Array, shoulder: Vector3) -> void:
 	var at := _place(bullets, _task.bullet)
 	if _clock < REACH_SECONDS:
-		hand.palm = Transform3D(Basis.IDENTITY, shoulder + (at - shoulder).normalized() * ARM)
+		_point(shoulder + BENT, at, 0.0)
 		return
 	if not hand.grab:
 		hand.grab = true

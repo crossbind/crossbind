@@ -7,6 +7,7 @@ signal time_pressed
 const TRACKERS := [&"/user/hand_tracker/left", &"/user/hand_tracker/right"]
 const KNUCKLES := [3, 8, 13, 18, 23]
 const TIPS := [5, 10, 15, 20, 25]
+const BETWEEN := [4, 7, 9, 12, 14, 17, 19, 22, 24]
 # In a right hand held out to be shaken: thumb up, fingers to -z, the palm to -x. Knuckle, then each bone's length.
 const FINGERS := [
 	[Vector3(0, 0.028, -0.045), 0.042, 0.025, 0.021], [Vector3(0, 0.007, -0.05), 0.046, 0.029, 0.022],
@@ -16,13 +17,14 @@ const THUMB_OPEN := [Vector3(-0.012, 0.026, 0.012), Vector3(-0.022, 0.044, -0.01
 const THUMB_SHUT := [Vector3(-0.014, 0.024, 0.01), Vector3(-0.034, 0.034, -0.018), Vector3(-0.052, 0.026, -0.04), Vector3(-0.06, 0.012, -0.054)]
 const BONES := [[1, 2], [2, 3], [3, 4], [4, 5], [1, 6], [6, 7], [7, 8], [8, 9], [9, 10], [1, 11], [11, 12], [12, 13], [13, 14], [14, 15],
 	[1, 16], [16, 17], [17, 18], [18, 19], [19, 20], [1, 21], [21, 22], [22, 23], [23, 24], [24, 25], [7, 12], [12, 17], [17, 22]]
-# While time stands still, the grabbing arm stretched beyond this reaches further than it is long: to what it points at,
-# or else further with the square of the stretch.
-const NEAR_REACH := 0.34
-const FAR_REACH := 24.0
-const POINTS_AT := 0.9903 # cos of 8 degrees
+# While time stands still, the grabbing hand flies along its beam to what it points at. It stays that far out for a
+# moment without a target, so that a turn of the wrist sweeps it through what is there.
+const POINTS_AT := 0.9781 # cos of 12 degrees
+const STAYS_SECONDS := 0.8
 const FOLLOW := 30.0 # 1/s
-const PALM_TO_PINCH := 0.1
+const GROWTH := 0.3 # of its size, for each metre away
+const BEAM := 5.0 # as long as this without a target
+const OUT_AT := 0.3 # from here on it is all out, nearer it touches things itself
 const CLOSED := 0.9 # how far a grabbing hand curls
 const PINCH := Vector2(0.022, 0.04) # closes, opens
 const FIST := Vector2(0.062, 0.085)
@@ -36,8 +38,12 @@ class OneHand:
 	var is_bare := false
 	var is_time_held := false
 	var is_holding := false
-	var beyond := 0.0 # how much further than the arm it reaches
+	var aim := Transform3D.IDENTITY # points along -z
+	var beyond := 0.0 # how far out it is
 	var further := Vector3.ZERO
+	var size := 1.0
+	var is_at_target := false
+	var idle_seconds := 0.0
 	var fist_seconds := 0.0
 	var ring: MeshInstance3D
 
@@ -50,6 +56,8 @@ var _origin: XROrigin3D
 var _head: Node3D
 var _controllers: Array[XRController3D]
 var _glove := MultiMesh.new()
+var _beam := MeshInstance3D.new()
+var _pinch := closed_pinch()
 
 
 func _init(lab: Lab, origin: XROrigin3D, head: Node3D, controllers: Array[XRController3D]) -> void:
@@ -70,6 +78,15 @@ func _init(lab: Lab, origin: XROrigin3D, head: Node3D, controllers: Array[XRCont
 	shown.multimesh = _glove
 	shown.material_override = lab.shader_material(preload("res://shaders/glove.gdshader"))
 	add_child(shown)
+	var line := CylinderMesh.new()
+	line.top_radius = 0.0025
+	line.bottom_radius = 0.0025
+	line.height = 1.0
+	line.radial_segments = 6
+	line.rings = 0
+	_beam.mesh = line
+	_beam.material_override = lab.shader_material(preload("res://shaders/path.gdshader"))
+	add_child(_beam)
 	for side in sides:
 		side.joints.resize(26)
 		side.ring = MeshInstance3D.new()
@@ -88,7 +105,7 @@ func _init(lab: Lab, origin: XROrigin3D, head: Node3D, controllers: Array[XRCont
 func points(index: int) -> PackedVector3Array:
 	var side := sides[index]
 	var out := PackedVector3Array([side.palm.origin])
-	for joint: int in KNUCKLES + TIPS:
+	for joint: int in KNUCKLES + TIPS + BETWEEN:
 		out.append(side.joints[joint])
 	return out
 
@@ -99,6 +116,7 @@ func buzz(index: int, strength: float) -> void:
 
 
 func update(delta: float, energy: float) -> void:
+	_beam.visible = false
 	for index in 2:
 		var side := sides[index]
 		var tracker := XRServer.get_tracker(TRACKERS[index]) as XRHandTracker
@@ -110,6 +128,7 @@ func update(delta: float, energy: float) -> void:
 			side.is_tracked = true
 			side.is_grabbing = puppets[index].grab
 			time_held = puppets[index].time
+			side.aim = puppets[index].palm
 			_pose(side, index, puppets[index].palm, CLOSED if side.is_grabbing else 0.12, CLOSED if side.is_grabbing or time_held else 0.12)
 		elif is_bare:
 			_track(side, tracker)
@@ -143,6 +162,8 @@ func _read_controller(side: OneHand, index: int) -> bool:
 	# OpenXR's grip points -z to the thumb and +x to the right.
 	var at := controller.global_transform.orthonormalized()
 	var palm := Transform3D(Basis(at.basis.x, -at.basis.z, at.basis.y), at.origin)
+	var aim := (XRServer.get_tracker(controller.tracker) as XRPositionalTracker).get_pose(&"aim")
+	side.aim = _origin.global_transform * aim.get_adjusted_transform() if aim != null and aim.has_tracking_data else palm
 	_pose(side, index, palm, lerpf(0.12, 0.95, trigger), lerpf(0.12, 0.95, grip))
 	return controller.is_button_pressed("ax_button") or (index != main_side and held > (0.35 if side.is_time_held else 0.6))
 
@@ -153,6 +174,9 @@ func _track(side: OneHand, tracker: XRHandTracker) -> void:
 	for joint in 26:
 		side.joints[joint] = origin * tracker.get_hand_joint_transform(joint).origin
 	side.palm = (origin * tracker.get_hand_joint_transform(XRHandTracker.HAND_JOINT_PALM)).orthonormalized()
+	# A bare hand points from the shoulder through the palm: steadier than its fingers, which also have to pinch.
+	var ahead := side.palm.origin - _shoulder(1 if side == sides[1] else 0)
+	side.aim = Transform3D(Basis.looking_at(ahead), side.palm.origin)
 	var pinch := side.joints[5].distance_to(side.joints[10])
 	side.is_grabbing = pinch < (PINCH.y if side.is_grabbing else PINCH.x)
 
@@ -194,7 +218,7 @@ static func _pose(side: OneHand, index: int, palm: Transform3D, index_curl: floa
 			side.joints[first + 2 + bone] = palm * (at * mirror)
 
 
-func shoulder(index: int) -> Vector3:
+func _shoulder(index: int) -> Vector3:
 	return _head.global_position + Basis(Vector3.UP, _head.global_rotation.y) * Vector3(0.18 if index == 1 else -0.18, -0.22, 0.02)
 
 
@@ -202,28 +226,45 @@ func _stretch(side: OneHand, index: int, delta: float) -> void:
 	if index != main_side or not side.is_tracked or reach_share <= 0.0 or (puppets[index] != null and puppets[index].has("is_placed")):
 		side.beyond = 0.0
 		side.further = Vector3.ZERO
+		side.size = 1.0
+		side.is_at_target = false
+		side.idle_seconds = STAYS_SECONDS
 		return
-	# What it holds moves and turns with the hand, not with the arm's direction.
+	var from := side.palm.origin
+	# What it holds moves and turns with the hand, not with the beam.
 	if not side.is_holding:
-		var from := shoulder(index)
-		var arm := side.palm.origin - from
-		var ahead := arm.normalized()
-		var past := maxf(0.0, arm.length() - NEAR_REACH)
-		var wanted := FAR_REACH * past * past
-		var nearest := POINTS_AT if past > 0 else 1.0
+		var ahead := -side.aim.basis.z.normalized()
+		var nearest := POINTS_AT
+		var found := -1.0
 		for target in targets:
-			var to := target - from
+			var to := target - side.aim.origin
 			if ahead.dot(to.normalized()) > nearest:
 				nearest = ahead.dot(to.normalized())
-				wanted = maxf(0.0, to.length() - arm.length() - PALM_TO_PINCH)
+				found = to.length()
+		if found > 0 and not side.is_at_target:
+			buzz(index, 0.2)
+		side.is_at_target = found > 0
+		side.idle_seconds = 0.0 if found > 0 else side.idle_seconds + delta
+		var wanted := side.beyond if side.idle_seconds < STAYS_SECONDS else 0.0
+		if found > 0:
+			wanted = found
 		side.beyond = lerpf(side.beyond, wanted, 1.0 - exp(-delta * FOLLOW))
-		side.further = ahead * side.beyond * reach_share
+		side.size = 1.0 + GROWTH * side.beyond
+		# What it grabs with is at the beam's end.
+		var pinch := side.palm.basis * (_pinch * Vector3(1 if index == 1 else -1, 1, 1)) * side.size
+		side.further = (side.aim.origin + ahead * side.beyond - pinch - from) * smoothstep(0.0, OUT_AT, side.beyond) * reach_share
 	# It stays in the room.
-	var at := (side.palm.origin + side.further).clamp(Vector3(-3.9, 0.06, -8.9), Vector3(3.9, 3.9, 2.9))
-	var moved := at - side.palm.origin
-	side.palm.origin = at
+	var at := (from + side.further).clamp(Vector3(-3.9, 0.06, -8.9), Vector3(3.9, 3.9, 2.9))
 	for joint in 26:
-		side.joints[joint] += moved
+		side.joints[joint] = at + (side.joints[joint] - from) * side.size
+	side.palm.origin = at
+	_show_beam(from, at if side.beyond > OUT_AT else side.aim.origin - side.aim.basis.z.normalized() * BEAM)
+
+
+func _show_beam(from: Vector3, to: Vector3) -> void:
+	var along := to - from
+	_beam.visible = true
+	_beam.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, along.normalized())).scaled_local(Vector3(1, along.length(), 1)), (from + to) / 2)
 
 
 func _draw() -> void:
@@ -236,7 +277,7 @@ func _draw() -> void:
 			var from: Vector3 = side.joints[bone[0]]
 			var to: Vector3 = side.joints[bone[1]]
 			var is_palm: bool = bone[0] == 1 or bone[1] in [2, 3] or bone[0] in [6, 11, 16, 21, 7, 12, 17] and bone[1] in [7, 12, 17, 22]
-			var width := 0.03 if is_palm else 0.0185
+			var width := (0.03 if is_palm else 0.0185) * side.size
 			var along := to - from
 			if along.length() < 0.001:
 				continue
@@ -247,7 +288,7 @@ func _draw() -> void:
 		for joint in 26:
 			if joint in [0, 1, 2, 6, 11, 16, 21]:
 				continue
-			var size := 0.0215 if joint in KNUCKLES or joint in [7, 12, 17, 22] else 0.0195
+			var size := (0.0215 if joint in KNUCKLES or joint in [7, 12, 17, 22] else 0.0195) * side.size
 			_glove.set_instance_transform(instance, Transform3D(Basis.from_scale(Vector3(size, size / 2, size)), side.joints[joint]))
 			_glove.set_instance_color(instance, Color(1, 0.45 if joint in TIPS else 0.04, 0))
 			instance += 1

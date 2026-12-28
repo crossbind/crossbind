@@ -6,6 +6,7 @@ class_name Check extends Node
 const RUNS := [[0, false, false], [0, true, true], [1, false, false], [1, true, true], [2, false, false], [2, true, true]] # level, plays, wins
 const STOP_AT := 0.2 # scene seconds
 const LONGEST := 90.0
+const SHOULDER := Vector3(0.18, 1.4, 0.27) # a player's right one
 
 var _game: Node3D
 var _robot := Robot.new()
@@ -85,7 +86,7 @@ func _play(delta: float, run: Array) -> void:
 		_robot.other.time = true
 	elif _game.is_stopped and _game._since_change > 0.8:
 		_picture("stopped", true)
-		if _robot.work(delta, _game.debris, Levels.ALL[_game.level].plates, _game.hands.shoulder(1)):
+		if _robot.work(delta, _game.debris, Levels.ALL[_game.level].plates, _game.hands.global_transform * SHOULDER):
 			_picture("cleared", true)
 			if _game._since_change > 1.0 and _taken.get("cleared", 0) != Engine.get_process_frames():
 				_robot.other.time = true

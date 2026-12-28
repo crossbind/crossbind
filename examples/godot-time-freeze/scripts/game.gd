@@ -204,7 +204,7 @@ func _switch_time() -> void:
 		hands.buzz(index, 0.6)
 	if is_stopped:
 		_fire(INF) # one that came only later would break the word "clear"
-		board.show_task(Levels.ALL[level].title, Levels.ALL[level].goal + "\nYour arm reaches what you point at.\nThe same squeeze lets time go.")
+		board.show_task(Levels.ALL[level].title, Levels.ALL[level].goal + "\nPoint at it: your hand flies there.\nThe same squeeze lets time go.")
 
 
 func _process(delta: float) -> void:
@@ -229,7 +229,7 @@ func _process(delta: float) -> void:
 	hands.update(delta, energy)
 	for index in 2:
 		var side := hands.sides[index]
-		core.set_hand(index, side.is_tracked and is_stopped, side.is_grabbing, side.palm, hands.points(index))
+		core.set_hand(index, side.is_tracked and is_stopped, side.is_grabbing, side.palm, hands.points(index), side.size)
 	_console.position.y = clampf(_head.global_position.y - 0.76, 0.55, 0.98) - 0.86
 	button.update(delta, hands)
 	_hear(core.events())
@@ -250,6 +250,7 @@ func _targets() -> PackedVector3Array:
 
 # The first frames: nothing of the scene moves yet.
 func _begin(delta: float) -> void:
+	hands.reach_share = 1.0 # the beam too is drawn once
 	hands.update(delta, energy)
 	if not _is_seen or not _warm_up.advance(delta):
 		return
