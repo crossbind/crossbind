@@ -1,12 +1,14 @@
-// crossbind app open: the app the last build made, in the iOS Simulator or on the attached Android device, on the page it
-// carries, as no server starts. Its page's console shows in the terminal, and the command ends with the app.
+// crossbind app open: the app the last build made, in the iOS Simulator, on a connected iPhone or iPad or on the attached
+// Android device, on the page it carries, as no server starts. Its page's console shows in the terminal, and the command
+// ends with the app.
 import fs from 'node:fs';
 import { appOutputPath } from '../actions/buildApp.js';
 import openOnDevice, { attachedDevice, removeFromDevice } from '../actions/androidDevice.js';
 import { buildApk } from '../actions/androidGradle.js';
+import openOnIosDevice, { buildForIosDevice, connectedIosDevice, removeFromIosDevice } from '../actions/iosDevice.js';
 import openInSimulator, { buildForSimulator, bundleIdOf, removeFromSimulator, simulator } from '../actions/iosSimulator.js';
 import applicationIdOf from '../utils/applicationIdOf.js';
-import { held } from './dev.js';
+import { held, isOnIosDevice } from './dev.js';
 
 const env = { CROSSBIND_APP_CONSOLE: '1' };
 const stdio = ['ignore', 'inherit', 'inherit'];
@@ -29,6 +31,18 @@ const phones = {
     },
 };
 
+// Xcode builds and signs for the one device, which is found before the build.
+function iosDevice(choice) {
+    const device = connectedIosDevice(choice);
+    return {
+        build: (project) => buildForIosDevice(project, device, 'Release'),
+        idOf: bundleIdOf,
+        device: () => device,
+        remove: removeFromIosDevice,
+        open: (file) => openOnIosDevice(file, { env, stdio, device }),
+    };
+}
+
 function lastBuild(platform) {
     const project = appOutputPath({ platform, buildType: 'release' });
     if (!fs.existsSync(project)) throw new Error(`crossbind: ${project} is missing: run crossbind build -p ${platform} first.`);
@@ -41,12 +55,15 @@ function writeOpened(file, opened) {
     fs.renameSync(`${file}.part`, file);
 }
 
-export default async function open({ platform, arch, options: { file, id, clean, json } }) {
-    const phone = phones[platform];
-    if (!phone) throw new Error(`crossbind: app open opens an app in the iOS Simulator or on an Android device: choose -p ios or -p android. A ${platform} app opens from its folder in the output.`);
-    if (arch) throw new Error('crossbind: app open builds the app for the Simulator or for the attached Android device: leave -a out.');
+export default async function open(context) {
+    const { platform, arch, options: { file, id, clean, json, device } } = context;
+    if (!phones[platform]) throw new Error(`crossbind: app open opens an iOS or Android app: choose -p ios or -p android. A ${platform} app opens from its folder in the output.`);
+    const isDevice = isOnIosDevice(context);
+    if (arch && !(isDevice && arch === 'device')) throw new Error('crossbind: app open builds the app for the Simulator or the attached Android device with no -a, and for an iPhone or iPad with -p ios -a device.');
     if (file && !fs.existsSync(file)) throw new Error(`crossbind: ${file} is missing.`);
-    const built = file ?? phone.build(lastBuild(platform));
+    const project = file ? null : lastBuild(platform);
+    const phone = isDevice ? iosDevice(device) : phones[platform];
+    const built = file ?? phone.build(project);
     const builtId = phone.idOf(built);
     if (id && builtId !== id) throw new Error(`crossbind: ${built} is ${builtId}, not ${id}: nothing was installed or removed.`);
     const on = phone.device();

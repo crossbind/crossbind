@@ -38,6 +38,23 @@ vi.mock('../../../extensions/app/src/actions/iosSimulator.js', async (original) 
         return app;
     }),
 }));
+vi.mock('../../../extensions/app/src/actions/iosDevice.js', async (original) => ({
+    ...await original(),
+    connectedIosDevice: vi.fn((choice) => {
+        calls.push(`iPhone ${choice ?? 'connected'}`);
+        return { name: "Ada's iPhone", udid: 'PHONE', isWired: true };
+    }),
+    buildForIosDevice: vi.fn((project, device, configuration) => {
+        calls.push(`build ${project} for ${device.udid} as ${configuration}`);
+        return `${project}/build/demo.app`;
+    }),
+    removeFromIosDevice: vi.fn((device, id) => calls.push(`remove ${id} from ${device.udid}`)),
+    default: vi.fn((file, options) => {
+        calls.push(`open ${file} on ${options.device.udid}`);
+        app = opened(options.device.udid);
+        return app;
+    }),
+}));
 vi.mock('../../../extensions/app/src/actions/androidGradle.js', async (original) => ({
     ...await original(),
     buildApk: vi.fn((project) => {
@@ -62,6 +79,7 @@ vi.mock('../../../extensions/app/src/actions/androidDevice.js', async (original)
 
 const { default: open } = await import('../../../extensions/app/src/product/open.js');
 const { default: openInSimulator } = await import('../../../extensions/app/src/actions/iosSimulator.js');
+const { default: openOnIosDevice } = await import('../../../extensions/app/src/actions/iosDevice.js');
 const { default: openOnDevice } = await import('../../../extensions/app/src/actions/androidDevice.js');
 
 let dir;
@@ -104,6 +122,41 @@ describe('crossbind app open', () => {
         expect(options.env).toEqual({ CROSSBIND_APP_CONSOLE: '1' });
         expect(options.stdio).toEqual(['ignore', 'inherit', 'inherit']);
         expect(JSON.parse(fs.readFileSync(json, 'utf8'))).toEqual({ id: 'dev.demo', device: 'UDID', file: `${dir}/demo-ios/build/demo.app` });
+    });
+
+    test('opens the last build on the connected iPhone where -a device asks for it, a release build on the page it carries', async () => {
+        fs.mkdirSync(upath.join(dir, 'demo-ios'));
+        const json = upath.join(dir, 'opened.json');
+
+        const code = await ended(open(command('ios', { json }, 'device')), 3);
+
+        expect(code).toBe(3);
+        expect(calls).toEqual(['iPhone connected', `build ${dir}/demo-ios for PHONE as Release`, `open ${dir}/demo-ios/build/demo.app on PHONE`]);
+        const [, options] = openOnIosDevice.mock.calls.at(-1);
+        expect(options.env).toEqual({ CROSSBIND_APP_CONSOLE: '1' });
+        expect(options.stdio).toEqual(['ignore', 'inherit', 'inherit']);
+        expect(JSON.parse(fs.readFileSync(json, 'utf8'))).toEqual({ id: 'dev.demo', device: 'PHONE', file: `${dir}/demo-ios/build/demo.app` });
+    });
+
+    test('opens on the iPhone --device names, and removes the app from it with --clean alone', async () => {
+        const file = upath.join(dir, 'demo.app');
+        fs.mkdirSync(file);
+
+        await ended(open(command('ios', { file, device: "Ada's iPhone" })));
+        expect(calls).toEqual(["iPhone Ada's iPhone", `open ${file} on PHONE`]);
+
+        calls.length = 0;
+        await ended(open(command('ios', { file, device: "Ada's iPhone", clean: true })));
+        expect(calls).toEqual(["iPhone Ada's iPhone", 'remove dev.demo from PHONE', `open ${file} on PHONE`]);
+    });
+
+    test('installs and removes nothing on the iPhone where the app has another id', async () => {
+        const file = upath.join(dir, 'demo.app');
+        fs.mkdirSync(file);
+
+        await expect(open(command('ios', { file, id: 'dev.other', clean: true }, 'device')))
+            .rejects.toThrow(`crossbind: ${file} is dev.demo, not dev.other: nothing was installed or removed.`);
+        expect(calls).toEqual(['iPhone connected']);
     });
 
     test('opens the last build on the attached Android device, a debuggable build of its Gradle project', async () => {
@@ -170,14 +223,21 @@ describe('crossbind app open', () => {
     });
 
     test.each([
-        ['macos', undefined, 'crossbind: app open opens an app in the iOS Simulator or on an Android device: choose -p ios or -p android. A macos app opens from its folder in the output.'],
-        ['android', 'arm64', 'crossbind: app open builds the app for the Simulator or for the attached Android device: leave -a out.'],
+        ['macos', undefined, 'crossbind: app open opens an iOS or Android app: choose -p ios or -p android. A macos app opens from its folder in the output.'],
+        ['android', 'arm64', 'crossbind: app open builds the app for the Simulator or the attached Android device with no -a, and for an iPhone or iPad with -p ios -a device.'],
+        ['android', 'device', 'crossbind: app open builds the app for the Simulator or the attached Android device with no -a, and for an iPhone or iPad with -p ios -a device.'],
     ])('refuses -p %s -a %s', async (platform, arch, message) => {
         await expect(open(command(platform, {}, arch))).rejects.toThrow(message);
         expect(calls).toEqual([]);
     });
 
+    test('refuses --device for an Android app, which opens on the attached device', async () => {
+        await expect(open(command('android', { device: 'Ada' }))).rejects.toThrow('goes with -p ios');
+        expect(calls).toEqual([]);
+    });
+
     test('says which build to make first where there is none, and what is missing where a given app is', async () => {
+        await expect(open(command('ios', {}, 'device'))).rejects.toThrow(`crossbind: ${dir}/demo-ios is missing: run crossbind build -p ios first.`);
         await expect(open(command('android'))).rejects.toThrow(`crossbind: ${dir}/demo-android is missing: run crossbind build -p android first.`);
         await expect(open(command('android', { file: `${dir}/gone.apk` }))).rejects.toThrow(`crossbind: ${dir}/gone.apk is missing.`);
         expect(calls).toEqual([]);

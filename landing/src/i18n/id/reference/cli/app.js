@@ -23,8 +23,8 @@ export default {
     Commands: 'Perintah',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'Menyajikan halaman, membuka aplikasi, dan memantau perubahan. Build ulang yang gagal membiarkan versi terakhir yang berfungsi tetap terbuka.',
-    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
-        'Membangun proyek yang ditulis oleh `crossbind build -p ios` atau `-p android`, lalu membuka aplikasi di Simulator iOS atau di perangkat Android yang terhubung, dengan halamannya sendiri dan tanpa server pengembangan. Konsol halaman ditampilkan di terminal, dan perintah berakhir saat aplikasi berakhir.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator, on an iPhone or iPad with `-a device`, or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        'Membangun proyek yang ditulis oleh `crossbind build -p ios` atau `-p android`, lalu membuka aplikasi di Simulator iOS, di iPhone atau iPad dengan `-a device`, atau di perangkat Android yang terhubung, dengan halamannya sendiri dan tanpa server pengembangan. Konsol halaman ditampilkan di terminal, dan perintah berakhir saat aplikasi berakhir.',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         'Jalankan `crossbind app preview` untuk membuka pratinjau di aplikasi crossbind. Gunakan `--cloud` untuk pratinjau cloud.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':

@@ -52,9 +52,10 @@ export default function app(options = {}) {
                 },
             },
             open: {
-                help: "opens the app the last build made in the iOS Simulator or on an Android device, with its page's console",
+                help: "opens the app the last build made in the iOS Simulator, on an iPhone or iPad or on an Android device, with its page's console",
                 platform: true,
                 options: {
+                    device: { help: 'the iPhone or iPad the app opens on, by its name, where several are connected' },
                     file: { help: 'an app this command built before, opened again without a build' },
                     id: { help: 'the app id the app must have, or nothing is installed or removed' },
                     clean: { isFlag: true, help: 'removes the app with its data before it installs it' },

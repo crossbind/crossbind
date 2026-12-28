@@ -22,8 +22,8 @@ export default {
     Commands: 'Polecenia',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'Serwuje stronę, otwiera aplikację i obserwuje zmiany. Nieudana przebudowa zostawia otwartą ostatnią działającą wersję.',
-    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
-        'Buduje projekt zapisany przez `crossbind build -p ios` lub `-p android` i otwiera aplikację w symulatorze iOS albo na podłączonym urządzeniu z systemem Android, z jej własną stroną i bez serwera deweloperskiego. Konsola strony jest widoczna w terminalu, a polecenie kończy się wraz z aplikacją.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator, on an iPhone or iPad with `-a device`, or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        'Buduje projekt zapisany przez `crossbind build -p ios` lub `-p android` i otwiera aplikację w symulatorze iOS, na urządzeniu iPhone lub iPad z opcją `-a device` albo na podłączonym urządzeniu z systemem Android, z jej własną stroną i bez serwera deweloperskiego. Konsola strony jest widoczna w terminalu, a polecenie kończy się wraz z aplikacją.',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         'Uruchom `crossbind app preview`, aby otworzyć podgląd w aplikacji crossbind. Użyj `--cloud` dla podglądu w chmurze.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
