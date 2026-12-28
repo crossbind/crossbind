@@ -86,6 +86,9 @@ importers:
       '@crossbind/extension-freebsd':
         specifier: workspace:^
         version: link:extensions/freebsd
+      '@crossbind/extension-harmonyos':
+        specifier: workspace:^
+        version: link:extensions/harmonyos
       '@crossbind/extension-lambda':
         specifier: workspace:^
         version: link:extensions/lambda
@@ -113,6 +116,9 @@ importers:
       '@crossbind/extension-unreal':
         specifier: workspace:^
         version: link:extensions/unreal
+      '@crossbind/extension-uxp':
+        specifier: workspace:^
+        version: link:extensions/uxp
       '@crossbind/extension-vercel':
         specifier: workspace:^
         version: link:extensions/vercel
@@ -5632,6 +5638,12 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/harmonyos:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/iconv/android:
     dependencies:
       '@crossbind/extension-iconv':
@@ -8826,6 +8838,12 @@ importers:
         specifier: workspace:^
         version: link:../../core/app-page
     devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/uxp:
+    dependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind

@@ -1,5 +1,9 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (Taiwan), keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "為 macOS 建置 Photoshop UXP 混合式外掛程式，或在 Node.js 中測試其原生程式碼",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "準備 HarmonyOS 原生模組，並為 ArkTS 建置 C++ 和 Rust 橋接程式碼",
     "Package C# scripts and macOS native plug-ins for Unity Package Manager":
         "為 Unity Package Manager 打包 C# 指令碼和 macOS 原生外掛程式",
     "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":

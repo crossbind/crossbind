@@ -88,6 +88,13 @@ export default {
     'VS Code': 'VS Code',
     'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
         '[VS Code 拡張機能](/extensions/vscode/)は `PATH` にある `vsce` を使って 2 つの VSIX パッケージを作成します。まず `package.json` の `main` と `browser` で指定したスクリプトをバンドルします。各パッケージにはそれぞれのスクリプトと `files` の共通ファイルが入ります。追加のアセットは `host` または `web` に列挙します。',
+    'Adobe UXP': 'Adobe UXP',
+    'On macOS the [Adobe UXP extension](/extensions/uxp/) reads a Photoshop manifest v6. Set `host.app` to `PS`, `host.minVersion` to `24.2.0` or later, `requiredPermissions.enableAddon` to `true` and `addon.name` to `counter.uxpaddon`.':
+        'macOS では [Adobe UXP 拡張機能](/extensions/uxp/)が Photoshop のマニフェスト v6 を読み込みます。`host.app` に `PS`、`host.minVersion` に `24.2.0` 以降のバージョン、`requiredPermissions.enableAddon` に `true`、`addon.name` に `counter.uxpaddon` を設定します。',
+    'Map each plugin path in `files` to a source under `root`. Set `main` to `main.js`. Guard Node-API registration with `CROSSBIND_NODE_CHECK`. Run `npx crossbind build` to create `dist/counter.node` for local tests. Set `NODE_INCLUDE_DIR` if Node headers are elsewhere.':
+        '`files` でプラグイン内の各パスを `root` 配下のソースに対応付けます。`main` に `main.js` を指定し、`CROSSBIND_NODE_CHECK` が定義されている場合にのみ Node-API の登録処理を実行します。`npx crossbind build` を実行するとローカルテスト用の `dist/counter.node` が生成されます。Node のヘッダーが別の場所にある場合は `NODE_INCLUDE_DIR` を設定してください。',
+    'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.':
+        'Photoshop 用には `uxp` を選び、`UXP_HYBRID_SDK` に展開した SDK のパスを設定します。ビルド済みのファイルを使う場合は `cpp`、`headers`、`rust` を `prebuilt: "counter.uxpaddon"` に置き換えます。`dist/<id>/` のローカルプラグインには `mac/<arch>/counter.uxpaddon` が含まれます。`.ccx` のパッケージは別途作成します。',
     'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
     'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
         '[TV 拡張機能](/extensions/tv/)は同じページを Samsung と LG 向けにパッケージ化します。プロジェクトのルートに `config.xml`、`appinfo.json`、正方形の PNG 画像を置きます。両方のマニフェストで `index.html` と `icon.png` を参照します。',
@@ -124,6 +131,13 @@ export default {
     watchOS: 'watchOS',
     'The [watchOS extension](/extensions/watchos/) uses `watchos` for Apple Watch and `watchsimulator` for the simulator. ARM64 device builds require watchOS 26.0 or later.':
         '[watchOS 拡張機能](/extensions/watchos/)は Apple Watch に `watchos`、シミュレーターに `watchsimulator` を使います。ARM64 実機向けのビルドには watchOS 26.0 以降が必要です。',
+    'HarmonyOS NEXT': 'HarmonyOS NEXT',
+    'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.':
+        '[HarmonyOS 拡張機能](/extensions/harmonyos/)は SDK を使わずに `dist/entry/` に ARM64 モジュールを用意します。各モジュールのキーがネイティブライブラリ名になります。ArkTS で `libcounter.so` と `librustcounter.so` をインポートしてください。ブリッジは `CROSSBIND_HARMONY_NAME` でモジュール名を受け取ります。',
+    'To build `dist/arm64-v8a/*.so`, select `harmonyos-native` and set `OHOS_NDK_HOME` to the SDK’s `openharmony/native` directory. Rust needs `aarch64-unknown-linux-ohos`. Set `OHOS_RUST_SYSROOT` for a custom sysroot. Build the HAP separately in DevEco Studio. The app needs a matching `libc++_shared.so` from the SDK.':
+        '`dist/arm64-v8a/*.so` をビルドするには `harmonyos-native` を選び、`OHOS_NDK_HOME` に SDK の `openharmony/native` ディレクトリを指定します。Rust には `aarch64-unknown-linux-ohos` ターゲットが必要です。独自の sysroot を使う場合は `OHOS_RUST_SYSROOT` を設定してください。HAP は DevEco Studio で別途ビルドします。アプリには SDK に対応する `libc++_shared.so` を含めてください。',
+    'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
+        'Node-API 7 でテストするには、出力に `harmonyos-node`、プラットフォームに `macos` または `linux` を選び、`arch: process.arch` を指定します。ブリッジでは `CROSSBIND_HARMONY_NODE` で Node 用のコードを選択します。CMake 3.18 以降でローカルテスト用の `dist/host/*.node` をビルドします。',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '[Godot 拡張機能](/extensions/godot/)と対応するエクスポートテンプレートをインストールし、Godot で crossbind プラグインを有効にします。Gradle と [OpenXR](/reference/js/xr/#godot) を使う場合は、`godot()` のままにして ARM64 用 APK をエクスポートします。',

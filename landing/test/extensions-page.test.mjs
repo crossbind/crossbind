@@ -81,9 +81,9 @@ test('each optional output, platform and device packager links to its own config
     }
 });
 
-test('device and game engine targets are optional build integrations with searchable platform or output keywords', () => {
-    const platforms = ['tvos', 'visionos', 'watchos'];
-    const outputs = ['android-tv', 'wear-os', 'unity', 'unreal', 'defold', 'cocos'];
+test('optional build integrations can be found by their platform or output keyword', () => {
+    const platforms = ['tvos', 'visionos', 'watchos', 'harmonyos'];
+    const outputs = ['android-tv', 'wear-os', 'unity', 'unreal', 'defold', 'cocos', 'uxp'];
     for (const id of [...platforms, ...outputs]) {
         const row = ROWS.find((entry) => entry.id === id);
         assert.equal(row.category, 'integrations', id);

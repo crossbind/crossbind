@@ -1,5 +1,9 @@
 // The /extensions/ page (src/pages/extensions.js) in Japanese, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "macOS 向けの Photoshop UXP ハイブリッドプラグインをビルドするか、そのネイティブコードを Node.js でテストします",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "HarmonyOS のネイティブモジュールを準備し、ArkTS 用の C++ と Rust のブリッジをビルドします",
     "Package C# scripts and macOS native plug-ins for Unity Package Manager":
         "Unity Package Manager 向けに C# スクリプトと macOS ネイティブプラグインをパッケージ化します",
     "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":

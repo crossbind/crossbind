@@ -1,5 +1,9 @@
 // The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "Membangun plugin UXP hibrida Photoshop untuk macOS atau menguji kode natifnya di Node.js",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "Menyiapkan modul natif HarmonyOS dan membangun penghubung C++ dan Rust untuk ArkTS",
     "Package C# scripts and macOS native plug-ins for Unity Package Manager":
         "Mengemas skrip C# dan plugin native macOS untuk Unity Package Manager",
     "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":

@@ -70,7 +70,7 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 446);
+    assert.equal(packages.length, 448);
     const cli = packages.find(({ name }) => name === 'crossbind');
     const integrations = {
         'android-tv': ['extension-app'],
@@ -79,6 +79,7 @@ test('the real workspace is classified into publishable Linux, macOS and assembl
         fastly: [],
         figma: [],
         freebsd: [],
+        harmonyos: [],
         lambda: ['extension-node-addon'],
         obsidian: [],
         quickjs: [],
@@ -88,6 +89,7 @@ test('the real workspace is classified into publishable Linux, macOS and assembl
         tvos: ['core-mobile'],
         unity: [],
         unreal: [],
+        uxp: [],
         vercel: ['extension-node-addon'],
         visionos: ['core-mobile'],
         vscode: [],

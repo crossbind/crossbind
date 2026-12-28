@@ -36,6 +36,8 @@ test('the platform matrix runs every discovered group once with its prerequisite
         ['extensions/defold/test/package.test.js', 'darwin'],
         ['extensions/figma/test/package.test.js', 'web'],
         ['extensions/freebsd/test/package.test.js', 'portable'],
+        ['extensions/harmonyos/test/build.test.js', 'portable'],
+        ['extensions/harmonyos/test/package.test.js', 'portable'],
         ['extensions/lambda/test/package.test.js', 'native'],
         ['extensions/obsidian/test/package.test.js', 'web'],
         ['extensions/quickjs/test/source.test.mjs', 'darwin'],
@@ -45,6 +47,8 @@ test('the platform matrix runs every discovered group once with its prerequisite
         ['extensions/tvos/test/package.test.js', 'darwin'],
         ['extensions/unity/test/package.test.js', 'darwin'],
         ['extensions/unreal/test/package.test.js', 'native'],
+        ['extensions/uxp/test/native.test.js', 'darwin'],
+        ['extensions/uxp/test/package.test.js', 'darwin'],
         ['extensions/vercel/test/package.test.js', 'native'],
         ['extensions/visionos/test/package.test.js', 'darwin'],
         ['extensions/vscode/test/package.test.js', 'native'],
@@ -52,7 +56,10 @@ test('the platform matrix runs every discovered group once with its prerequisite
         ['extensions/wear-os/test/package.test.js', 'portable'],
         ['extensions/web-extension/test/package.test.js', 'web'],
         ['e2e/platform-fastly/fastly.test.mjs', 'portable'],
+        ['e2e/platform-harmony/harmony.test.mjs', 'portable'],
         ['e2e/platform-lambda/prebuilt.test.mjs', 'native'],
+        ['e2e/platform-uxp/run.test.mjs', 'darwin'],
+        ['e2e/platform-uxp/sdk.test.mjs', 'portable'],
         ['e2e/platform-vercel/package.test.mjs', 'native'],
     ]) {
         assert.ok(files.includes(file), file);
@@ -64,12 +71,21 @@ test('the platform matrix runs every discovered group once with its prerequisite
     assert.equal(groupFor('e2e/platform-web/tv/packages.test.mjs'), 'web');
     assert.equal(groupFor('e2e/platform-lambda/package.test.mjs'), 'native');
     assert.equal(groupFor('e2e/platform-vscode/extension.test.mjs'), 'native');
+    assert.match(runners.portable, /^ubuntu-/);
     assert.match(runners.native, /^ubuntu-/);
     assert.match(workflow, /node scripts\/ci\/platform-tests\.mjs \$\{\{ matrix\.group \}\}/);
 });
 
 test('kit and package changes trigger platform tests with the required packaging tools on PATH', () => {
-    checkTriggers(workflow, ['core/crossbind/src/kit/index.js', ...platformFiles()]);
+    checkTriggers(workflow, [
+        'core/crossbind/src/kit/index.js',
+        'e2e/platform-abi/producer.rs',
+        'e2e/platform-harmony/Probe.ets',
+        'e2e/platform-uxp/addon.cpp',
+        'extensions/harmonyos/src/module.cmake',
+        'extensions/uxp/src/native.js',
+        ...platformFiles(),
+    ]);
     const archives = workflow.split('- name:').find((step) => /apt-get install .*\bzip unzip\b/.test(step));
     assert.ok(archives?.includes("matrix.group == 'native'"), 'native function packages need zip and unzip');
     for (const [tool, group] of [

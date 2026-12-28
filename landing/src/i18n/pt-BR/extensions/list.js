@@ -1,5 +1,9 @@
 // The /extensions/ page (src/pages/extensions.js) in Brazilian Portuguese, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "Compila um plugin UXP híbrido do Photoshop para macOS ou testa seu código nativo no Node.js",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "Prepara módulos nativos do HarmonyOS e compila pontes em C++ e Rust para ArkTS",
     "Package C# scripts and macOS native plug-ins for Unity Package Manager":
         "Empacota scripts C# e plugins nativos do macOS para o Unity Package Manager",
     "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":

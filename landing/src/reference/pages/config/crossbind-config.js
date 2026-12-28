@@ -340,6 +340,57 @@ export default {
     })],
 };`,
         },
+        { type: 'h2', id: 'uxp', text: 'Adobe UXP' },
+        {
+            type: 'p',
+            text: 'On macOS the [Adobe UXP extension](/extensions/uxp/) reads a Photoshop manifest v6. Set `host.app` to `PS`, `host.minVersion` to `24.2.0` or later, `requiredPermissions.enableAddon` to `true` and `addon.name` to `counter.uxpaddon`.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import uxp from '@crossbind/extension-uxp';
+
+export default {
+    platforms: ['macos'],
+    arch: process.arch,
+    output: 'uxp-node',
+    extensions: [
+        uxp({
+            root: import.meta.dirname,
+            manifest: 'plugin/manifest.json',
+            files: { 'main.js': 'plugin/main.js' },
+            cpp: ['addon.cpp'],
+            headers: ['counter.h'],
+            rust: 'counter.rs',
+        }),
+    ],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'Map each plugin path in `files` to a source under `root`. Set `main` to `main.js`. Guard Node-API registration with `CROSSBIND_NODE_CHECK`. Run `npx crossbind build` to create `dist/counter.node` for local tests. Set `NODE_INCLUDE_DIR` if Node headers are elsewhere.',
+        },
+        {
+            type: 'code',
+            file: 'plugin/manifest.json',
+            code: `{
+    "manifestVersion": 6,
+    "id": "org.example.counter",
+    "name": "Counter",
+    "version": "1.0.0",
+    "host": { "app": "PS", "minVersion": "24.2.0" },
+    "main": "main.js",
+    "addon": { "name": "counter.uxpaddon" },
+    "requiredPermissions": { "enableAddon": true },
+    "entrypoints": [
+        { "type": "command", "id": "check", "label": { "default": "Check" } }
+    ]
+}`,
+        },
+        {
+            type: 'p',
+            text: 'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.',
+        },
         { type: 'h2', id: 'tv', text: 'Tizen TV / webOS TV' },
         {
             type: 'p',
@@ -560,6 +611,42 @@ export default {
         }),
     ],
 };`,
+        },
+        { type: 'h2', id: 'harmonyos', text: 'HarmonyOS NEXT' },
+        {
+            type: 'p',
+            text: 'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import harmonyos from '@crossbind/extension-harmonyos';
+
+export default {
+    platforms: ['harmonyos'],
+    arch: 'arm64',
+    output: 'harmonyos',
+    extensions: [
+        harmonyos({
+            root: import.meta.dirname,
+            name: 'entry',
+            modules: {
+                counter: { bridge: 'bridge.cpp', cpp: ['counter.cpp'], types: 'index.d.ts' },
+                rustcounter: { bridge: 'bridge.cpp', rust: 'counter.rs', types: 'index.d.ts' },
+            },
+            headers: ['counter.h'],
+            ets: ['Counter.ets'],
+        }),
+    ],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'To build `dist/arm64-v8a/*.so`, select `harmonyos-native` and set `OHOS_NDK_HOME` to the SDK’s `openharmony/native` directory. Rust needs `aarch64-unknown-linux-ohos`. Set `OHOS_RUST_SYSROOT` for a custom sysroot. Build the HAP separately in DevEco Studio. The app needs a matching `libc++_shared.so` from the SDK.',
+        },
+        {
+            type: 'p',
+            text: 'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.',
         },
         { type: 'h2', id: 'godot', text: 'Godot' },
         {

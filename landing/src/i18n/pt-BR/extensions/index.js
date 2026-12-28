@@ -24,6 +24,7 @@ import github from './github.js';
 import godot from './godot.js';
 import openxr from './openxr.js';
 import googlePlay from './google-play.js';
+import harmonyos from './harmonyos.js';
 import instance from './instance.js';
 import lambda from './lambda.js';
 import language from './language.js';
@@ -60,6 +61,7 @@ import tv from './tv.js';
 import tvos from './tvos.js';
 import unity from './unity.js';
 import unreal from './unreal.js';
+import uxp from './uxp.js';
 import updater from './updater.js';
 import vercel from './vercel.js';
 import visionos from './visionos.js';
@@ -143,6 +145,7 @@ export default {
     '/extensions/godot/': godot,
     '/extensions/openxr/': openxr,
     '/extensions/google-play/': googlePlay,
+    '/extensions/harmonyos/': harmonyos,
     '/extensions/instance/': instance,
     '/extensions/lambda/': lambda,
     '/extensions/language/': language,
@@ -179,6 +182,7 @@ export default {
     '/extensions/tvos/': tvos,
     '/extensions/unity/': unity,
     '/extensions/unreal/': unreal,
+    '/extensions/uxp/': uxp,
     '/extensions/updater/': updater,
     '/extensions/vercel/': vercel,
     '/extensions/visionos/': visionos,

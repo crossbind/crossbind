@@ -10,6 +10,7 @@ const extensionGroups = {
     fastly: 'portable',
     figma: 'web',
     freebsd: 'portable',
+    harmonyos: 'portable',
     lambda: 'native',
     obsidian: 'web',
     quickjs: 'darwin',
@@ -19,6 +20,7 @@ const extensionGroups = {
     tvos: 'darwin',
     unity: 'darwin',
     unreal: 'native',
+    uxp: 'darwin',
     vercel: 'native',
     visionos: 'darwin',
     vscode: 'native',
@@ -34,6 +36,8 @@ export function groupFor(file) {
     if (directory === 'core' && platform === 'mobile') return 'darwin';
     if (['platform-apple', 'platform-cocos', 'platform-defold', 'platform-quickjs', 'platform-steam', 'platform-unity'].includes(platform))
         return 'darwin';
+    // UXP header discovery is portable. The host probe builds a macOS addon.
+    if (file === 'e2e/platform-uxp/run.test.mjs') return 'darwin';
     // Reuse the real plugin ZIP in test-platform-windows.yml before its artifact upload.
     if (file === 'e2e/platform-unreal/verify.test.mjs') return 'win64';
     if (platform === 'platform-web') return 'web';

@@ -90,6 +90,13 @@ export default {
     'VS Code': 'VS Code',
     'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
         'يستخدم [امتداد VS Code](/extensions/vscode/) الأداة `vsce` المتاحة في `PATH` لإنشاء حزمتين بصيغة VSIX. الخطوة الأولى هي تجميع النصوص البرمجية التي تحددها الخاصيتان `main` و `browser` في `package.json`. تتضمن كل حزمة نصها البرمجي والملفات المشتركة المدرجة في `files`. تُدرج الملفات الإضافية في `host` أو `web`.',
+    'Adobe UXP': 'Adobe UXP',
+    'On macOS the [Adobe UXP extension](/extensions/uxp/) reads a Photoshop manifest v6. Set `host.app` to `PS`, `host.minVersion` to `24.2.0` or later, `requiredPermissions.enableAddon` to `true` and `addon.name` to `counter.uxpaddon`.':
+        'في macOS، يقرأ [امتداد Adobe UXP](/extensions/uxp/) الإصدار السادس من ملف بيان Photoshop. تُضبط قيمة `host.app` على `PS`، و`host.minVersion` على `24.2.0` أو إصدار أحدث، و`requiredPermissions.enableAddon` على `true`، و`addon.name` على `counter.uxpaddon`.',
+    'Map each plugin path in `files` to a source under `root`. Set `main` to `main.js`. Guard Node-API registration with `CROSSBIND_NODE_CHECK`. Run `npx crossbind build` to create `dist/counter.node` for local tests. Set `NODE_INCLUDE_DIR` if Node headers are elsewhere.':
+        'يُربط كل مسار للإضافة في `files` بملف مصدر ضمن `root`. تُضبط قيمة `main` على `main.js`. لا يُسجَّل مكوّن Node-API إلا عند تعريف `CROSSBIND_NODE_CHECK`. يمكنك تشغيل `npx crossbind build` لإنشاء `dist/counter.node` للاختبارات المحلية. إذا كانت ملفات ترويسة Node في مكان آخر، يمكنك ضبط `NODE_INCLUDE_DIR`.',
+    'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.':
+        'لإنشاء إضافة Photoshop، يمكنك اختيار `uxp` وتوجيه `UXP_HYBRID_SDK` إلى حزمة SDK بعد فك ضغطها. ويمكنك أيضًا استخدام `prebuilt: "counter.uxpaddon"` بدلًا من `cpp` و`headers` و`rust`. تتضمن الإضافة المحلية في `dist/<id>/` الملف `mac/<arch>/counter.uxpaddon`. تُنشأ حزمة `.ccx` بشكل منفصل.',
     'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
     'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
         'ينشئ [امتداد التلفزيون](/extensions/tv/) حزمتين من صفحة واحدة لشاشات Samsung و LG. يوضع الملفان `config.xml` و `appinfo.json` وصورة PNG مربعة في جذر المشروع. يجب أن يشير كلا ملفَي البيان إلى `index.html` و `icon.png`.',
@@ -126,6 +133,13 @@ export default {
     watchOS: 'watchOS',
     'The [watchOS extension](/extensions/watchos/) uses `watchos` for Apple Watch and `watchsimulator` for the simulator. ARM64 device builds require watchOS 26.0 or later.':
         'تستخدم [إضافة watchOS](/extensions/watchos/) الحزمة `watchos` لساعة Apple Watch و `watchsimulator` للمحاكي. يتطلب البناء لأجهزة ARM64 نظام watchOS 26.0 أو أحدث.',
+    'HarmonyOS NEXT': 'HarmonyOS NEXT',
+    'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.':
+        'يُعِدّ [امتداد HarmonyOS](/extensions/harmonyos/) وحدة ARM64 في `dist/entry/` من دون حزمة SDK. يحدّد مفتاح كل وحدة اسم مكتبة أصلية. يمكنك استيراد `libcounter.so` و`librustcounter.so` في ArkTS. يتلقى الجسر اسم الوحدة عبر `CROSSBIND_HARMONY_NAME`.',
+    'To build `dist/arm64-v8a/*.so`, select `harmonyos-native` and set `OHOS_NDK_HOME` to the SDK’s `openharmony/native` directory. Rust needs `aarch64-unknown-linux-ohos`. Set `OHOS_RUST_SYSROOT` for a custom sysroot. Build the HAP separately in DevEco Studio. The app needs a matching `libc++_shared.so` from the SDK.':
+        'لبناء `dist/arm64-v8a/*.so`، يمكنك اختيار `harmonyos-native` وتوجيه `OHOS_NDK_HOME` إلى المجلد `openharmony/native` في حزمة SDK. تتطلب Rust الهدف `aarch64-unknown-linux-ohos`. عند استخدام sysroot مخصّص، يمكن ضبط `OHOS_RUST_SYSROOT`. تُبنى حزمة HAP بشكل منفصل في DevEco Studio. يجب أن يتضمن التطبيق الإصدار المتوافق من `libc++_shared.so` من حزمة SDK.',
+    'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
+        'للاختبار باستخدام Node-API 7، يمكنك اختيار المخرج `harmonyos-node` والمنصة `macos` أو `linux` والإعداد `arch: process.arch`. يُستخدم `CROSSBIND_HARMONY_NODE` لاختيار شيفرة Node في الجسر. يبني CMake 3.18 أو إصدار أحدث ملفات `dist/host/*.node` للاختبارات المحلية.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         'ثبّت [إضافة Godot](/extensions/godot/) وقوالب التصدير المطابقة. فعّل ملحق crossbind في Godot. عند استخدام Gradle و[OpenXR](/reference/js/xr/#godot)، أبقِ على `godot()` لتصدير ملف APK لمعمارية ARM64.',

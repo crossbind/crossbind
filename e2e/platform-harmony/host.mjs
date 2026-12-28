@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire, registerHooks } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const probe = new URL('./entry/src/main/ets/Probe.ets', import.meta.url);
+const probe = new URL('./dist/entry/src/main/ets/Probe.ets', import.meta.url);
 const modules = new Map();
 for (const lang of ['cpp', 'rust']) {
     const path = './dist/host/' + lang + 'probe.node';

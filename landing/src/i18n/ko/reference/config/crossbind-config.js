@@ -88,6 +88,13 @@ export default {
     'VS Code': 'VS Code',
     'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
         '[VS Code 확장](/extensions/vscode/)은 `PATH` 경로의 `vsce` 도구로 VSIX 패키지 두 개를 만듭니다. 먼저 `package.json` 파일의 `main` 및 `browser` 필드에 지정된 스크립트를 번들로 묶으세요. 각 패키지에는 해당 스크립트와 `files` 목록에 있는 공통 파일이 포함됩니다. 추가 파일은 `host` 또는 `web` 항목에 나열하세요.',
+    'Adobe UXP': 'Adobe UXP',
+    'On macOS the [Adobe UXP extension](/extensions/uxp/) reads a Photoshop manifest v6. Set `host.app` to `PS`, `host.minVersion` to `24.2.0` or later, `requiredPermissions.enableAddon` to `true` and `addon.name` to `counter.uxpaddon`.':
+        'macOS에서 [Adobe UXP 확장](/extensions/uxp/)은 Photoshop 매니페스트 v6을 읽습니다. `host.app` 값은 `PS`, `host.minVersion` 값은 `24.2.0` 이상, `requiredPermissions.enableAddon` 값은 `true`, `addon.name` 값은 `counter.uxpaddon`으로 지정하세요.',
+    'Map each plugin path in `files` to a source under `root`. Set `main` to `main.js`. Guard Node-API registration with `CROSSBIND_NODE_CHECK`. Run `npx crossbind build` to create `dist/counter.node` for local tests. Set `NODE_INCLUDE_DIR` if Node headers are elsewhere.':
+        '`files`에서 각 플러그인 경로를 `root` 아래의 소스 파일에 연결하고 `main` 값을 `main.js`로 설정하세요. `CROSSBIND_NODE_CHECK` 매크로가 정의된 경우에만 Node-API 모듈을 등록하세요. `npx crossbind build` 명령을 실행하면 로컬 테스트용 `dist/counter.node` 파일이 생성됩니다. Node 헤더가 다른 위치에 있으면 `NODE_INCLUDE_DIR` 환경 변수를 설정하세요.',
+    'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.':
+        'Photoshop용으로 빌드하려면 `uxp` 출력을 선택하고 `UXP_HYBRID_SDK`에 압축을 푼 SDK 경로를 지정하세요. 미리 빌드한 파일을 쓰려면 `cpp`, `headers`, `rust` 대신 `prebuilt: "counter.uxpaddon"` 설정을 사용하세요. `dist/<id>/` 아래의 로컬 플러그인에는 `mac/<arch>/counter.uxpaddon` 파일이 포함됩니다. `.ccx` 패키지는 별도로 만드세요.',
     'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
     'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
         '[TV 확장](/extensions/tv/)은 같은 페이지를 Samsung과 LG용으로 각각 패키징합니다. 프로젝트 루트에 `config.xml` 파일과 `appinfo.json` 파일, 정사각형 PNG 이미지를 두세요. 두 매니페스트 모두 `index.html` 파일과 `icon.png` 파일을 참조해야 합니다.',
@@ -124,6 +131,13 @@ export default {
     watchOS: 'watchOS',
     'The [watchOS extension](/extensions/watchos/) uses `watchos` for Apple Watch and `watchsimulator` for the simulator. ARM64 device builds require watchOS 26.0 or later.':
         '[watchOS 확장](/extensions/watchos/)은 Apple Watch에 `watchos`, 시뮬레이터에 `watchsimulator`를 사용합니다. ARM64 기기용 빌드에는 watchOS 26.0 이상이 필요합니다.',
+    'HarmonyOS NEXT': 'HarmonyOS NEXT',
+    'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.':
+        '[HarmonyOS 확장](/extensions/harmonyos/)은 SDK 없이 `dist/entry/` 아래에 ARM64 모듈을 준비합니다. 각 모듈의 키가 네이티브 라이브러리 이름이 됩니다. ArkTS에서 `libcounter.so` 및 `librustcounter.so` 라이브러리를 가져오세요. 브리지는 `CROSSBIND_HARMONY_NAME` 매크로로 모듈 이름을 받습니다.',
+    'To build `dist/arm64-v8a/*.so`, select `harmonyos-native` and set `OHOS_NDK_HOME` to the SDK’s `openharmony/native` directory. Rust needs `aarch64-unknown-linux-ohos`. Set `OHOS_RUST_SYSROOT` for a custom sysroot. Build the HAP separately in DevEco Studio. The app needs a matching `libc++_shared.so` from the SDK.':
+        '`dist/arm64-v8a/*.so` 파일을 빌드하려면 `harmonyos-native` 출력을 선택하고 `OHOS_NDK_HOME`에 SDK의 `openharmony/native` 디렉터리를 지정하세요. Rust에는 `aarch64-unknown-linux-ohos` 대상이 필요합니다. 별도 sysroot를 사용한다면 `OHOS_RUST_SYSROOT` 환경 변수를 설정하세요. HAP는 DevEco Studio에서 별도로 빌드하세요. 앱에 SDK와 호환되는 `libc++_shared.so` 파일이 있어야 합니다.',
+    'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
+        'Node-API 7로 테스트하려면 `harmonyos-node` 출력을 선택하고 `macos` 또는 `linux` 플랫폼과 `arch: process.arch` 설정을 사용하세요. 브리지에서 `CROSSBIND_HARMONY_NODE` 매크로로 Node 코드를 선택하세요. CMake 3.18 이상으로 로컬 테스트용 `dist/host/*.node` 파일을 빌드합니다.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '[Godot 확장](/extensions/godot/)과 버전에 맞는 내보내기 템플릿을 설치합니다. Godot에서 crossbind 플러그인을 활성화합니다. Gradle과 [OpenXR](/reference/js/xr/#godot)을 사용하는 경우 `godot()`을 그대로 두면 ARM64 APK를 내보낼 수 있습니다.',

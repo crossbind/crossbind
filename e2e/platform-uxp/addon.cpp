@@ -1,6 +1,7 @@
 // The test build uses Node's own API and registration. Only the SDK build produces a UXP addon.
 #if defined(CROSSBIND_NODE_CHECK)
 #include <node_api.h>
+#include "cleanup.hpp"
 using Env = napi_env;
 using Value = napi_value;
 using Info = napi_callback_info;
@@ -53,6 +54,13 @@ static Value invoke(Env env, Info info) {
 }
 
 static Value init(Env env, Value exports) {
+#if defined(CROSSBIND_NODE_CHECK)
+    try {
+        if (!checkCleanup<cpp>() || !checkCleanup<rust>()) return fail(env, "Native cleanup failed");
+    } catch (...) {
+        return fail(env, "Unexpected cleanup exception");
+    }
+#endif
     auto bind = [&](const char *name, auto callback) {
         Value fn = nullptr;
         return API(create_function)(env, name, std::char_traits<char>::length(name), callback, nullptr, &fn) == success &&

@@ -87,6 +87,13 @@ export default {
     'VS Code': 'VS Code',
     'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
         '[VS Code 扩展](/extensions/vscode/)使用 `PATH` 中的 `vsce` 生成两个 VSIX 包。先打包 `package.json` 中 `main` 和 `browser` 指定的脚本。每个包都包含各自的脚本和 `files` 中的共享文件。在 `host` 或 `web` 中列出其他资源。',
+    'Adobe UXP': 'Adobe UXP',
+    'On macOS the [Adobe UXP extension](/extensions/uxp/) reads a Photoshop manifest v6. Set `host.app` to `PS`, `host.minVersion` to `24.2.0` or later, `requiredPermissions.enableAddon` to `true` and `addon.name` to `counter.uxpaddon`.':
+        '在 macOS 上，[Adobe UXP 扩展](/extensions/uxp/)会读取 Photoshop v6 清单。将 `host.app` 设为 `PS`，`host.minVersion` 设为 `24.2.0` 或更高版本，`requiredPermissions.enableAddon` 设为 `true`，`addon.name` 设为 `counter.uxpaddon`。',
+    'Map each plugin path in `files` to a source under `root`. Set `main` to `main.js`. Guard Node-API registration with `CROSSBIND_NODE_CHECK`. Run `npx crossbind build` to create `dist/counter.node` for local tests. Set `NODE_INCLUDE_DIR` if Node headers are elsewhere.':
+        '在 `files` 中，将每个插件路径映射到 `root` 下的源文件。将 `main` 设为 `main.js`。仅在定义了 `CROSSBIND_NODE_CHECK` 时注册 Node-API 模块。运行 `npx crossbind build` 生成用于本地测试的 `dist/counter.node`。如果 Node 头文件位于其他目录，请设置 `NODE_INCLUDE_DIR`。',
+    'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.':
+        '要为 Photoshop 构建插件，请选择 `uxp` 并将 `UXP_HYBRID_SDK` 指向解压后的 SDK。也可以用 `prebuilt: "counter.uxpaddon"` 替换 `cpp`、`headers` 和 `rust`。`dist/<id>/` 中的本地插件包含 `mac/<arch>/counter.uxpaddon`。需要另行打包为 `.ccx`。',
     'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
     'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
         '[电视扩展](/extensions/tv/)将同一页面分别打包供三星和 LG 使用。将 `config.xml`、`appinfo.json` 和一张正方形 PNG 图片放在项目根目录中。两个清单都应引用 `index.html` 和 `icon.png`。',
@@ -123,6 +130,13 @@ export default {
     watchOS: 'watchOS',
     'The [watchOS extension](/extensions/watchos/) uses `watchos` for Apple Watch and `watchsimulator` for the simulator. ARM64 device builds require watchOS 26.0 or later.':
         '[watchOS 扩展](/extensions/watchos/)为 Apple Watch 使用 `watchos`，为模拟器使用 `watchsimulator`。为 ARM64 真机构建应用需要 watchOS 26.0 或更高版本。',
+    'HarmonyOS NEXT': 'HarmonyOS NEXT',
+    'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.':
+        '[HarmonyOS 扩展](/extensions/harmonyos/)无需 SDK 即可在 `dist/entry/` 中准备 ARM64 模块。每个模块的键决定原生库的名称。在 ArkTS 中导入 `libcounter.so` 和 `librustcounter.so`。桥接代码通过 `CROSSBIND_HARMONY_NAME` 获取模块名。',
+    'To build `dist/arm64-v8a/*.so`, select `harmonyos-native` and set `OHOS_NDK_HOME` to the SDK’s `openharmony/native` directory. Rust needs `aarch64-unknown-linux-ohos`. Set `OHOS_RUST_SYSROOT` for a custom sysroot. Build the HAP separately in DevEco Studio. The app needs a matching `libc++_shared.so` from the SDK.':
+        '要构建 `dist/arm64-v8a/*.so`，请选择 `harmonyos-native`，并将 `OHOS_NDK_HOME` 指向 SDK 的 `openharmony/native` 目录。Rust 需要 `aarch64-unknown-linux-ohos` 目标。使用自定义 sysroot 时，请设置 `OHOS_RUST_SYSROOT`。请在 DevEco Studio 中单独构建 HAP。应用需包含与 SDK 匹配的 `libc++_shared.so`。',
+    'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
+        '要用 Node-API 7 测试，请将输出设为 `harmonyos-node`，平台选为 `macos` 或 `linux`，并指定 `arch: process.arch`。在桥接代码中使用 `CROSSBIND_HARMONY_NODE` 选择 Node 代码。CMake 3.18 或更高版本会构建用于本地测试的 `dist/host/*.node`。',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '安装 [Godot 扩展](/extensions/godot/)和匹配的导出模板。在 Godot 中启用 crossbind 插件。使用 Gradle 和 [OpenXR](/reference/js/xr/#godot) 时，保留 `godot()` 即可导出 ARM64 APK。',

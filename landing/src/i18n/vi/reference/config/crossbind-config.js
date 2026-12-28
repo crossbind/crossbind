@@ -90,6 +90,13 @@ export default {
     'VS Code': 'VS Code',
     'The [VS Code extension](/extensions/vscode/) uses `vsce` on `PATH` to build two VSIX packages. First bundle the scripts named by `main` and `browser` in `package.json`. Each package includes its script and the shared `files`. List extra assets under `host` or `web`.':
         '[Tiện ích mở rộng VS Code](/extensions/vscode/) dùng `vsce` có trong `PATH` để tạo hai package VSIX. Trước tiên, hãy đóng gói các script được chỉ định bằng `main` và `browser` trong `package.json`. Mỗi package chứa script riêng và các file dùng chung trong `files`. Liệt kê các file bổ sung trong `host` hoặc `web`.',
+    'Adobe UXP': 'Adobe UXP',
+    'On macOS the [Adobe UXP extension](/extensions/uxp/) reads a Photoshop manifest v6. Set `host.app` to `PS`, `host.minVersion` to `24.2.0` or later, `requiredPermissions.enableAddon` to `true` and `addon.name` to `counter.uxpaddon`.':
+        'Trên macOS, [tiện ích mở rộng Adobe UXP](/extensions/uxp/) đọc tệp kê khai Photoshop phiên bản 6. Đặt `host.app` thành `PS`, `host.minVersion` thành `24.2.0` trở lên, `requiredPermissions.enableAddon` thành `true` và `addon.name` thành `counter.uxpaddon`.',
+    'Map each plugin path in `files` to a source under `root`. Set `main` to `main.js`. Guard Node-API registration with `CROSSBIND_NODE_CHECK`. Run `npx crossbind build` to create `dist/counter.node` for local tests. Set `NODE_INCLUDE_DIR` if Node headers are elsewhere.':
+        'Ánh xạ từng đường dẫn của plugin trong `files` đến một tệp nguồn bên dưới `root`. Đặt `main` thành `main.js`. Chỉ đăng ký mô-đun Node-API khi đã định nghĩa `CROSSBIND_NODE_CHECK`. Chạy `npx crossbind build` để tạo `dist/counter.node` cho việc kiểm thử cục bộ. Đặt `NODE_INCLUDE_DIR` nếu các tệp tiêu đề của Node nằm ở nơi khác.',
+    'For Photoshop, select `uxp` and point `UXP_HYBRID_SDK` at the extracted SDK. Alternatively, replace `cpp`, `headers` and `rust` with `prebuilt: "counter.uxpaddon"`. The local plugin in `dist/<id>/` includes `mac/<arch>/counter.uxpaddon`. Packaging as `.ccx` is separate.':
+        'Để dùng với Photoshop, hãy chọn `uxp` và trỏ `UXP_HYBRID_SDK` đến SDK đã giải nén. Bạn cũng có thể thay `cpp`, `headers` và `rust` bằng `prebuilt: "counter.uxpaddon"`. Plugin cục bộ trong `dist/<id>/` chứa `mac/<arch>/counter.uxpaddon`. Bạn cần đóng gói riêng thành tệp `.ccx`.',
     'Tizen TV / webOS TV': 'Tizen TV / webOS TV',
     'The [TV extension](/extensions/tv/) packages one page for Samsung and LG. Place `config.xml`, `appinfo.json` and a square PNG at the project root. Both manifests should reference `index.html` and `icon.png`.':
         '[Tiện ích mở rộng TV](/extensions/tv/) đóng gói cùng một trang cho Samsung và LG. Đặt `config.xml`, `appinfo.json` và một ảnh PNG hình vuông ở thư mục gốc của dự án. Cả hai manifest cần tham chiếu đến `index.html` và `icon.png`.',
@@ -126,6 +133,13 @@ export default {
     watchOS: 'watchOS',
     'The [watchOS extension](/extensions/watchos/) uses `watchos` for Apple Watch and `watchsimulator` for the simulator. ARM64 device builds require watchOS 26.0 or later.':
         '[Tiện ích watchOS](/extensions/watchos/) dùng `watchos` cho Apple Watch và `watchsimulator` cho trình mô phỏng. Bản dựng cho thiết bị ARM64 yêu cầu watchOS 26.0 trở lên.',
+    'HarmonyOS NEXT': 'HarmonyOS NEXT',
+    'The [HarmonyOS extension](/extensions/harmonyos/) prepares an ARM64 module in `dist/entry/` without an SDK. Each module key names a native library. Import `libcounter.so` and `librustcounter.so` in ArkTS. The bridge receives the module name as `CROSSBIND_HARMONY_NAME`.':
+        '[Tiện ích mở rộng HarmonyOS](/extensions/harmonyos/) chuẩn bị mô-đun ARM64 trong `dist/entry/` mà không cần SDK. Mỗi khóa mô-đun xác định tên một thư viện gốc. Nhập `libcounter.so` và `librustcounter.so` trong ArkTS. Cầu nối nhận tên mô-đun qua `CROSSBIND_HARMONY_NAME`.',
+    'To build `dist/arm64-v8a/*.so`, select `harmonyos-native` and set `OHOS_NDK_HOME` to the SDK’s `openharmony/native` directory. Rust needs `aarch64-unknown-linux-ohos`. Set `OHOS_RUST_SYSROOT` for a custom sysroot. Build the HAP separately in DevEco Studio. The app needs a matching `libc++_shared.so` from the SDK.':
+        'Để biên dịch `dist/arm64-v8a/*.so`, hãy chọn `harmonyos-native` và trỏ `OHOS_NDK_HOME` đến thư mục `openharmony/native` của SDK. Rust cần đích `aarch64-unknown-linux-ohos`. Đặt `OHOS_RUST_SYSROOT` nếu bạn dùng sysroot tùy chỉnh. Hãy tạo gói HAP riêng trong DevEco Studio. Ứng dụng phải chứa phiên bản `libc++_shared.so` phù hợp với SDK.',
+    'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
+        'Để kiểm thử bằng Node-API 7, hãy chọn đầu ra `harmonyos-node`, nền tảng `macos` hoặc `linux` và thiết lập `arch: process.arch`. Dùng `CROSSBIND_HARMONY_NODE` để chọn mã Node trong cầu nối. CMake 3.18 trở lên biên dịch `dist/host/*.node` cho việc kiểm thử cục bộ.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         'Cài [phần mở rộng Godot](/extensions/godot/) và các mẫu xuất tương ứng. Bật plugin crossbind trong Godot. Khi dùng Gradle và [OpenXR](/reference/js/xr/#godot), giữ nguyên `godot()` để xuất APK cho ARM64.',

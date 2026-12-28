@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { nodeIncludes, sdkIncludes } from './sdk.mjs';
+import { nodeIncludes, sdkIncludes } from '../../extensions/uxp/src/sdk.js';
 
 test('the Hybrid SDK check identifies the root and every incomplete header without starting a compiler', () => {
     for (const root of [undefined, '', ' ']) {

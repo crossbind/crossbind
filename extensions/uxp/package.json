@@ -1,0 +1,33 @@
+{
+    "name": "@crossbind/extension-uxp",
+    "version": "2.0.0-beta.93",
+    "description": "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/uxp#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "src"
+    ],
+    "crossbind": {
+        "category": "integrations"
+    },
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "integration",
+        "output",
+        "uxp",
+        "photoshop"
+    ]
+}

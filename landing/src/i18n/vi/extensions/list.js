@@ -1,5 +1,9 @@
 // The /extensions/ page (src/pages/extensions.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "Biên dịch plugin UXP kết hợp của Photoshop cho macOS hoặc kiểm thử mã gốc của plugin trong Node.js",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "Chuẩn bị các mô-đun gốc của HarmonyOS và biên dịch cầu nối C++ và Rust cho ArkTS",
     "Package C# scripts and macOS native plug-ins for Unity Package Manager":
         "Đóng gói các script C# và plugin gốc của macOS cho Unity Package Manager",
     "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
