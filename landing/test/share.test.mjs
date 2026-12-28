@@ -66,8 +66,10 @@ test('an existing workspace preview opens with a different, authorized reader ke
 });
 
 test('the receiver rejects forged links, account credentials, foreign origins, redirects, oversized archives and API errors', async () => {
-    const hash = '#' + new URLSearchParams(ids);
-    for (const bad of ['', hash + '&token=secret', hash + '&workspace=extra', hash.replace('notes', '%2E%2E'), hash.replace('notes', key)])
+    const link = project => `#workspace=${ids.workspace}&project=${project}&snapshot=${ids.snapshot}`;
+    const hash = link(ids.project);
+    assert.deepEqual(parseLink(hash), ids);
+    for (const bad of ['', hash + '&token=secret', hash + '&workspace=extra', link('%2E%2E'), link(key)])
         assert.equal(parseLink(bad), null);
     const never = () => { throw new Error('No request should be sent'); };
     await assert.rejects(openShared(ids, 'cbt_' + 'a'.repeat(43), never), /project key/);

@@ -26,8 +26,18 @@ const project = { name: 'Notebook', root: fileURLToPath(new URL('../../../e2e/de
 const page = { native: async () => native };
 const end = Promise.withResolvers();
 const ready = Promise.withResolvers();
+const assets = new Map([
+    ['/notes/crossbind.js', 'js'],
+    ['/notes/crossbind.wasm', 'wasm'],
+    ['/notes/crossbind.data.txt', 'data.txt'],
+    ['/unrelated.wasm', 'unrelated'],
+]);
 const inner = http.createServer((req, res) => {
-    if (req.url !== '/notes/') return res.end(req.url);
+    if (req.url !== '/notes/') {
+        const asset = assets.get(req.url);
+        if (asset === undefined) return res.writeHead(404).end();
+        return res.end(asset);
+    }
     res.writeHead(200, { 'content-type': 'text/html' });
     res.end('<!doctype html><html><head><title>Notebook</title></head><body></body></html>');
 });
@@ -90,10 +100,11 @@ test('a direct initNative loads the worker, wasm and data from the same page too
     for (const ext of ['js', 'wasm', 'data.txt']) {
         for (const base of ['/', '/notes/']) {
             const res = await fetch(origin + base + 'notes.browser.' + ext);
-            expect(await res.text()).toBe('/notes/crossbind.' + ext);
+            expect(await res.text()).toBe(ext);
         }
     }
-    expect(await fetch(origin + '/unrelated.wasm').then(res => res.text())).toBe('/unrelated.wasm');
+    expect(await fetch(origin + '/unrelated.wasm').then(res => res.text())).toBe('unrelated');
+    expect((await fetch(origin + '/missing.wasm')).status).toBe(404);
 });
 
 test('rejects incompatible options and unimplemented native code before starting a server', async () => {
