@@ -1,5 +1,5 @@
 import {
-    AllSymbols, ConfOps, Counter, initNative, uuid_Uuid as Uuid,
+    AllSymbols, ConfOps, Counter, initNative, uuid_Uuid as Uuid, uuid_Variant as Variant, uuid_Version as UuidVersion,
     semver_Version as Version, semver_VersionReq as VersionReq,
     argon2_rust__params_Params as Params, argon2_rust__params_Memory as Memory,
 } from 'fixture/node/napi';
@@ -26,6 +26,7 @@ try {
     const matches: boolean = range.matches(version);
     const kib: bigint = memory.asKib();
     const id: number[] | null = uuid.getNodeId();
+    if (uuid.getVariant() !== Variant.NCS || UuidVersion.Nil === UuidVersion.Random) throw new Error('Incorrect UUID enum bindings');
     if (!matches || version.major !== 1n || kib !== BigInt(params.memoryKib()) || id !== null) throw new Error('Incorrect Cargo result');
 } finally {
     uuid.delete();

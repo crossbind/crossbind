@@ -553,6 +553,7 @@ describe('crate surfaces beyond the plain grammar', () => {
 
     test.each([
         '#[repr(i32)] pub enum Mode { Fast = -1, Slow, Safe = 0x10 }',
+        '#[repr(i32)] pub enum Mode { Fast = -1i32, Slow, Safe = 0b1_0000_i32 }',
         '#[repr(i32)]\npub enum Mode { Fast = -1, // first\n Slow, Safe = 0x10 }',
         '#[repr(i32)]\npub enum Mode {\n Fast = -1, Slow,\n Safe = 0x10,\n}',
     ])('binds all variants and the following function in %s', (source) => {
@@ -591,6 +592,13 @@ pub fn right() -> Mark { Mark::Right }
         expect(plain.model.enums).toEqual([]);
         expect(plain.logs.join('\n')).toContain('enum Event skipped');
     });
+
+    test.each(['TooBig = 2147483648u64', 'Limit = 2147483647u64, TooBig', 'Unknown = 0u7'])(
+        'rejects the whole enum when a discriminant cannot use the i32 wire: %s', (variants) => {
+            const { model } = parseLogged(`#[repr(u64)] pub enum Mode { First, ${variants} }`);
+            expect(model.enums).toEqual([]);
+        },
+    );
 
     test('an enum with hex, octal or binary discriminants binds as a plain enum', () => {
         const { model } = parseLogged(`

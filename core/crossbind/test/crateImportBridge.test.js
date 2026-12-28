@@ -98,6 +98,23 @@ async function routes() {
 }
 
 describe('createCrateImportBridge', () => {
+    test('a suffixed first discriminant preserves the complete Cargo enum in the bridge and runtime entry', async () => {
+        writeLib([
+            '#[repr(u8)]',
+            'pub enum Variant { NCS = 0u8, RFC4122, Microsoft, Future }',
+            '#[repr(u8)]',
+            'pub enum Version { Nil = 0_u8, Random = 4, Max = 0x0f_u8 }',
+        ]);
+        addMarker('fixture');
+        const root = await bridgeFor([]);
+        const bridge = fs.readFileSync(`${root.bridgeDir}/src/lib.rs`, 'utf8');
+        expect(bridge).toContain('("fixture_Variant").value("NCS", 0).value("RFC4122", 1).value("Microsoft", 2).value("Future", 3)');
+        expect(bridge).toContain('("fixture_Version").value("Nil", 0).value("Random", 4).value("Max", 15)');
+        const runtime = await runtimeTypesFor({ fixture: root });
+        expect(runtime).toContain('export declare const fixture_Version: { readonly Nil: fixture_Version; readonly Random: fixture_Version;');
+        expect(runtime).toContain('export declare const fixture_Variant: { readonly NCS: fixture_Variant; readonly RFC4122: fixture_Variant;');
+    });
+
     test('a re-exported class resolves nested record and newtype signatures from its defining module', async () => {
         const runtime = await routes();
         const root = fs.readFileSync(`${cacheDir}/rust-crates/types/fixture.d.ts`, 'utf8');

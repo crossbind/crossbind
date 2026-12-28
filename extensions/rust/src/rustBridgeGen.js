@@ -840,6 +840,7 @@ function scanSource(src, acc, { collectTypes, log, modPath = [], enabled = new S
             // A variant only some targets compile shifts the implicit discriminants after it.
             let shifted = false;
             let targetDependent = false;
+            let outsideWire = false;
             const { parts, end, rest } = enumVariants(lines, i);
             i = end;
             if (rest) lines.splice(i + 1, 0, rest);
@@ -849,17 +850,22 @@ function scanSource(src, acc, { collectTypes, log, modPath = [], enabled = new S
                 const cfg = cfgOf(variantAttrs);
                 const compiled = cfg === null || cfgValue(cfg, enabled);
                 if (compiled === false) continue;
-                const v = item.match(/^(\w+)(?:\s*=\s*(-?(?:0x[\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*)))?$/);
+                // Keep the integer suffix outside the numeric capture, including in forms like 0u8 and 0x0f_u8.
+                const v = item.match(/^(\w+)(?:\s*=\s*(-?(?:0x[\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*))(?:[iu](?:8|16|32|64|128|size))?)?$/);
                 // A single payload makes the entire enum ineligible for integer casts.
                 if (!v) { variants.length = 0; break; }
                 if (v[2] === undefined && shifted) targetDependent = true;
                 if (compiled === null) { shifted = true; continue; }
                 if (v[2] !== undefined) shifted = false;
-                variants.push({ name: v[1], value: v[2] !== undefined ? intLiteral(v[2]) : idx });
-                idx = variants.at(-1).value + 1;
+                const value = v[2] !== undefined ? intLiteral(v[2]) : idx;
+                // The generated from_wire matches on i32, even for an enum with a wider repr.
+                if (!Number.isInteger(value) || value < -2147483648 || value > 2147483647) { outsideWire = true; break; }
+                variants.push({ name: v[1], value });
+                idx = value + 1;
             }
             const hasSerde = derive.includes('Serialize') && derive.includes('Deserialize');
             if (targetDependent) log(`crossbind: rust bridge: enum ${enumM[1]} skipped (its discriminants depend on the target)`);
+            else if (outsideWire) log(`crossbind: rust bridge: enum ${enumM[1]} skipped (a discriminant is outside the i32 wire range)`);
             else if (variants.length) enums.push({ name: enumM[1], variants });
             // A variant that carries data cannot be an embind enum, but it can cross as a plain
             // JS value when the enum derives serde - in serde's own representation.
