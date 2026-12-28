@@ -611,7 +611,7 @@ function AppContent() {
             const summary = `rust ${pass}/${out.length}\n${confSummary}\n${out.join('\n')}`;
             console.log(`SMOKE_RESULT ${summary}`);
             setMessage(`${Native.sample()}\n${summary}`);
-        });
+        }).catch((e: any) => setMessage(`CONFORMANCE ERR: ${e?.message ?? e}`));
     }, []);
 
     return (
