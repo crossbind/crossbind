@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 			_done += delta
 			_picture("result", _done > 1.2)
 			if _done > 1.5:
-				var problem := "" if _game.is_won == run[2] else "ended %s, vase %s, %d targets hit" % ["won" if _game.is_won else "lost", "whole" if _game._is_vase_whole else "broken", _game._hits]
+				var problem := "" if _game.is_won == run[2] else "ended %s, vase %s, %d targets aimed at, %d hit" % ["won" if _game.is_won else "lost", "whole" if _game._is_vase_whole else "broken", _robot.aimed, _game._hits]
 				_finish_run(problem)
 
 
@@ -85,7 +85,7 @@ func _play(delta: float, run: Array) -> void:
 		_robot.other.time = true
 	elif _game.is_stopped and _game._since_change > 0.8:
 		_picture("stopped", true)
-		if _robot.work(delta, _game.debris, Levels.ALL[_game.level].plates):
+		if _robot.work(delta, _game.debris, Levels.ALL[_game.level].plates, _game.hands.shoulder(1)):
 			_picture("cleared", true)
 			if _game._since_change > 1.0 and _taken.get("cleared", 0) != Engine.get_process_frames():
 				_robot.other.time = true

@@ -176,6 +176,28 @@ void pushedPiecesMissTheVase() {
     CHECK(lab.count(Event::GoalBreaks) == 0);
 }
 
+// Whenever the player stops time: once nothing glows, pieces that meet in the air do not break the vase either.
+void clearIsAPromise() {
+    int cleared = 0, broken = 0;
+    for (int i = 0; i < 40; ++i) {
+        Lab lab;
+        lab.world.setFlow(0.25f);
+        lab.world.explode({-0.5f + 0.025f * static_cast<float>(i), 1.3f, -5.9f}, 2.25f, 13);
+        lab.run(0.35f + 0.05f * static_cast<float>(i % 7));
+        lab.world.setFlow(0);
+        lab.run(1);
+        clearThreats(lab);
+        if (lab.world.stats().threats > 0 || lab.count(Event::GoalBreaks) > 0) continue;
+        ++cleared;
+        lab.world.setFlow(1);
+        lab.run(3);
+        broken += lab.count(Event::GoalBreaks);
+    }
+    std::printf("    cleared %d times, broken %d times\n", cleared, broken);
+    CHECK(cleared > 25);
+    CHECK(broken == 0);
+}
+
 void aTurnedBulletHitsThePlate() {
     Lab lab(false);
     lab.world.addPlate({{3, 1.6f, -4}, {0, 0, 0.7071068f, 0.7071068f}}, 0.25f);
@@ -208,10 +230,9 @@ void aTurnedBulletHitsThePlate() {
     CHECK(lab.count(Event::GoalBreaks) == 0);
 }
 
-void steelInTheWayHidesAPlate() {
-    Lab lab(false, false);
+// How far a bullet turned to the plate at the right is said to fly, along x.
+float pathToThePlate(Lab& lab) {
     lab.world.addPlate({{3, 1.6f, -4}, {0, 0, 0.7071068f, 0.7071068f}}, 0.25f);
-    lab.world.addBox({1.5f, 1.6f, -3.3f}, {0.03f, 1.6f, 0.6f});
     lab.world.setFlow(0.25f);
     lab.world.fire({0, 1.25f, -7}, {0, 0, 1}, 22);
     lab.run(0.5f);
@@ -226,12 +247,34 @@ void steelInTheWayHidesAPlate() {
         lab.world.setHand(1, handAt(at, t > 0.05f, {0, std::sin(angle * t / 2), 0, std::cos(angle * t / 2)}));
     });
     CHECK(lab.world.bullets()[0].isHeld);
-    CHECK(lab.world.bullets()[0].plate == -1);
     std::vector<float> paths;
     lab.world.writePaths(paths);
     float farthest = 0;
     for (size_t i = 0; i < paths.size(); i += 4) farthest = std::max(farthest, paths[i]);
-    CHECK(farthest > 1 && farthest < 1.5f);
+    return farthest;
+}
+
+void steelInTheWayHidesAPlate() {
+    Lab lab(false, false);
+    lab.world.addBox({1.5f, 1.6f, -3.3f}, {0.03f, 1.6f, 0.6f});
+    const float far = pathToThePlate(lab);
+    CHECK(lab.world.bullets()[0].plate == -1);
+    CHECK(far > 1 && far < 1.5f);
+}
+
+void concreteInTheWayHidesAPlate() {
+    Lab lab(false, false);
+    lab.world.addStructure(load("pillar"), {{1.5f, 0, -3.3f}, {}}, false);
+    const float far = pathToThePlate(lab);
+    CHECK(lab.world.bullets()[0].plate == -1);
+    CHECK(far > 0.8f && far < 1.5f);
+}
+
+void glassInTheWayHidesNothing() {
+    Lab lab(false, false);
+    lab.world.addStructure(load("pane"), {{1.5f, 0, -3.3f}, {0, 0.7071068f, 0, 0.7071068f}}, false);
+    pathToThePlate(lab);
+    CHECK(lab.world.bullets()[0].plate == 0);
 }
 
 void aBulletAtTheVaseIsAThreat() {
@@ -246,6 +289,49 @@ void aBulletAtTheVaseIsAThreat() {
     std::vector<float> paths;
     lab.world.writePaths(paths);
     for (size_t i = 0; i < paths.size(); i += 4) CHECK(paths[i + 2] < -2.1f && paths[i + 3] == 0);
+}
+
+// Two bullets stopped beside the vase and turned to fly away from it: one touches it, one has room.
+void aBulletThatTouchesTheVaseIsAThreat() {
+    for (const float gap : {0.02f, 0.3f}) {
+        Lab lab(false);
+        lab.world.setFlow(0.02f);
+        lab.run(1);
+        lab.world.fire({0.12f + gap, 1.19f, -2.4f}, {0, 0, 1}, 22);
+        while (lab.world.bullets().empty() || lab.world.bullets()[0].pose.position.z < -2.26f) lab.run(1.f / 72);
+        lab.world.setFlow(0);
+        lab.run(1);
+        const auto at = lab.world.bullets()[0].pose.position;
+        CHECK(std::abs(at.z + 2.2f) < 0.12f);
+        float t = 0;
+        lab.run(1, [&] {
+            t = std::min(1.f, t + 1.f / 60);
+            const float angle = 1.5708f * t;
+            lab.world.setHand(1, handAt(at, t > 0.05f, {0, std::sin(angle / 2), 0, std::cos(angle / 2)}));
+        });
+        std::printf("    %.2f m from the vase at z %.2f: %d threats\n", gap, at.z, lab.world.stats().threats);
+        CHECK(lab.world.stats().threats == (gap < 0.1f ? 1 : 0));
+    }
+}
+
+// Whatever a path says about a post it nearly touches, the bullet does.
+void aPathKeepsItsWordBesideSteel() {
+    int promised = 0, kept = 0;
+    for (int i = 0; i < 30; ++i) {
+        Lab lab(false, false);
+        lab.world.addBox({1.5f, 1.6f, -3.37f + 0.007f * static_cast<float>(i)}, {0.03f, 1.6f, 0.03f});
+        pathToThePlate(lab);
+        promised += lab.world.bullets()[0].plate == 0;
+        const bool isPromised = lab.world.bullets()[0].plate == 0;
+        lab.world.setHand(1, {});
+        lab.run(0.1f);
+        lab.world.setFlow(0.4f);
+        for (int step = 0; step < 72 && lab.count(Event::MetalHit) + lab.count(Event::PlateHit) == 0; ++step) lab.run(1.f / 72);
+        kept += isPromised && lab.count(Event::PlateHit) == 1 && lab.count(Event::MetalHit) == 0;
+    }
+    std::printf("    %d of 30 paths promise the plate, %d keep their word\n", promised, kept);
+    CHECK(promised > 3 && promised < 27);
+    CHECK(kept == promised);
 }
 
 void fingersDoNotKnockABulletAway() {
@@ -325,6 +411,36 @@ void debrisDoesNotStopABulletOnTarget() {
     lab.world.setFlow(1);
     lab.run(1);
     CHECK(lab.count(Event::PlateHit) == 1);
+}
+
+void glassDoesNotTurnABulletAway() {
+    int hits = 0;
+    for (int i = 0; i < 60; ++i) {
+        Lab lab(false, false);
+        lab.world.addStructure(load("pane"), {{1.4f, 0, -3.3f}, {}}, false);
+        lab.world.addPlate({{3.6f, 1.3f, -2.2f}, {0, 0, 0.7071068f, 0.7071068f}}, 0.25f);
+        lab.world.setFlow(0.25f);
+        lab.world.fire({0.8f + 0.01f * static_cast<float>(i), 1.22f, -3.75f + 0.05f * static_cast<float>(i % 7)}, {0, 0, 1}, 22);
+        lab.run(0.02f);
+        lab.world.setFlow(0);
+        lab.run(1);
+        const auto at = lab.world.bullets()[0].pose.position;
+        const Vec3 to = normalized(Vec3{3.6f, 1.3f, -2.2f} - at);
+        const float angle = std::atan2(to.x, to.z);
+        float t = 0;
+        lab.run(1, [&] {
+            t = std::min(1.f, t + 1.f / 60);
+            lab.world.setHand(1, handAt(at, t > 0.05f, {0, std::sin(angle * t / 2), 0, std::cos(angle * t / 2)}));
+        });
+        CHECK(lab.world.bullets()[0].plate == 0);
+        lab.world.setHand(1, {});
+        lab.run(0.1f);
+        lab.world.setFlow(0.4f);
+        lab.run(1);
+        hits += lab.count(Event::PlateHit);
+    }
+    std::printf("    %d of 60 bullets reach the plate behind the glass\n", hits);
+    CHECK(hits == 60);
 }
 
 void anUntouchedBulletBreaksGlassAndTheVase() {
@@ -421,12 +537,18 @@ int main(int count, char** arguments) {
     RUN(theBlastBreaksTheVase)
     RUN(frozenTimeStandsStill)
     RUN(pushedPiecesMissTheVase)
+    RUN(clearIsAPromise)
     RUN(aTurnedBulletHitsThePlate)
     RUN(steelInTheWayHidesAPlate)
+    RUN(concreteInTheWayHidesAPlate)
+    RUN(glassInTheWayHidesNothing)
     RUN(aBulletAtTheVaseIsAThreat)
+    RUN(aBulletThatTouchesTheVaseIsAThreat)
+    RUN(aPathKeepsItsWordBesideSteel)
     RUN(fingersDoNotKnockABulletAway)
     RUN(debrisDoesNotKnockABulletAway)
     RUN(debrisDoesNotStopABulletOnTarget)
+    RUN(glassDoesNotTurnABulletAway)
     RUN(anUntouchedBulletBreaksGlassAndTheVase)
     RUN(aLevelStartsOverTheSame)
     RUN(aSolidLimitKeepsFiveHundred)

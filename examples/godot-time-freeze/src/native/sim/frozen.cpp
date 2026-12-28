@@ -29,12 +29,12 @@ constexpr float LOOK_STEP = 1.f / 40;
 constexpr float PATH_STEP = 0.05f;
 constexpr float TURNED = 0.9986f; // cos of 3 degrees: the player has aimed this bullet
 constexpr float FARTHEST = 13; // from one corner of the room to the other
-constexpr float PLATE_THICKNESS = 0.06f;
+constexpr float BULLET_ROOM = 0.03f; // more than a bullet's 0.016, so that a path with a post beside it keeps its word
 constexpr int THREAT_TURNS = 4; // frames that share one look at every piece
 
 // Jolt counts references to a shape; this one is never deleted.
 const SphereShape& bulletFront() {
-    static const Ref<SphereShape> shape = new SphereShape(0.014f);
+    static const Ref<SphereShape> shape = new SphereShape(BULLET_ROOM);
     return *shape;
 }
 
@@ -100,7 +100,10 @@ void World::Impl::resume() {
         bodies.SetRotation(bullet.body, toJolt(bullet.current.rotation), EActivation::Activate);
         bodies.SetAngularVelocity(bullet.body, JPH::Vec3::sZero());
     }
-    for (auto& piece : pieces) piece.threat = 0;
+    for (auto& piece : pieces) {
+        piece.isHarmless = piece.isLoose && piece.threat <= 0.5f;
+        piece.threat = 0;
+    }
     threats = 0;
     contacts.clear();
 }
@@ -117,19 +120,17 @@ Vec3 World::Impl::leavingVelocity(const Mover& mover) const {
 }
 
 // Where the bullet's nose points, bent a little to a plate it would nearly hit once the player has turned it.
-Vec3 World::Impl::aimed(const Bullet& bullet, int* plate) const {
+Vec3 World::Impl::aimed(const Bullet& bullet) const {
     const Vec3 nose = rotate(bullet.current.rotation, {0, 1, 0});
-    if (plate) *plate = -1;
     if (dot(nose, rotate(bullet.frozen.rotation, {0, 1, 0})) > TURNED) return nose;
     float best = PLATE_ASSIST;
     Vec3 along = nose;
-    for (size_t i = 0; i < plates.size(); ++i) {
-        const Vec3 to = plates[i].pose.position - bullet.current.position;
-        const float off = std::acos(std::clamp(dot(nose, normalized(to)), -1.f, 1.f)) - std::atan2(plates[i].radius * 0.8f, length(to));
-        if (plates[i].isHit || off >= best) continue;
+    for (const auto& plate : plates) {
+        const Vec3 to = plate.pose.position - bullet.current.position;
+        const float off = std::acos(std::clamp(dot(nose, normalized(to)), -1.f, 1.f)) - std::atan2(plate.radius * 0.8f, length(to));
+        if (plate.isHit || off >= best) continue;
         best = off;
         along = off <= 0 ? nose : normalized(to);
-        if (plate) *plate = static_cast<int>(i);
     }
     return along;
 }
@@ -257,23 +258,39 @@ void World::Impl::findThreats() {
 void World::Impl::lookAhead(Bullet& bullet) const {
     bullet.isThreat = false;
     if (bullet.isSpent) return;
-    const Vec3 along = aimed(bullet, &bullet.plate);
+    const Vec3 along = aimed(bullet);
     const Vec3 from = bullet.current.position;
     const RShapeCast cast = RShapeCast::sFromWorldTransform(&bulletFront(), JPH::Vec3::sOne(), RMat44::sTranslation(RVec3(toJolt(from))), toJolt(along * FARTHEST));
-    ClosestHitCollisionCollector<CastShapeCollector> steel;
-    system.GetNarrowPhaseQueryNoLock().CastShape(cast, {}, RVec3::sZero(), steel, {}, SpecifiedObjectLayerFilter(layer::Room));
-    bullet.reach = steel.HadHit() ? steel.mHit.mFraction * FARTHEST : FARTHEST;
-    if (bullet.plate >= 0) {
-        const float distance = length(plates[bullet.plate].pose.position - from);
-        if (bullet.reach < distance - PLATE_THICKNESS) bullet.plate = -1;
-        else bullet.reach = distance;
-    }
+    // What stands and stops a bullet: the room, steel and concrete. Glass does not, and the vase is looked at below.
+    struct Solid final : BodyFilter {
+        const Impl& world;
+        explicit Solid(const Impl& of) : world(of) {}
+        bool ShouldCollideLocked(const Body& body) const override {
+            if (static_cast<Owner>(body.GetUserData() >> 32) != Owner::Piece) return true;
+            const auto& piece = world.pieces[static_cast<uint32_t>(body.GetUserData())];
+            return piece.shape->material == Material::Concrete && !piece.isLoose;
+        }
+    };
+    struct Standing final : ObjectLayerFilter {
+        bool ShouldCollide(ObjectLayer which) const override { return which == layer::Room || which == layer::Anchored; }
+    };
+    ClosestHitCollisionCollector<CastShapeCollector> stop;
+    system.GetNarrowPhaseQueryNoLock().CastShape(cast, {}, RVec3::sZero(), stop, {}, Standing(), Solid(*this));
+    bullet.reach = stop.HadHit() ? stop.mHit.mFraction * FARTHEST : FARTHEST;
+    const auto met = stop.HadHit() ? system.GetBodyInterfaceNoLock().GetUserData(stop.mHit.mBodyID2) : 0;
+    bullet.plate = static_cast<Owner>(met >> 32) == Owner::Plate && !plates[static_cast<uint32_t>(met)].isHit ? static_cast<int>(static_cast<uint32_t>(met)) : -1;
     for (const auto& goal : structures) {
-        const Vec3 to = goal.center - from;
-        const float ahead = dot(to, along);
-        if (!goal.isFragile || goal.isBroken || ahead <= 0 || ahead >= bullet.reach || length(to - along * ahead) > goal.radius + goal.halfHeight + 0.03f) continue;
-        bullet.isThreat = true;
-        bullet.reach = ahead;
+        if (!goal.isFragile || goal.isBroken) continue;
+        const float ahead = dot(goal.center - from, along), around = goal.radius + goal.halfHeight;
+        for (float at = std::max(0.f, ahead - around); at <= std::min(bullet.reach, ahead + around); at += BULLET_ROOM / 2) {
+            const Vec3 off = from + along * at - goal.center;
+            const float above = std::max(0.f, std::abs(off.y) - goal.halfHeight);
+            if (std::sqrt(off.x * off.x + off.z * off.z + above * above) > goal.radius + BULLET_ROOM) continue;
+            bullet.isThreat = true;
+            bullet.reach = at;
+            bullet.plate = -1;
+            break;
+        }
     }
 }
 

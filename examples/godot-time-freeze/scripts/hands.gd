@@ -16,9 +16,13 @@ const THUMB_OPEN := [Vector3(-0.012, 0.026, 0.012), Vector3(-0.022, 0.044, -0.01
 const THUMB_SHUT := [Vector3(-0.014, 0.024, 0.01), Vector3(-0.034, 0.034, -0.018), Vector3(-0.052, 0.026, -0.04), Vector3(-0.06, 0.012, -0.054)]
 const BONES := [[1, 2], [2, 3], [3, 4], [4, 5], [1, 6], [6, 7], [7, 8], [8, 9], [9, 10], [1, 11], [11, 12], [12, 13], [13, 14], [14, 15],
 	[1, 16], [16, 17], [17, 18], [18, 19], [19, 20], [1, 21], [21, 22], [22, 23], [23, 24], [24, 25], [7, 12], [12, 17], [17, 22]]
-# A reach beyond this grows with its square, so that a hand gets to the far wall while time stands still.
+# While time stands still, the grabbing arm stretched beyond this reaches further than it is long: to what it points at,
+# or else further with the square of the stretch.
 const NEAR_REACH := 0.34
 const FAR_REACH := 24.0
+const POINTS_AT := 0.9903 # cos of 8 degrees
+const FOLLOW := 30.0 # 1/s
+const PALM_TO_PINCH := 0.1
 const CLOSED := 0.9 # how far a grabbing hand curls
 const PINCH := Vector2(0.022, 0.04) # closes, opens
 const FIST := Vector2(0.062, 0.085)
@@ -31,12 +35,16 @@ class OneHand:
 	var is_grabbing := false
 	var is_bare := false
 	var is_time_held := false
+	var is_holding := false
+	var beyond := 0.0 # how much further than the arm it reaches
+	var further := Vector3.ZERO
 	var fist_seconds := 0.0
 	var ring: MeshInstance3D
 
 var sides: Array[OneHand] = [OneHand.new(), OneHand.new()]
 var main_side := 1 # it grabs; the other one stops time
 var reach_share := 0.0 # 0 while time runs, 1 while it stands still
+var targets := PackedVector3Array() # what a hand can point at
 var puppets: Array = [null, null] # {palm, grab, time} from the desktop or the robot in place of a device
 var _origin: XROrigin3D
 var _head: Node3D
@@ -108,7 +116,7 @@ func update(delta: float, energy: float) -> void:
 			time_held = _is_fist(side, delta)
 		else:
 			time_held = _read_controller(side, index)
-		_stretch(side, index)
+		_stretch(side, index, delta)
 		if time_held and not side.is_time_held and side.is_tracked and (index != main_side or not is_bare):
 			time_pressed.emit()
 		side.is_time_held = time_held
@@ -186,20 +194,36 @@ static func _pose(side: OneHand, index: int, palm: Transform3D, index_curl: floa
 			side.joints[first + 2 + bone] = palm * (at * mirror)
 
 
-func _stretch(side: OneHand, index: int) -> void:
-	if not side.is_tracked or reach_share <= 0.0 or puppets[index] != null:
+func shoulder(index: int) -> Vector3:
+	return _head.global_position + Basis(Vector3.UP, _head.global_rotation.y) * Vector3(0.18 if index == 1 else -0.18, -0.22, 0.02)
+
+
+func _stretch(side: OneHand, index: int, delta: float) -> void:
+	if index != main_side or not side.is_tracked or reach_share <= 0.0 or (puppets[index] != null and puppets[index].has("is_placed")):
+		side.beyond = 0.0
+		side.further = Vector3.ZERO
 		return
-	var yaw := Basis(Vector3.UP, _head.global_rotation.y)
-	var shoulder := _head.global_position + yaw * Vector3(0.18 if index == 1 else -0.18, -0.22, 0.02)
-	var arm := side.palm.origin - shoulder
-	var beyond := maxf(0.0, arm.length() - NEAR_REACH)
-	var further := arm.normalized() * (FAR_REACH * beyond * beyond * reach_share)
+	# What it holds moves and turns with the hand, not with the arm's direction.
+	if not side.is_holding:
+		var from := shoulder(index)
+		var arm := side.palm.origin - from
+		var ahead := arm.normalized()
+		var past := maxf(0.0, arm.length() - NEAR_REACH)
+		var wanted := FAR_REACH * past * past
+		var nearest := POINTS_AT if past > 0 else 1.0
+		for target in targets:
+			var to := target - from
+			if ahead.dot(to.normalized()) > nearest:
+				nearest = ahead.dot(to.normalized())
+				wanted = maxf(0.0, to.length() - arm.length() - PALM_TO_PINCH)
+		side.beyond = lerpf(side.beyond, wanted, 1.0 - exp(-delta * FOLLOW))
+		side.further = ahead * side.beyond * reach_share
 	# It stays in the room.
-	var to := (side.palm.origin + further).clamp(Vector3(-3.9, 0.06, -8.9), Vector3(3.9, 3.9, 2.9))
-	further = to - side.palm.origin
-	side.palm.origin = to
+	var at := (side.palm.origin + side.further).clamp(Vector3(-3.9, 0.06, -8.9), Vector3(3.9, 3.9, 2.9))
+	var moved := at - side.palm.origin
+	side.palm.origin = at
 	for joint in 26:
-		side.joints[joint] += further
+		side.joints[joint] += moved
 
 
 func _draw() -> void:

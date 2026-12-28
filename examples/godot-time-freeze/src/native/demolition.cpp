@@ -78,6 +78,7 @@ protected:
         ClassDB::bind_method(D_METHOD("fire", "from", "direction", "speed"), &Demolition::fire);
         ClassDB::bind_method(D_METHOD("set_flow", "flow"), &Demolition::set_flow);
         ClassDB::bind_method(D_METHOD("set_hand", "side", "is_tracked", "is_grabbing", "palm", "points"), &Demolition::set_hand);
+        ClassDB::bind_method(D_METHOD("is_holding", "side"), &Demolition::is_holding);
         ClassDB::bind_method(D_METHOD("set_limits", "solid_pieces", "crumbs"), &Demolition::set_limits);
         ClassDB::bind_method(D_METHOD("begin", "delta"), &Demolition::begin);
         ClassDB::bind_method(D_METHOD("finish"), &Demolition::finish);
@@ -161,6 +162,7 @@ public:
         for (int i = 0; hand.isTracked && i < lab::Hand::POINTS; ++i) hand.points[i] = of(points[i]);
         world.setHand(side, hand);
     }
+    bool is_holding(int side) const { return world.isHolding(side); }
     void set_limits(int solid_pieces, int crumbs) {
         world.setSolidLimit(solid_pieces);
         world.crumbs().setLimit(crumbs);

@@ -10,10 +10,10 @@ Everything that breaks is moved by a [C++ core](src/native/sim) on [Jolt Physics
 |---|---|---|---|
 | Press the red button | push it down | push it down | space |
 | Stop time, let it go | left grip or trigger, or A or X | close the left fist | Q |
-| Push debris | move a hand through it | move a hand through it | move the mouse |
+| Push debris | point at it and move the right hand through it | the same | move the mouse |
 | Take and turn a bullet | hold the right grip or trigger | pinch with the right hand | hold the left button, and shift to turn |
 
-While time stands still, an arm reaches further than it is long. B or Y on the other controller swaps the hands. On a desktop the wheel sets the reach and the right button looks around.
+While time stands still, the grabbing arm reaches what it points at, however far. B or Y on the other controller swaps the hands. On a desktop the wheel sets the reach and the right button looks around.
 
 ## Build
 

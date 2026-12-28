@@ -234,7 +234,8 @@ void World::Impl::explode(Vec3 center, float radius, float speed) {
         const Vec3 linear = normalized(away) * (speed * falloff * random.between(0.8f, 1.2f)) + Vec3{0, 1.2f * falloff, 0} + random.inBox(0.6f);
         loosenLater(length(away) / BLAST_WAVE, index, linear, random.inBox(7 * falloff));
     }
-    // Pieces already in the air ride the blast too.
+    // Pieces already in the air ride the blast too, and may hit what they would have missed.
+    for (auto& piece : pieces) if (length(piece.current.position - center) < radius) piece.isHarmless = false;
     auto& bodies = system.GetBodyInterfaceNoLock();
     eachMover([&](Mover& mover) {
         const Vec3 away = mover.current.position - center;
@@ -290,12 +291,21 @@ void World::Impl::run(float seconds) {
     stepMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - start).count();
 }
 
+// A bullet goes through glass; the glass breaks around it.
+bool World::Impl::isBulletInGlass(JPH::uint64 one, JPH::uint64 two) const {
+    const auto isBullet = [](JPH::uint64 user) { return static_cast<Owner>(user >> 32) == Owner::Bullet; };
+    const auto isGlass = [&](JPH::uint64 user) { return static_cast<Owner>(user >> 32) == Owner::Piece && pieces[static_cast<uint32_t>(user)].shape->material == Material::Glass; };
+    return (isBullet(one) && isGlass(two)) || (isBullet(two) && isGlass(one));
+}
+
+void World::Impl::OnContactPersisted(const Body& a, const Body& b, const ContactManifold&, ContactSettings& settings) {
+    if (isBulletInGlass(a.GetUserData(), b.GetUserData())) settings.mIsSensor = true;
+}
+
 void World::Impl::OnContactAdded(const Body& a, const Body& b, const ContactManifold& manifold, ContactSettings& settings) {
     const auto one = a.GetUserData(), two = b.GetUserData();
     const auto ownerOf = [](JPH::uint64 user) { return static_cast<Owner>(user >> 32); };
-    const auto isGlass = [&](JPH::uint64 user) { return ownerOf(user) == Owner::Piece && pieces[static_cast<uint32_t>(user)].shape->material == Material::Glass; };
-    // A bullet goes through glass; the glass breaks around it.
-    if ((ownerOf(one) == Owner::Bullet && isGlass(two)) || (ownerOf(two) == Owner::Bullet && isGlass(one))) settings.mIsSensor = true;
+    if (isBulletInGlass(one, two)) settings.mIsSensor = true;
     const auto point = manifold.GetWorldSpaceContactPointOn1(0);
     const JPH::Vec3 velocity = a.GetPointVelocity(point) - b.GetPointVelocity(point);
     const float speed = std::abs(velocity.Dot(manifold.mWorldSpaceNormal));
@@ -350,7 +360,7 @@ void World::Impl::handleContacts() {
             const float push = contact.speed * shape.volume * densityOf(shape.material);
             if (static_cast<Owner>(other >> 32) == Owner::Piece) {
                 const Piece& still = pieces[static_cast<uint32_t>(other)];
-                if (!still.isLoose && structures[still.structure].isFragile && push > GOAL_LIMIT) breakGoal(still.structure, contact.velocity * (0.25f * side));
+                if (!still.isLoose && structures[still.structure].isFragile && push > GOAL_LIMIT && !pieces[index].isHarmless) breakGoal(still.structure, contact.velocity * (0.25f * side));
                 else if (!still.isLoose && still.shape->material == Material::Glass && push > PANE_LIMIT) breakPane(still.structure, contact.position, contact.velocity * (0.35f * side));
             }
             if (contact.speed > 2 && events.size() < 64) {
@@ -367,6 +377,7 @@ World::~World() = default;
 void World::clear() { impl_->clear(); }
 void World::setFlow(float target) { impl_->target = clamp01(target); }
 void World::setHand(int side, const Hand& hand) { impl_->hands[side & 1] = hand; }
+bool World::isHolding(int side) const { return impl_->grips[side & 1].mover != nullptr; }
 void World::setSolidLimit(int pieces) { impl_->solidLimit = std::max(500, pieces); }
 Crumbs& World::crumbs() { return impl_->crumbs; }
 void World::advance(float seconds) { impl_->run(seconds); }

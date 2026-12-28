@@ -12,8 +12,8 @@ var _aim := Vector2.ZERO
 var _turn := Basis.IDENTITY
 var _is_pressing := 0.0
 var _pinch := Hands.closed_pinch()
-var _puppet := {palm = Transform3D.IDENTITY, grab = false, time = false}
-var _other := {palm = Transform3D.IDENTITY, grab = false, time = false}
+var _puppet := {palm = Transform3D.IDENTITY, grab = false, time = false, is_placed = true}
+var _other := {palm = Transform3D.IDENTITY, grab = false, time = false, is_placed = true}
 
 
 func _ready() -> void:
