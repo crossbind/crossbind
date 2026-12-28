@@ -28,7 +28,8 @@ export function appIdProblem(id) {
 }
 
 // A string of the config, single-quoted as the template writes its own.
-const quoted = (text) => `'${text.replace(/[\\']/g, '\\$&')}'`;
+const quoted = (text) => `'${text.replace(/[\\']/g, '\\$&').replaceAll('\r', '\\r').replaceAll('\n', '\\n')}'`;
+const htmlName = (name) => name.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 // A desktop app shows name and has the id, which its setup program, its MSIX package and its updates need; its README
 // names the app's files after it. This and what follows for an app with an id return the files the id is in.
@@ -47,14 +48,37 @@ export async function nameDesktopApp(dir, name, id) {
     return ['crossbind.config.js'];
 }
 
+// The optional hand tracking APK keeps its own id so it can be installed alongside the controller build.
+export async function nameOpenXRApp(dir, name, id) {
+    const configPath = path.join(dir, 'crossbind.config.mjs');
+    const config = await fsp.readFile(configPath, 'utf8');
+    const named = config
+        .replaceAll('dev.crossbind.xr', () => id)
+        .replace(/'(signal-lights|Signal lights|Signal lights Hands)'/g, (_, label) => quoted(label.endsWith(' Hands') ? `${name} Hands` : name));
+    await fsp.writeFile(configPath, named);
+    const page = path.join(dir, 'index.html');
+    await fsp.writeFile(page, (await fsp.readFile(page, 'utf8')).replaceAll('Signal lights', () => htmlName(name)));
+    return ['crossbind.config.mjs'];
+}
+
+// Godot reads the display name from the project and the Android package id from its export preset.
+export async function nameGodotApp(dir, name, id) {
+    const config = path.join(dir, 'crossbind.config.js');
+    await fsp.writeFile(config, (await fsp.readFile(config, 'utf8')).replace("name: 'godot-xr'", () => `name: ${quoted(name)}`));
+    const project = path.join(dir, 'project.godot');
+    await fsp.writeFile(project, (await fsp.readFile(project, 'utf8')).replace(/^config\/name=.*$/m, () => `config/name=${JSON.stringify(name)}`));
+    const presets = path.join(dir, 'export_presets.cfg');
+    await fsp.writeFile(presets, (await fsp.readFile(presets, 'utf8')).replace(/^package\/unique_name=.*$/m, () => `package/unique_name="${id}"`));
+    return ['export_presets.cfg'];
+}
+
 // An Electron app shows electron-builder's productName on its file and its menus, and its page's title on its window.
 export async function nameElectronApp(dir, name) {
     const builderPath = path.join(dir, 'electron-builder.yml');
     const builder = await fsp.readFile(builderPath, 'utf8');
     await fsp.writeFile(builderPath, builder.replace(/^productName: .*$/m, () => `productName: ${JSON.stringify(name)}`));
     const pagePath = path.join(dir, 'src', 'index.html');
-    const title = name.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-    await fsp.writeFile(pagePath, (await fsp.readFile(pagePath, 'utf8')).replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`));
+    await fsp.writeFile(pagePath, (await fsp.readFile(pagePath, 'utf8')).replace(/<title>[^<]*<\/title>/, () => `<title>${htmlName(name)}</title>`));
 }
 
 // The part of an app's id a name makes, which an Expo app's URL scheme is too: lowercase letters and digits from a

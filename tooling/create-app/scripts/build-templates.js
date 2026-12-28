@@ -82,6 +82,12 @@ export function makeFilter(entry) {
     // .xcode.env.local pins an absolute NODE_BINARY from the author's machine; shipping it breaks
     // every consumer's Xcode build and leaks the author's home path — the portable .xcode.env stays.
     const skipFiles = new Set(['.DS_Store', '.xcode.env.local', 'pnpm-lock.yaml', 'package-lock.json', 'Podfile.lock']);
+    // Godot installs both the GDExtension and any headset vendor plugins under addons.
+    // Export the project sources, leaving editor state and the Android build template behind.
+    if (entry.key === 'godot-openxr') {
+        for (const dir of ['.godot', 'addons', 'android']) skipDirs.add(dir);
+        for (const file of ['openxr_action_map.tres', 'export_credentials.cfg']) skipFiles.add(file);
+    }
     return (src) => {
         if (workspaceOnly.has(src)) return false;
         const base = path.basename(src);
@@ -89,6 +95,7 @@ export function makeFilter(entry) {
         if (fs.lstatSync(src, { throwIfNoEntry: false })?.isSymbolicLink()) return false;
         if (skipDirs.has(base)) return false;
         if (skipFiles.has(base)) return false;
+        if (entry.key === 'godot-openxr' && /\.(uid|import)$/.test(base)) return false;
         if (base.endsWith('.xcframework')) return false;
         if (base.endsWith('.profraw')) return false;
         if (base.endsWith('.xcuserstate')) return false;

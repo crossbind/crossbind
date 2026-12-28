@@ -106,6 +106,22 @@
         }
     },
     {
+        "key": "app-openxr",
+        "group": "OpenXR",
+        "framework": null,
+        "label": "Signal lights",
+        "kind": "app",
+        "source": "examples/app-openxr"
+    },
+    {
+        "key": "godot-openxr",
+        "group": "OpenXR",
+        "framework": null,
+        "label": "Pulse",
+        "kind": "app",
+        "source": "examples/godot-openxr"
+    },
+    {
         "key": "backend-nodejs-wasm",
         "group": "Backend",
         "framework": "Node.js",

@@ -4,12 +4,12 @@ import CommandChip from '../components/CommandChip.jsx';
 import Tabs from '../components/Tabs.jsx';
 import { DEMOS } from '../demos.js';
 import { useI18n } from '../i18n/context.jsx';
-import { APP_GROUPS, commandsFor, DEFAULT_TEMPLATE, PROJECT_GROUPS } from './examples.js';
+import { APP_GROUPS, commandsFor, DEFAULT_TEMPLATE, TEMPLATE_GROUPS } from './examples.js';
 
 // /examples/ (pages/examples.js): every library app as a card with a picture of what it shows, which opens the app's
-// own page, then the commands for the templates and workspace examples.
+// own page, then the command for each create-crossbind template.
 
-const groupOf = (key) => PROJECT_GROUPS.find((group) => group.templates.some((template) => template.key === key));
+const groupOf = (key) => TEMPLATE_GROUPS.find((group) => group.templates.some((template) => template.key === key));
 
 function StartProject({ tokens }) {
     const { t } = useI18n();
@@ -18,13 +18,13 @@ function StartProject({ tokens }) {
     const template = group.templates.find((entry) => entry.key === chosen);
     const demo = DEMOS.get(template.key);
     const link = { fontSize: 14, color: tokens.accentText, textDecoration: 'none', whiteSpace: 'nowrap' };
-    const pick = (id) => setChosen(PROJECT_GROUPS.find((entry) => entry.id === id).templates[0].key);
+    const pick = (id) => setChosen(TEMPLATE_GROUPS.find((entry) => entry.id === id).templates[0].key);
 
     return (
         <section aria-labelledby="start" style={{ border: `1px solid ${tokens.border}`, borderRadius: 14, background: tokens.panel, padding: '18px 20px', margin: '52px 0 0' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 18px', marginBottom: 12 }}>
                 <h2 id="start" style={{ fontSize: 17, fontWeight: 600, margin: 0, color: tokens.text, scrollMarginTop: 90 }}>{t('Start a project')}</h2>
-                <Tabs tokens={tokens} label={t('Platform')} tabs={PROJECT_GROUPS.map((entry) => ({ ...entry, label: t(entry.label) }))} panelId="start-panel" active={group.id} onSelect={pick} style={{ marginBottom: 0, flexWrap: 'wrap' }} />
+                <Tabs tokens={tokens} label={t('Platform')} tabs={TEMPLATE_GROUPS.map((entry) => ({ ...entry, label: t(entry.label) }))} panelId="start-panel" active={group.id} onSelect={pick} style={{ marginBottom: 0, flexWrap: 'wrap' }} />
             </div>
             <div role="tabpanel" id="start-panel" aria-labelledby={`start-panel-${group.id}`}>
                 {group.templates.length > 1 && (

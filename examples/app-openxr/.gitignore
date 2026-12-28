@@ -1,1 +1,7 @@
+/node_modules/
+/.crossbind/
+/dist/
+/.env*
+*.keystore
+*.jks
 /release/

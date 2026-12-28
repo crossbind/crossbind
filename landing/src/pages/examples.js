@@ -9,7 +9,7 @@ import { CATEGORY_LABELS, PORTS } from '../ports/catalog.js';
 import { RELEASE } from '../release.js';
 
 // /examples/: every library app with a picture of what it shows, by the catalog's categories, then a start for every
-// create-crossbind template and OpenXR example, and each app's own page. The templates come
+// create-crossbind template, and each app's own page. All of it is derived, so none of it goes stale: the templates
 // from create-crossbind's own manifest, the apps from apps/appList.js, their categories and libraries from the ports
 // catalog, and the pictures from the apps themselves (scripts/site/capture-app-previews.mjs). ExamplesPage.jsx lays
 // it out; the blocks below are what search and llms.txt read.
@@ -57,7 +57,7 @@ export const EXAMPLE_PAGES = examplePages(LIVE_APPS);
 // create-crossbind's groups, named as a reader looks for them.
 const GROUP_LABELS = [
     ['Web', msg('Web')], ['Backend', msg('Node.js')], ['Mobile', msg('Mobile')], ['Desktop', msg('Desktop')], ['Cloud', msg('Edge')],
-    ['Native', msg('Executable')], ['Library', msg('Library')], ['Extension', msg('Extension')],
+    ['Native', msg('Executable')], ['Library', msg('Library')], ['Extension', msg('Extension')], ['OpenXR', msg('OpenXR')],
 ];
 // The folder a command scaffolds, whose name a library's and an extension's package take.
 const TEMPLATE_DIRS = { lib: 'my-lib', extension: 'my-extension' };
@@ -71,12 +71,21 @@ export function servicesPublished(catalog = packagesCatalog) {
         && ['app', ...Object.keys(mobileSummaries)].every(name => published.has('@crossbind/extension-' + name));
 }
 
+// Show checkout commands until the generator on this channel includes the template.
+const WORKSPACE_SCRIPTS = {
+    'mobile-services': ['ios', 'android'],
+    'web-threejs-vr': ['dev'],
+    'app-openxr': ['build:android', 'build:windows'],
+    'godot-openxr': ['build:android', 'build:windows', 'build:linux'],
+};
+
 export const TEMPLATE_GROUPS = GROUP_LABELS.map(([group, label]) => ({
     id: slug(label),
     label,
     templates: TEMPLATE_MANIFEST.filter((template) => template.group === group).map((template) => {
-        const workspace = (template.key === 'mobile-services' && !servicesPublished())
-            || (template.key === 'web-threejs-vr' && !packagesCatalog.creatorTemplates.includes(template.key));
+        const workspace = template.key === 'mobile-services'
+            ? !servicesPublished()
+            : Object.hasOwn(WORKSPACE_SCRIPTS, template.key) && !packagesCatalog.creatorTemplates.includes(template.key);
         const name = [template.framework === label ? null : template.framework, template.label].filter(Boolean).join(' · ');
         return {
             key: template.key,
@@ -88,26 +97,6 @@ export const TEMPLATE_GROUPS = GROUP_LABELS.map(([group, label]) => ({
         };
     }),
 })).filter((group) => group.templates.length > 0);
-
-// The two native OpenXR projects build from the checkout.
-const openxr = (key, label) => ({
-    key, label, title: `OpenXR · ${label}`, workspace: true, source: `${REPO_URL}/tree/main/examples/${key}`,
-});
-export const PROJECT_GROUPS = [...TEMPLATE_GROUPS, {
-    id: 'openxr',
-    label: msg('OpenXR'),
-    templates: [
-        openxr('app-openxr', 'Signal lights'),
-        openxr('godot-openxr', 'Pulse (Godot)'),
-    ],
-}];
-
-const WORKSPACE_SCRIPTS = {
-    'mobile-services': ['ios', 'android'],
-    'web-threejs-vr': ['dev'],
-    'app-openxr': ['build:android', 'build:windows'],
-    'godot-openxr': ['build:android', 'build:windows', 'build:linux'],
-};
 
 export function commandsFor(template) {
     if (!template.workspace) return [template.command];
@@ -141,7 +130,7 @@ export default {
         { type: 'h2', id: 'start', text: 'Start a project' },
         {
             type: 'ul',
-            items: PROJECT_GROUPS.flatMap((group) => group.templates.flatMap((entry) =>
+            items: TEMPLATE_GROUPS.flatMap((group) => group.templates.flatMap((entry) =>
                 commandsFor(entry).map((command) => fill('{title}: `{command}` ([source]({source}))', { title: entry.title, command, source: entry.source }, ['title'])))),
         },
     ],

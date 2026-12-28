@@ -1,7 +1,7 @@
 // The Examples page (src/pages/examples.js) in Korean, keyed by its English; its controls are in ui.js.
 export default {
     'OpenXR · Signal lights': 'OpenXR · Signal lights',
-    'OpenXR · Pulse (Godot)': 'OpenXR · Pulse (Godot)',
+    'OpenXR · Pulse': 'OpenXR · Pulse',
     'Mobile · Services': '모바일 · 서비스',
     Examples: '예시',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':

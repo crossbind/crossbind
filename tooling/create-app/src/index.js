@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { styleText } from 'node:util';
 import * as p from '@clack/prompts';
 import {
-    appIdProblem, appName, nameDesktopApp, nameElectronApp, nameExpoApp, setReactNativeId, suggestedAppId,
+    appIdProblem, appName, nameDesktopApp, nameElectronApp, nameExpoApp, nameGodotApp, nameOpenXRApp, setReactNativeId, suggestedAppId,
 } from './app-name.js';
 import { unpackDotfiles } from './dotfiles.js';
 import { followExpoSdk } from './expo-sdk.js';
@@ -23,6 +23,8 @@ const { version } = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json
 
 // What gives a template's app its name and its id, for the templates whose app has an id.
 const NAME_APP = {
+    'app-openxr': nameOpenXRApp,
+    'godot-openxr': nameGodotApp,
     'desktop-app': nameDesktopApp,
     'native-ui': nameDesktopApp,
     'mobile-services': nameDesktopApp,

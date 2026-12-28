@@ -14,6 +14,8 @@ const TEMPLATES = JSON.parse(fs.readFileSync(path.join(ROOT, 'tooling', 'create-
 const EXPECTED_REFERENCE = {
     'web-vanilla': 'guide/browser.md',
     'web-threejs-vr': 'guide/virtual-reality.md',
+    'app-openxr': 'guide/virtual-reality.md',
+    'godot-openxr': 'guide/virtual-reality.md',
     'web-react-rspack': 'guide/webpack-rspack.md',
     'web-react-vite': 'guide/vite.md',
     'web-vue-vite': 'guide/vite.md',
