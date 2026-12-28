@@ -48,6 +48,21 @@ export default {
         'Daftar nama toko aplikasi yang digunakan secara default oleh perintah unggah, rilis, dan toko aplikasi.',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'Ekstensi keluaran mendeklarasikan apa yang dihasilkannya. Atur identitas aplikasi dan opsi tampilan di [app()](/reference/app/window/). Atur arsip pustaka dan detail resep di [library](/reference/extension-api/libraries/).',
+    Godot: 'Godot',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
+        'Pasang [ekstensi Godot](/extensions/godot/) dan templat ekspor yang sesuai. Aktifkan plugin crossbind di Godot. Untuk Gradle dan [OpenXR](/reference/js/xr/#godot), tetap gunakan `godot()` agar ekspor menghasilkan APK ARM64.',
+    'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
+        'Untuk ponsel Android, konfigurasi ini mencakup `arm64-v8a` dan `x86_64`. Gunakan templat APK bawaan, nonaktifkan Gradle, lalu isi `package/unique_name` dengan ID eksplisit seperti `com.example.game`.',
+    'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':
+        'Pasang JDK 17 dan `python3`. Arahkan `ANDROID_HOME` ke SDK dengan Build Tools 35 atau yang lebih baru.',
+    'Debug builds and releases without an upload key produce an APK signed for testing. For a release APK and AAB, configure the [upload key](/guide/google-play/#upload-key) and set `BUNDLETOOL_CLASSPATH` to the bundletool JAR and its dependencies.':
+        'Build debug dan rilis tanpa kunci unggahan menghasilkan APK yang ditandatangani untuk pengujian. Untuk menghasilkan APK dan AAB rilis, konfigurasikan [kunci unggahan](/guide/google-play/#upload-key) dan atur `BUNDLETOOL_CLASSPATH` agar menunjuk ke JAR bundletool beserta dependensinya.',
+    'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
+        'Ubah `platforms` untuk target lain. Secara default, build macOS bersifat universal. Di Windows dan Linux, setiap preset memilih satu arsitektur CPU melalui `binary_format/architecture` (`x86_64` atau `arm64`).',
+    'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
+        'Di Mac dengan Xcode, atur `application/export_project_only=true` dan `application/bundle_identifier` di preset iOS. Build untuk perangkat menghasilkan `.xcarchive` tanpa tanda tangan dan build untuk simulator menghasilkan `.app` tanpa tanda tangan.',
+    'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
+        'Templat simulator iOS di Godot 4.6.1 hanya berisi `x86_64`. Simulator `arm64` memerlukan templat dan GDExtension yang kompatibel.',
     'Type declarations': 'Deklarasi tipe',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         'Gunakan `sync` atau `promise` untuk gaya deklarasi yang dihasilkan. Dengan `-sJSPI` di `linkFlags`, nilainya otomatis `promise`.',

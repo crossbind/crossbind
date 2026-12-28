@@ -1,5 +1,11 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Arabic, keyed by its English.
 export default {
+    "Bun and Deno":
+        "Bun وDeno",
+    "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
+        "بعد بناء الإضافة، حمّل الخطافات المولّدة مسبقًا لاستيراد ملفات الترويسة ووحدات Rust. يستخدم هذا المثال جهاز Mac بمعالج Apple silicon. امنح Deno إذن FFI لملف `.node` الخاص بجهازك فقط.",
+    "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
+        "شغّل `crossbind doctor` لفحص المعالج والوحدات التي يستوردها. تحتاج Lambda أيضًا إلى `zip` ضمن `PATH`.",
     "Lambda and Vercel functions":
         "دوال Lambda وVercel",
     "Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.":

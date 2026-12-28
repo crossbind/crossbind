@@ -48,6 +48,21 @@ export default {
         'قائمة أسماء المتاجر المستخدمة افتراضيًا في أوامر الرفع والطرح والمتاجر.',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'يعلن ملحق الناتج ما يصنعه. وتُعيَّن هوية التطبيق وخيارات العرض في [app()](/reference/app/window/)، وتفاصيل أرشيف المكتبة ووصفتها في [library](/reference/extension-api/libraries/).',
+    Godot: 'Godot',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
+        'ثبّت [إضافة Godot](/extensions/godot/) وقوالب التصدير المطابقة. فعّل ملحق crossbind في Godot. عند استخدام Gradle و[OpenXR](/reference/js/xr/#godot)، أبقِ على `godot()` لتصدير ملف APK لمعمارية ARM64.',
+    'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
+        'بالنسبة إلى هواتف Android، يشمل هذا الإعداد `arm64-v8a` و`x86_64`. استخدم قالب APK الافتراضي وعطّل Gradle وحدّد معرّفًا صريحًا في `package/unique_name` مثل `com.example.game`.',
+    'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':
+        'ثبّت JDK 17 و`python3`. اضبط `ANDROID_HOME` ليشير إلى حزمة SDK تتضمّن Build Tools بالإصدار 35 أو أحدث.',
+    'Debug builds and releases without an upload key produce an APK signed for testing. For a release APK and AAB, configure the [upload key](/guide/google-play/#upload-key) and set `BUNDLETOOL_CLASSPATH` to the bundletool JAR and its dependencies.':
+        'تنتج عمليات بناء نسخ تصحيح الأخطاء ونسخ الإصدار التي تفتقر إلى مفتاح الرفع ملف APK موقّعًا للاختبار. للحصول على ملفّي APK وAAB للإصدار، اضبط [مفتاح الرفع](/guide/google-play/#upload-key) وحدّد في `BUNDLETOOL_CLASSPATH` ملف JAR لأداة bundletool وتبعياتها.',
+    'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
+        'عدّل `platforms` لاستهداف منصات أخرى. تكون بنى macOS شاملة افتراضيًا. في Windows وLinux، يحدّد كل إعداد مسبق معمارية معالج واحدة باستخدام `binary_format/architecture` (`x86_64` أو `arm64`).',
+    'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
+        'على جهاز Mac مزوّد بـ Xcode، اضبط `application/export_project_only=true` و`application/bundle_identifier` في إعداد التصدير المسبق لنظام iOS. ينتج عن البناء للجهاز أرشيف `.xcarchive` غير موقّع، وعن البناء للمحاكي تطبيق `.app` غير موقّع.',
+    'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
+        'يتضمّن قالب محاكي iOS في Godot 4.6.1 معمارية `x86_64` فقط. يحتاج محاكي `arm64` إلى قالب وملحق GDExtension متوافقين معه.',
     'Type declarations': 'تعريفات الأنواع',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         'يُستخدم `sync` أو `promise` لأسلوب التعريفات المولَّدة. ومع `-sJSPI` في `linkFlags` يصبح `promise` تلقائيًا.',

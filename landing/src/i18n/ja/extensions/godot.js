@@ -19,6 +19,6 @@ export default {
     "A Mac build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
         'Mac 向けのビルドはこのマシンの CMake と Xcode を使い、godot-cpp は Python 3.4 以降でバインディングを生成します。プロジェクトの Godot は 4.3 以降です。Godot のエディターが開いている間は、デバッグビルドがエディター内のライブラリを再読み込みします。',
     Platforms: 'プラットフォーム',
-    "macOS (universal), Windows and Linux (x64), and Android (arm64 APK). See [virtual reality](/guide/virtual-reality/) for an OpenXR project for Quest, Pico and SteamVR.":
-        "macOS（ユニバーサル）、Windows と Linux（x64）、Android（arm64 APK）に対応しています。Quest、Pico、SteamVR 向けの OpenXR プロジェクトは[仮想現実](/guide/virtual-reality/)をご覧ください。",
+    'See [Godot export options](/reference/config/crossbind-config/#godot).':
+        '[Godot のエクスポートオプション](/reference/config/crossbind-config/#godot)を参照してください。',
 };

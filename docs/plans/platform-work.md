@@ -2,7 +2,43 @@
 
 [Yürütme planı ve ajan sırası](platform-expansion.md) · [33 teslim kaleminin doğrulama tablosu](platform-expansion.md#hedeflerin-doğrulama-durumu) · [8 ortak iş](#ortak-işler)
 
-Yedi turun her birinde 12 ajan paralel çalıştı. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+Sekiz geliştirme turunda on ikişer ajan paralel çalıştı. Dokuzuncu turda bağımsız inceleme ve regresyon testleri yapıldı. Her iş için en üstteki kayıt güncel durumu gösterir. [Görev ve dosya dağılımı](platform-expansion.md#yürütme-düzeni) aynı worktree içinde uygulanır. Sekiz ortak işe ve 33 teslim kaleminin tümüne başlandı. Önkoşul sütunu önceki işin kullanılacak çıktısını belirtir. Bir örneğin veya ortak modülün hazır olması yeterlidir. Aynı işin donanım testi ya da mağaza hesabı beklenmez. Çizgi işin bağımsız başlayabildiğini gösterir. Hedefte gerçek çalıştırma bekleyen kayıtlar açık tutulur.
+
+## Dokuzuncu tur
+
+Bağımsız incelemeler sekizinci turun ilk teslimleri üzerinde yapıldı. Birleştirilen değişikliklerde aşağıdaki düzeltmeler tekrar sınandı.
+
+- Bun ve Deno için rehber örneği başlığı içe aktardıktan sonra yeniden derler. Yerel Linux testleri kütüphaneyi yükleyecek çalışma ortamının libc türünü sorar. Node geliştirme komutu yalnız Node kullanıcılarına önerilir.
+- İşlevlerin ön kontrolü kullanılmayan paket dosyalarını da doğrular. Mimari seçiciye gerçek Linux işinin alanları verilir. JSON türü, desteklenmeyen girişler ve paket dışına taşan yollar için olumlu ve olumsuz testler var.
+- TV bağlamaları testlerden önce üretilir. Apple denemesinde kurulu SDK daha yeniyse yerel programın minimum sürümü çalışan macOS sürümünü aşmaz. Windows paketi doğrulaması üretildiği işe bağlandı.
+- Birleşik yerel matriste 178 testin 177’si macOS’ta geçti. Yalnızca Linux glibc gerektiren ZIP testi atlandı. Bu test dahil beş ZIP testi iki Linux mimarisinde de geçti. İş akışı ve sürüm testleri geçti. Sitenin 4.355 testi ve 4.557 sayfanın bağlantı denetimi geçti. Bu sonuçlar uzaktaki PR kontrollerinden ayrıdır.
+
+## Sekizinci tur
+
+28 Aralık 2026 · [12 paralel görev](platform-expansion.md#sekizinci-turda-görev-devri). Başlangıç [44e4a673b](https://github.com/crossbind/crossbind/commit/44e4a673bc92a4e5146b4a3a02c89fda8f43acf8). [PR #882](https://github.com/crossbind/crossbind/pull/882) üzerindeki iki önceki düzeltme, Windows’ta Node sürümünü doğrudan `.nvmrc` dosyasından okur ve Figma testinde HTML’i DOM üzerinden ayrıştırır. Bu başlangıç sürümünde [sürüm denetimi](https://github.com/crossbind/crossbind/actions/runs/52208413892) ve [CodeQL](https://github.com/crossbind/crossbind/runs/161446449612) geçti.
+
+### Teslimler ve sınırlar
+
+| İş | Değişiklik ve doğrulama | Kalan sınır |
+|---|---|---|
+| K0, K1 | [Platform iş akışı](../../.github/workflows/test-platforms.yml) dört iş açar. [Test seçimi](../../scripts/ci/platform-tests.mjs) dosyaları otomatik bulur. [Windows işi](../../.github/workflows/test-platform-windows.yml) kendi ürettiği Unreal ZIP’ini sınar. Boş grup, hatalı test veya beklenmedik atlama hata verir. | Yerel testler ve iş akışı denetimleri ayrı kaydedilir. Temiz GitHub koşucusunun sonucu PR’da izlenir. |
+| R01, R02 | [Başlangıç modülü](../../core/crossbind/src/assets/node-import-hooks.mjs) Bun’da sanal modüllerle C++ başlığı, Rust kaynağı ve Cargo paketini açar. macOS ARM64’te Bun 1.4.5 ve Deno 2.9.10 ile 343’er, Node 24 ve 26 ile 344’er kontrol geçti. Yeni bir projede üçü de 42 döndürdü. | Deno için yerel eklentiye FFI izni gerek. Linux libc seçimi örnek sistem raporlarıyla sınandı. Yeni başlangıç modülü Windows ve Linux’ta bu tur yeniden çalıştırılmadı. |
+| R03, R04 | [İşlevler](../../extensions/node-addon/functions/index.js) derlemeden önce işleyiciyi, içe aktarımları ve paket dosyalarını `doctor` ile denetliyor. Alt yollar Node ESM kurallarıyla çözülüyor. Ayrı Linux ARM64 ve x64 konuklarında Node 24.24.0, ZIP ve taşınmış Vercel çıktısında ilk ve ikinci çağrıyı, 16 eşzamanlı isteği ve hata sonrası toparlanmayı doğruladı. | Yerel işlevler mevcut Linux ikililerinden yeniden paketlendi. Dinamik veri dosyalarının listesi kullanıcıya ait. Canlı servisler denenmedi. |
+| R05, R06 | [Fastly](../../e2e/platform-fastly/verify-prebuilt.mjs) için hazır C++ ve Rust Wasm dosyaları ayrı ayrı paketlendi. [QuickJS](../../e2e/platform-quickjs/verify-inputs.mjs) projesi yalnız C++, yalnız Rust ve ikisini birlikte kullanabildi. Aynı yoldaki değişiklik ve önbellek yenilemesi sınandı. | İki sağlayıcı E2E örneği. Bu tur macOS ARM64’te doğrulandı. |
+| P01, P02, P03 | Chrome ve Firefox özel dosya listesiyle paketlendi. Bozuk Wasm önceki ZIP’i değiştirmedi. Başsız çalışma ve kurtarma testleri geçti. [Safari](../../e2e/platform-web/safari/crossbind.config.mjs) kendi kaynaklarından macOS ve iOS uygulamalarını üretti. | Safari imzasız. Betik denetimi macOS JavaScriptCore ile yapıldı. Kalıcı kurulum ve mağaza kontrolleri açık. |
+| P04, P05, P06, P07 | [Araç denetimi](../../e2e/platform-web/plugin-tools.mjs) derleyici ve VSIX paketleyicisi için açık hata veriyor. İki VSIX üretildi. VS Code CLI ile yalıtılmış kurulum ve kaldırma geçti. UXP başlıkları ve Node-API çıktısı denetlendi. | Figma ve Obsidian API taklidiyle, UXP Photoshop dışında çalıştı. |
+| D01, D02, D03, D07 | TV paketleri gerçek bağlama açık, kapalı ve yeniden açıkken üretildi. Eski dosyalar çıkarıldı. Android TV ve Wear OS için [araç denetimi](../../e2e/platform-android/tools.mjs) ve iki çevrimdışı Gradle derlemesi geçti. APK ve AAB imzaları ve 16 KB hizalama doğrulandı. | Android debug anahtarı kullanıldı. WGT imzasız. Bu tur cihaz testi yapılmadı. |
+| D04, D05, D06, D08 | Apple `doctor` altı SDK’yı denetledi. Yedi arşiv ve macOS Swift ile QuickJS çalıştı. [HarmonyOS](../../e2e/platform-harmony/run.mjs) host testi geçti. Hedef kontrolü Rust ve Huawei bağımlılıklarını ayrı raporluyor. | OHOS NDK eksik. HAP, cihazlar ve imzalı Apple uygulamaları açık. |
+| D09, D10, D11 | [ELF denetimi](../../e2e/platform-abi/elf.mjs) yükleyiciyi, mimariyi ve kütüphaneleri inceliyor. Güncel sayfayla Pi paketi, gerçek Godot çıktısıyla Deck arşivi, FreeBSD 14.4 araçları ve mevcut ikililer doğrulandı. | Pi paketinin son arşiv adımında `dpkg-deb` yerine yerel `bsdtar` ve `ar` kullanıldı. Donanım ve yeni FreeBSD derlemesi yok. |
+| G01W, G01L, G01A, G01I | [Godot](../../extensions/godot/src/doctor.js) telefon paketlemesi için Python 3 ve önayar denetimi yapıyor. Gradle ve OpenXR varsayılanı korundu. Windows satır sonları test edildi. Release APK ve AAB üretildi, ARM64 ve x64 paket parçaları doğrulandı. | Python komutu seçimi Windows için benzetildi. Kurulum kanıtları önceki turlara ait. |
+| G02, G03, G04, G05 | [Unreal ZIP denetimi](../../e2e/platform-unreal/verify.mjs) eksik modülü, kaynakları ve kesik DLL’leri reddediyor. Defold C++ ve Rust arşivlerine iki ayrı program bağlandı. Unity UPM ve Cocos arşivleri denetlendi. | Unity Player, UBT, UAT, Defold Extender ve Cocos Creator testleri açık. |
+| G06 | Önceki SteamCMD oturum sonucu geçerli. | Yetkili oturum bekleniyor. Yükleme yapılmadı. |
+
+### Tekrar çalıştırma
+
+- Node 26.15.1 ve pnpm 11.23.0 ile `pnpm run check:ci`, `pnpm run check:release`, `pnpm run check`, `pnpm build:agents`, `pnpm check:agents` ve `pnpm --filter @crossbind/landing test` kullanılır. [Node.js rehberi](../../landing/src/guide/pages/node.js) ve [Godot başvurusu](../../landing/src/reference/pages/config/crossbind-config.js) 15 dile çevrildi.
+- Yerel paketleri hazırladıktan sonra `pnpm run e2e:platforms` genel testleri, `node --test e2e/platform-apple/check.mjs` Apple arşivlerini sınar. Yeni CI grupları için `node scripts/ci/platform-tests.mjs` komutuna `portable`, `darwin`, `web`, `native` veya `win64` verilir. Gerekli hazırlık ve araç sürümleri ilgili iş akışındadır.
+- `node e2e/platform-android/run.mjs tv --check` ve `node e2e/platform-android/run.mjs wear --check` cihaz kullanmadan çalışır. `node e2e/platform-harmony/run.mjs --doctor --ohos` hedef SDK’sını da denetler. `e2e/platform-lambda/project` içinde `crossbind doctor` iki işleyiciyi dosya yazmadan kontrol eder.
 
 ## Taslak PR için birleştirme
 

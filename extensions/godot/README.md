@@ -62,4 +62,4 @@ project's Godot is 4.3 or later. While Godot's editor is open, a debug build rel
 
 ## Platforms
 
-macOS (universal), Windows and Linux (x64), and Android (arm64 APK). See [virtual reality](https://crossbind.dev/guide/virtual-reality/) for an OpenXR project for Quest, Pico and SteamVR.
+See [Godot export options](https://crossbind.dev/reference/config/crossbind-config/#godot).

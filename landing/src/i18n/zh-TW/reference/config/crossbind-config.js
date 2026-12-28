@@ -45,6 +45,21 @@ export default {
     'List of store names to use by default for upload, release and store commands.': '上傳、發布和商店指令預設使用的商店名稱清單。',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         '輸出擴充功能宣告它產生的內容。應用程式的身分和顯示選項在 [app()](/reference/app/window/) 上設定。函式庫的封存檔和配方細節在 [library](/reference/extension-api/libraries/) 上設定。',
+    Godot: 'Godot',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
+        '安裝 [Godot 擴充套件](/extensions/godot/)和相符的匯出範本。在 Godot 中啟用 crossbind 外掛程式。使用 Gradle 和 [OpenXR](/reference/js/xr/#godot) 時，保留 `godot()` 即可匯出 ARM64 APK。',
+    'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
+        '若目標是 Android 手機，這項設定會包含 `arm64-v8a` 和 `x86_64`。請使用預設 APK 範本，停用 Gradle，並將 `package/unique_name` 設為明確的 ID，例如 `com.example.game`。',
+    'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':
+        '安裝 JDK 17 和 `python3`。將 `ANDROID_HOME` 指向包含 Build Tools 35 以上版本的 SDK。',
+    'Debug builds and releases without an upload key produce an APK signed for testing. For a release APK and AAB, configure the [upload key](/guide/google-play/#upload-key) and set `BUNDLETOOL_CLASSPATH` to the bundletool JAR and its dependencies.':
+        '偵錯組建和未設定上傳金鑰的發行組建會產生使用測試簽章的 APK。若要產生發行用的 APK 和 AAB，請設定[上傳金鑰](/guide/google-play/#upload-key)，並在 `BUNDLETOOL_CLASSPATH` 中指定 bundletool 的 JAR 檔案及其相依項目。',
+    'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
+        '若要為其他目標建置，請修改 `platforms`。macOS 預設產生通用組建。在 Windows 和 Linux 上，每個預設組態透過 `binary_format/architecture` 選擇一種 CPU 架構（`x86_64` 或 `arm64`）。',
+    'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
+        '在已安裝 Xcode 的 Mac 上，於 iOS 預設組態中設定 `application/export_project_only=true` 和 `application/bundle_identifier`。為實機建置會產生未簽署的 `.xcarchive`，為模擬器建置會產生未簽署的 `.app`。',
+    'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
+        'Godot 4.6.1 的 iOS 模擬器範本僅包含 `x86_64`。`arm64` 模擬器需要相容的範本和 GDExtension。',
     'Type declarations': '型別宣告',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         '用 `sync` 或 `promise` 指定產生的宣告風格。如果 `linkFlags` 中有 `-sJSPI`，它會自動成為 `promise`。',

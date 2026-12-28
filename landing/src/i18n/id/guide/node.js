@@ -1,5 +1,11 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Indonesian, keyed by its English.
 export default {
+    "Bun and Deno":
+        "Bun dan Deno",
+    "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
+        "Setelah membangun addon, muat lebih dulu hook yang dihasilkan untuk mengimpor header dan modul Rust. Contoh ini menggunakan Mac dengan Apple silicon. Beri Deno akses FFI hanya ke berkas `.node` untuk mesin Anda.",
+    "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
+        "Jalankan `crossbind doctor` untuk memeriksa handler dan impornya. Lambda juga memerlukan `zip` di `PATH`.",
     "Lambda and Vercel functions":
         "Fungsi Lambda dan Vercel",
     "Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.":

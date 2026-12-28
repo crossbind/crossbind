@@ -184,6 +184,26 @@ console.log(Native.sample());`,
             type: 'p',
             text: 'Rust, a `.rs` file or a `cargo:` crate, builds in Docker for Linux and Windows. A macOS addon builds it with this machine\'s Rust and the cargo target of each architecture, as `rustup target add x86_64-apple-darwin` on an arm64 Mac.',
         },
+        { type: 'h3', id: 'bun-deno', text: 'Bun and Deno' },
+        {
+            type: 'p',
+            text: 'After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.',
+        },
+        {
+            type: 'code',
+            file: 'src/index.mjs',
+            code: `import { initNative, Native } from './native/native.h';
+
+await initNative();
+console.log(Native.sample());`,
+        },
+        {
+            type: 'code',
+            file: 'shell',
+            code: `npx crossbind build -p host -o node-addon -b release
+bun run --preload=./dist/node/napi.register.mjs src/index.mjs
+deno run --node-modules-dir=manual --allow-read=./dist --allow-ffi=./dist/my-app.darwin-arm64.node --preload=./dist/node/napi.register.mjs src/index.mjs`,
+        },
         { type: 'h3', id: 'publish-addons', text: 'Publish addons as packages' },
         {
             type: 'p',
@@ -263,6 +283,7 @@ export default async function serve(request, response) {
 
 const extensions = [cpp(), rust(), lambda({ runtimePackages }), vercel({ runtimePackages })];`,
         },
+        { type: 'p', text: 'Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.' },
         { type: 'p', text: 'The build creates the files locally. It does not deploy them.' },
 
         { type: 'h2', id: 'limits', text: 'Limits' },

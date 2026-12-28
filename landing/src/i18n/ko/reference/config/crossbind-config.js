@@ -46,6 +46,21 @@ export default {
         '업로드, 출시, 스토어 명령이 기본으로 쓰는 스토어 이름 목록.',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         '출력 확장은 무엇을 만드는지 선언합니다. 앱 ID와 표시 옵션은 [app()](/reference/app/window/)에서, 라이브러리 아카이브와 레시피 세부 사항은 [library](/reference/extension-api/libraries/)에서 설정하세요.',
+    Godot: 'Godot',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
+        '[Godot 확장](/extensions/godot/)과 버전에 맞는 내보내기 템플릿을 설치합니다. Godot에서 crossbind 플러그인을 활성화합니다. Gradle과 [OpenXR](/reference/js/xr/#godot)을 사용하는 경우 `godot()`을 그대로 두면 ARM64 APK를 내보낼 수 있습니다.',
+    'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
+        'Android 휴대전화용 설정에는 `arm64-v8a`와 `x86_64`가 포함됩니다. 기본 APK 템플릿을 사용하고 Gradle을 비활성화한 다음 `package/unique_name`에 `com.example.game`과 같은 ID를 명시적으로 지정합니다.',
+    'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':
+        'JDK 17과 `python3`를 설치합니다. `ANDROID_HOME`에 Build Tools 35 이상이 포함된 SDK 경로를 지정합니다.',
+    'Debug builds and releases without an upload key produce an APK signed for testing. For a release APK and AAB, configure the [upload key](/guide/google-play/#upload-key) and set `BUNDLETOOL_CLASSPATH` to the bundletool JAR and its dependencies.':
+        '디버그 빌드와 업로드 키가 없는 릴리스 빌드는 테스트용으로 서명된 APK를 생성합니다. 릴리스용 APK와 AAB를 생성하려면 [업로드 키](/guide/google-play/#upload-key)를 구성하고 `BUNDLETOOL_CLASSPATH`에 bundletool JAR과 해당 종속 항목을 지정합니다.',
+    'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
+        '다른 대상을 빌드하려면 `platforms`를 변경합니다. macOS 빌드는 기본적으로 유니버설 빌드입니다. Windows와 Linux에서는 프리셋마다 `binary_format/architecture`으로 CPU 아키텍처를 하나 선택합니다(`x86_64` 또는 `arm64`).',
+    'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
+        'Xcode가 설치된 Mac에서 iOS 프리셋에 `application/export_project_only=true`와 `application/bundle_identifier`를 설정합니다. 기기용 빌드는 서명되지 않은 `.xcarchive`를, 시뮬레이터용 빌드는 서명되지 않은 `.app`을 생성합니다.',
+    'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
+        'Godot 4.6.1의 iOS 시뮬레이터 템플릿에는 `x86_64`만 포함됩니다. `arm64` 시뮬레이터에는 호환되는 템플릿과 GDExtension이 필요합니다.',
     'Type declarations': '타입 선언',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         '생성되는 선언 스타일에는 `sync`나 `promise`를 쓰세요. `linkFlags`에 `-sJSPI`가 있으면 저절로 `promise`가 됩니다.',

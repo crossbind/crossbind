@@ -1,5 +1,11 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Vietnamese, keyed by its English.
 export default {
+    "Bun and Deno":
+        "Bun và Deno",
+    "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
+        "Sau khi biên dịch phần bổ trợ, hãy nạp trước các hook đã tạo để nhập tệp tiêu đề và mô-đun Rust. Ví dụ này dùng máy Mac có chip Apple. Chỉ cấp quyền truy cập FFI cho Deno đối với tệp `.node` dành cho máy của bạn.",
+    "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
+        "Chạy `crossbind doctor` để kiểm tra trình xử lý và các mô-đun được nhập. Lambda cũng cần `zip` trong `PATH`.",
     'Lambda and Vercel functions':
         'Hàm Lambda và Vercel',
     'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':

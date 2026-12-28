@@ -46,6 +46,21 @@ export default {
         'アップロード、リリース、ストアのコマンドがデフォルトで使うストア名のリスト。',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         '出力の拡張機能は、何を作るかを宣言します。アプリの ID と表示オプションは [app()](/reference/app/window/) で設定します。ライブラリのアーカイブとレシピの詳細は [library](/reference/extension-api/libraries/) で設定します。',
+    Godot: 'Godot',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
+        '[Godot 拡張機能](/extensions/godot/)と対応するエクスポートテンプレートをインストールし、Godot で crossbind プラグインを有効にします。Gradle と [OpenXR](/reference/js/xr/#godot) を使う場合は、`godot()` のままにして ARM64 用 APK をエクスポートします。',
+    'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
+        'Android スマートフォン向けのこの設定には `arm64-v8a` と `x86_64` が含まれます。標準の APK テンプレートを使い、Gradle を無効にして、`package/unique_name` に `com.example.game` のような ID を明示的に指定します。',
+    'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':
+        'JDK 17 と `python3` をインストールし、Build Tools 35 以降を含む SDK のパスを `ANDROID_HOME` に設定します。',
+    'Debug builds and releases without an upload key produce an APK signed for testing. For a release APK and AAB, configure the [upload key](/guide/google-play/#upload-key) and set `BUNDLETOOL_CLASSPATH` to the bundletool JAR and its dependencies.':
+        'デバッグビルドとアップロード鍵のないリリースビルドでは、テスト用に署名した APK が生成されます。リリース用の APK と AAB を生成するには、[アップロード鍵](/guide/google-play/#upload-key)を設定し、`BUNDLETOOL_CLASSPATH` に bundletool の JAR とその依存関係を指定します。',
+    'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
+        '他のターゲットを選ぶには `platforms` を変更します。macOS ではデフォルトでユニバーサルビルドが生成されます。Windows と Linux では、プリセットごとに `binary_format/architecture` で CPU アーキテクチャを 1 つ選びます（`x86_64` または `arm64`）。',
+    'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.':
+        'Xcode をインストールした Mac で、iOS プリセットに `application/export_project_only=true` と `application/bundle_identifier` を設定します。実機向けビルドでは未署名の `.xcarchive` が、シミュレータ向けビルドでは未署名の `.app` が生成されます。',
+    'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
+        'Godot 4.6.1 の iOS シミュレータ用テンプレートには `x86_64` のみが含まれます。`arm64` シミュレータには対応するテンプレートと GDExtension が必要です。',
     'Type declarations': '型宣言',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         '生成する宣言のスタイルに `sync` か `promise` を使います。`linkFlags` に `-sJSPI` があると、自動的に `promise` になります。',

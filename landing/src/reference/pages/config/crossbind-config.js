@@ -59,6 +59,47 @@ export default {
         },
         { type: 'h2', id: 'export', text: 'Publishing' },
         { type: 'p', text: 'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).' },
+        { type: 'h2', id: 'godot', text: 'Godot' },
+        {
+            type: 'p',
+            text: 'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.',
+        },
+        {
+            type: 'p',
+            text: 'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `import godot from '@crossbind/extension-godot';
+
+export default {
+    output: 'godot',
+    platforms: ['android'],
+    extensions: [godot({ androidBundle: true })],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.',
+        },
+        { type: 'code', file: 'shell', code: 'npx crossbind build -o godot -p android -b debug\nnpx crossbind build -o godot -p android -b release' },
+        {
+            type: 'p',
+            text: 'Debug builds and releases without an upload key produce an APK signed for testing. For a release APK and AAB, configure the [upload key](/guide/google-play/#upload-key) and set `BUNDLETOOL_CLASSPATH` to the bundletool JAR and its dependencies.',
+        },
+        {
+            type: 'p',
+            text: 'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).',
+        },
+        {
+            type: 'p',
+            text: 'On a Mac with Xcode, set `application/export_project_only=true` and `application/bundle_identifier` in the iOS preset. The device build produces an unsigned `.xcarchive` and the simulator build an unsigned `.app`.',
+        },
+        {
+            type: 'p',
+            text: 'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.',
+        },
         { type: 'h2', id: 'types', text: 'Type declarations' },
         {
             type: 'entries',

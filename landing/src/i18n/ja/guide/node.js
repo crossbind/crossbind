@@ -1,5 +1,11 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Japanese, keyed by its English.
 export default {
+    "Bun and Deno":
+        "Bun と Deno",
+    "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
+        "アドオンをビルドしたら、生成されたフックを事前に読み込んでヘッダーと Rust モジュールをインポートします。この例では Apple シリコン搭載の Mac を使います。Deno の FFI アクセスは使用するマシン用の `.node` ファイルにだけ許可してください。",
+    "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
+        "`crossbind doctor` を実行してハンドラーとそのインポートを確認します。Lambda では `PATH` に `zip` も必要です。",
     'Lambda and Vercel functions':
         'Lambda と Vercel の関数',
     'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':

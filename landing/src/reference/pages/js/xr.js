@@ -110,6 +110,7 @@ export default function App() {
     <Box />
 </XR>` },
         { type: 'h2', id: 'godot', text: 'Godot / OpenXR' },
+        { type: 'p', text: 'See [Godot export options](/reference/config/crossbind-config/#godot).' },
         {
             type: 'p',
             text: 'Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.',

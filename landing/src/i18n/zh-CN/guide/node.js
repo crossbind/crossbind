@@ -1,5 +1,11 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Chinese (China), keyed by its English.
 export default {
+    "Bun and Deno":
+        "Bun 和 Deno",
+    "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
+        "构建插件后，预加载生成的钩子以导入头文件和 Rust 模块。本例使用搭载 Apple 芯片的 Mac。仅允许 Deno 通过 FFI 访问适用于本机的 `.node` 文件。",
+    "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
+        "运行 `crossbind doctor` 检查处理函数及其导入的模块。Lambda 还需要在 `PATH` 中找到 `zip`。",
     'Lambda and Vercel functions':
         'Lambda 和 Vercel 函数',
     'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':
