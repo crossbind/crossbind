@@ -110,7 +110,8 @@ test('webOS cannot drop selected assets through app exclusions or reserved filen
     const { root, options, work, page } = fixture(t);
     fs.writeFileSync(join(root, 'appinfo.json'), JSON.stringify({ ...app, exclude: ['*.wasm'] }));
     await assert.rejects(webos(options).outputs.webos.assemble({ work, page }), /Remove exclude/);
-    for (const file of ['ui/test.ipk', 'package.properties']) {
+    fs.mkdirSync(join(page, 'package-properties'));
+    for (const file of ['ui/test.ipk', 'package.properties', 'package-properties/app.js', 'ui/package_properties']) {
         fs.writeFileSync(join(page, file), '');
         const extension = webos({ ...options, manifest: 'lg.json', files: [...files, file] });
         await assert.rejects(extension.outputs.webos.assemble({ work, page }), /ares-package excludes/);

@@ -12,9 +12,9 @@ export function ipk({ directory, context: { work, run }, text, members, requireF
     if (app.exclude !== undefined && (!Array.isArray(app.exclude) || app.exclude.length)) {
         throw new Error('Remove exclude from appinfo.json and select the TV assets with files.');
     }
-    if (members.some(file => /(?:\.ipk|package\.properties)(?:\/|$)/i.test(file))) {
-        throw new Error('ares-package excludes .ipk and package.properties. Remove them from the TV files.');
-    }
+    // ares-package treats the dot in package.properties as a regex wildcard, even for directories.
+    const excluded = members.find(file => /(?:\.ipk|package.properties)(?:\/|$)/i.test(file));
+    if (excluded) throw new Error('ares-package excludes this TV asset. Rename it before packaging: ' + excluded);
     requireFile(app.main);
     addIcon(app.icon, 80);
     if (app.largeIcon !== undefined) addIcon(app.largeIcon, 130);

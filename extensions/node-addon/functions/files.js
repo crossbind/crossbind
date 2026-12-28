@@ -54,6 +54,7 @@ export function zipFunction(root, arch, out) {
     }
 }
 
+const buildConfig = JSON.stringify({ version: 3 });
 const config = arch => JSON.stringify({
     runtime: 'nodejs24.x',
     architecture: arch === 'x64' ? 'x86_64' : 'arm64',
@@ -70,6 +71,14 @@ export function checkVercel(out, arch) {
         const stat = fs.lstatSync(dir, { throwIfNoEntry: false });
         if (!stat) return;
         if (!stat.isDirectory()) throw new Error('Expected a directory at ' + dir);
+        // Custom routes can already exist before the first native function is added.
+        if (part === 'output') {
+            const file = join(dir, 'config.json');
+            const existing = fs.lstatSync(file, { throwIfNoEntry: false });
+            if (existing && (!existing.isFile() || fs.readFileSync(file, 'utf8') !== buildConfig)) {
+                throw new Error('Refusing to merge a different Vercel configuration at ' + file);
+            }
+        }
     }
     const file = join(dir, '.vc-config.json');
     if (!fs.lstatSync(file, { throwIfNoEntry: false })?.isFile() || fs.readFileSync(file, 'utf8') !== config(arch)) {
@@ -81,7 +90,7 @@ export function writeOutput(root, build, arch) {
     checkArch(arch);
     const api = join(build, 'functions', 'api');
     fs.mkdirSync(api, { recursive: true });
-    fs.writeFileSync(join(build, 'config.json'), JSON.stringify({ version: 3 }));
+    fs.writeFileSync(join(build, 'config.json'), buildConfig);
     fs.writeFileSync(join(root, '.vc-config.json'), config(arch));
     fs.renameSync(root, join(api, 'native.func'));
 }

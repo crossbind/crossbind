@@ -82,6 +82,37 @@ test('the same nested page gives Chrome a worker and Firefox a reviewable event 
     assert.deepEqual(JSON.parse(fs.readFileSync(join(page, 'manifest.json'))), manifest);
 });
 
+test('Firefox keeps module imports enabled in both the installable and review manifests', async t => {
+    const { options, work, page, manifest } = project(t);
+    manifest.background.type = 'module';
+    fs.writeFileSync(join(page, 'manifest.json'), JSON.stringify(manifest));
+    const script = 'import { answer } from "./math.js"; answer();';
+    fs.writeFileSync(join(page, worker), script);
+    fs.writeFileSync(join(page, 'scripts/math.js'), 'export function answer() { return 42; }');
+    const { assemble } = firefox({ ...options, id: geckoId, files: [...options.files, 'scripts/math.js'] }).outputs.firefox;
+    const run = ([tool, ...args], { in: cwd, env }) => execFileSync(tool, args, { cwd, env: { ...process.env, ...env } });
+    await assemble({ page, work, run });
+    for (const name of ['firefox.zip', 'firefox-source.zip']) {
+        const packed = archive(work, name);
+        assert.deepEqual(JSON.parse(packed.member('manifest.json')).background, { scripts: [worker], type: 'module' });
+        assert.equal(packed.member(worker).toString(), script);
+    }
+});
+
+test('a preparation hook cannot publish undeclared files in unpacked extensions or Safari apps', async t => {
+    const { options, work, page } = project(t);
+    const prepare = directory => fs.writeFileSync(join(directory, 'scripts/private.txt'), 'build notes');
+    fs.writeFileSync(join(options.root, 'app.png'), 'must not reach the icon check');
+    for (const { outputs, name } of [
+        chrome({ ...options, prepare }),
+        firefox({ ...options, prepare, id: geckoId }),
+        safari({ ...options, prepare, name: 'Answer', id: 'dev.example.answer', icon: 'app.png' }),
+    ]) {
+        const run = () => assert.fail('Unexpected packaging command');
+        await assert.rejects(outputs[name].assemble({ page, work, run }), /Unexpected extension file: scripts\/private\.txt/);
+    }
+});
+
 test('selection rejects paths outside the source and names that collide on case-insensitive hosts', async t => {
     const { options, page, work } = project(t);
     for (const [extra, reason] of [

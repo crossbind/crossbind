@@ -43,7 +43,7 @@ function select(options, { project, platform }) {
     for (const asset of files) {
         if (/^package\.json$/i.test(asset)) throw new Error('VS Code generates package.json from the manifest.');
         if (/\.node$/i.test(asset)) {
-            const target = /\.((?:darwin|linux|linuxmusl|win32|freebsd)-\w+)\.node$/i.exec(asset)?.[1];
+            const target = /\.((?:darwin|linux|linuxmusl|win32|freebsd)-\w+)(?:\.debug)?\.node$/i.exec(asset)?.[1];
             if (web || (target && target !== hostTarget)) throw new Error('Unexpected native module for this VSIX: ' + asset);
         }
     }

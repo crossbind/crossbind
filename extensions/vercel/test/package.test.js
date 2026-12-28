@@ -93,3 +93,22 @@ test('a cached rebuild refuses to overwrite an existing Edge function', t => {
     build(args, /Refusing to merge/);
     assert.equal(fs.readFileSync(config, 'utf8'), original);
 });
+
+test('Vercel preserves project routes on first packaging and on a cached rebuild', t => {
+    const { build, output } = project(t);
+    const args = ['-a', 'x64'];
+    const dir = output('x64');
+    const config = join(dir, 'config.json');
+    const routes = JSON.stringify({ version: 3, routes: [{ src: '/api/(.*)', dest: '/api/native' }] });
+    fs.mkdirSync(dir, { recursive: true });
+    for (const cached of [false, true]) {
+        fs.writeFileSync(config, routes);
+        build(args, /Refusing to merge.*config\.json/);
+        assert.equal(fs.readFileSync(config, 'utf8'), routes);
+        assert.equal(fs.existsSync(join(dir, 'functions/api/native.func/serve.mjs')), cached);
+        fs.unlinkSync(config);
+        build(args);
+        assert.deepEqual(JSON.parse(fs.readFileSync(config, 'utf8')), { version: 3 });
+        build(args);
+    }
+});

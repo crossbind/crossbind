@@ -7,6 +7,18 @@ function checkNames(files) {
     if (collision) throw new Error('Reserved extension file: ' + collision);
 }
 
+// The unpacked output and Safari's packager take the whole directory, while zip takes only the named files.
+function checkPreparedFiles(directory, files) {
+    checkNames(files);
+    checkFiles(directory, files);
+    const members = new Set(files);
+    for (const item of fs.readdirSync(directory, { recursive: true, withFileTypes: true })) {
+        if (item.isDirectory()) continue;
+        const file = path.relative(directory, path.join(item.parentPath, item.name)).split(path.sep).join('/');
+        if (!item.isFile() || !members.has(file)) throw new Error('Unexpected extension file: ' + file);
+    }
+}
+
 function zip(directory, { work, run }, archive, files) {
     // The temporary archive always starts empty, even when a rebuild removed a member.
     using temporary = fs.mkdtempDisposableSync(path.join(work, 'archive-'));
@@ -82,8 +94,7 @@ export function webExtension({ name, root, source, files: selected, adapt, prepa
             const generated = await prepare?.(directory, context, output) ?? {};
             const members = [...files, ...(generated.files ?? [])];
             if (prepare) {
-                checkNames(members);
-                checkFiles(directory, members);
+                checkPreparedFiles(directory, members);
                 checkManifest(output, members);
             }
             for (const asset of members.filter(item => /\.wasm$/i.test(item))) {
@@ -114,7 +125,7 @@ export function firefox({ root, source, files, prepare, id, dataCollection } = {
             if (!background?.service_worker || background.scripts !== undefined || background.page !== undefined) throw new Error('Expected an MV3 service worker to adapt.');
             return {
                 ...manifest,
-                background: { scripts: [background.service_worker] },
+                background: { scripts: [background.service_worker], type: background.type },
                 browser_specific_settings: {
                     ...settings,
                     gecko: {

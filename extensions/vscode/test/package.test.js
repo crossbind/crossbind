@@ -98,6 +98,16 @@ test('an invalid identity, undeclared path, symlink or misplaced native addon fa
     assert.throws(() => inputs(), /script in browser/);
 });
 
+test('the optional debug suffix on a crossbind addon preserves its host restriction', t => {
+    const { context, write } = project(t);
+    const local = `assets/answer.${host}.debug.node`;
+    const foreign = `assets/answer.${host === 'linux-x64' ? 'darwin-arm64' : 'linux-x64'}.debug.node`;
+    const inputs = file => vscode({ ...options, host: [file] }).outputs.vscode.inputs({ ...context, platform: 'host' });
+    for (const file of [local, foreign]) write(file, 'prebuilt asset');
+    assert.doesNotThrow(() => inputs(local));
+    assert.throws(() => inputs(foreign), /Unexpected native/);
+});
+
 test('a broken WebAssembly rebuild leaves the previous VSIX intact', t => {
     const { context, write } = project(t);
     const file = join(context.work, 'answer-web.vsix');
