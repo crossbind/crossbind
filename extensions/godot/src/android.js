@@ -5,7 +5,7 @@ import { KEY, releaseKey } from '@crossbind/extension-android-key/signing';
 import { checkBundleTemplate, packageAndroid, toolsFor } from './androidTools.js';
 import { parseConfig } from './configFile.js';
 import { assertBinary, libraryOf } from './platform.js';
-import { editorFor } from './editor.js';
+import { editorFor, OWN_ADB } from './editor.js';
 import { applyExportOptions, assertPlugin, readRecord } from './export.js';
 import { FOLDER, GDEXTENSION, libraryNameOf, tagOf } from './folder.js';
 import { importProject } from './imported.js';
@@ -141,7 +141,7 @@ export async function assembleAndroid(context, presets) {
         fs.rmSync(raw, { force: true });
         log(`godot: exporting ${base} with Godot ${version.text}.`);
         run([program, '--headless', '--path', root, `--export-${buildType}`, preset.name, raw], {
-            env: { CROSSBIND_GODOT_OVERRIDES: JSON.stringify(options.overrides) },
+            env: { ...OWN_ADB, CROSSBIND_GODOT_OVERRIDES: JSON.stringify(options.overrides) },
         });
         if (!regular()) throw new Error(`crossbind: Godot exported no ${raw}.`);
     }

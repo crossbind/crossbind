@@ -177,6 +177,13 @@ test('matching Android settings and unrelated overrides still reach the export',
     expect(JSON.parse(call.options.env.CROSSBIND_GODOT_OVERRIDES)).toMatchObject(value());
 });
 
+test('the editor gets an adb server of its own, so the one that holds the open devices outlives the build', async () => {
+    await output.assemble(fixture());
+    const runs = calls.filter(({ argv }) => argv[0] === editor && argv.includes('--headless'));
+    expect(runs.map(({ options }) => options.env.ANDROID_ADB_SERVER_PORT)).toEqual(runs.map(() => '5039'));
+    expect(runs.length).toBeGreaterThan(1);
+});
+
 test('Godot advertises the Android phone ABIs and only counts a release upload key as signed', () => {
     const context = fixture('release');
     expect(output.forms.android).toEqual(expect.arrayContaining(['apk', 'aab']));

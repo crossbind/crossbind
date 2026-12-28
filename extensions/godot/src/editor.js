@@ -14,6 +14,10 @@ const isProgram = (file, platform = process.platform) => {
     return Boolean(stat?.isFile() && (platform === 'win32' ? /\.exe$/i.test(file) : stat.mode & 0o111));
 };
 
+// Godot's editor ends the adb server as it closes, and with it the log of an app that is open on a device. So it gets a
+// server of its own, on a port that adb and its emulators do not use.
+export const OWN_ADB = { ANDROID_ADB_SERVER_PORT: '5039' };
+
 // A Mac app's program, where the setting names the app.
 export const programOf = (file) => (file.endsWith('.app') ? path.join(file, 'Contents', 'MacOS', 'Godot') : file);
 
