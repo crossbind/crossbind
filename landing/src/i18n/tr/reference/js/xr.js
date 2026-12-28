@@ -22,4 +22,8 @@ export default {
         "`devices`; `quest`, `pico`, `androidxr` ve `steamvr` değerlerini alır, varsayılan olarak hepsini içerir. Android XR'da `passthrough: true`, `project.godot` içinde bir ayar istemez: oyun passthrough'u `environment_blend_mode` ile açar.",
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         '[Godot dışa aktarma seçeneklerine](/reference/config/crossbind-config/#godot) bakın.',
+    "The Android app targets SDK 34, the only level Meta's store takes for VR apps. With `handTracking: true`, it also declares support for Meta VR Glasses, whose controllers are sold separately.":
+        "Android uygulamasının hedef SDK'sı 34'tür; Meta mağazası VR uygulamalarında yalnızca bu düzeyi kabul eder. `handTracking: true` ile uygulama, kolları ayrı satılan Meta VR Glasses'ı da desteklediğini bildirir.",
+    "In a Quest preset, an empty Target SDK becomes 34, the only level Meta's store takes for VR apps. A level you set stays.":
+        "Quest ön ayarında boş bırakılan Target SDK 34 olur; Meta mağazası VR uygulamalarında yalnızca bu düzeyi kabul eder. Sizin belirlediğiniz düzey değişmez.",
 };

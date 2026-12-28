@@ -22,4 +22,8 @@ export default {
         "يقبل `devices` القيم `quest` و`pico` و`androidxr` و`steamvr`، ويضمّها كلها افتراضيًا. على Android XR، لا يحتاج `passthrough: true` إلى أي إعداد في `project.godot`: تشغّل اللعبة الرؤية العابرة عبر `environment_blend_mode`.",
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         'راجع [خيارات التصدير في Godot](/reference/config/crossbind-config/#godot).',
+    "The Android app targets SDK 34, the only level Meta's store takes for VR apps. With `handTracking: true`, it also declares support for Meta VR Glasses, whose controllers are sold separately.":
+        "يستهدف تطبيق Android الإصدار SDK 34، وهو المستوى الوحيد الذي يقبله متجر Meta لتطبيقات الواقع الافتراضي. ومع `handTracking: true` يعلن أيضًا دعم Meta VR Glasses، التي تُباع وحدات تحكمها منفصلة.",
+    "In a Quest preset, an empty Target SDK becomes 34, the only level Meta's store takes for VR apps. A level you set stays.":
+        "في الإعداد المسبق لـ Quest، تصبح قيمة Target SDK الفارغة 34، وهو المستوى الوحيد الذي يقبله متجر Meta لتطبيقات الواقع الافتراضي. ويبقى المستوى الذي تحدده كما هو.",
 };

@@ -46,6 +46,7 @@ export default {
         openxr({ handTracking: true, passthrough: true }),
     ],
 };` },
+        { type: 'p', text: 'The Android app targets SDK 34, the only level Meta\'s store takes for VR apps. With `handTracking: true`, it also declares support for Meta VR Glasses, whose controllers are sold separately.' },
         { type: 'code', file: 'main.js', code: `import '/crossbind.js';
 import { XR } from '@crossbind/extension-xr';
 import { scene } from './scene.js';
@@ -147,5 +148,6 @@ export default {
             type: 'p',
             text: '`devices` takes `quest`, `pico`, `androidxr` and `steamvr`, and has all of them by default. On Android XR, `passthrough: true` needs no setting in `project.godot`: the game turns passthrough on with `environment_blend_mode`.',
         },
+        { type: 'p', text: 'In a Quest preset, an empty Target SDK becomes 34, the only level Meta\'s store takes for VR apps. A level you set stays.' },
     ],
 };

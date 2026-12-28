@@ -56,16 +56,42 @@ describe("an Android app's Gradle project", () => {
             return fs.readFileSync(upath.join(to, 'app/src/main/AndroidManifest.xml'), 'utf8');
         }
         const permissions = ['org.khronos.openxr.permission.OPENXR'];
-        expect(launch(false, permissions)).not.toContain('IMMERSIVE_HMD');
-        expect(launch(true, [])).not.toContain('IMMERSIVE_HMD');
+        const gradleOf = () => fs.readFileSync(upath.join(to, 'app/build.gradle'), 'utf8');
+        const activityOf = (xml) => xml.match(/<activity android:name="dev\.crossbind\.app\.CrossbindActivity"[^>]*>/)[0];
+        for (const flat of [launch(false, permissions), launch(true, [])]) {
+            expect(flat).not.toContain('IMMERSIVE_HMD');
+            expect(activityOf(flat)).not.toContain('excludeFromRecents');
+            expect(gradleOf()).toMatch(/compileSdk 36\n[\s\S]*targetSdk 36\n/);
+        }
         const xr = launch(true, permissions);
-        expect(xr).toContain('android:screenOrientation="landscape" android:resizeableActivity="false"');
+        expect(activityOf(xr)).toContain('android:screenOrientation="landscape" android:resizeableActivity="false" android:excludeFromRecents="true"');
         const launcher = xr.match(/<intent-filter>[\s\S]*?<\/intent-filter>/)[0];
         expect(launcher).toContain('android.intent.category.LAUNCHER');
         expect(launcher).toContain('org.khronos.openxr.intent.category.IMMERSIVE_HMD');
         expect(launcher).toContain('com.oculus.intent.category.VR');
-        const gradle = fs.readFileSync(upath.join(to, 'app/build.gradle'), 'utf8');
-        expect(gradle).toContain("launchMode: 'singleTask', appTheme: '@android:style/Theme.Black.NoTitleBar.Fullscreen'");
+        expect(gradleOf()).toContain("launchMode: 'singleTask', appTheme: '@android:style/Theme.Black.NoTitleBar.Fullscreen'");
+        // The one level Meta's store takes for a VR app, which compiles against the app's own all the same.
+        expect(gradleOf()).toMatch(/compileSdk 36\n[\s\S]*targetSdk 34\n/);
+    });
+
+    test("may sit on external storage where an extension's manifest says so, and nowhere else by itself", ({ onTestFinished }) => {
+        const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-'));
+        onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
+        const to = upath.join(root, 'demo-android');
+        const parts = [part(root, 'arm64-v8a')];
+        const written = (...locations) => {
+            const manifests = locations.map((location, index) => {
+                const file = upath.join(root, `${index}.xml`);
+                fs.writeFileSync(file, `<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="${location}"></manifest>`);
+                return { name: 'headset', file };
+            });
+            writeGradleProject(to, { parts, id: 'com.example.demo', label: 'Demo', version: { name: '1', code: 1 }, manifests });
+            return fs.readFileSync(upath.join(to, 'app/src/main/AndroidManifest.xml'), 'utf8');
+        };
+        expect(written()).not.toContain('installLocation');
+        const [element] = written('auto', 'auto').match(/<manifest [^>]*>/);
+        expect(element.match(/android:installLocation="auto"/g)).toHaveLength(1);
+        expect(() => written('preferExternal')).toThrow('gives its <manifest> android:installLocation="preferExternal", of which it takes auto alone.');
     });
 
     test('opens in a window of the size an extension gives, which an immersive app has none of', ({ onTestFinished }) => {

@@ -11,6 +11,8 @@ const VENDOR_PLUGIN = 'addons/godotopenxrvendors/plugin.gdextension';
 const OPAQUE = 0;
 // The lowest Android API that Google takes for Android XR.
 const ANDROID_XR_SDK = 34;
+// The one target SDK that Meta's store takes for a VR app. Godot's own default is higher.
+const META_TARGET_SDK = 34;
 const toggle = vendor => `xr_features/enable_${vendor}_plugin`;
 
 export function checkedGodotOptions(requested = {}) {
@@ -100,6 +102,7 @@ export function godotOverrides(context, options) {
     const overrides = { 'xr_features/xr_mode': 1 };
     if (vendor) overrides[toggle(vendor)] = true;
     if (isAndroidXr && Number(preset.options['gradle_build/min_sdk'] ?? 0) < ANDROID_XR_SDK) overrides['gradle_build/min_sdk'] = `${ANDROID_XR_SDK}`;
+    if (vendor === 'meta' && !preset.options['gradle_build/target_sdk']) overrides['gradle_build/target_sdk'] = `${META_TARGET_SDK}`;
     // In OpenXR Vendors, 1 means optional on Meta and low frequency for Pico hands.
     // Preserve an explicit required or high frequency preset choice (2). Android XR's manifest follows the project's setting.
     if (handTracking && !isAndroidXr) {
