@@ -1,28 +1,47 @@
 // A Godot project: its facts are what its project settings and export preset say, and its app what Godot's editor exports.
+import { assembleAndroid, androidFacts, androidSetIn } from './android.js';
 import { assemble } from './export.js';
-import { desktopFacts, macosFacts, macosSetIn } from './facts.js';
+import { assembleIos, iosFacts, iosSetIn } from './ios.js';
+import { desktopArch, desktopFacts, macosFacts, macosSetIn } from './facts.js';
 import { FOLDER, folderFiles } from './folder.js';
 import { buildLibrary, CPP } from './native.js';
 import { presetFor, projectOf } from './project.js';
 
+const platforms = {
+    macos: { facts: macosFacts, setIn: macosSetIn, assemble, forms: ['app'] },
+    windows: { facts: desktopFacts, assemble, forms: ['app'], machines: ['x64', 'arm64'] },
+    linux: { facts: desktopFacts, assemble, forms: ['app'], machines: ['x64', 'arm64'] },
+    android: { facts: androidFacts, setIn: androidSetIn, assemble: assembleAndroid, forms: ['apk', 'aab'], machines: ['arm64', 'x64'] },
+    ios: { facts: iosFacts, setIn: iosSetIn, assemble: assembleIos, forms: ['xcarchive', 'app'], machines: ['device', 'simulator'] },
+};
+
+const picksMachine = ({ platform, targets }) => ['windows', 'linux'].includes(platform) && targets?.length > 1;
+
 export default function output({ presets } = {}) {
     return {
-        runsOn: ({ platform, arch }) => platform === 'macos' || (['windows', 'linux'].includes(platform) && arch === 'x64'),
+        runsOn: ({ platform, arch }) => Object.hasOwn(platforms, platform) && (platforms[platform].machines?.includes(arch) ?? true),
         // Use each platform's compiler for its library. The editor always runs on the host.
-        image: ({ platform }) => platform === 'macos' ? null : undefined,
+        image: ({ platform }) => ['macos', 'ios'].includes(platform) ? null : undefined,
         // godot-cpp's generated headers and options reach the project's sources only in one CMake tree with them.
         compiles: true,
-        inputs: ({ project }) => [CPP, `${project.root}/project.godot`],
-        build: buildLibrary,
+        inputs: context => [CPP, `${context.project.root}/project.godot`, ...(picksMachine(context) ? [`${context.project.root}/export_presets.cfg`] : [])],
+        build(context) {
+            if (picksMachine(context)) {
+                const { project, platform, targets } = context;
+                const preset = presetFor(project.root, platform, presets);
+                if (desktopArch({ preset, platform, archs: targets.map(target => target.arch) }) !== context.arch) return [];
+            }
+            return buildLibrary(context);
+        },
         // Once all of a run's builds are done: the folder Godot loads the libraries and crossbind's plugin from.
         into: { folder: FOLDER, files: (context) => folderFiles({ ...context, godot: projectOf(context.project.root).godot }) },
-        forms: { macos: ['app'], windows: ['app'], linux: ['app'] },
-        assemble: (context) => assemble(context, presets),
+        forms: Object.fromEntries(Object.entries(platforms).map(([name, spec]) => [name, [...spec.forms]])),
+        assemble: (context) => platforms[context.platform].assemble(context, presets),
         product: {
-            setIn: ({ platform }) => platform === 'macos' ? macosSetIn : {},
-            facts: ({ project, platform, settings, needs, number, targets }) => (platform === 'macos' ? macosFacts : desktopFacts)({
+            setIn: ({ platform }) => platforms[platform].setIn ?? {},
+            facts: ({ project, platform, settings, needs, number, targets, buildType }) => platforms[platform].facts({
                 project: projectOf(project.root), preset: presetFor(project.root, platform, presets), settings, platform, name: project.name,
-                archs: [...new Set(targets.map(({ arch }) => arch))], number, needs,
+                archs: [...new Set(targets.map(({ arch }) => arch))], number, needs, buildType,
             }),
         },
     };

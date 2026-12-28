@@ -18,9 +18,9 @@ export const tagOf = (target) => [target.platform, target.buildType, cpuOf(targe
 
 // A name known in advance, but for the host's debug library, which its content names once built, so that the editor
 // reloads it.
-export const libraryNameOf = (target, hash) => `libcrossbind.${tagOf(target)}${hash ? `.${hash}` : ''}.${desktop(target.platform).ending}`;
+export const libraryNameOf = (target, hash) => `libcrossbind.${tagOf(target)}${hash ? `.${hash}` : ''}.${target.platform === 'ios' ? 'xcframework' : desktop(target.platform).ending}`;
 
-// Each feature tag has a library of its own. Only the macOS tag joins two machines.
+// Apple feature tags can join multiple machines. Keep simulator and device slices separate even on arm64.
 export function libraries({ work, targets, run, host = HOST }) {
     const slices = new Map();
     for (const target of targets) {
@@ -31,7 +31,17 @@ export function libraries({ work, targets, run, host = HOST }) {
     }
     return [...slices.entries()].map(([tag, { target, files }]) => {
         let [file] = files;
-        if (target.platform === 'macos') {
+        if (target.platform === 'ios') {
+            // xcodebuild refuses to replace an existing bundle. Only refresh our own staging copy,
+            // leaving the project's previously published files intact if the tool fails.
+            if (!['debug', 'release'].includes(target.buildType)) throw new Error(`crossbind: invalid Godot iOS build type ${target.buildType}.`);
+            file = path.join(work, libraryNameOf(target));
+            fs.rmSync(file, { recursive: true, force: true });
+            run(['xcodebuild', '-create-xcframework', ...files.flatMap(slice => ['-library', slice]), '-output', file]);
+            if (!fs.lstatSync(path.join(file, 'Info.plist'), { throwIfNoEntry: false })?.isFile()) {
+                throw new Error(`crossbind: xcodebuild did not create ${file}.`);
+            }
+        } else if (target.platform === 'macos') {
             file = path.join(work, `${tag}.dylib`);
             run(['lipo', '-create', ...files, '-output', file]);
         } else {

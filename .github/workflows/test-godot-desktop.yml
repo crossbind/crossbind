@@ -19,8 +19,14 @@ jobs:
             fail-fast: false
             matrix:
                 profile: [debug, release]
+                arch: [x64, arm64]
+                include:
+                    - { arch: x64, cpu: x86_64 }
+                    - { arch: arm64, cpu: arm64 }
         env:
             CROSSBIND_RUNNER: docker
+            ARCH: ${{ matrix.arch }}
+            CPU: ${{ matrix.cpu }}
             PROFILE: ${{ matrix.profile }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -33,7 +39,7 @@ jobs:
             - run: pnpm install --frozen-lockfile
             - name: Check the Godot output provider
               run: pnpm --filter crossbind exec vitest run test/godotOutput.test.js
-            - name: Verify the official editor and x64 export templates
+            - name: Verify the official editor and matching export templates
               shell: bash
               run: |
                   set -eu
@@ -48,53 +54,78 @@ jobs:
                   touch _sc_
                   templates=editor_data/export_templates/4.6.1.stable
                   mkdir -p "$templates"
-                  unzip -qj templates.tpz "templates/linux_${PROFILE}.x86_64" "templates/windows_${PROFILE}_x86_64*.exe" templates/version.txt -d "$templates"
+                  unzip -qj templates.tpz "templates/linux_${PROFILE}.${CPU}" "templates/windows_${PROFILE}_${CPU}*.exe" templates/version.txt -d "$templates"
                   echo "CROSSBIND_GODOT=$PWD/Godot_v4.6.1-stable_linux.x86_64" >> "$GITHUB_ENV"
-            - name: Export x64 games with the project data and GDExtension
+            - name: Export games with the project data and GDExtension
               working-directory: extensions/godot/test/desktop
               shell: bash
               run: |
                   # The host editor loads the Linux debug library even for release exports.
-                  if [[ "$PROFILE" == release ]]; then
-                      GODOT_ADDON_ONLY=1 node ../../../../core/crossbind/src/cli.js build -o godot -p linux -b debug
+                  if [[ "$PROFILE" == release || "$ARCH" == arm64 ]]; then
+                      GODOT_ADDON_ONLY=1 node ../../../../core/crossbind/src/cli.js build -o godot -p linux -a x64 -b debug
                   fi
-                  node ../../../../core/crossbind/src/cli.js build -o godot -p linux,windows -b "$PROFILE" 2>&1 | tee "$RUNNER_TEMP/export.log"
+                  GODOT_DESKTOP_ARCH="$ARCH" node ../../../../core/crossbind/src/cli.js build -o godot -p linux,windows -b "$PROFILE" 2>&1 | tee "$RUNNER_TEMP/export.log"
                   if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
                   suffix=""
                   if [[ "$PROFILE" == debug ]]; then suffix=.debug; fi
                   echo "SUFFIX=$suffix" >> "$GITHUB_ENV"
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
-                  name: windows-${{ matrix.profile }}
-                  path: extensions/godot/test/desktop/dist/godot-probe.win32-x64${{ env.SUFFIX }}/
+                  name: windows-${{ matrix.arch }}-${{ matrix.profile }}
+                  path: extensions/godot/test/desktop/dist/godot-probe.win32-${{ matrix.arch }}${{ env.SUFFIX }}/
                   if-no-files-found: error
                   retention-days: 1
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: linux-${{ matrix.arch }}-${{ matrix.profile }}
+                  path: extensions/godot/test/desktop/dist/godot-probe.linux-${{ matrix.arch }}${{ env.SUFFIX }}/
+                  if-no-files-found: error
+                  retention-days: 1
+    linux:
+        needs: export
+        if: ${{ !cancelled() }}
+        runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+        timeout-minutes: 8
+        strategy:
+            fail-fast: false
+            matrix:
+                profile: [debug, release]
+                arch: [x64, arm64]
+        steps:
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: linux-${{ matrix.arch }}-${{ matrix.profile }}
+                  path: game
             - name: Load the Linux export outside the project
               shell: bash
               run: |
-                  cp -R "extensions/godot/test/desktop/dist/godot-probe.linux-x64$SUFFIX" "$RUNNER_TEMP/game"
-                  cd "$RUNNER_TEMP"
-                  timeout 60 game/godot-probe.x86_64 --headless --quit-after 120 --log-file "$PWD/game.log"
+                  cpu=x86_64
+                  if [[ "${{ matrix.arch }}" == arm64 ]]; then cpu=arm64; fi
+                  test "$RUNNER_ARCH" = "${{ matrix.arch == 'arm64' && 'ARM64' || 'X64' }}"
+                  chmod +x "game/godot-probe.$cpu"
+                  timeout 60 "game/godot-probe.$cpu" --headless --quit-after 120 --log-file "$PWD/game.log"
                   if grep -E '^(SCRIPT )?ERROR:' game.log; then exit 1; fi
                   grep -F 'CrossbindProbe.add(17, 25) = 42' game.log
                   grep -F 'CrossbindProbe.read_data() = 42' game.log
     windows:
         needs: export
         if: ${{ !cancelled() }}
-        runs-on: windows-2025
+        runs-on: ${{ matrix.arch == 'arm64' && 'windows-11-arm' || 'windows-2025' }}
         timeout-minutes: 8
         strategy:
             fail-fast: false
             matrix:
                 profile: [debug, release]
+                arch: [x64, arm64]
         steps:
             - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
-                  name: windows-${{ matrix.profile }}
+                  name: windows-${{ matrix.arch }}-${{ matrix.profile }}
                   path: game
             - name: Load the DLL and data on Windows without the project or editor
               shell: pwsh
               run: |
+                  if ($env:RUNNER_ARCH -ne '${{ matrix.arch }}') { throw "Unexpected runner $env:RUNNER_ARCH" }
                   $log = Join-Path $PWD 'game.log'
                   $game = Start-Process -FilePath .\game\godot-probe.exe -ArgumentList '--headless', '--quit-after', '120', '--log-file', $log -PassThru -NoNewWindow
                   if (-not $game.WaitForExit(60000)) {

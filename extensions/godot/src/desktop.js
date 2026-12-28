@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 
-// Godot names a single machine in a Windows or Linux feature tag and template. A Mac template is universal.
+// Apple feature tags select a universal library or an XCFramework. Other tags identify a single CPU.
 export const GODOT_ARCHS = { arm64: 'arm64', x64: 'x86_64' };
 const platforms = {
     macos: { name: 'macOS', ending: 'dylib', template: () => 'macos.zip' },
     windows: { name: 'Windows Desktop', ending: 'dll', template: (type, cpu) => `windows_${type}_${cpu}.exe` },
     linux: { name: 'Linux', ending: 'so', template: (type, cpu) => `linux_${type}.${cpu}` },
+    android: { name: 'Android', ending: 'so', template: type => `android_${type}.apk` },
+    ios: { name: 'iOS', ending: 'a', template: () => 'ios.zip' },
 };
 
 export function desktop(platform) {
@@ -14,7 +16,7 @@ export function desktop(platform) {
 }
 
 export function cpuOf({ platform, arch }) {
-    if (platform === 'macos') return;
+    if (platform === 'macos' || platform === 'ios') return;
     if (!Object.hasOwn(GODOT_ARCHS, arch)) throw new Error(`crossbind: unsupported Godot architecture ${arch} for ${platform}.`);
     return GODOT_ARCHS[arch];
 }
@@ -34,7 +36,7 @@ function matches({ platform, arch }, file, library) {
     }
     // A position-independent executable is ET_DYN like a shared library, with an entry point.
     const type = bytes.readUInt16LE(16);
-    return platform === 'linux' && bytes.readUInt32BE(0) === 0x7f454c46 && bytes[4] === 2 && bytes[5] === 1
+    return (platform === 'linux' || (platform === 'android' && library)) && bytes.readUInt32BE(0) === 0x7f454c46 && bytes[4] === 2 && bytes[5] === 1
         && (library ? type === 3 : type === 2 || (type === 3 && bytes.readBigUInt64LE(24) !== 0n))
         && bytes.readUInt16LE(18) === { x64: 62, arm64: 183 }[arch];
 }

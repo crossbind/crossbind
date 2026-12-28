@@ -1,7 +1,8 @@
 // A reduced godot-cpp profile keeps the smoke build small.
 import godot from '../../index.js';
 
-const extension = godot();
+const arch = process.env.GODOT_DESKTOP_ARCH || 'x64';
+const extension = godot({ presets: { windows: `Windows ${arch}`, linux: `Linux ${arch}` } });
 const output = extension.outputs.godot;
 const { build, inputs } = output;
 const platforms = ['windows', 'linux', 'macos'];
@@ -25,5 +26,5 @@ export default {
     name: 'godot-probe', output: 'godot', extensions: [extension], platforms,
     data: { 'probe.txt': 'probe.txt' },
     env: { CROSSBIND_PROBE_DATA: '_CROSSBIND_DATA_PATH_/probe.txt' },
-    arch: ({ platform }) => platform === 'macos' ? process.arch : 'x64',
+    arch: ({ platform }) => platform === 'macos' ? process.arch : arch,
 };
