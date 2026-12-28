@@ -8,7 +8,7 @@ import { outputFor, outputsOf } from '../config/outputs.js';
 import loadConfig, { projectOf } from '../config/loadConfig.js';
 import { targetOf } from '../config/targets.js';
 import { computeInputStamp } from '../utils/inputStamp.js';
-import { languageInputs } from '../utils/languageInputs.js';
+import { languageInputs, languageParams } from '../utils/languageInputs.js';
 import buildDependencies, { getDependenciesStamp } from '../actions/buildDependencies.js';
 import buildLib from '../actions/buildLib.js';
 import { bindingFor } from '../actions/libraryFlags.js';
@@ -105,7 +105,7 @@ function projectInputs(config, target, context, spec, binding) {
     const headerDirs = [...binding?.headerDirs ?? [], EMBIND_ABI_DIR + '/include'];
     const source = config.paths.cli + '/assets/cmake';
     const args = getCmakeParameters(config, target, { ...binding, name: spec.name, buildSource: true, nativeGlob, headerDirs });
-    if (languageLink.archives.length) args.push('-DCROSSBIND_LANGUAGE_LIBS=' + languageLink.archives.join(';'));
+    args.push(...languageParams(languageLink));
     return { source, args, inputs: stamps([source, ...nativeGlob, ...languageLink.archives, ...config.paths.native ?? []]) };
 }
 

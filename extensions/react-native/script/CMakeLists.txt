@@ -72,4 +72,9 @@ if(ANDROID)
         string(REPLACE ";" "," CROSSBIND_LANGUAGE_LIBS_COMMA "${CROSSBIND_LANGUAGE_LIBS}")
         target_link_libraries("${PROJECT_NAME}" "$<LINK_LIBRARY:WHOLE_ARCHIVE,${CROSSBIND_LANGUAGE_LIBS_COMMA}>")
     endif()
+
+    # A package's registrations are kept by a symbol of their own: two whole Rust archives would clash.
+    foreach(symbol IN LISTS CROSSBIND_LANGUAGE_KEEP)
+        target_link_options("${PROJECT_NAME}" PRIVATE "LINKER:--undefined=${symbol}")
+    endforeach()
 endif()

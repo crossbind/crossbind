@@ -23,6 +23,11 @@ export function languageLink(target, { config, depends }) {
     };
 }
 
+// The same for a final link another tool runs from the CMake project, as React Native's Gradle build does.
+export const languageParams = ({ archives, keep }) => Object.entries({ LIBS: archives, KEEP: keep })
+    .filter(([, values]) => values.length)
+    .map(([name, values]) => `-DCROSSBIND_LANGUAGE_${name}=${values.join(';')}`);
+
 // What a build outside crossbind's own steps stamps of the languages crossbind binds, as React Native's Xcode build does:
 // the files a cached result of them is made from (the sources under `roots`, the files crossbind generated in `cache`,
 // and with `runtime` their runtime's).

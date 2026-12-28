@@ -15,6 +15,7 @@ vi.mock('../../../extensions/rust/src/appRustCrates.js', () => ({
 
 
 const { default: getLinkInputs } = await import('../src/actions/getLinkInputs.js');
+const { languageParams } = await import('../src/utils/languageInputs.js');
 
 const target = { buildType: 'release', path: 'darwin-arm64-mt-release' };
 const keepFlag = (name) => `KEEP:${name}`;
@@ -137,6 +138,8 @@ describe('getLinkInputs', () => {
         expect(inputs.keepFlags).toEqual(['KEEP:crossbind_keep_generated']);
         expect([...inputs.wholeArchiveNames]).toEqual(['manual']);
         expect(inputs.languageLink.isPresent).toBe(true);
+        expect(languageParams(inputs.languageLink)).toEqual(['-DCROSSBIND_LANGUAGE_KEEP=crossbind_keep_generated']);
+        expect(languageParams({ archives: ['/a.a', '/b.a'], keep: [] })).toEqual(['-DCROSSBIND_LANGUAGE_LIBS=/a.a;/b.a']);
     });
 
     test('loads the app super-crate whole, ahead of the project archive', () => {
