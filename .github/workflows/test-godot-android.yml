@@ -36,7 +36,8 @@ jobs:
                   test "$RUNNER_ARCH" = X64
                   test -c /dev/kvm
                   sudo chown "$(id -u)" /dev/kvm
-                  sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0' 'ndk;30.0.16248370'
+                  bash tooling/docker/retry-network.sh "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-35' 'build-tools;35.0.0' 'ndk;30.0.16248370'
+                  echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
             - name: Verify Godot 4.6.1 and bundletool 1.18.3 with its dependencies
               shell: bash
               run: |
