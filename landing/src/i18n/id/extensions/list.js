@@ -1,5 +1,50 @@
 // The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "Membangun plugin UXP hibrida Photoshop untuk macOS atau menguji kode natifnya di Node.js",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "Menyiapkan modul natif HarmonyOS dan membangun penghubung C++ dan Rust untuk ArkTS",
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Mengemas skrip C# dan plugin native macOS untuk Unity Package Manager",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Mengemas plugin runtime Unreal Engine beserta DLL yang telah dikompilasi untuk Windows x64",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "Mengemas pustaka statis C++ dan Rust sebagai ekstensi native Defold untuk macOS arm64",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Mengemas plugin native Cocos Creator dan memasangnya di proyek yang diekspor untuk macOS",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Mengemas game Linux x64 bersama peluncur portabel dan pratinjau depot Steam Deck yang dapat dilihat secara offline",
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "Membuat APK dan app bundle Android TV dengan pustaka native C++",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "Membuat APK dan app bundle Wear OS dengan pustaka native C++ dan Hermes",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "Membangun aplikasi SwiftUI dan arsip native untuk perangkat dan simulator tvOS",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "Membangun aplikasi SwiftUI dan arsip native untuk perangkat dan simulator visionOS",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "Membangun aplikasi SwiftUI dan arsip native untuk perangkat dan simulator watchOS",
+    "Package native Node.js functions for AWS Lambda on Linux":
+        "Mengemas fungsi native Node.js untuk AWS Lambda di Linux",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Mengemas fungsi Node.js untuk Linux sesuai Vercel Build Output API v3",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Membangun aplikasi kios layar penuh untuk Linux ARM64 dan mengemasnya untuk Debian di Raspberry Pi",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Mengompilasi program dan addon Node-API untuk FreeBSD amd64 dengan Clang",
+    "Package a Figma plugin with WebAssembly embedded in its UI":
+        "Mengemas plugin Figma dengan WebAssembly yang disematkan dalam antarmukanya",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "Mengemas plugin Obsidian dengan opsi untuk menyematkan WebAssembly",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "Mengemas ekstensi VS Code untuk desktop lokal dan web",
+    "Package a web page for Samsung Tizen and LG webOS TVs": "Mengemas halaman web untuk TV Samsung Tizen dan LG webOS",
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "Membuat paket Fastly Compute dari kode C++, Rust, atau WebAssembly",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "Menjalankan JavaScript dengan binding C++ atau Rust dalam program native QuickJS",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "Mengemas ekstensi Manifest V3 luring dengan pop-up dan worker latar belakang untuk Chrome, Firefox, dan Safari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR untuk ekspor Godot dan aplikasi native Android dan Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Kontrol, formulir, dan daftar native untuk halaman aplikasi dengan adaptor React, Vue, dan Svelte",

@@ -96,5 +96,12 @@ export function ignoreFolders(root, folders) {
 
 const digestOf = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
+// Export templates and APKs can be too large to read into memory at once.
+export async function fileHash(file) {
+    const hash = crypto.createHash('sha256');
+    for await (const chunk of fs.createReadStream(file)) hash.update(chunk);
+    return hash.digest('hex');
+}
+
 // What an export is made of: each of the project's files Godot sees, by its content.
 export const stampOf = (project, files) => files.map((file) => [file, digestOf(path.join(project.root, file))]);

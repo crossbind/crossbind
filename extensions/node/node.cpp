@@ -7,7 +7,15 @@
 static backend_t hostBackend;
 
 backend_t wasmfs_create_root_dir(void) {
-  hostBackend = wasmfs_create_node_backend("/");
+  // WasmFS uses POSIX paths. Mount the host drive (or UNC share) at its root
+  // so a child lookup on Windows stays on that volume.
+  char root[PATH_MAX] = "/";
+  EM_ASM({
+    if (process.platform === 'win32') {
+      stringToUTF8(require('node:path').parse(process.cwd()).root, $0, $1);
+    }
+  }, root, (int)sizeof(root));
+  hostBackend = wasmfs_create_node_backend(root);
   return hostBackend;
 }
 
@@ -31,6 +39,13 @@ void wasmfs_before_preload(void) {
 
 __attribute__((constructor)) static void setup_cwd(void) {
   char cwd[PATH_MAX];
-  EM_ASM({ stringToUTF8(process.cwd(), $0, $1); }, cwd, (int)sizeof(cwd));
+  EM_ASM({
+    let dir = process.cwd();
+    if (process.platform === 'win32') {
+      const path = require('node:path');
+      dir = '/' + dir.slice(path.parse(dir).root.length).replaceAll(path.sep, '/');
+    }
+    stringToUTF8(dir, $0, $1);
+  }, cwd, (int)sizeof(cwd));
   chdir(cwd);
 }

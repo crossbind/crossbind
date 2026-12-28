@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<style>
+    body { font: 13px system-ui; color: var(--figma-color-text); background: var(--figma-color-bg); }
+    button { font: inherit; padding: 5px 12px; }
+</style>
+<p>Select rectangles and ellipses to count them.</p>
+<button id="count">Count shapes</button>
+<button id="close">Close</button>
+<script>
+    const send = pluginMessage => parent.postMessage({ pluginMessage }, '*');
+    document.getElementById('count').onclick = () => send({ type: 'count' });
+    document.getElementById('close').onclick = () => send({ type: 'close' });
+
+    let add;
+    window.onmessage = ({ source, data }) => {
+        const request = data?.pluginMessage;
+        if (source !== parent || request?.type !== 'add') return;
+        const { id, a, b } = request;
+        if (!Number.isSafeInteger(id) || id < 1) return;
+        if (![a, b].every(n => Number.isInteger(n) && n >= 0) || a + b > 0x7fffffff) {
+            send({ type: 'error', id, error: 'Invalid shape counts.' });
+            return;
+        }
+        try {
+            if (!add) {
+                const bytes = new Uint8Array([/* crossbind.wasm */]);
+                add = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.add;
+            }
+            send({ type: 'result', id, value: add(a, b) });
+        } catch {
+            send({ type: 'error', id, error: 'Could not run the embedded Wasm module.' });
+        }
+    };
+</script>
+</html>

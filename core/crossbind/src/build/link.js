@@ -49,16 +49,17 @@ export function keptStamp(file, args, compiler) {
 // source itself has not changed, so only an object with a stamp outlives it.
 export function compileObjects(sources, compiled, directory, run) {
     for (const { object, args, digest, stamp } of sources) {
-        if (compiled.get(object) === digest && fs.existsSync(object)) continue;
+        const previous = compiled.get(object);
+        if (previous && previous.digest === digest && previous.stamp === stamp && fs.existsSync(object)) continue;
         const stampFile = object + '.stamp';
         if (stamp && fs.existsSync(object) && fs.existsSync(stampFile) && fs.readFileSync(stampFile, 'utf8') === stamp) {
-            compiled.set(object, digest);
+            compiled.set(object, { digest, stamp });
             continue;
         }
         fs.mkdirSync(directory, { recursive: true });
         fs.rmSync(stampFile, { force: true });
         run([...args, '-o', object], { in: directory });
-        compiled.set(object, digest);
+        compiled.set(object, { digest, stamp });
         if (stamp) fs.writeFileSync(stampFile, stamp);
     }
 }

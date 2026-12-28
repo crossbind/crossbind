@@ -1,5 +1,47 @@
 // The /extensions/ page (src/pages/extensions.js) in Korean, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "macOS용 Photoshop UXP 하이브리드 플러그인을 빌드하거나 Node.js에서 네이티브 코드를 테스트합니다",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "HarmonyOS 네이티브 모듈을 준비하고 ArkTS용 C++ 및 Rust 브리지를 빌드합니다",
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Unity Package Manager용으로 C# 스크립트와 macOS 네이티브 플러그인을 패키징합니다",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Unreal Engine 런타임 플러그인을 미리 컴파일된 Windows x64용 DLL과 함께 패키징합니다",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "C++ 및 Rust 정적 라이브러리를 macOS arm64용 Defold 네이티브 확장으로 패키징합니다",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Cocos Creator 네이티브 플러그인을 패키징하고 macOS용으로 내보낸 프로젝트에 설치합니다",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Linux x64용 게임을 휴대용 실행기 및 Steam Deck용 디포의 오프라인 미리보기와 함께 패키징합니다",
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "네이티브 C++ 라이브러리를 포함한 Android TV용 APK와 앱 번들을 빌드합니다",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "네이티브 C++ 라이브러리와 Hermes를 포함한 Wear OS용 APK와 앱 번들을 빌드합니다",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "tvOS 기기와 시뮬레이터용으로 SwiftUI 앱과 네이티브 아카이브를 빌드합니다",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "visionOS 기기와 시뮬레이터용으로 SwiftUI 앱과 네이티브 아카이브를 빌드합니다",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "watchOS 기기와 시뮬레이터용으로 SwiftUI 앱과 네이티브 아카이브를 빌드합니다",
+    "Package native Node.js functions for AWS Lambda on Linux": "Linux의 AWS Lambda용 네이티브 Node.js 함수를 패키징합니다",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Linux용 Node.js 함수를 Vercel Build Output API v3 형식으로 패키징합니다",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Linux ARM64용 전체 화면 키오스크 앱을 빌드하고 Raspberry Pi에서 실행되는 Debian용으로 패키징합니다",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Clang으로 FreeBSD amd64용 실행 파일과 Node-API 애드온을 빌드합니다",
+    "Package a Figma plugin with WebAssembly embedded in its UI": "UI에 WebAssembly를 내장한 Figma 플러그인을 패키징합니다",
+    "Package an Obsidian plugin with optional embedded WebAssembly": "Obsidian 플러그인을 패키징할 때 필요에 따라 WebAssembly를 포함합니다",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "로컬 데스크톱과 웹에서 사용할 VS Code 확장 프로그램을 패키징합니다",
+    "Package a web page for Samsung Tizen and LG webOS TVs": "Samsung Tizen TV 및 LG webOS TV용으로 웹 페이지를 패키징합니다",
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "C++, Rust 또는 WebAssembly 코드로 Fastly Compute 패키지를 빌드합니다",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "QuickJS 실행 파일에서 C++ 또는 Rust 바인딩으로 JavaScript를 실행합니다",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "Chrome, Firefox, Safari용으로 팝업과 백그라운드 워커가 있는 오프라인 Manifest V3 확장 프로그램을 패키징합니다",
     "OpenXR for Godot exports and native Android and Windows apps": "Godot 내보내기 및 Android와 Windows 네이티브 앱용 OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "앱 페이지용 네이티브 컨트롤, 양식, 목록 및 React, Vue, Svelte 어댑터",
     Extensions: '확장',

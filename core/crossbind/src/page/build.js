@@ -9,14 +9,22 @@ import { startProgram } from './session.js';
 
 const inWords = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
 
+// An output can have separate specifications for different platforms.
+export function pageOutputs({ outputs = {} }) {
+    return Object.keys(outputs).filter(name => [outputs[name]].flat().some(spec => spec?.page));
+}
+
 // The tool that makes the project's page: the one whose config the project has, else the one its config names, or the command there.
-export function toolOf(project, said) {
+export function toolOf(project, said, output) {
     if (Array.isArray(said) && said.length && said.every((word) => typeof word === 'string' && word)) return { name: said[0], build: () => said };
     const tools = projectIntegrations(project.root).filter(({ integration }) => integration.tool);
     const names = inWords(tools.map(({ name }) => name));
+    // An explicit page is shared. Otherwise try the output's own tool, then the project's bundler.
+    const scoped = said === undefined ? tools.filter(extension => pageOutputs(extension).length) : [];
+    const owners = scoped.filter(extension => pageOutputs(extension).includes(output));
+    const named = owners.length === 1 ? owners[0] : tools.find(({ name }) => name === said);
     // A shared integration can find several configs. Bind the chosen name once for both build and serve.
-    const named = tools.find(({ name }) => name === said);
-    const own = (named ? [named] : tools).flatMap(({ name, integration: { tool } }) => {
+    const detect = candidates => candidates.flatMap(({ name, integration: { tool } }) => {
         const matches = [tool.owns({ project })].flat().filter(Boolean);
         if (!matches.length && named) matches.push(name);
         return matches.map(found => {
@@ -25,6 +33,9 @@ export function toolOf(project, said) {
             return { name: selected, build: bind(tool.build), serve: tool.serve && bind(tool.serve) };
         });
     });
+    const own = detect(named ? [named] : owners.length ? owners : tools.filter(tool => !scoped.includes(tool)));
+    // A project with no configured bundler can still share one static page across several outputs.
+    if (!own.length) own.push(...detect(scoped));
     if (said !== undefined) {
         const found = own.find(({ name }) => name === said);
         if (found) return found;
@@ -71,7 +82,7 @@ export function pageOf({ record, dir, tool, onWritten = () => {} }) {
 // A page, whole, in a folder of its own.
 export async function buildPage(context, { name, words = [], onWritten, ...asked }) {
     const { project, paths, config } = context;
-    const tool = toolOf(project, projectOf(config).config.page);
+    const tool = toolOf(project, projectOf(config).config.page, asked.output);
     if (!name || name === '.' || name === '..' || /[\\/:]/.test(name)) stop('invalid page folder name.');
     const work = `${paths.build}/page/${name}`;
     fs.rmSync(work, { recursive: true, force: true });

@@ -1,5 +1,23 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Turkish, keyed by its English.
 export default {
+    "Bun and Deno":
+        "Bun ve Deno",
+    "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
+        "Eklentiyi derledikten sonra başlık dosyalarını ve Rust modüllerini içe aktarmak için üretilen kancaları önceden yükleyin. Bu örnekte Apple çipli bir Mac kullanılıyor. Deno’ya yalnızca makinenize uygun `.node` dosyası için FFI izni verin.",
+    'With an existing addon, use `prebuilt` for [Lambda](/reference/config/crossbind-config/#lambda) or [Vercel](/reference/config/crossbind-config/#vercel). Existing imports from `@crossbind/extension-node-addon/functions` still work.':
+        'Mevcut bir eklentiyi [Lambda](/reference/config/crossbind-config/#lambda) veya [Vercel](/reference/config/crossbind-config/#vercel) için paketlerken `prebuilt` kullanın. `@crossbind/extension-node-addon/functions` üzerinden yapılan içe aktarımlar çalışmaya devam eder.',
+    "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
+        "İşleyiciyi ve içe aktardığı modülleri denetlemek için `crossbind doctor` çalıştırın. Lambda için `zip` de `PATH` üzerinde bulunmalıdır.",
+    "Lambda and Vercel functions":
+        "Lambda ve Vercel işlevleri",
+    "Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.":
+        "glibc kullanan Linux için bir Node.js 24 işlevi derleyin. `crossbind build -b release` her mimari için bir Lambda ZIP dosyası ve bir Vercel dizini oluşturur. İşlevi çalıştıracak işlemciye uygun dosyaları seçin.",
+    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. Check [which dependencies the build can bundle](/reference/config/crossbind-config/#function-dependencies).':
+        'Lambda için `index.mjs` dosyasından `handler` işlevini, Vercel için `serve.mjs` dosyasından varsayılan HTTP işleyicisini dışa aktarın. Yerel başlıkları ve Rust dosyalarını her zamanki gibi içe aktarın. [Derlemenin hangi bağımlılıkları paketleyebildiğini](/reference/config/crossbind-config/#function-dependencies) kontrol edin.',
+    "For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.":
+        "Çalışma zamanında dosya yükleyen bir paketi bağımlılık olarak tanımlayın. Gereken her dosyanın yolunu paketin kurulu olduğu dizine göre belirtin. Derleme, paketin `package.json` dosyasını içerir ve `{arch}` yerine `arm64` veya `x64` yazar. Her işlemci mimarisi için glibc kullanan Linux’a uygun bir Node-API ikili dosyası sağlayın. İşleyicideki `import(name)` çağrısı yalnızca listedeki paket adlarını kabul eder.",
+    "The build creates the files locally. It does not deploy them.":
+        "Derleme dosyaları yerel olarak oluşturur. Bunları sunucuya yüklemez.",
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         "C++ kodunu Node.js'te WebAssembly ya da native bir Node-API eklentisi olarak çalıştırın ve başlık dosyalarını doğrudan içe aktarın.",

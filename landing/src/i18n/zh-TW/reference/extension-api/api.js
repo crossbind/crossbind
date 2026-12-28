@@ -7,6 +7,8 @@ export default {
     'Output callbacks': '輸出回呼函式',
     'The `outputs` map keys are the names selected by `-o`. An output that needs a web page sets `page: true`. The core asks the selected tool for the page before calling `assemble`. A development session serves the page separately.':
         '`outputs` 對應表的鍵就是 `-o` 選擇的名稱。需要網頁的輸出會設定 `page: true`。核心在呼叫 `assemble` 之前向所選的工具要求頁面。開發工作階段會單獨提供頁面。',
+    'Return `true` from `optIn(target)` to require an explicit `arch` selection. Set `native: false` on an output that handles its own native inputs. This requires `product` and excludes `binding` and `compiles`.':
+        '從 `optIn(target)` 傳回 `true` 可要求明確選取 `arch`。對於自行處理原生輸入的輸出，請設定 `native: false`。此選項需要 `product`，且不能與 `binding` 或 `compiles` 並用。',
     '`build` and `assemble` return a map from produced files to their publication names. A plain name copies files individually into the output directory. Use this for an editable project where Xcode or Gradle adds files. This mode cannot publish symbolic links.':
         '`build` 和 `assemble` 傳回從產生的檔案到其發布名稱的對應。一般名稱會把檔案逐一複製到輸出目錄中。可編輯的專案（由 Xcode 或 Gradle 在其中加入檔案）請使用這種方式。這種模式無法發布符號連結。',
     'An object such as `{ name, form, arch }` publishes the item as a unit. It preserves symbolic links. An unrelated file in an existing directory prevents replacement. Choose this for a self-contained bundle such as a macOS app.':

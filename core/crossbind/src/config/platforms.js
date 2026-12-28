@@ -8,8 +8,6 @@ import { installedPlatforms, publicPlatform } from './platformNames.js';
 export { publicPlatform };
 export const platforms = installedPlatforms();
 
-// Match an archive's SDK or ABI name within the selected platform only.
-export const archiveArch = (platform, arch) => platforms.get(platform)?.platform.machines[arch]?.archInFiles ?? arch;
 const hostCpu = process.arch === 'x64' ? 'x86_64' : 'aarch64';
 const pin = /^[^\s@]+@sha256:[a-f0-9]{64}$/;
 
@@ -26,8 +24,9 @@ export function platformSpec(config, target) {
 
 export function platformFor(config, target) {
     const { name, spec, extension } = platformSpec(config, target);
+    // A project can replace a built-in platform, including its SDK and ABI names.
     const arch = Object.hasOwn(spec.machines ?? {}, target.arch) ? target.arch
-        : Object.keys(spec.machines ?? {}).find(key => archiveArch(name, key) === target.arch) ?? target.arch;
+        : Object.keys(spec.machines ?? {}).find(key => (spec.machines[key]?.archInFiles ?? key) === target.arch) ?? target.arch;
     const facts = spec.machines?.[arch];
     if (!facts?.cpu || !facts.os) throw new Error('crossbind: ' + name + ' needs a machine with cpu and os for ' + arch + '.');
     const machine = { ...facts, name: (spec.nameInFiles ?? name) + '-' + arch };
@@ -64,11 +63,12 @@ function version(program, search) {
 }
 
 export function compilerKey(config, target, read = version) {
-    const { spec, extension } = platformFor(config, target);
+    const { name, machine, spec, extension } = platformFor(config, target);
     const tools = toolchainFor(config, target);
     const { CC, CXX, PATH = process.env.PATH } = tools.buildEnv;
     const compiler = localTools(config, spec) ? [read(CC, PATH), read(CXX, PATH)] : imageFor(config, target);
-    return JSON.stringify([compiler, tools, codeOf(extension, config.paths?.output)]);
+    // A platform can select another SDK or CPU profile without changing the compiler command.
+    return JSON.stringify([name, machine, target.runtime, target.buildType, compiler, tools, codeOf(extension, config.paths?.output)]);
 }
 
 export function imageFor(config, target) {

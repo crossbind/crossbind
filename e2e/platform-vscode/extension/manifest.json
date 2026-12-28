@@ -1,0 +1,14 @@
+{
+    "name": "crossbind-double",
+    "publisher": "crossbind",
+    "version": "0.0.1",
+    "displayName": "Crossbind Double",
+    "engines": { "vscode": "^1.85.0" },
+    "description": "Double an integer read through the workspace file provider.",
+    "repository": { "type": "git", "url": "https://github.com/crossbind/crossbind.git" },
+    "main": "./extension.js",
+    "browser": "./browser.js",
+    "contributes": {
+        "commands": [{ "command": "crossbind.double", "title": "Crossbind: Double the Integer in the Active File" }]
+    }
+}

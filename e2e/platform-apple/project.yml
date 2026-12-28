@@ -1,0 +1,48 @@
+name: Probe
+options:
+  bundleIdPrefix: dev.crossbind.probe
+settings:
+  base:
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: 1
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    SWIFT_VERSION: "5.0"
+    PROBE_SIGNATURE: '-no_adhoc_codesign'
+    'PROBE_SIGNATURE[sdk=*simulator*]': '-adhoc_codesign'
+    OTHER_LDFLAGS: '$(inherited) "$(PROBE_ARCHIVE)" -Xlinker $(PROBE_SIGNATURE)'
+targetTemplates:
+  Embedded:
+    type: application
+    sources:
+      - Probe.swift
+      - Engine.swift
+      - SimulatorReport.swift
+      - { path: QuickJS-LICENSE.txt, optional: true, buildPhase: resources }
+  Page:
+    type: application
+    settings:
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    sources:
+      - VisionProbe.swift
+      - SimulatorReport.swift
+      - { path: web, type: folder, buildPhase: resources }
+targets:
+  WatchProbe:
+    templates: [Embedded]
+    platform: watchOS
+    settings:
+      INFOPLIST_KEY_WKWatchOnly: YES
+  TVProbe:
+    templates: [Embedded]
+    platform: tvOS
+  VisionProbe:
+    templates: [Page]
+    platform: visionOS
+  PhoneEngineProbe:
+    templates: [Embedded]
+    platform: iOS
+  PhonePageProbe:
+    templates: [Page]
+    platform: iOS

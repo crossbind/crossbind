@@ -1,0 +1,6 @@
+{
+    "name": "crossbind-pi-kiosk",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Offline screenings for Raspberry Pi OS"
+}

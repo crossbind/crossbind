@@ -1,5 +1,49 @@
 // The /extensions/ page (src/pages/extensions.js) in Arabic, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "ينشئ إضافة UXP هجينة لبرنامج Photoshop على macOS أو يختبر شفرتها الأصلية في Node.js",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "يجهّز وحدات HarmonyOS الأصلية ويبني جسورًا بلُغتَي C++\u200e وRust لاستخدامها في ArkTS",
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "يحزّم نصوص C#\u200e البرمجية والإضافات الأصلية لنظام macOS لاستخدامها في Unity Package Manager",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "يحزّم إضافة وقت تشغيل لمحرك Unreal Engine مع ملفات DLL مُجمّعة مسبقًا لنظام Windows x64",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "يحزّم مكتبات C++\u200e و Rust الثابتة كامتدادات أصلية لمحرك Defold على نظام macOS بمعمارية arm64",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "يحزّم إضافة أصلية لبرنامج Cocos Creator ويثبّتها في المشروع المُصدّر لنظام macOS",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "يحزّم لعبة لنظام Linux x64 مع مشغّل محمول ومعاينة لمستودع Steam Deck دون اتصال",
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "ينشئ ملفات APK وحزم تطبيقات لنظام Android TV مع مكتبات أصلية بلغة C++",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "ينشئ ملفات APK وحزم تطبيقات لنظام Wear OS مع مكتبات أصلية بلغة C++ ومحرك Hermes",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "ينشئ تطبيقات SwiftUI وأرشيفات للمكتبات الأصلية لأجهزة tvOS ومحاكياتها",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "ينشئ تطبيقات SwiftUI وأرشيفات للمكتبات الأصلية لأجهزة visionOS ومحاكياتها",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "ينشئ تطبيقات SwiftUI وأرشيفات للمكتبات الأصلية لأجهزة watchOS ومحاكياتها",
+    "Package native Node.js functions for AWS Lambda on Linux":
+        "يحزّم دوال Node.js الأصلية لنظام Linux لتشغيلها على AWS Lambda",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "يحزّم دوال Node.js لنظام Linux وفق Vercel Build Output API v3",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "يبني تطبيق كشك بملء الشاشة لنظام Linux ARM64 ويحزّمه لتوزيعة Debian على Raspberry Pi",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "يبني باستخدام Clang ملفات تنفيذية وإضافات Node-API لنظام FreeBSD على معمارية amd64",
+    "Package a Figma plugin with WebAssembly embedded in its UI": "يحزّم إضافة Figma تدمج WebAssembly في واجهتها",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "يحزّم إضافة Obsidian مع إمكانية تضمين WebAssembly",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "يحزّم إضافات VS Code لتعمل على سطح المكتب المحلي والويب",
+    "Package a web page for Samsung Tizen and LG webOS TVs": "يحزّم صفحة ويب لأجهزة تلفزيون Samsung Tizen و LG webOS",
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "يبني حزم Fastly Compute من كود C++\u200e أو Rust أو WebAssembly",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "يشغّل JavaScript في ملف تنفيذي يستخدم QuickJS مع طبقة ربط بلغة C++\u200e أو Rust",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "يحزّم إضافات Manifest V3 التي تعمل دون اتصال وتضم نافذة منبثقة وعاملًا في الخلفية لمتصفحات Chrome وFirefox وSafari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR لتصدير مشاريع Godot وتطبيقات Android وWindows الأصلية",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "عناصر تحكم ونماذج وقوائم أصلية لصفحات التطبيق مع محوّلات React وVue وSvelte",

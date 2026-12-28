@@ -1,0 +1,4 @@
+manifest_version = 3
+name = "crossbind-fastly"
+description = "Local Compute HTTP fixture"
+language = "other"

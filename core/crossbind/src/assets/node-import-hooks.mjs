@@ -1,7 +1,8 @@
-// Node's module hooks for the native imports one crossbind build bound, so a Node app imports a header, a
-// conan: header or a package's header the way a bundler plugin lets it. Each resolves to a module that
+// Preload hooks for the native imports one crossbind build bound. A header, a
+// cargo: import or a package's header resolves to a module that
 // re-exports its names from the runtime entry, which initNative() fills. Copied into dist by the build.
-import { registerHooks } from 'node:module';
+import { realpathSync } from 'node:fs';
+import * as nodeModule from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -9,11 +10,53 @@ const isBare = (specifier) => !/^(\.{1,2}\/|\/|[A-Za-z]:[\\/]|file:)/.test(speci
 
 function notBound(what, parentURL, cause) {
     const from = parentURL ? `, imported from ${parentURL},` : '';
-    return new Error(`crossbind: ${what}${from} is not bound by the last crossbind build. Build again after adding a native import, or start Node with --import crossbind/node/dev to build whenever one is added; an import specifier computed at run time is not found by the build.`, { cause });
+    const dev = globalThis.Bun || globalThis.Deno ? '' : ', or start Node with --import crossbind/node/dev to build whenever one is added';
+    return new Error(`crossbind: ${what}${from} is not bound by the last crossbind build. Build again after adding a native import${dev}. The build cannot discover a specifier computed at run time.`, { cause });
 }
 
 const exportOf = (name) => (typeof name === 'string' ? name : `${name.wire} as ${name.local}`);
 const proxyOf = (entry, names) => `export { ${['initNative', 'AllSymbols', ...names.map(exportOf)].join(', ')} } from ${JSON.stringify(entry)};\n`;
+
+// Bun preloads a plugin before resolving the app. Re-export the entry's live
+// bindings as JS modules so imports see the values initNative assigns later.
+function registerBun(entry, byFile, bySpecifier, isNative, schemes) {
+    const load = (file) => {
+        const names = byFile.get(file);
+        if (!names) throw notBound(file);
+        return { loader: 'js', contents: proxyOf(entry, names) };
+    };
+    const namespace = 'crossbind-native';
+    globalThis.Bun.plugin({
+        name: namespace,
+        setup(build) {
+            if (typeof build.module !== 'function') {
+                throw new Error('crossbind: native imports need Bun.plugin with virtual module support. Import the generated runtime entry directly or upgrade Bun.');
+            }
+            for (const [specifier, url] of bySpecifier) {
+                build.module(specifier, () => load(fileURLToPath(url)));
+            }
+            // Bun resolves exact virtual modules first. An unmatched scheme is
+            // passed to the plugin without its prefix.
+            for (const scheme of schemes) {
+                build.onResolve({ namespace: scheme, filter: /.*/ }, (args) => {
+                    throw notBound(`${scheme}:${args.path}`, args.importer);
+                });
+            }
+            build.onResolve({ filter: isNative }, ({ path: specifier, importer }) => {
+                if (isBare(specifier)) throw notBound(specifier, importer);
+                // A moved app need not ship its native sources. Only look up
+                // the real path for a possible symlink when the name differs.
+                let file = path.resolve(path.dirname(importer), specifier);
+                if (!byFile.has(file)) {
+                    try { file = realpathSync(file); } catch (cause) { throw notBound(file, importer, cause); }
+                    if (!byFile.has(file)) throw notBound(file, importer);
+                }
+                return { namespace, path: file };
+            });
+            build.onLoad({ namespace, filter: /.*/ }, ({ path: file }) => load(file));
+        },
+    });
+}
 
 // Another hook may still serve it; Node's own resolver hands an unknown scheme on unresolved.
 function resolveUnbound(specifier, context, nextResolve, scheme) {
@@ -43,7 +86,11 @@ export default function registerNativeImports(entry, { extensions, schemes = [],
         specifiers.forEach((specifier) => bySpecifier.set(specifier, pathToFileURL(absolute).href));
     });
 
-    registerHooks({
+    if (typeof nodeModule.registerHooks !== 'function') {
+        if (typeof globalThis.Bun?.plugin === 'function') return registerBun(entryUrl, byFile, bySpecifier, isNative, schemes);
+        throw new Error('crossbind: native imports require node:module.registerHooks or Bun.plugin. Import the generated runtime entry directly on this runtime.');
+    }
+    nodeModule.registerHooks({
         resolve(specifier, context, nextResolve) {
             const url = bySpecifier.get(specifier);
             if (url) return { url, format: 'module', shortCircuit: true };

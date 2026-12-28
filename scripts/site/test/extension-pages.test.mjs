@@ -82,6 +82,7 @@ const ROLES = [
         ['macos', 'ios', 'linux', 'windows'],
     ],
     ['an installer, for its platform', "{ installer: { platform: 'linux' } }", 'installer', ['linux']],
+    ['a packager for Linux apps', "{ packager: { from: { linux: ['app'] } } }", 'installer', ['linux']],
     ["an app's, for the platforms its native code names", "{ app: { sources: ['a.cpp'], android: {}, macos: {} } }", 'app', ['macos', 'android']],
     [
         "an app's with shared code alone, for every platform an app has",
@@ -97,6 +98,8 @@ const ROLES = [
     ],
     ['the host, for every platform an app has', '{ host: () => null }', 'app', ['macos', 'ios', 'linux', 'windows', 'android']],
     ['an integration, at build time', '{ integration: {} }', 'integration', null],
+    ['a platform provider, at build time', '{ platform: { machines: { x64: {} } } }', 'integration', null],
+    ['an output that packages its own build', "{ outputs: { example: {} }, packager: { from: { linux: ['example'] } } }", 'integration', null],
     ['a Godot export integration, at build time', "{ gives: { 'godot:export': () => ({}) } }", 'integration', null],
     ['a language, at build time', '{ language: {} }', 'language', null],
     ['a package source, at build time', '{ packageSource: {} }', 'source', null],

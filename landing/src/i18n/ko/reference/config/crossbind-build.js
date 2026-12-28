@@ -27,6 +27,12 @@ export default {
         '`crossbind/kit`의 `cmake`, `configure`, `make`를 쓰거나, 직접 만든 빌드 함수를 제공하세요.',
     'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
         'kit은 `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco`, `iconPng`도 제공합니다.',
+    'For page outputs, import `localPage` from `crossbind/kit`. Set `name` and `files`. Supply a `source` directory or let the project build the page. Use `prepare(directory, context)` to edit the staged copy.':
+        '페이지를 출력하려면 `crossbind/kit` 모듈에서 `localPage` 함수를 가져오고 `name` 및 `files` 값을 설정하세요. `source` 디렉터리를 지정하거나 프로젝트에서 페이지를 빌드하도록 하세요. 패키징을 위해 준비한 사본은 `prepare(directory, context)` 함수로 수정할 수 있습니다.',
+    '`checkProgram(source, { target, machine, loader })` checks an ELF64 executable from a file path or a `Buffer`. Optional settings include `abi`, `libraries` and `allowStatic`.':
+        '`checkProgram(source, { target, machine, loader })`는 파일 경로나 `Buffer`를 받아 ELF64 실행 파일을 검사합니다. `abi`, `libraries`, `allowStatic`는 선택 사항입니다.',
+    '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.':
+        '`checkFiles(page, files)` 함수는 중복 경로와 심볼릭 링크를 거부합니다. `copyPage(page, directory, files)` 함수는 목록에 있는 파일을 확인한 다음 새 디렉터리나 빈 디렉터리에 복사합니다. `await embedWasm(file, bytes)` 코드는 한 곳에만 있는 `/* crossbind.wasm */` 표시를 검증된 Wasm 바이트의 10진수 목록으로 바꿉니다.',
     'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
         '프로젝트별 구성 플래그에는 `args`를 쓰세요. 의존성 경로는 패키지 소스가 제공하는 패키지를 포함해 `deps`에서 해석하세요.',
     Reuse: '재사용',

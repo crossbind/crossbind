@@ -28,6 +28,12 @@ export default {
         'Usa `cmake`, `configure` o `make` de `crossbind/kit`, o proporciona tu propia función de compilación.',
     'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
         'El kit también ofrece `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` e `iconPng`.',
+    'For page outputs, import `localPage` from `crossbind/kit`. Set `name` and `files`. Supply a `source` directory or let the project build the page. Use `prepare(directory, context)` to edit the staged copy.':
+        'Para generar páginas, importa `localPage` de `crossbind/kit`. Define `name` y `files`. Indica un directorio en `source` o deja que el proyecto compile la página. Usa `prepare(directory, context)` para editar la copia preparada para el empaquetado.',
+    '`checkProgram(source, { target, machine, loader })` checks an ELF64 executable from a file path or a `Buffer`. Optional settings include `abi`, `libraries` and `allowStatic`.':
+        '`checkProgram(source, { target, machine, loader })` comprueba un ejecutable ELF64 a partir de la ruta de un archivo o de un `Buffer`. Puedes indicar `abi`, `libraries` y `allowStatic` de forma opcional.',
+    '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.':
+        '`checkFiles(page, files)` rechaza las rutas duplicadas y los enlaces simbólicos. `copyPage(page, directory, files)` comprueba los archivos indicados y los copia en un directorio nuevo o vacío. `await embedWasm(file, bytes)` sustituye un único marcador `/* crossbind.wasm */` por los bytes de Wasm validados en forma de lista de números decimales.',
     'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
         'Usa `args` para los flags de configuración propios del proyecto. Resuelve las rutas de las dependencias a partir de `deps`, incluidos los paquetes que aportan las fuentes de paquetes.',
     Reuse: 'Reutilización',

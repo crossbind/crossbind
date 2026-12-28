@@ -184,6 +184,26 @@ console.log(Native.sample());`,
             type: 'p',
             text: 'Rust, a `.rs` file or a `cargo:` crate, builds in Docker for Linux and Windows. A macOS addon builds it with this machine\'s Rust and the cargo target of each architecture, as `rustup target add x86_64-apple-darwin` on an arm64 Mac.',
         },
+        { type: 'h3', id: 'bun-deno', text: 'Bun and Deno' },
+        {
+            type: 'p',
+            text: 'After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.',
+        },
+        {
+            type: 'code',
+            file: 'src/index.mjs',
+            code: `import { initNative, Native } from './native/native.h';
+
+await initNative();
+console.log(Native.sample());`,
+        },
+        {
+            type: 'code',
+            file: 'shell',
+            code: `npx crossbind build -p host -o node-addon -b release
+bun run --preload=./dist/node/napi.register.mjs src/index.mjs
+deno run --node-modules-dir=manual --allow-read=./dist --allow-ffi=./dist/my-app.darwin-arm64.node --preload=./dist/node/napi.register.mjs src/index.mjs`,
+        },
         { type: 'h3', id: 'publish-addons', text: 'Publish addons as packages' },
         {
             type: 'p',
@@ -200,6 +220,76 @@ console.log(Native.sample());`,
             type: 'p',
             text: 'List as many platforms as you publish for. On a machine none of them covers, `initNative()` rejects, naming the platforms the package has addons for. `crossbind licenses -o node --package`, with `--platform <platform>` for one platform, writes each package\'s `LICENSE`, `sbom.cdx.json` and `license` field.',
         },
+
+        { type: 'h2', id: 'functions', text: 'Lambda and Vercel functions' },
+        { type: 'p', text: 'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.' },
+        {
+            type: 'code',
+            file: 'shell',
+            code: `npm install -D crossbind${suffix} @crossbind/extension-cpp${suffix} @crossbind/extension-rust${suffix} @crossbind/extension-lambda${suffix} @crossbind/extension-vercel${suffix}`,
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `import cpp from '@crossbind/extension-cpp';
+import rust from '@crossbind/extension-rust';
+import lambda from '@crossbind/extension-lambda';
+import vercel from '@crossbind/extension-vercel';
+
+export default {
+    name: 'my-function',
+    platforms: ['linux'],
+    arch: ['arm64', 'x64'],
+    output: ['lambda', 'vercel'],
+    extensions: [cpp(), rust(), lambda(), vercel()],
+};`,
+        },
+        { type: 'p', text: 'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. Check [which dependencies the build can bundle](/reference/config/crossbind-config/#function-dependencies).' },
+        { type: 'code', file: 'src/native/number.rs', code: 'pub fn rust_double(value: i32) -> i32 { value * 2 }' },
+        {
+            type: 'code',
+            file: 'index.mjs',
+            code: `import { rustDouble } from './src/native/number.rs';
+
+export async function handler({ value }) {
+    return { doubled: rustDouble(value) };
+}`,
+        },
+        {
+            type: 'code',
+            file: 'serve.mjs',
+            code: `import { handler } from './index.mjs';
+
+export default async function serve(request, response) {
+    const result = await handler({ value: 21 });
+    response.setHeader('Content-Type', 'application/json');
+    response.end(JSON.stringify(result));
+}`,
+        },
+        {
+            type: 'table',
+            head: ['`CPU`', '`Lambda`', '`Vercel`'],
+            rows: [
+                ['`arm64`', '`dist/lambda-linux-arm64.zip`', '`dist/arm64/.vercel/output`'],
+                ['`x64`', '`dist/lambda-linux-x64.zip`', '`dist/x64/.vercel/output`'],
+            ],
+        },
+        { type: 'p', text: 'For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.' },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `const runtimePackages = {
+    'my-lib': ['index.cjs', 'data/info.json', 'build/{arch}/probe.node'],
+};
+
+const extensions = [cpp(), rust(), lambda({ runtimePackages }), vercel({ runtimePackages })];`,
+        },
+        { type: 'p', text: 'Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.' },
+        {
+            type: 'p',
+            text: 'With an existing addon, use `prebuilt` for [Lambda](/reference/config/crossbind-config/#lambda) or [Vercel](/reference/config/crossbind-config/#vercel). Existing imports from `@crossbind/extension-node-addon/functions` still work.',
+        },
+        { type: 'p', text: 'The build creates the files locally. It does not deploy them.' },
 
         { type: 'h2', id: 'limits', text: 'Limits' },
         {

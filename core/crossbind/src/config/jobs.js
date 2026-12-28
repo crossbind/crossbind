@@ -62,7 +62,7 @@ function madeBy({ output, platforms, buildType = ['release'], threading, arch },
                 const request = [entry.threading, entry.buildType].join('/');
                 if (!chosen.has(request)) chosen.set(request, machinesFor(choices, arch, entry));
                 const machines = chosen.get(request);
-                if (machines ? !machines.includes(job.arch) : job.machine.optIn) continue;
+                if (machines ? !machines.includes(job.arch) : job.machine.optIn || (name && job.optIn)) continue;
                 const key = [job.arch, job.threading, job.buildType].join('/');
                 if (seen.has(key)) continue;
                 seen.add(key);

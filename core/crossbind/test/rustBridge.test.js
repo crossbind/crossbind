@@ -551,6 +551,75 @@ describe('crate surfaces beyond the plain grammar', () => {
         }
     };
 
+    test.each([
+        '#[repr(i32)] pub enum Mode { Fast = -1, Slow, Safe = 0x10 }',
+        '#[repr(i32)] pub enum Mode { Fast = -1i32, Slow, Safe = 0b1_0000_i32 }',
+        '#[repr(i32)] pub enum Mode { Fast = -1, /* slow */ Slow, Safe = 0x10 }',
+        '#[repr(i32)] pub enum Mode { Fast = -1, #[num_enum(alternatives = [2, 3])] Slow, Safe = 0x10 }',
+        '#[repr(i32)]\npub enum Mode { Fast = -1, // first\n Slow, Safe = 0x10 }',
+        '#[repr(i32)]\npub enum Mode {\n Fast = -1, Slow,\n Safe = 0x10,\n}',
+    ])('binds all variants and the following function in %s', (source) => {
+        const { model, bridge } = bridgeOf(`${source}\npub fn first() -> Mode { Mode::Fast }`);
+        expect(model.freeFns.map((fn) => fn.name)).toEqual(['first']);
+        expect(bridge).toContain('enum_::<ModeW>("Mode").value("Fast", -1).value("Slow", 0).value("Safe", 16)');
+    });
+
+    test('ignores nested comments and delimiters inside enum attributes without losing cfg or the next item', () => {
+        const { model } = parseLogged(`
+pub enum Mode {
+    /** Blocks nest /* }, Hidden(usize), */ even
+        // inside documentation. */
+    Fast /* before */ = 0u8, // /* does not start a block
+    #[num_enum(alternatives = [2, 3])] #[cfg(feature = "extra")] Extra(i32),
+    #[doc = r#"a literal " with /* and ], }"#] Slow,
+    #[doc = "/*"] Safe = /* value */ 0x10_u8,
+} pub fn first() -> Mode { Mode::Fast }
+`);
+        expect(model.enums).toEqual([{ name: 'Mode', variants: [
+            { name: 'Fast', value: 0 }, { name: 'Slow', value: 1 }, { name: 'Safe', value: 16 },
+        ] }]);
+        expect(model.freeFns.map((fn) => fn.name)).toEqual(['first']);
+    });
+
+    test('applies inline variant attributes before computing implicit enum values', () => {
+        const { model } = parseLogged(`
+#[derive(Default)]
+pub enum Mode { #[default] Fast, #[cfg(feature = "extra")] Extra(i32), Slow }
+`);
+        expect(model.enums).toEqual([{ name: 'Mode', variants: [{ name: 'Fast', value: 0 }, { name: 'Slow', value: 1 }] }]);
+    });
+
+    test('only the closing brace of the enum ends its variants, even with another item on the same line', () => {
+        const { model } = parseLogged(`
+pub enum Mark { #[doc = "Left brace {"] Left, Right } pub fn left() -> Mark { Mark::Left }
+pub fn right() -> Mark { Mark::Right }
+`);
+        expect(model.freeFns.map((fn) => fn.name)).toEqual(['left', 'right']);
+    });
+
+    test.each([
+        'Idle, Pair(i32, i32)',
+        'Idle, /* } */ #[doc = "payload"] Pair(/* x */ i32, i32)',
+        '\n Idle,\n Point {\n x: i32,\n y: i32,\n },\n Done,\n',
+    ])('a data variant prevents partial numeric registration in %s', (body) => {
+        const source = `pub enum Event { ${body} }\npub fn current() -> Event { Event::Idle }`;
+        const { model, bridge } = bridgeOf(`#[derive(Serialize, Deserialize)]\n${source}`);
+        expect(model.enums).toEqual([]);
+        expect(model.jsonTypes).toEqual([{ name: 'Event' }]);
+        expect(bridge).toContain('fn __free_current() -> __CrossbindJson');
+        expect(bridge).not.toContain('enum_::<EventW>');
+        const plain = parseLogged(source);
+        expect(plain.model.enums).toEqual([]);
+        expect(plain.logs.join('\n')).toContain('enum Event skipped');
+    });
+
+    test.each(['TooBig = 2147483648u64', 'Limit = 2147483647u64, TooBig', 'Unknown = 0u7'])(
+        'rejects the whole enum when a discriminant cannot use the i32 wire: %s', (variants) => {
+            const { model } = parseLogged(`#[repr(u64)] pub enum Mode { First, ${variants} }`);
+            expect(model.enums).toEqual([]);
+        },
+    );
+
     test('an enum with hex, octal or binary discriminants binds as a plain enum', () => {
         const { model } = parseLogged(`
 #[derive(Default, Clone, Copy)]

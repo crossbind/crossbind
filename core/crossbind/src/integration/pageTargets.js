@@ -32,12 +32,12 @@ export function webTargets(config) {
     const choose = (type) => {
         const job = jobs.find(({ buildType }) => buildType === type);
         return job && config.targets.find((target) => target.platform === job.target.platform && target.output === job.output
-            && target.buildType === type && target.arch === job.arch && target.runtime === job.threading);
+            && target.buildType === type && target.arch === job.target.arch && target.runtime === job.threading);
     };
     const release = choose('release');
     const debug = choose('debug');
     if (!release && !debug) return null;
-    const params = { ...WEB, arch: [...new Set(jobs.map((job) => job.arch))], runtime: [...new Set(jobs.map((job) => job.threading))], buildType: ['release', 'debug'] };
+    const params = { ...WEB, arch: [...new Set(jobs.map((job) => job.target.arch))], runtime: [...new Set(jobs.map((job) => job.threading))], buildType: ['release', 'debug'] };
     return webFiles(config, { params, release: release ?? debug, debug: debug ?? release });
 }
 

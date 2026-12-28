@@ -1,0 +1,67 @@
+name: SwiftUI device and simulator packages
+on:
+    workflow_dispatch:
+    pull_request:
+        branches: [main]
+        paths:
+            - .github/workflows/test-swiftui.yml
+            - .nvmrc
+            - core/crossbind/src/build/output.js
+            - core/crossbind/src/config/platforms.js
+            - core/crossbind/src/config/targets.js
+            - core/mobile/package.json
+            - core/mobile/swiftui/**
+            - e2e/platform-apple/counter/**
+            - e2e/platform-apple/packages.mjs
+            - e2e/platform-apple/probe.mjs
+            - extensions/tvos/**
+            - extensions/visionos/**
+            - extensions/watchos/**
+    push:
+        branches: [main]
+        paths:
+            - .github/workflows/test-swiftui.yml
+            - .nvmrc
+            - core/crossbind/src/build/output.js
+            - core/crossbind/src/config/platforms.js
+            - core/crossbind/src/config/targets.js
+            - core/mobile/package.json
+            - core/mobile/swiftui/**
+            - e2e/platform-apple/counter/**
+            - e2e/platform-apple/packages.mjs
+            - e2e/platform-apple/probe.mjs
+            - extensions/tvos/**
+            - extensions/visionos/**
+            - extensions/watchos/**
+
+permissions:
+    contents: read
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    build:
+        runs-on: macos-15
+        timeout-minutes: 35
+        env:
+            DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+            CROSSBIND_APPLE_RUST_TOOLCHAIN: nightly-2026-08-13
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - name: Prepare XcodeGen and the Rust sources for Apple targets
+              run: |
+                  xcodebuild -version
+                  command -v xcodegen || brew install xcodegen
+                  xcodegen --version
+                  rustup toolchain install "$CROSSBIND_APPLE_RUST_TOOLCHAIN" --profile minimal --component rust-src --no-self-update
+            - name: Build and verify SwiftUI apps and archives for watchOS, tvOS and visionOS
+              run: node e2e/platform-apple/packages.mjs

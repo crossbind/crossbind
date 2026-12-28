@@ -102,10 +102,10 @@ describe('an extension', () => {
         expect(carry({ files: 'models/' })).toThrow("crossbind: dialog's app.files is no list of the files and folders the extension carries.");
         expect(carry({ files: ['../outside.txt'] })).toThrow("crossbind: dialog's app.files names \"../outside.txt\", which is no path inside the extension's folder.");
         expect(carry({ ios: { files: ['missing.bin'] } })).toThrow("crossbind: dialog's app.ios.files names missing.bin, which is no file or folder of the extension's.");
-        fs.symlinkSync(os.tmpdir(), path.join(dir, 'models', 'eng', 'keys'));
+        const outside = root();
+        fs.symlinkSync(outside, upath.join(dir, 'models', 'eng', 'keys'));
         expect(carry({ files: ['models/'] })).toThrow(`crossbind: dialog's app.files names models/, which holds the link ${path.join('models', 'eng', 'keys')}: an app carries no link, which could reach any file of the machine it is built on.`);
         expect(carry({ files: ['models/eng/keys/x'] })).toThrow("crossbind: dialog's app.files names models/eng/keys/x, which is no file or folder of the extension's.");
-        const outside = root();
         fs.writeFileSync(path.join(outside, 'secret.txt'), '');
         fs.symlinkSync(outside, path.join(dir, 'home'));
         expect(carry({ files: ['home/secret.txt'] })).toThrow("crossbind: dialog's app.files names home/secret.txt, which a link leads out of the extension's folder: an app carries no link, which could reach any file of the machine it is built on.");

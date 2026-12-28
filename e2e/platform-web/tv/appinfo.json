@@ -1,0 +1,12 @@
+{
+    "id": "dev.crossbind.offlinetv",
+    "title": "Offline screenings",
+    "vendor": "crossbind",
+    "type": "web",
+    "version": "1.0.0",
+    "main": "index.html",
+    "icon": "icon.png",
+    "largeIcon": "largeIcon.png",
+    "disableBackHistoryAPI": true,
+    "requiredACG": []
+}

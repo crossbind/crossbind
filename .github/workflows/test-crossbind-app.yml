@@ -17,6 +17,7 @@ on:
             - extensions/clipboard/**
             - extensions/native-ui/**
             - extensions/activities/**
+            - extensions/android/**
             - extensions/android-key/**
             - extensions/docker/**
             - extensions/app-store/**
@@ -81,6 +82,7 @@ on:
             - extensions/clipboard/**
             - extensions/native-ui/**
             - extensions/activities/**
+            - extensions/android/**
             - extensions/android-key/**
             - extensions/docker/**
             - extensions/app-store/**

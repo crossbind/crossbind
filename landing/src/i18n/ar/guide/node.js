@@ -1,5 +1,23 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Arabic, keyed by its English.
 export default {
+    "Bun and Deno":
+        "Bun وDeno",
+    "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
+        "بعد بناء الإضافة، حمّل الخطافات المولّدة مسبقًا لاستيراد ملفات الترويسة ووحدات Rust. يستخدم هذا المثال جهاز Mac بمعالج Apple silicon. امنح Deno إذن FFI لملف `.node` الخاص بجهازك فقط.",
+    'With an existing addon, use `prebuilt` for [Lambda](/reference/config/crossbind-config/#lambda) or [Vercel](/reference/config/crossbind-config/#vercel). Existing imports from `@crossbind/extension-node-addon/functions` still work.':
+        'عند توفّر إضافة أصلية، يمكن استخدام `prebuilt` مع [Lambda](/reference/config/crossbind-config/#lambda) أو [Vercel](/reference/config/crossbind-config/#vercel). تظل عمليات الاستيراد من `@crossbind/extension-node-addon/functions` صالحة.',
+    "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
+        "شغّل `crossbind doctor` لفحص المعالج والوحدات التي يستوردها. تحتاج Lambda أيضًا إلى `zip` ضمن `PATH`.",
+    "Lambda and Vercel functions":
+        "دوال Lambda وVercel",
+    "Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.":
+        "يمكنك بناء دالة Node.js 24 لنظام Linux مع glibc. ينشئ الأمر `crossbind build -b release` ملف ZIP لـ Lambda ومجلدًا لـ Vercel لكل معمارية. يُحدّد المعالج الذي يشغّل الدالة الملفات المناسبة.",
+    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. Check [which dependencies the build can bundle](/reference/config/crossbind-config/#function-dependencies).':
+        'تُصدَّر الدالة `handler` من `index.mjs` لـ Lambda، ويُصدَّر معالج HTTP الافتراضي من `serve.mjs` لـ Vercel. يمكن استيراد ملفات الترويسات المحلية وملفات Rust كالمعتاد. راجع [التبعيات التي يمكن للبناء تحزيمها](/reference/config/crossbind-config/#function-dependencies).',
+    "For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.":
+        "إذا كانت الحزمة تحمّل ملفات وقت التشغيل، فأعلن عنها ضمن الاعتماديات وأدرج مسار كل ملف مطلوب نسبةً إلى مجلد تثبيت الحزمة. يضمّن البناء ملف `package.json` الخاص بالحزمة ويضع مكان `{arch}` القيمة `arm64` أو `x64`. وفّر لكل معالج ملفًا ثنائيًا لـ Node-API مبنيًا لنظام Linux مع glibc. لا تقبل `import(name)` داخل المعالج إلا أسماء الحزم المدرجة في القائمة.",
+    "The build creates the files locally. It does not deploy them.":
+        "ينشئ البناء الملفات محليًا من دون نشرها.",
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'تشغيل C++\u200e في Node.js بتقنية WebAssembly أو كإضافة Node-API أصلية، واستيراد ملفات الرأس مباشرةً.',

@@ -1,0 +1,32 @@
+{
+    "name": "@crossbind/extension-obsidian",
+    "version": "2.0.0-beta.93",
+    "description": "Package an Obsidian plugin with optional embedded WebAssembly.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/obsidian#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js"
+    ],
+    "crossbind": {
+        "category": "integrations"
+    },
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "integration",
+        "output",
+        "obsidian",
+        "wasm"
+    ]
+}

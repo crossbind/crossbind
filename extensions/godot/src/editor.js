@@ -53,9 +53,9 @@ const noGodot = (project) => `crossbind: Godot's editor is neither on the PATH n
 
 // Godot's installer unpacks into the project. Only offer it for a fresh, standard Gradle build. In particular,
 // do not overwrite an existing build or version marker or install through a link.
-function androidTemplate({ program, version, project, options, buildType }) {
+function mobileTemplate({ program, version, project, platform, options, buildType }) {
     const local = (value) => path.resolve(project.root, value.replace(/^res:\/\//, ''));
-    if (options['gradle_build/use_gradle_build']) {
+    if (platform === 'android' && options['gradle_build/use_gradle_build']) {
         const folder = options['gradle_build/gradle_build_directory'] || 'res://android';
         const build = path.join(local(folder), 'build');
         const template = path.join(build, 'build.gradle');
@@ -81,10 +81,11 @@ export function editorFor({ settings, run, platform, arch, buildType, project, p
         throw new Error(`crossbind: the project is for Godot ${project.godot}, and ${program} is Godot ${version.text}: name Godot ${project.godot} with GODOT, or open the project in Godot ${version.minor} once to move it there.`);
     }
     const spec = platformOf(platform);
-    const android = platform === 'android' ? androidTemplate({ program, version, project, options: preset?.options ?? {}, buildType }) : {};
-    const template = android.template ?? path.join(templatesOf(program, version), spec.template(buildType, cpuOf({ platform, arch })));
+    const mobile = ['android', 'ios'].includes(platform)
+        ? mobileTemplate({ program, version, project, platform, options: preset?.options ?? {}, buildType }) : {};
+    const template = mobile.template ?? path.join(templatesOf(program, version), spec.template(buildType, cpuOf({ platform, arch })));
     if (!fs.statSync(template, { throwIfNoEntry: false })?.isFile()) {
         throw new Error(`crossbind: Godot ${version.templates} has no ${spec.name} export template, ${template}: install its export templates in Godot's Editor > Manage Export Templates.`);
     }
-    return { program, version, template, ...android };
+    return { program, version, template, ...mobile };
 }

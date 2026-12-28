@@ -8,7 +8,13 @@
         "build": "crossbind build -p linux,linuxmusl,windows",
         "build:darwin": "crossbind build -p macos -a arm64",
         "start": "node --import ./dist/node/napi.register.mjs src/index.mjs",
-        "e2e:prod": "node e2e/run.mjs"
+        "e2e:prod": "node e2e/run.mjs",
+        "e2e:bun": "node e2e/bun.mjs",
+        "e2e:deno": "node e2e/deno.mjs",
+        "e2e:entries": "node e2e/entries.mjs",
+        "e2e:linux-runtimes": "node e2e/linux-runtimes.mjs",
+        "e2e:alpine-runtimes": "node e2e/linux-runtimes.mjs --alpine",
+        "e2e:host-runtimes": "node e2e/host-runtimes.mjs"
     },
     "dependencies": {
         "@crossbind/conformance": "workspace:^"

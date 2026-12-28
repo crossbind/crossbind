@@ -1,0 +1,13 @@
+{
+    "manifestVersion": 6,
+    "id": "dev.crossbind.abi-probe",
+    "name": "Crossbind ABI Probe",
+    "version": "0.1.0",
+    "host": { "app": "PS", "minVersion": "24.2.0" },
+    "main": "main.js",
+    "addon": { "name": "crossbind.uxpaddon" },
+    "requiredPermissions": { "enableAddon": true },
+    "entrypoints": [
+        { "type": "command", "id": "checkNative", "label": { "default": "Check C++ and Rust bindings" } }
+    ]
+}

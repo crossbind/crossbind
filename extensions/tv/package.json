@@ -1,0 +1,37 @@
+{
+    "name": "@crossbind/extension-tv",
+    "version": "2.0.0-beta.93",
+    "description": "Package a web page for Samsung Tizen and LG webOS TVs.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/tv#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "src"
+    ],
+    "crossbind": {
+        "category": "integrations"
+    },
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
+    "dependencies": {
+        "@xmldom/xmldom": "0.9.12"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "integration",
+        "output",
+        "tizen",
+        "webos",
+        "tv"
+    ]
+}

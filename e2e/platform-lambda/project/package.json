@@ -1,0 +1,9 @@
+{
+    "name": "function-probe",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "semver": "7.8.6"
+    }
+}

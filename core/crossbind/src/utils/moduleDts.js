@@ -12,10 +12,19 @@ export default function emitModuleDts(model, exportNames, mode = 'sync') {
     out.push(`    delete(): ${wrap('void')};`);
     out.push('}');
     const emitted = new Set();
+    // An explicit export list disables implicit exports from a .d.mts file.
+    // Otherwise TypeScript also makes our private helper declarations public.
+    if (model.types?.length || model.classes.some((cls) => cls.typeOnly)) out.push('export {};');
+    for (const { name, type } of model.types ?? []) {
+        out.push(`${exportNames.includes(name) ? 'export ' : ''}type ${name} = ${type};`);
+    }
     for (const cls of model.classes) {
-        if (!exportNames.includes(cls.name)) continue;
-        emitted.add(cls.name);
-        out.push(`export declare class ${cls.name} {`);
+        const exported = exportNames.includes(cls.name);
+        // A factory can return an instance from an unimported module. Describe
+        // the instance without promising an export or a NativeModule member.
+        if (!exported && !cls.typeOnly) continue;
+        if (exported) emitted.add(cls.name);
+        out.push(`${exported ? 'export ' : ''}declare class ${cls.name} {`);
         if (cls.ctor) out.push(`    constructor(${cls.ctor.args.map((a) => `${a.name}: ${a.type}`).join(', ')});`);
         else out.push('    private constructor();');
         for (const field of cls.fields ?? []) {
@@ -33,6 +42,16 @@ export default function emitModuleDts(model, exportNames, mode = 'sync') {
         // Frees the object now instead of when the garbage collector reclaims the handle (lifecycle-and-types.md).
         out.push(`    delete(): ${wrap('void')};`);
         out.push('}');
+    }
+    for (const value of model.values ?? []) {
+        if (!exportNames.includes(value.name) || emitted.has(value.name)) continue;
+        emitted.add(value.name);
+        if (value.args) {
+            const args = value.args.map((arg) => `${arg.name}: ${arg.type}`).join(', ');
+            out.push(`export declare function ${value.name}(${args}): ${wrap(value.ret)};`);
+        } else {
+            out.push(`export declare const ${value.name}: ${value.type};`);
+        }
     }
     for (const name of exportNames) {
         if (!emitted.has(name)) out.push(`export declare const ${name}: any;`);

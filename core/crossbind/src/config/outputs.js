@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import upath from 'upath';
 import { crossbindExtensions } from '../utils/crossbindExtensions.js';
 
-const fields = new Set(['runsOn', 'build', 'assemble', 'binding', 'entry', 'programs', 'bundled', 'inputs', 'compileFlags', 'image',
-    'compiles', 'packaged', 'forms', 'product', 'page', 'into']);
+const fields = new Set(['runsOn', 'optIn', 'build', 'assemble', 'binding', 'entry', 'programs', 'bundled', 'inputs', 'compileFlags', 'image',
+    'compiles', 'packaged', 'forms', 'product', 'page', 'into', 'native']);
 
 export function outputsOf(extensions = []) {
     const all = new Map([...crossbindExtensions(), ...extensions].map(item => [item.name, item]));
@@ -17,6 +17,10 @@ export function outputsOf(extensions = []) {
                     throw new Error(`crossbind: ${name} needs runsOn and build or assemble.`);
                 }
                 for (const key of Object.keys(spec)) if (!fields.has(key)) throw new Error(`crossbind: unknown field ${name}.${key}.`);
+                if (spec.optIn !== undefined && typeof spec.optIn !== 'function') throw new Error(`crossbind: ${name}.optIn must be a function.`);
+                if (spec.native !== undefined && (spec.native !== false || !spec.product || spec.binding || spec.compiles)) {
+                    throw new Error(`crossbind: ${name}.native can only be false on a product without binding or compiles.`);
+                }
                 if (spec.page !== undefined) {
                     if (spec.page !== true && (!spec.page?.glue || typeof spec.page.glue !== 'string' || Object.keys(spec.page).length !== 1)) {
                         throw new Error(`crossbind: ${name}.page must be true or give a glue file.`);

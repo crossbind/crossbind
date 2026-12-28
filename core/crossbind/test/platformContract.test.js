@@ -99,6 +99,34 @@ test('a library can target an outside platform without changing the defaults of 
     expect(() => selectJobs({ platforms: ['other'] }, {}, { library: true })).toThrow(/unknown/);
 });
 
+test('an archive uses the selected provider’s ABI in both directions without borrowing a built-in alias', () => {
+    const android = platforms.get('android');
+    const television = {
+        ...android, platform: { ...android.platform, machines: {
+            arm64: { cpu: 'aarch64', os: 'android', archInFiles: 'tv-arm64' },
+            armv7: { cpu: 'arm', os: 'android', archInFiles: 'armeabi-v7a' },
+        } },
+    };
+    const project = { extensions: [television], platforms: ['android'] };
+    const jobs = selectJobs(project, {}, { library: true });
+    expect(jobs.map(job => job.target.arch)).toEqual(['tv-arm64', 'armeabi-v7a']);
+    for (const job of jobs) {
+        expect(targetOf(job.target, project)).toMatchObject({ arch: job.arch, machine: job.machine });
+    }
+    expect(() => platformFor(project, { platform: 'android', arch: 'arm64-v8a' })).toThrow(/arm64-v8a/);
+    expect(platformFor({}, { platform: 'android', arch: 'arm64-v8a' }).arch).toBe('arm64');
+    expect(() => platformFor({}, { platform: 'linux' })).toThrow(/machine/);
+});
+
+test.each(['../arm', '', 42, 'simulator', 'shared'])('refuses an unsafe or ambiguous archive name %j', archInFiles => {
+    const machine = { cpu: 'aarch64', os: 'board' };
+    const board = { name: 'board', platform: {
+        host: 'macos', toolchain() {},
+        machines: { device: { ...machine, archInFiles }, simulator: { ...machine, archInFiles: 'shared' } },
+    } };
+    expect(() => selectJobs({ extensions: [board], platforms: ['board'] }, {}, { library: true })).toThrow(/board.*archive/);
+});
+
 test('all three dependency groups affect the cache, only dependencies travel', ({ onTestFinished }) => {
     const root = makeRoot();
     onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));

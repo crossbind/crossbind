@@ -7,6 +7,8 @@ export default {
     'Output callbacks': '出力のコールバック',
     'The `outputs` map keys are the names selected by `-o`. An output that needs a web page sets `page: true`. The core asks the selected tool for the page before calling `assemble`. A development session serves the page separately.':
         '`outputs` の対応付けのキーは、`-o` で選択する名前です。Web ページを必要とする出力は `page: true` を設定します。コアは、`assemble` を呼び出す前に、選択されたツールにページを要求します。開発セッションでは、ページは別に配信されます。',
+    'Return `true` from `optIn(target)` to require an explicit `arch` selection. Set `native: false` on an output that handles its own native inputs. This requires `product` and excludes `binding` and `compiles`.':
+        '`optIn(target)` から `true` を返すと `arch` の明示的な選択が必要になります。ネイティブ入力を独自に処理する出力には `native: false` を設定します。この設定には `product` が必要で、`binding` や `compiles` とは併用できません。',
     '`build` and `assemble` return a map from produced files to their publication names. A plain name copies files individually into the output directory. Use this for an editable project where Xcode or Gradle adds files. This mode cannot publish symbolic links.':
         '`build` と `assemble` は、作ったファイルからその公開名への対応付けを返します。単なる名前は、ファイルを 1 つずつ出力ディレクトリにコピーします。Xcode や Gradle がファイルを追加する、編集可能なプロジェクトにはこれを使います。このモードではシンボリックリンクを公開できません。',
     'An object such as `{ name, form, arch }` publishes the item as a unit. It preserves symbolic links. An unrelated file in an existing directory prevents replacement. Choose this for a self-contained bundle such as a macOS app.':

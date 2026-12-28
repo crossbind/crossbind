@@ -1,0 +1,5 @@
+name: "main"
+instances {
+  id: "probe"
+  prototype: "/probe.go"
+}

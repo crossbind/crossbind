@@ -1,0 +1,18 @@
+{
+    "FileVersion": 3,
+    "Version": 1,
+    "VersionName": "0.1.0",
+    "FriendlyName": "Crossbind ABI Probe",
+    "Description": "Calls the C++ and Rust probe libraries through their C exports.",
+    "Category": "Runtime",
+    "SupportedTargetPlatforms": ["Win64"],
+    "CanContainContent": false,
+    "Modules": [
+        {
+            "Name": "CrossbindProbe",
+            "Type": "Runtime",
+            "LoadingPhase": "Default",
+            "PlatformAllowList": ["Win64"]
+        }
+    ]
+}

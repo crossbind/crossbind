@@ -1,0 +1,9 @@
+{
+    "id": "crossbind-file-count",
+    "name": "Crossbind File Count",
+    "version": "1.0.0",
+    "minAppVersion": "1.0.0",
+    "description": "Count Markdown notes and canvases in the current vault.",
+    "author": "crossbind",
+    "isDesktopOnly": false
+}

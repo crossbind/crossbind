@@ -16,6 +16,8 @@ export default {
     "The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.":
         "Düğme oturumu başlatır ve sonlandırır. Bileşeni kaldırdığınızda da oturum biter. Önizleme için veya native ortamı açıkça seçtiğinizde `autoStart` kullanabilirsiniz. WebXR kullanıcı etkileşimi gerektirir.",
     "Godot / OpenXR": "Godot / OpenXR",
+    'See [Godot export options](/reference/config/crossbind-config/#godot).':
+        '[Godot dışa aktarma seçeneklerine](/reference/config/crossbind-config/#godot) bakın.',
     "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
         "crossbind eklentisini, OpenXR'ı ve XR shader'larını etkinleştirin. Android, Gradle ön ayarı ve ARM64 APK kullanır. Android'de XR için Godot 4.6 veya sonrası gerekir. Quest ve Pico aynı APK'yı kullanabilir. Üreticiye özgü özellikler için OpenXR Vendors'ı kurun ve her ön ayarda tek bir üretici seçin.",
 };

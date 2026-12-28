@@ -6,6 +6,7 @@ import { parseCargoImport, writeCargoMarker } from './cargoImport.js';
 import { cargoTripleFor, rustStdLibsFor } from './cargoTarget.js';
 import { getEmbindRsFingerprint, isEmbindRsFingerprintStale, writeEmbindRsFingerprint } from './embindRsFingerprint.js';
 import resolveEmbindRustRoot from './resolveEmbindRust.js';
+import { runtimeTypes } from './rustBridgeGen.js';
 import { RUST_NOTICES, rustNoticeScript } from './rustLicenses.js';
 import { collectRustBridgeFiles, collectRustSources } from './rustSources.js';
 import { CONTAINER_CARGO_HOME, cargoHome } from './runCargo.js';
@@ -88,6 +89,7 @@ export default Object.freeze({
     prepare: prepareRustSysroot,
     resolve,
     surface,
+    runtimeTypes,
     packageSkip,
     buildPackage: buildCargo,
     stampPrebuilt,

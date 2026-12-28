@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://crossbind.dev/OfflineTV" version="1.0.0" viewmodes="maximized">
+    <tizen:application id="CBindTV001.OfflineTV" package="CBindTV001" required_version="2.3"/>
+    <tizen:profile name="tv-samsung"/>
+    <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+    <name>Offline screenings</name>
+    <content src="index.html"/>
+    <icon src="icon.png"/>
+</widget>

@@ -70,6 +70,41 @@ test("every package of the repository has one row, which opens the extension's o
     }
 });
 
+test('each optional output, platform and device packager links to its own configuration section', () => {
+    const config = findSitePage('/reference/config/crossbind-config/');
+    for (const { id, href, keywords, isAdded, category, role } of ROWS) {
+        const devicePackager = category === 'integrations' && role === 'installer';
+        if (!isAdded || !(keywords.includes('output') || keywords.includes('platform') || devicePackager)) continue;
+        const target = `${config.href}#${id}`;
+        assert.ok(config.blocks.some((block) => block.id === id), `missing section ${target}`);
+        assert.ok(findSitePage(href).blocks.some(({ text }) => text?.includes(`](${target})`)), `${href} must link to ${target}`);
+    }
+});
+
+test('optional build integrations can be found by their platform or output keyword', () => {
+    const platforms = ['tvos', 'visionos', 'watchos', 'harmonyos'];
+    const outputs = ['android-tv', 'wear-os', 'unity', 'unreal', 'defold', 'cocos', 'uxp'];
+    for (const id of [...platforms, ...outputs]) {
+        const row = ROWS.find((entry) => entry.id === id);
+        assert.equal(row.category, 'integrations', id);
+        assert.equal(row.role, 'integration', id);
+        assert.equal(row.platforms, null, id);
+        assert.equal(row.isAdded, true, id);
+        assert.ok(row.keywords.includes(id), id);
+        assert.ok(row.keywords.includes(outputs.includes(id) ? 'output' : 'platform'), id);
+    }
+});
+
+test('the Steam Deck integration appears as an optional Linux installer', () => {
+    const row = ROWS.find(({ id }) => id === 'steam-deck');
+    assert.equal(row.category, 'integrations');
+    assert.equal(row.role, 'installer');
+    assert.deepEqual(row.platforms, ['linux']);
+    assert.equal(row.isAdded, true);
+    assert.ok(row.keywords.includes('steam-deck'));
+    assert.ok(row.keywords.includes('installer'));
+});
+
 test('a row is one line of what the extension is, as a library\'s is', () => {
     for (const { id, summary } of ROWS) {
         assert.ok(summary.length <= 110, `${id} is too long for its row`);

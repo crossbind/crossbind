@@ -28,6 +28,12 @@ export default {
         'Используйте `cmake`, `configure` или `make` из `crossbind/kit` либо передайте собственную функцию сборки.',
     'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
         'Набор также предоставляет `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` и `iconPng`.',
+    'For page outputs, import `localPage` from `crossbind/kit`. Set `name` and `files`. Supply a `source` directory or let the project build the page. Use `prepare(directory, context)` to edit the staged copy.':
+        'Для вывода страниц импортируйте `localPage` из `crossbind/kit`. Задайте `name` и `files`. Укажите каталог в `source` или доверьте сборку страницы проекту. Используйте `prepare(directory, context)` для правки копии, подготовленной к упаковке.',
+    '`checkProgram(source, { target, machine, loader })` checks an ELF64 executable from a file path or a `Buffer`. Optional settings include `abi`, `libraries` and `allowStatic`.':
+        '`checkProgram(source, { target, machine, loader })` проверяет исполняемый файл ELF64 по пути к файлу или объекту `Buffer`. Параметры `abi`, `libraries` и `allowStatic` необязательны.',
+    '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.':
+        '`checkFiles(page, files)` отклоняет повторяющиеся пути и символические ссылки. `copyPage(page, directory, files)` проверяет перечисленные файлы и копирует их в новый или пустой каталог. `await embedWasm(file, bytes)` заменяет единственный маркер `/* crossbind.wasm */` проверенными байтами Wasm в виде списка десятичных чисел.',
     'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
         'Используйте `args` для флагов конфигурации, специфичных для проекта. Пути зависимостей разрешайте из `deps`, включая пакеты, которые предоставляют источники пакетов.',
     Reuse: 'Повторное использование',

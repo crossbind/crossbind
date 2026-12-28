@@ -1,0 +1,10 @@
+export default {
+    "tvos": "tvos",
+    "npm": "npm",
+    "Source": "المصدر",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators.":
+        "ينشئ تطبيقات SwiftUI وأرشيفات للمكتبات الأصلية لأجهزة tvOS ومحاكياتها.",
+    "Use": "الاستخدام",
+    "[Configuration](/reference/config/crossbind-config/#tvos)":
+        "[الإعدادات](/reference/config/crossbind-config/#tvos)",
+};

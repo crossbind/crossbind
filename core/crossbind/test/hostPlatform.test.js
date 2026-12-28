@@ -2,7 +2,7 @@ import { describe, test, expect, vi } from 'vitest';
 import hostPlatform, { resolveHostPlatform } from '../src/utils/hostPlatform.js';
 
 describe('hostPlatform', () => {
-    test.each(['darwin', 'win32'])('%s builds for itself without reading a report', (platform) => {
+    test.each(['darwin', 'win32', 'freebsd'])('%s builds for itself without reading a report', (platform) => {
         const readReport = vi.fn();
 
         expect(hostPlatform(platform, readReport)).toBe(platform);

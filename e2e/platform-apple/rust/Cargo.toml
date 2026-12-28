@@ -1,0 +1,14 @@
+[package]
+name = "apple-probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "probe.rs"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+
+[workspace]

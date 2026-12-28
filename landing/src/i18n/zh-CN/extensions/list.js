@@ -1,5 +1,43 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (China), keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "为 macOS 构建 Photoshop UXP 混合插件，或在 Node.js 中测试其原生代码",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "准备 HarmonyOS 原生模块并为 ArkTS 构建 C++ 和 Rust 桥接代码",
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "为 Unity Package Manager 打包 C# 脚本和 macOS 原生插件",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "将 Unreal Engine 运行时插件与预编译的 Windows x64 DLL 一起打包",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "将 C++ 和 Rust 静态库打包成适用于 macOS arm64 的 Defold 原生扩展",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "打包 Cocos Creator 原生插件并将其安装到为 macOS 导出的项目中",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "将 Linux x64 游戏、便携式启动器和 Steam Deck 内容仓库的离线预览一起打包",
+    "Build Android TV APKs and app bundles with native C++ libraries": "为 Android TV 构建包含原生 C++ 库的 APK 和应用包",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "为 Wear OS 构建包含原生 C++ 库和 Hermes 的 APK 和应用包",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "为 tvOS 设备和模拟器构建 SwiftUI 应用和原生静态库",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "为 visionOS 设备和模拟器构建 SwiftUI 应用和原生静态库",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "为 watchOS 设备和模拟器构建 SwiftUI 应用和原生静态库",
+    "Package native Node.js functions for AWS Lambda on Linux": "为 Linux 上的 AWS Lambda 打包原生 Node.js 函数",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "按 Vercel Build Output API v3 格式打包适用于 Linux 的 Node.js 函数",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "构建适用于 Linux ARM64 的全屏自助终端应用，并将其打包为可在树莓派上安装的 Debian 软件包",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang": "使用 Clang 为 FreeBSD amd64 构建可执行文件和 Node-API 插件",
+    "Package a Figma plugin with WebAssembly embedded in its UI": "打包在界面中嵌入了 WebAssembly 的 Figma 插件",
+    "Package an Obsidian plugin with optional embedded WebAssembly": "打包 Obsidian 插件时可选择嵌入 WebAssembly",
+    "Package VS Code extensions for the local desktop and web extension hosts": "为本地桌面版和网页版 VS Code 打包扩展",
+    "Package a web page for Samsung Tizen and LG webOS TVs": "为搭载 Tizen 的三星电视和搭载 webOS 的 LG 电视打包网页",
+    "Build Fastly Compute packages from C++, Rust or WebAssembly": "用 C++、Rust 或 WebAssembly 代码构建 Fastly Compute 软件包",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "在 QuickJS 可执行文件中运行带有 C++ 或 Rust 绑定的 JavaScript 代码",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "为 Chrome、Firefox 和 Safari 打包带有弹出窗口和后台工作线程的离线 Manifest V3 扩展程序",
     "OpenXR for Godot exports and native Android and Windows apps": "适用于 Godot 导出项目以及 Android 和 Windows 原生应用的 OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "应用页面的原生控件、表单和列表，以及 React、Vue 和 Svelte 适配器",
     Extensions: '扩展',

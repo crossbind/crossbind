@@ -1,0 +1,35 @@
+{
+    "name": "@crossbind/extension-watchos",
+    "version": "2.0.0-beta.93",
+    "description": "Build SwiftUI apps and native archives for watchOS devices and simulators.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/watchos#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js"
+    ],
+    "crossbind": {
+        "category": "integrations"
+    },
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
+    "dependencies": {
+        "@crossbind/core-mobile": "workspace:^"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "integration",
+        "platform",
+        "watchos",
+        "swiftui"
+    ]
+}

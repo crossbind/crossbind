@@ -380,11 +380,15 @@ export function createCrateImportBridge({
     for (const { modulePath: importPath } of imports) {
         writeImportDts({ cacheDir, crateName, modulePath: importPath, shared, dtsMode });
     }
+    const names = shared.exports.get(ownKey);
+    // Carry this import's linked model to the runtime entry. Only the names are
+    // enumerable, so the import hooks never serialize the model or its paths.
+    Object.defineProperty(names, 'rustSurface', { value: { model: shared.model, wireNames: shared.wireNames } });
     return {
         bridgeDir: dir,
         crateName: `${stem}_crossbind_app`,
         model: imports.find((i) => i.modulePath.join('::') === ownKey).model,
-        exports: shared.exports.get(ownKey),
+        exports: names,
     };
 }
 
@@ -504,6 +508,8 @@ function writeImportDts({ cacheDir, crateName, modulePath, shared, dtsMode }) {
     const key = modulePath.join('::');
     const mine = shared.names.get(key);
     const pick = (list) => list.filter((item) => mine.has(item.name));
+    // A re-exported class can gain methods from its defining module. Resolve their
+    // signatures against the whole bridge while declaring only this import's items.
     const body = emitDts({
         ...shared.model,
         classes: pick(shared.model.classes),
@@ -512,9 +518,7 @@ function writeImportDts({ cacheDir, crateName, modulePath, shared, dtsMode }) {
         freeFns: pick(shared.model.freeFns),
         consts: pick(shared.model.consts),
         valueObjects: pick(shared.model.valueObjects),
-        newtypes: pick(shared.model.newtypes),
-        jsonTypes: pick(shared.model.jsonTypes),
-    }, [], dtsMode);
+    }, [], dtsMode, shared.model);
     const borrowed = new Map();
     for (const type of [...shared.model.classes, ...shared.model.enums, ...shared.model.valueObjects]) {
         if (mine.has(type.name) || !new RegExp(`\\b${type.name}\\b`).test(body)) continue;
@@ -523,7 +527,10 @@ function writeImportDts({ cacheDir, crateName, modulePath, shared, dtsMode }) {
     }
     const imports = [...borrowed].map(([from, types]) => (
         `import type { ${types.join(', ')} } from 'cargo:${[crateName, ...(from ? from.split('::') : [])].join('/')}';`));
-    const text = [...imports, body].join('\n').split('\n').map((l) => (l ? `    ${l}` : l)).join('\n');
+    // The surrounding declare module already creates an ambient context.
+    // TypeScript rejects a second declare here, but standalone .rs.d.ts files need it.
+    const ambient = body.replace(/^export declare /gm, 'export ');
+    const text = [...imports, ambient].join('\n').split('\n').map((l) => (l ? `    ${l}` : l)).join('\n');
     writeIfChanged(`${cacheDir}/rust-crates/types/${cargoMarkerName({ crateName, modulePath })}.d.ts`,
         `declare module 'cargo:${[crateName, ...modulePath].join('/')}' {\n${text}\n}\n`);
 }
@@ -673,6 +680,64 @@ function cfgEnabled(cfg, enabled) {
     return cfg === null || cfgValue(cfg, enabled) === true;
 }
 
+// Strings (including raw strings) and character literals can contain comment or delimiter tokens.
+const rustLiteral = /r(#{0,255})"[\s\S]*?"\1|"(?:\\[\s\S]|[^"\\])*"|'(?:\\.|[^'\\\n])'/;
+const enumTokens = new RegExp(rustLiteral.source + '|[{}()[\\],]', 'g');
+
+// Attributes can contain arrays, e.g. #[num_enum(alternatives = [2, 3])].
+function attributeEnd(text) {
+    let depth = 0;
+    for (const match of text.matchAll(enumTokens)) {
+        if (match[0] === '[') depth += 1;
+        if (match[0] === ']') {
+            depth -= 1;
+            if (!depth) return match.index + 1;
+        }
+    }
+    return -1;
+}
+
+// An enum or a variant may start on the same line as its attributes.
+function enumItem(text) {
+    const attrs = [];
+    let item = text.trim();
+    while (item.startsWith('#[')) {
+        const end = attributeEnd(item);
+        if (end < 0) break;
+        attrs.push(item.slice(0, end));
+        item = item.slice(end).trimStart();
+    }
+    return { attrs, item };
+}
+
+// Only the outer commas separate variants. Fields, cfg predicates and strings in
+// attributes may contain their own commas or braces.
+function enumVariants(lines, start) {
+    const parts = [];
+    let depth = 0;
+    let part = '';
+    for (let end = start; end < lines.length; end += 1) {
+        const line = lines[end];
+        let from = 0;
+        for (const match of line.matchAll(enumTokens)) {
+            const token = match[0];
+            if (depth === 0) {
+                if (token !== '{') continue;
+                depth = 1;
+                from = match.index + 1;
+            } else if (depth === 1 && (token === ',' || token === '}')) {
+                parts.push(part + line.slice(from, match.index));
+                from = match.index + 1;
+                if (token === '}') return { parts, end, rest: line.slice(from).trim() };
+                part = '';
+            } else if ('{(['.includes(token)) depth += 1;
+            else if ('})]'.includes(token)) depth -= 1;
+        }
+        if (depth) part += line.slice(from) + ' ';
+    }
+    return { parts: [], end: lines.length };
+}
+
 // Scans ONE source file into the accumulator; returns the `mod name;` declarations found.
 // collectTypes: types and free fns register only from the imported root (lib.rs, or the module
 // of a module import) - other files contribute impls (methods, factories, Display) for
@@ -685,17 +750,21 @@ function scanSource(src, acc, { collectTypes, log, modPath = [], enabled = new S
     const here = modPath.join('::');
     const mods = [];
     const reexportedFrom = new Set();
-    // Strip line comments; join multi-line `pub fn` signatures (to their brace), multi-line
+    // Join multi-line `pub fn` signatures (to their brace), multi-line
     // `pub use` re-export lists (to their semicolon) and multi-line attributes (to their bracket).
-    const rawLines = src.split('\n').map(stripLineComment);
+    const rawLines = stripComments(src).split('\n');
     const lines = [];
-    const unclosed = (line) => (line.match(/\[/g) ?? []).length > (line.match(/\]/g) ?? []).length;
     for (let i = 0; i < rawLines.length; i += 1) {
         let line = rawLines[i];
         if (/^\s*#!?\[/.test(line)) {
-            while (unclosed(line) && i + 1 < rawLines.length) {
+            while (attributeEnd(line) < 0 && i + 1 < rawLines.length) {
                 i += 1;
                 line = `${line} ${rawLines[i].trim()}`;
+            }
+            const { attrs, item } = enumItem(line);
+            if (/^pub\s+enum\b/.test(item)) {
+                lines.push(...attrs);
+                line = item;
             }
         } else if (/\bpub (?:const )?fn\b/.test(line)) {
             while (!line.includes('{') && !line.includes(';') && i + 1 < rawLines.length) {
@@ -760,7 +829,7 @@ function scanSource(src, acc, { collectTypes, log, modPath = [], enabled = new S
             continue;
         }
 
-        let enumM = t.match(/^pub enum (\w+)/);
+        let enumM = t.match(/^pub\s+enum\s+(\w+)/);
         if (enumM && !collectTypes && !wantedTypes.has(enumM[1])) enumM = null;
         const anyStruct = t.match(/^(?:pub(?:\([^)]*\))?\s+)?struct (\w+)/);
         if (anyStruct) acc.structModules.set(anyStruct[1], new Set([...(acc.structModules.get(anyStruct[1]) ?? []), here]));
@@ -784,27 +853,35 @@ function scanSource(src, acc, { collectTypes, log, modPath = [], enabled = new S
 
             const variants = [];
             let idx = 0;
-            let variantAttrs = [];
             // A variant only some targets compile shifts the implicit discriminants after it.
             let shifted = false;
             let targetDependent = false;
-            for (i += 1; i < lines.length && !/^\}/.test(lines[i].trim()); i += 1) {
-                const line = lines[i].trim();
-                if (line.startsWith('#[')) { variantAttrs.push(line); continue; }
-                const v = line.match(/^(\w+)(?:\s*=\s*(-?(?:0x[\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*)))?\s*,?$/);
+            let outsideWire = false;
+            const { parts, end, rest } = enumVariants(lines, i);
+            i = end;
+            if (rest) lines.splice(i + 1, 0, rest);
+            for (const variant of parts) {
+                const { attrs: variantAttrs, item } = enumItem(variant);
+                if (!item) continue;
                 const cfg = cfgOf(variantAttrs);
-                if (line) variantAttrs = [];
-                if (!v) continue;
                 const compiled = cfg === null || cfgValue(cfg, enabled);
+                if (compiled === false) continue;
+                // Keep the integer suffix outside the numeric capture, including in forms like 0u8 and 0x0f_u8.
+                const v = item.match(/^(\w+)(?:\s*=\s*(-?(?:0x[\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*))(?:[iu](?:8|16|32|64|128|size))?)?$/);
+                // A single payload makes the entire enum ineligible for integer casts.
+                if (!v) { variants.length = 0; break; }
                 if (v[2] === undefined && shifted) targetDependent = true;
                 if (compiled === null) { shifted = true; continue; }
-                if (!compiled) continue;
                 if (v[2] !== undefined) shifted = false;
-                variants.push({ name: v[1], value: v[2] !== undefined ? intLiteral(v[2]) : idx });
-                idx = variants.at(-1).value + 1;
+                const value = v[2] !== undefined ? intLiteral(v[2]) : idx;
+                // The generated from_wire matches on i32, even for an enum with a wider repr.
+                if (!Number.isInteger(value) || value < -2147483648 || value > 2147483647) { outsideWire = true; break; }
+                variants.push({ name: v[1], value });
+                idx = value + 1;
             }
             const hasSerde = derive.includes('Serialize') && derive.includes('Deserialize');
             if (targetDependent) log(`crossbind: rust bridge: enum ${enumM[1]} skipped (its discriminants depend on the target)`);
+            else if (outsideWire) log(`crossbind: rust bridge: enum ${enumM[1]} skipped (a discriminant is outside the i32 wire range)`);
             else if (variants.length) enums.push({ name: enumM[1], variants });
             // A variant that carries data cannot be an embind enum, but it can cross as a plain
             // JS value when the enum derives serde - in serde's own representation.
@@ -1176,25 +1253,28 @@ function implFns(lines, i, enabled) {
     return { header, fns, end: end - 1 };
 }
 
-// A line without its `//` comment. A `//` inside a string or char literal stays: a URL in an
-// attribute or a const is not a comment.
-function stripLineComment(line) {
-    let inString = false;
-    for (let i = 0; i < line.length; i += 1) {
-        const c = line[i];
-        if (inString) {
-            if (c === '\\') i += 1;
-            else if (c === '"') inString = false;
-        } else if (c === '"') {
-            inString = true;
-        } else if (c === "'") {
-            const char = line.slice(i).match(/^'(?:\\.[^']*|[^\\'])'/);
-            if (char) i += char[0].length - 1;
-        } else if (c === '/' && line[i + 1] === '/') {
-            return line.slice(0, i);
+// Rust block comments nest. Only the opening and closing markers have meaning inside them.
+function stripComments(src) {
+    const tokens = new RegExp(rustLiteral.source + '|//[^\\n]*|/\\*', 'g');
+    const markers = /\/\*|\*\//g;
+    let from = 0;
+    let out = '';
+    for (let match = tokens.exec(src); match; match = tokens.exec(src)) {
+        if (!match[0].startsWith('/')) continue;
+        out += src.slice(from, match.index) + ' ';
+        if (match[0] === '/*') {
+            markers.lastIndex = tokens.lastIndex;
+            let depth = 1;
+            while (depth) {
+                const marker = markers.exec(src);
+                if (!marker) return out;
+                depth += marker[0] === '/*' ? 1 : -1;
+            }
+            tokens.lastIndex = markers.lastIndex;
         }
+        from = tokens.lastIndex;
     }
-    return line;
+    return out + src.slice(from);
 }
 
 // The `pub name: Type` fields of the struct body opened on line i, minus those a cfg leaves out,
@@ -2083,6 +2163,7 @@ function emitBridge(model, {
 
     out.push('');
     out.push('embind_rs::bindings! {');
+    out.push('    @ctor [concat!("crossbind_ctor_", env!("CARGO_CRATE_NAME"))]');
     out.push(registrations.join('\n'));
     out.push('}');
     out.push('');
@@ -2093,20 +2174,21 @@ function emitBridge(model, {
 
 // A collection's TypeScript shape: an array for the sequence kinds, a Record for the maps, a
 // tuple for a tuple. Anything the mapping does not recognise stays `unknown`, which is honest.
-function tsCollection(ty) {
+function tsCollection(ty, inner) {
     const text = String(ty).trim();
+    const optional = text.match(/^Option<(.+)>$/);
+    if (optional) return `${tsCollection(optional[1], inner)} | null`;
     const map = text.match(/^(?:std::collections::)?(?:HashMap|BTreeMap)<\s*([^,]+),\s*(.+)>$/);
-    if (map) return `Record<${tsInner(map[1])}, ${tsInner(map[2])}>`;
-    const vec = text.match(/^Vec<(.+)>$/) || text.match(/^&?\s*\[(.+);\s*\d+\]$/) || text.match(/^&\s*\[(.+)\]$/);
-    if (vec) return `${tsInner(vec[1])}[]`;
+    if (map) return `Record<${inner(map[1]) === 'number' ? 'number' : 'string'}, ${inner(map[2])}>`;
+    const vec = text.match(/^(?:Vec|(?:std::collections::)?(?:HashSet|BTreeSet))<(.+)>$/)
+        || text.match(/^&?\s*\[(.+);\s*\d+\]$/) || text.match(/^&\s*\[(.+)\]$/);
+    if (vec) {
+        const item = inner(vec[1]);
+        return item.includes(' | ') ? `(${item})[]` : `${item}[]`;
+    }
     const tuple = text.match(/^\((.+)\)$/);
-    if (tuple) return `[${tuple[1].split(',').map((part) => tsInner(part)).join(', ')}]`;
+    if (tuple) return `[${splitTopLevel(tuple[1]).filter((part) => part.trim()).map(inner).join(', ')}]`;
     return 'unknown';
-}
-
-function tsInner(ty) {
-    const text = String(ty).trim();
-    return TS_TYPES[text] ?? (isCollection(text) ? tsCollection(text) : 'unknown');
 }
 
 const TS_TYPES = {
@@ -2117,21 +2199,18 @@ const TS_TYPES = {
     usize: 'number | bigint', isize: 'number | bigint', char: 'string',
 };
 
-// Editor-facing types for the package import (`import { X } from '<pkg>'`): the metro/vite
-// resolver serves the runtime proxy, this file serves TypeScript. Exports are typed post-init
-// (null until any init() resolves, which binds every imported module - same as the C++ .h flow).
-export function emitDts(model, vectors, mode = 'sync') {
-    const wrap = (t) => (mode === 'promise' ? `Promise<${t}>` : t);
-    const ts = (ty) => {
+function typeMapper(model, named = (name) => name) {
+    return function typeOf(ty) {
         const opt = ty.match(OPTION_PARAM_RE);
-        if (opt) return `${TS_TYPES[opt[1]] ?? opt[1]} | null | undefined`;
+        if (opt) return `${TS_TYPES[opt[1]] ?? named(opt[1])} | null | undefined`;
         const optView = ty.match(OPTION_VIEW_RE);
         if (optView) return `${optView[1] === 'u8' ? 'Uint8Array' : 'Float64Array'} | null | undefined`;
         if (nonZeroBase(ty)) return TS_TYPES[nonZeroBase(ty)];
         if (optionNonZero(ty)) return `${TS_TYPES[optionNonZero(ty).base]} | null | undefined`;
-        if (ty === JSON_TY) return 'JsonValue';
+        if (ty === JSON_TY || model.jsonTypes?.some((item) => item.name === ty)) return 'JsonValue';
+        if (isOptionalRecord(ty, model)) return `${typeOf(unwrapGeneric(ty, 'Option').trim())} | null`;
         const arc = ty.match(ARC_RE);
-        if (arc) return arc[1];  // Arc<X> is transparent in JS: the shared instance itself
+        if (arc) return named(arc[1]);  // Arc<X> is transparent in JS: the shared instance itself
         if (ty === 'JsValue') return 'unknown';
         if (ty === 'JsFunction') return '(...args: unknown[]) => unknown';
         const shape = String(ty).startsWith('__closure') ? JSON.parse(String(ty).slice('__closure'.length)) : null;
@@ -2141,18 +2220,123 @@ export function emitDts(model, vectors, mode = 'sync') {
         }
         const typed = typedArrayOf(ty);
         if (typed) return typed.wrapper === 'JsBytes' ? 'Uint8Array' : 'Float64Array';
-        if (isCollection(ty)) return tsCollection(ty);
+        if (isCollection(ty)) return tsCollection(ty, (part) => {
+            const item = part.trim();
+            // The collection's JSON codec reads and writes numbers even when
+            // the same integer on the scalar ABI uses a BigInt.
+            if (['i64', 'u64', 'isize', 'usize'].includes(item)) return 'number';
+            if (isCollection(item) || isOptionalRecord(item, model) || model.valueObjects.some((v) => v.name === item)
+                || model.jsonTypes?.some((j) => j.name === item)) return typeOf(item);
+            return TS_TYPES[item] ?? 'unknown';
+        });
         const optStr = ty.replace(/\s+/g, '') === 'Option<&str>';
         if (optStr) return 'string | null | undefined';
         const optRef = ty.replace(/\s+/g, '').match(/^Option<&(\w+)>$/)?.[1];
-        if (optRef) return `${optRef} | null | undefined`;
+        if (optRef) return `${named(optRef)} | null | undefined`;
         const nt = (model.newtypes ?? []).find((n) => n.name === ty);
-        if (nt) return TS_TYPES[nt.inner] ?? nt.inner;
-        if (ty.startsWith('&')) return TS_TYPES[ty] ?? ty.slice(1);  // &OtherClass param
-        return TS_TYPES[ty] ?? ty;
+        if (nt) return TS_TYPES[nt.inner] ?? named(nt.inner);
+        if (ty.startsWith('&')) return TS_TYPES[ty] ?? named(ty.slice(1));  // &OtherClass param
+        return TS_TYPES[ty] ?? named(ty);
     };
+}
+
+// A Rust argument may be a JS keyword or a repeated wildcard. TypeScript also
+// treats a leading `this` as a receiver, silently removing a positional argument.
+const reservedParams = new Set([
+    'arguments', 'await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default',
+    'delete', 'do', 'else', 'enum', 'eval', 'export', 'extends', 'false', 'finally', 'for', 'function',
+    'if', 'implements', 'import', 'in', 'instanceof', 'interface', 'let', 'new', 'null', 'package',
+    'private', 'protected', 'public', 'return', 'static', 'super', 'switch', 'this', 'throw', 'true',
+    'try', 'typeof', 'var', 'void', 'while', 'with', 'yield',
+]);
+
+function typedArgs(fn, ts) {
+    const seen = new Set();
+    return fn.args.map(({ name, ty }, index) => {
+        // '$' cannot collide with an argument parsed from Rust.
+        const local = reservedParams.has(name) || seen.has(name) ? `$arg${index}` : name;
+        seen.add(local);
+        return { name: local, type: ts(ty) };
+    });
+}
+
+// The per-import declaration and the runtime entry describe the same class surface.
+function typedClasses(model, ts, named = (name) => name) {
+    const args = (fn) => typedArgs(fn, ts);
+    const method = (fn, isStatic) => ({
+        name: camel(fn.name), args: args(fn), ret: ts(fn.ret) + (fn.optionalRet ? ' | null' : ''), isStatic,
+    });
+    const classes = model.classes.map((cls) => {
+        const name = named(cls.name);
+        const methods = [
+            ...cls.factories.map((fn) => ({
+                name: camel(fn.name), args: args(fn), ret: name + (fn.optional ? ' | null' : ''), isStatic: true,
+            })),
+            ...(cls.statics ?? []).map((fn) => method(fn, true)),
+            ...cls.methods.map((fn) => method(fn, false)),
+        ];
+        if (cls.hasDisplay) methods.push({ name: 'toString', args: [], ret: 'string', isStatic: false });
+        const defaultCtor = !cls.shared && cls.hasDefault ? { args: [] } : null;
+        return {
+            name,
+            ctor: cls.ctor ? { args: args(cls.ctor) } : defaultCtor,
+            fields: (cls.fields ?? []).map(({ name, type }) => ({ name: camel(name), type: ts(type) })),
+            methods,
+        };
+    });
+    for (const stream of model.streams ?? []) {
+        const bytes = (name, params = []) => ({ name, args: params, ret: 'Uint8Array' });
+        const methods = stream.role === 'writer'
+            ? [bytes('write', [{ name: 'data', type: 'Uint8Array' }]), bytes('flush'), ...stream.finishers.map((f) => bytes(camel(f.name)))]
+            : [bytes('read', [{ name: 'max', type: 'number' }]), bytes('readAll')];
+        methods.push(...stream.methods.map((fn) => method(fn, false)));
+        classes.push({ name: named(stream.name), ctor: { args: args(stream.ctor) }, fields: [], methods });
+    }
+    return classes;
+}
+
+const JSON_TYPE = 'null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }';
+
+export function runtimeTypes(file, names) {
+    const crate = names?.rustSurface;
+    const model = crate?.model ?? parseSurface(fs.readFileSync(file, 'utf8'), () => {});
+    // The bridge registers items by defining module, including references in
+    // signatures borrowed from a sibling import and re-exports at the root.
+    const named = (name) => crate?.wireNames.get(name) ?? name;
+    const ts = typeMapper(model, named);
+    const classes = typedClasses(model, ts, named);
+    if (crate) {
+        const own = new Set(names.map(({ wire }) => wire));
+        for (const cls of classes) if (!own.has(cls.name)) cls.typeOnly = true;
+    }
+    const types = [];
+    if (model.usesJson) types.push({ name: 'JsonValue', type: JSON_TYPE });
+    for (const obj of model.valueObjects) {
+        const fields = obj.fields.map((f) => `${f.name}: ${ts(f.type)};`).join(' ');
+        types.push({ name: named(obj.name), type: `{ ${fields} }` });
+    }
+    const values = model.consts.map((c) => ({ name: named(c.name), type: ts(c.ty) }));
+    for (const item of model.enums) {
+        const name = named(item.name);
+        types.push({ name, type: `{ readonly __crossbindEnum?: '${name}'; }` });
+        const members = item.variants.map((v) => `readonly ${v.name}: ${name};`).join(' ');
+        values.push({ name, type: `{ ${members} }` });
+    }
+    for (const fn of model.freeFns) {
+        const args = typedArgs(fn, ts);
+        values.push({ name: named(fn.jsName), args, ret: ts(fn.ret) + (fn.optionalRet ? ' | null' : '') });
+    }
+    return { classes, types, values };
+}
+
+// Editor-facing types for the package import (`import { X } from '<pkg>'`): the metro/vite
+// resolver serves the runtime proxy, this file serves TypeScript. Exports are typed post-init
+// (null until any init() resolves, which binds every imported module - same as the C++ .h flow).
+export function emitDts(model, vectors, mode = 'sync', typeContext = model) {
+    const wrap = (t) => (mode === 'promise' ? `Promise<${t}>` : t);
+    const ts = typeMapper(typeContext);
     const out = ['// Generated by crossbind rustBridgeGen - do not edit. Values are usable after init().', ''];
-    if (model.usesJson) out.push('export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };', '');
+    if (model.usesJson) out.push(`export type JsonValue = ${JSON_TYPE};`, '');
 
     for (const v of model.valueObjects) {
         out.push(`export interface ${v.name} { ${v.fields.map((f) => `${f.name}: ${ts(f.type)};`).join(' ')} }`);
@@ -2164,44 +2348,20 @@ export function emitDts(model, vectors, mode = 'sync') {
         out.push(`export interface ${e.name} { readonly __crossbindEnum?: '${e.name}'; }`);
         out.push(`export declare let ${e.name}: { ${e.variants.map((v) => `readonly ${v.name}: ${e.name};`).join(' ')} };`);
     }
-    for (const cls of model.classes) {
+    const params = (args) => args.map((p) => `${p.name}: ${p.type}`).join(', ');
+    for (const cls of typedClasses(model, ts)) {
         out.push(`export declare class ${cls.name} {`);
-        for (const f of cls.fields ?? []) out.push(`    ${camel(f.name)}: ${ts(f.type)};`);
-        if (cls.ctor) out.push(`    constructor(${cls.ctor.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')});`);
-        else if (!cls.shared && cls.hasDefault) out.push('    constructor();');
+        for (const f of cls.fields) out.push(`    ${f.name}: ${f.type};`);
+        if (cls.ctor) out.push(`    constructor(${params(cls.ctor.args)});`);
         else out.push('    private constructor();');
-        for (const f of cls.factories) {
-            out.push(`    static ${camel(f.name)}(${f.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')}): ${wrap(`${cls.name}${f.optional ? ' | null' : ''}`)};`);
-        }
-        for (const f of cls.statics ?? []) {
-            out.push(`    static ${camel(f.name)}(${f.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')}): ${wrap(`${ts(f.ret)}${f.optionalRet ? ' | null' : ''}`)};`);
-        }
         for (const m of cls.methods) {
-            out.push(`    ${camel(m.name)}(${m.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')}): ${wrap(`${ts(m.ret)}${m.optionalRet ? ' | null' : ''}`)};`);
-        }
-        if (cls.hasDisplay) out.push(`    toString(): ${wrap('string')};`);
-        out.push(`    delete(): ${wrap('void')};`);
-        out.push('}');
-    }
-    for (const s of model.streams ?? []) {
-        out.push(`export declare class ${s.name} {`);
-        out.push(`    constructor(${s.ctor.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')});`);
-        if (s.role === 'writer') {
-            out.push(`    write(data: Uint8Array): ${wrap('Uint8Array')};`);
-            out.push(`    flush(): ${wrap('Uint8Array')};`);
-            for (const f of s.finishers) out.push(`    ${camel(f.name)}(): ${wrap('Uint8Array')};`);
-        } else {
-            out.push(`    read(max: number): ${wrap('Uint8Array')};`);
-            out.push(`    readAll(): ${wrap('Uint8Array')};`);
-        }
-        for (const m of s.methods) {
-            out.push(`    ${camel(m.name)}(${m.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')}): ${wrap(`${ts(m.ret)}${m.optionalRet ? ' | null' : ''}`)};`);
+            out.push(`    ${m.isStatic ? 'static ' : ''}${m.name}(${params(m.args)}): ${wrap(m.ret)};`);
         }
         out.push(`    delete(): ${wrap('void')};`);
         out.push('}');
     }
     for (const f of model.freeFns ?? []) {
-        out.push(`export declare function ${f.jsName}(${f.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')}): ${wrap(`${ts(f.ret)}${f.optionalRet ? ' | null' : ''}`)};`);
+        out.push(`export declare function ${f.jsName}(${params(typedArgs(f, ts))}): ${wrap(`${ts(f.ret)}${f.optionalRet ? ' | null' : ''}`)};`);
     }
     for (const vec of vectors) {
         if (!VECTOR_ITEM_TYPES.has(vec.of)) continue;

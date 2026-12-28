@@ -1,5 +1,48 @@
 // The /extensions/ page (src/pages/extensions.js) in Japanese, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "macOS 向けの Photoshop UXP ハイブリッドプラグインをビルドするか、そのネイティブコードを Node.js でテストします",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "HarmonyOS のネイティブモジュールを準備し、ArkTS 用の C++ と Rust のブリッジをビルドします",
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Unity Package Manager 向けに C# スクリプトと macOS ネイティブプラグインをパッケージ化します",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Unreal Engine のランタイムプラグインと Windows x64 用のビルド済み DLL をまとめてパッケージ化します",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "C++ と Rust の静的ライブラリを macOS arm64 向けの Defold ネイティブ拡張機能としてパッケージ化します",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Cocos Creator のネイティブプラグインをパッケージ化し、macOS 向けにエクスポートしたプロジェクトにインストールします",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Linux x64 用ゲームにポータブルランチャーと Steam Deck 向けデポのオフラインプレビューを同梱します",
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "ネイティブ C++ ライブラリを含む Android TV 向け APK とアプリバンドルをビルドします",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "ネイティブ C++ ライブラリと Hermes を含む Wear OS 向け APK とアプリバンドルをビルドします",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "tvOS の実機とシミュレーター向けに SwiftUI アプリとネイティブアーカイブをビルドします",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "visionOS の実機とシミュレーター向けに SwiftUI アプリとネイティブアーカイブをビルドします",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "watchOS の実機とシミュレーター向けに SwiftUI アプリとネイティブアーカイブをビルドします",
+    "Package native Node.js functions for AWS Lambda on Linux": "Linux 上の AWS Lambda 向けに Node.js のネイティブ関数をパッケージ化します",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Linux 向けの Node.js 関数を Vercel Build Output API v3 形式でパッケージ化します",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Linux ARM64 向けの全画面キオスクアプリをビルドし、Raspberry Pi 上の Debian 向けにパッケージ化します",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Clang で FreeBSD amd64 向けの実行ファイルと Node-API アドオンをビルドします",
+    "Package a Figma plugin with WebAssembly embedded in its UI": "UI に WebAssembly を埋め込んだ Figma プラグインをパッケージ化します",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "Obsidian プラグインをパッケージ化し、必要に応じて WebAssembly を埋め込みます",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "ローカルのデスクトップと Web 向けに VS Code 拡張機能をパッケージ化します",
+    "Package a web page for Samsung Tizen and LG webOS TVs": "Samsung の Tizen テレビと LG の webOS テレビ向けに Web ページをパッケージ化します",
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "C++、Rust、WebAssembly から Fastly Compute パッケージをビルドします",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "QuickJS の実行ファイルで C++ または Rust のバインディングを使って JavaScript を実行します",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "Chrome、Firefox、Safari 向けにポップアップとバックグラウンドワーカーを備えたオフライン用 Manifest V3 拡張機能をパッケージ化します",
     "OpenXR for Godot exports and native Android and Windows apps":
         "Godot のエクスポートと Android および Windows のネイティブアプリ向けの OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "アプリページ用のネイティブコントロール、フォーム、リストと React、Vue、Svelte のアダプター",

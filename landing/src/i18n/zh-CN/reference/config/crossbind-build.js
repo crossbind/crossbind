@@ -26,6 +26,12 @@ export default {
         '使用 `crossbind/kit` 中的 `cmake`、`configure` 或 `make`，或者提供你自己的构建函数。',
     'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
         'kit 还提供 `download`、`cacheDir`、`withLock`、`withLockSync`、`findFiles`、`writeIfChanged`、`copySource`、`joinPrograms`、`iconIco` 和 `iconPng`。',
+    'For page outputs, import `localPage` from `crossbind/kit`. Set `name` and `files`. Supply a `source` directory or let the project build the page. Use `prepare(directory, context)` to edit the staged copy.':
+        '要输出页面，请从 `crossbind/kit` 导入 `localPage`，设置 `name` 和 `files`。指定 `source` 目录，或让项目构建页面。使用 `prepare(directory, context)` 编辑为打包准备的副本。',
+    '`checkProgram(source, { target, machine, loader })` checks an ELF64 executable from a file path or a `Buffer`. Optional settings include `abi`, `libraries` and `allowStatic`.':
+        '`checkProgram(source, { target, machine, loader })` 通过文件路径或 `Buffer` 检查 ELF64 可执行文件。`abi`、`libraries` 和 `allowStatic` 均为可选项。',
+    '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.':
+        '`checkFiles(page, files)` 会拒绝重复路径和符号链接。`copyPage(page, directory, files)` 会检查列出的文件，并将其复制到新目录或空目录。`await embedWasm(file, bytes)` 会将唯一的 `/* crossbind.wasm */` 标记替换为已验证的 Wasm 字节组成的十进制数列表。',
     'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
         '项目特有的配置选项放在 `args` 中。依赖路径从 `deps` 中解析，包括包来源提供的包。',
     Reuse: '复用',

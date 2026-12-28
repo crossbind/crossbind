@@ -1,0 +1,38 @@
+{
+    "name": "@crossbind/extension-raspberry-pi",
+    "version": "2.0.0-beta.93",
+    "description": "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/raspberry-pi#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "src"
+    ],
+    "crossbind": {
+        "category": "integrations"
+    },
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
+    "dependencies": {
+        "@crossbind/extension-app": "workspace:^",
+        "@crossbind/extension-deb": "workspace:^"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "integration",
+        "installer",
+        "raspberry-pi",
+        "kiosk",
+        "labwc"
+    ]
+}

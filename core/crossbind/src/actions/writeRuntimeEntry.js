@@ -13,13 +13,21 @@ function namesOf({ file, bridge, names: languageNames }) {
     return [...names, ...languageOfFile(file).aliases(file, names)];
 }
 
-// The classes the files bound into bridges declare, the first of each name, as their languages read them.
+// Bound headers and imports can both declare classes. A language may also supply
+// type aliases and typed values for the names its build registered.
 function surfaceOf(headers) {
-    const classes = new Map();
-    headers.filter(({ names }) => !names).forEach(({ file }) => {
-        languageOfFile(file).classes(file).forEach((cls) => { if (!classes.has(cls.name)) classes.set(cls.name, cls); });
+    const surfaces = headers.map(({ file, names }) => {
+        const language = languageOfFile(file);
+        return language.runtimeTypes?.(file, names) ?? { classes: language.classes(file) };
     });
-    return { classes: [...classes.values()] };
+    const firstOfEach = (key) => {
+        const items = new Map();
+        for (const item of surfaces.flatMap((surface) => surface[key] ?? [])) {
+            if (!items.has(item.name)) items.set(item.name, item);
+        }
+        return [...items.values()];
+    };
+    return { classes: firstOfEach('classes'), types: firstOfEach('types'), values: firstOfEach('values') };
 }
 
 // A Rust import's names go out under the names they are registered by: two crates may both export `Version`, and

@@ -1,5 +1,51 @@
 // The /extensions/ page (src/pages/extensions.js) in Italian, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "Compila un plugin UXP ibrido di Photoshop per macOS o ne verifica il codice nativo in Node.js",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "Prepara i moduli nativi di HarmonyOS e compila i bridge C++ e Rust per ArkTS",
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Crea un pacchetto di script C# e plugin nativi macOS per Unity Package Manager",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Crea un pacchetto per un plugin di runtime di Unreal Engine con DLL precompilate per Windows x64",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "Raccoglie le librerie statiche C++ e Rust in estensioni native di Defold per macOS arm64",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Crea un pacchetto per un plugin nativo di Cocos Creator e lo installa nel progetto esportato per macOS",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Crea un pacchetto per un gioco Linux x64 con un launcher portatile e un’anteprima offline del depot per Steam Deck",
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "Genera APK e app bundle per Android TV con librerie native C++",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "Genera APK e app bundle per Wear OS con librerie native C++ e Hermes",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "Compila app SwiftUI e archivi nativi per dispositivi e simulatori tvOS",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "Compila app SwiftUI e archivi nativi per dispositivi e simulatori visionOS",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "Compila app SwiftUI e archivi nativi per dispositivi e simulatori watchOS",
+    "Package native Node.js functions for AWS Lambda on Linux":
+        "Crea pacchetti di funzioni native Node.js per AWS Lambda su Linux",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Crea pacchetti di funzioni Node.js per Linux nel formato Build Output API v3 di Vercel",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Compila un’app kiosk a schermo intero per Linux ARM64 e la impacchetta per Debian su Raspberry Pi",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Compila con Clang eseguibili e componenti aggiuntivi Node-API per FreeBSD amd64",
+    "Package a Figma plugin with WebAssembly embedded in its UI":
+        "Crea un pacchetto per un plugin di Figma con WebAssembly integrato nell’interfaccia",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "Crea un pacchetto per un plugin di Obsidian con la possibilità di integrare WebAssembly",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "Crea pacchetti di estensioni di VS Code per il desktop locale e il web",
+    "Package a web page for Samsung Tizen and LG webOS TVs":
+        "Crea un pacchetto da una pagina web per i televisori Samsung con Tizen e LG con webOS",
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "Crea pacchetti Fastly Compute a partire da codice C++, Rust o WebAssembly",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "Esegue JavaScript con binding C++ o Rust in un eseguibile QuickJS",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "Crea pacchetti di estensioni Manifest V3 offline con un popup e un worker in background per Chrome, Firefox e Safari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR per le esportazioni Godot e le app native Android e Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Controlli, moduli ed elenchi nativi per le pagine delle app con adattatori per React, Vue e Svelte",

@@ -1,0 +1,13 @@
+// Deno must reject these constructor, method and return types in an installed package.
+import { ConfOps, Counter, uuid_Uuid as Uuid, uuid_Version as UuidVersion } from 'fixture/node/napi';
+import { semver_Version as Version, semver_VersionReq as Range, argon2_rust__params_Params as Params } from 'fixture/node/napi';
+import { Native } from 'fixture/node/wasm';
+ConfOps.checkedSqrt('9');
+new Counter('39');
+new Counter(39).add('3');
+const wrongTotal: string = new Counter(39).total();
+Version.parse(42);
+Range.parse('^1').matches(UuidVersion.Random);
+const wrongId: string = Uuid.nil().getNodeId();
+const wrongKib: number = new Params().memory().asKib();
+const wrong: number = Native.sample();

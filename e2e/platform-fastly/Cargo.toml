@@ -1,0 +1,19 @@
+[package]
+name = "crossbind-fastly"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+fastly = "=0.13.3"
+
+[[bin]]
+name = "rust"
+path = "main.rs"
+
+[profile.release]
+codegen-units = 1
+strip = "symbols"
+
+[workspace]

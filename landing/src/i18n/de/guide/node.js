@@ -1,5 +1,23 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in German, keyed by its English.
 export default {
+    "Bun and Deno":
+        "Bun und Deno",
+    "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
+        "Lade nach dem Build des Addons die erzeugten Hooks vorab, um Header und Rust-Module zu importieren. Das Beispiel verwendet einen Mac mit Apple-Chip. Erlaube Deno den FFI-Zugriff nur auf die `.node`-Datei für deinen Rechner.",
+    'With an existing addon, use `prebuilt` for [Lambda](/reference/config/crossbind-config/#lambda) or [Vercel](/reference/config/crossbind-config/#vercel). Existing imports from `@crossbind/extension-node-addon/functions` still work.':
+        'Wenn du bereits ein Addon hast, nutze `prebuilt` für [Lambda](/reference/config/crossbind-config/#lambda) oder [Vercel](/reference/config/crossbind-config/#vercel). Vorhandene Importe aus `@crossbind/extension-node-addon/functions` funktionieren weiterhin.',
+    "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
+        "Prüfe den Handler und seine Importe mit `crossbind doctor`. Für Lambda muss auch `zip` im `PATH` liegen.",
+    'Lambda and Vercel functions':
+        'Funktionen für Lambda und Vercel',
+    'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':
+        'Baue eine Funktion für Node.js 24 unter Linux mit glibc. Für jede Architektur erstellt `crossbind build -b release` eine ZIP-Datei für Lambda und ein Verzeichnis für Vercel. Wähle die Dateien für die CPU aus, auf der die Funktion läuft.',
+    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. Check [which dependencies the build can bundle](/reference/config/crossbind-config/#function-dependencies).':
+        'Exportiere für Lambda `handler` aus `index.mjs` und für Vercel einen HTTP-Handler als Standardexport aus `serve.mjs`. Importiere lokale Header-Dateien und Rust-Dateien wie gewohnt. Prüfe, [welche Abhängigkeiten der Build bündeln kann](/reference/config/crossbind-config/#function-dependencies).',
+    'For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.':
+        'Wenn ein Paket zur Laufzeit Dateien lädt, deklariere es als Abhängigkeit und gib für jede benötigte Datei den Pfad relativ zum Installationsverzeichnis des Pakets an. Der Build enthält die `package.json` des Pakets und ersetzt `{arch}` durch `arm64` oder `x64`. Stelle für jede CPU eine Node-API-Binärdatei für Linux mit glibc bereit. Im Handler akzeptiert `import(name)` nur die aufgelisteten Paketnamen.',
+    'The build creates the files locally. It does not deploy them.':
+        'Der Build erstellt die Dateien lokal. Er stellt sie nicht bereit.',
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'Führe C++ in Node.js als WebAssembly oder als natives Node-API-Add-on aus und importiere Header-Dateien direkt.',

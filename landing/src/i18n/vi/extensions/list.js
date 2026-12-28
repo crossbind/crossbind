@@ -1,5 +1,51 @@
 // The /extensions/ page (src/pages/extensions.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "Biên dịch plugin UXP kết hợp của Photoshop cho macOS hoặc kiểm thử mã gốc của plugin trong Node.js",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "Chuẩn bị các mô-đun gốc của HarmonyOS và biên dịch cầu nối C++ và Rust cho ArkTS",
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Đóng gói các script C# và plugin gốc của macOS cho Unity Package Manager",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Đóng gói plugin runtime của Unreal Engine cùng các DLL đã biên dịch sẵn cho Windows x64",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "Đóng gói các thư viện tĩnh C++ và Rust thành phần mở rộng gốc của Defold cho macOS arm64",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Đóng gói plugin gốc của Cocos Creator và cài vào dự án đã xuất cho macOS",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Đóng gói trò chơi Linux x64 cùng trình khởi chạy di động và bản xem trước ngoại tuyến của depot cho Steam Deck",
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "Tạo tệp APK và gói ứng dụng cho Android TV với thư viện C++ gốc",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "Tạo tệp APK và gói ứng dụng cho Wear OS với thư viện C++ gốc và Hermes",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "Tạo ứng dụng SwiftUI và thư viện tĩnh gốc cho thiết bị và trình mô phỏng tvOS",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "Tạo ứng dụng SwiftUI và thư viện tĩnh gốc cho thiết bị và trình mô phỏng visionOS",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "Tạo ứng dụng SwiftUI và thư viện tĩnh gốc cho thiết bị và trình mô phỏng watchOS",
+    "Package native Node.js functions for AWS Lambda on Linux":
+        "Đóng gói các hàm Node.js dùng mã máy cho AWS Lambda trên Linux",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Đóng gói các hàm Node.js cho Linux theo định dạng Vercel Build Output API v3",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Build ứng dụng kiosk toàn màn hình cho Linux ARM64 và đóng gói cho Debian trên Raspberry Pi",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Dùng Clang để build file thực thi và addon Node-API cho FreeBSD amd64",
+    "Package a Figma plugin with WebAssembly embedded in its UI":
+        "Đóng gói plugin Figma có WebAssembly nhúng trong giao diện",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "Đóng gói plugin Obsidian với tùy chọn nhúng WebAssembly",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "Đóng gói tiện ích mở rộng VS Code cho máy tính cục bộ và web",
+    "Package a web page for Samsung Tizen and LG webOS TVs":
+        "Đóng gói trang web cho TV Samsung chạy Tizen và TV LG chạy webOS",
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "Build package Fastly Compute từ mã C++, Rust hoặc WebAssembly",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "Chạy JavaScript với binding C++ hoặc Rust trong một file thực thi QuickJS",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "Đóng gói tiện ích mở rộng Manifest V3 ngoại tuyến có cửa sổ bật lên và worker chạy nền cho Chrome, Firefox và Safari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR cho bản xuất Godot và ứng dụng gốc trên Android và Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Điều khiển, biểu mẫu và danh sách gốc cho trang ứng dụng cùng bộ điều hợp React, Vue và Svelte",

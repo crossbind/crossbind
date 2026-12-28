@@ -1,5 +1,51 @@
 // The /extensions/ page (src/pages/extensions.js) in Turkish, keyed by its English: its rows and what search reads.
 export default {
+    "Build a Photoshop UXP hybrid plugin for macOS or check its native code in Node.js":
+        "macOS için hibrit bir Photoshop UXP eklentisi derler veya eklentinin yerel kodunu Node.js ile sınar",
+    "Prepare HarmonyOS native modules and build C++ and Rust bridges for ArkTS":
+        "HarmonyOS için yerel modülleri hazırlar ve ArkTS için C++ ve Rust köprülerini derler",
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Unity Package Manager için C# betiklerini ve macOS’a özgü eklentileri paketler",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Unreal Engine çalışma zamanı eklentisini Windows x64 için önceden derlenmiş DLL dosyalarıyla paketler",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "C++ ve Rust statik kütüphanelerini macOS arm64 için yerel Defold uzantıları olarak paketler",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Yerel Cocos Creator eklentisini paketler ve macOS için dışa aktarılan projeye kurar",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Linux x64 oyununu taşınabilir bir başlatıcı ve Steam Deck deposunun çevrimdışı önizlemesiyle paketler",
+    "Build Android TV APKs and app bundles with native C++ libraries":
+        "Android TV için native C++ kütüphaneleri içeren APK ve AAB dosyaları oluşturur",
+    "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
+        "Wear OS için native C++ kütüphaneleri ve Hermes içeren APK ve AAB dosyaları oluşturur",
+    "Build SwiftUI apps and native archives for tvOS devices and simulators":
+        "tvOS cihazları ve simülatörleri için SwiftUI uygulamaları ve statik kütüphaneler derler",
+    "Build SwiftUI apps and native archives for visionOS devices and simulators":
+        "visionOS cihazları ve simülatörleri için SwiftUI uygulamaları ve statik kütüphaneler derler",
+    "Build SwiftUI apps and native archives for watchOS devices and simulators":
+        "watchOS cihazları ve simülatörleri için SwiftUI uygulamaları ve statik kütüphaneler derler",
+    "Package native Node.js functions for AWS Lambda on Linux":
+        "Linux üzerinde çalışan native Node.js fonksiyonlarını AWS Lambda için paketler",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Linux için Node.js fonksiyonlarını Vercel Build Output API v3 biçiminde paketler",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Raspberry Pi için tam ekran bir Linux ARM64 kiosk uygulaması derler ve Debian paketi oluşturur",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Clang ile FreeBSD amd64 için çalıştırılabilir dosyalar ve Node-API eklentileri derler",
+    "Package a Figma plugin with WebAssembly embedded in its UI":
+        "Arayüzüne WebAssembly gömülmüş bir Figma eklentisini paketler",
+    "Package an Obsidian plugin with optional embedded WebAssembly":
+        "Obsidian eklentisini paketlerken isteğe bağlı olarak WebAssembly gömer",
+    "Package VS Code extensions for the local desktop and web extension hosts":
+        "VS Code uzantılarını bu bilgisayarda ve web’de çalışacak şekilde paketler",
+    "Package a web page for Samsung Tizen and LG webOS TVs":
+        "Bir web sayfasını Samsung Tizen ve LG webOS televizyonları için paketler",
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "C++, Rust veya WebAssembly kodundan Fastly Compute paketleri oluşturur",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "JavaScript'i bir QuickJS programında C++ veya Rust binding'leriyle çalıştırır",
+    "Package offline Manifest V3 extensions with a popup and a background worker for Chrome, Firefox and Safari":
+        "Chrome, Firefox ve Safari için açılır pencere ve arka plan çalışanı içeren çevrimdışı Manifest V3 uzantılarını paketler",
     "OpenXR for Godot exports and native Android and Windows apps":
         "Godot'tan dışa aktarılan projeler ve native Android ve Windows uygulamaları için OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Uygulama sayfaları için native denetimler, formlar ve listeler ile React, Vue ve Svelte adaptörleri",

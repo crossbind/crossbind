@@ -1,0 +1,30 @@
+{
+    "name": "@crossbind/extension-fastly",
+    "version": "2.0.0-beta.93",
+    "description": "Build Fastly Compute packages from C++, Rust or WebAssembly.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/fastly#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "compile.js",
+        "archive.js",
+        "rustc.sh",
+        "sources.json"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "integration",
+        "platform",
+        "output",
+        "fastly"
+    ],
+    "crossbind": {
+        "category": "integrations"
+    }
+}

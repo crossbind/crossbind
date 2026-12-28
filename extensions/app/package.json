@@ -20,6 +20,7 @@
         "@crossbind/core-app-page": "workspace:^",
         "@crossbind/core-account": "workspace:*",
         "@crossbind/core-embind-jsi": "workspace:^",
+        "@crossbind/extension-android": "workspace:^",
         "@crossbind/extension-android-key": "workspace:^",
         "@crossbind/extension-back": "workspace:^",
         "@crossbind/extension-deb": "workspace:^",

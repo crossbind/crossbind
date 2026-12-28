@@ -1,5 +1,23 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Korean, keyed by its English.
 export default {
+    "Bun and Deno":
+        "Bun과 Deno",
+    "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
+        "애드온을 빌드한 후 생성된 훅을 미리 로드하면 헤더와 Rust 모듈을 가져올 수 있습니다. 이 예제는 Apple Silicon이 탑재된 Mac을 사용합니다. 사용하는 컴퓨터에 맞는 `.node` 파일에만 Deno의 FFI 접근을 허용하세요.",
+    'With an existing addon, use `prebuilt` for [Lambda](/reference/config/crossbind-config/#lambda) or [Vercel](/reference/config/crossbind-config/#vercel). Existing imports from `@crossbind/extension-node-addon/functions` still work.':
+        '기존 애드온을 [Lambda](/reference/config/crossbind-config/#lambda) 또는 [Vercel](/reference/config/crossbind-config/#vercel)에 사용하려면 `prebuilt`를 지정하세요. `@crossbind/extension-node-addon/functions`에서 가져오는 기존 코드도 계속 작동합니다.',
+    "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
+        "`crossbind doctor`를 실행하여 핸들러와 가져오는 모듈을 확인하세요. Lambda에는 `PATH`에 `zip`도 있어야 합니다.",
+    'Lambda and Vercel functions':
+        'Lambda와 Vercel 함수',
+    'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':
+        'glibc를 사용하는 Linux용으로 Node.js 24 함수를 빌드하세요. `crossbind build -b release`를 실행하면 아키텍처마다 Lambda용 ZIP 파일과 Vercel용 디렉터리가 생성됩니다. 함수를 실행할 CPU에 맞는 파일을 선택하세요.',
+    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. Check [which dependencies the build can bundle](/reference/config/crossbind-config/#function-dependencies).':
+        'Lambda용으로는 `index.mjs`에서 `handler`를 내보내고, Vercel용으로는 `serve.mjs`에서 HTTP 핸들러를 기본 내보내기로 지정하세요. 로컬 헤더 파일과 Rust 파일은 평소처럼 가져오세요. [빌드가 번들에 포함할 수 있는 의존성](/reference/config/crossbind-config/#function-dependencies)을 확인하세요.',
+    'For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.':
+        '런타임에 파일을 불러오는 패키지는 의존성으로 선언하고, 필요한 각 파일의 경로를 패키지 설치 디렉터리 기준의 상대 경로로 나열하세요. 빌드할 때 패키지의 `package.json`이 결과물에 포함되고 `{arch}`는 `arm64` 또는 `x64`로 바뀝니다. CPU별로 glibc를 사용하는 Linux용 Node-API 바이너리를 준비하세요. 핸들러의 `import(name)`에는 목록에 있는 패키지 이름만 지정할 수 있습니다.',
+    'The build creates the files locally. It does not deploy them.':
+        '빌드하면 로컬에 파일이 생성됩니다. 파일은 배포되지 않습니다.',
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'Node.js에서 C++를 WebAssembly 또는 네이티브 Node-API 애드온으로 실행하고, 헤더 파일을 바로 가져오세요.',

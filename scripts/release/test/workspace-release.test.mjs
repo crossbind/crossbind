@@ -70,7 +70,43 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 425);
+    assert.equal(packages.length, 448);
+    const cli = packages.find(({ name }) => name === 'crossbind');
+    const integrations = {
+        'android-tv': ['extension-app'],
+        cocos: [],
+        defold: [],
+        fastly: [],
+        figma: [],
+        freebsd: [],
+        harmonyos: [],
+        lambda: ['extension-node-addon'],
+        obsidian: [],
+        quickjs: [],
+        'raspberry-pi': ['extension-app', 'extension-deb'],
+        'steam-deck': [],
+        tv: [],
+        tvos: ['core-mobile'],
+        unity: [],
+        unreal: [],
+        uxp: [],
+        vercel: ['extension-node-addon'],
+        visionos: ['core-mobile'],
+        vscode: [],
+        watchos: ['core-mobile'],
+        'wear-os': ['extension-app'],
+        'web-extension': [],
+    };
+    for (const [extension, dependencies] of Object.entries(integrations)) {
+        const name = `@crossbind/extension-${extension}`;
+        const integration = packages.find((candidate) => candidate.name === name);
+        assert.equal(integration?.buildKind, 'linux', name);
+        assert.ok(!cli.runtimeLocalDependencies.includes(name), `${name} must remain opt-in`);
+        for (const dependency of dependencies) {
+            assert.ok(integration.publishLocalDependencies.includes(`@crossbind/${dependency}`), `${name} needs ${dependency}`);
+        }
+    }
+    assert.ok(packages.find(({ name }) => name === '@crossbind/extension-app').publishLocalDependencies.includes('@crossbind/extension-android'));
     assert.equal(packages.find(({ name }) => name === '@crossbind/extension-openxr').buildKind, 'linux');
     assert.ok(packages.find(({ name }) => name === '@crossbind/extension-xr').publishLocalDependencies.includes('@crossbind/core-app-page'));
     const creatorDependencies = packages.find(({ name }) => name === 'create-crossbind').publishLocalDependencies;

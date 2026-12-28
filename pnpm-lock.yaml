@@ -65,6 +65,78 @@ importers:
 
   .:
     devDependencies:
+      '@crossbind/core-mobile':
+        specifier: workspace:^
+        version: link:core/mobile
+      '@crossbind/extension-android-tv':
+        specifier: workspace:^
+        version: link:extensions/android-tv
+      '@crossbind/extension-cocos':
+        specifier: workspace:^
+        version: link:extensions/cocos
+      '@crossbind/extension-defold':
+        specifier: workspace:^
+        version: link:extensions/defold
+      '@crossbind/extension-fastly':
+        specifier: workspace:^
+        version: link:extensions/fastly
+      '@crossbind/extension-figma':
+        specifier: workspace:^
+        version: link:extensions/figma
+      '@crossbind/extension-freebsd':
+        specifier: workspace:^
+        version: link:extensions/freebsd
+      '@crossbind/extension-harmonyos':
+        specifier: workspace:^
+        version: link:extensions/harmonyos
+      '@crossbind/extension-lambda':
+        specifier: workspace:^
+        version: link:extensions/lambda
+      '@crossbind/extension-obsidian':
+        specifier: workspace:^
+        version: link:extensions/obsidian
+      '@crossbind/extension-quickjs':
+        specifier: workspace:^
+        version: link:extensions/quickjs
+      '@crossbind/extension-raspberry-pi':
+        specifier: workspace:^
+        version: link:extensions/raspberry-pi
+      '@crossbind/extension-steam-deck':
+        specifier: workspace:^
+        version: link:extensions/steam-deck
+      '@crossbind/extension-tv':
+        specifier: workspace:^
+        version: link:extensions/tv
+      '@crossbind/extension-tvos':
+        specifier: workspace:^
+        version: link:extensions/tvos
+      '@crossbind/extension-unity':
+        specifier: workspace:^
+        version: link:extensions/unity
+      '@crossbind/extension-unreal':
+        specifier: workspace:^
+        version: link:extensions/unreal
+      '@crossbind/extension-uxp':
+        specifier: workspace:^
+        version: link:extensions/uxp
+      '@crossbind/extension-vercel':
+        specifier: workspace:^
+        version: link:extensions/vercel
+      '@crossbind/extension-visionos':
+        specifier: workspace:^
+        version: link:extensions/visionos
+      '@crossbind/extension-vscode':
+        specifier: workspace:^
+        version: link:extensions/vscode
+      '@crossbind/extension-watchos':
+        specifier: workspace:^
+        version: link:extensions/watchos
+      '@crossbind/extension-wear-os':
+        specifier: workspace:^
+        version: link:extensions/wear-os
+      '@crossbind/extension-web-extension':
+        specifier: workspace:^
+        version: link:extensions/web-extension
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.11.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -83,6 +155,9 @@ importers:
       globals:
         specifier: ^17.12.0
         version: 17.15.1
+      linkedom:
+        specifier: ^0.18.15
+        version: 0.18.15
       prettier:
         specifier: ^3.9.6
         version: 3.10.3
@@ -2990,6 +3065,15 @@ importers:
 
   extensions/android-key: {}
 
+  extensions/android-tv:
+    dependencies:
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../app
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/app:
     dependencies:
       '@crossbind/core-account':
@@ -3001,6 +3085,9 @@ importers:
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../../core/embind-jsi
+      '@crossbind/extension-android':
+        specifier: workspace:^
+        version: link:../android
       '@crossbind/extension-android-key':
         specifier: workspace:^
         version: link:../android-key
@@ -3220,6 +3307,12 @@ importers:
       '@crossbind/extension-remote':
         specifier: workspace:*
         version: link:../remote
+
+  extensions/cocos:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/conan:
     dependencies:
@@ -3569,6 +3662,12 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/defold:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/dialog:
     dependencies:
       '@crossbind/core-app-page':
@@ -3903,6 +4002,14 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/fastly: {}
+
+  extensions/figma:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/files:
     dependencies:
       '@crossbind/core-app-page':
@@ -4049,6 +4156,12 @@ importers:
         specifier: workspace:^
         version: link:../firebase
     devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/freebsd:
+    dependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -5479,6 +5592,9 @@ importers:
 
   extensions/godot:
     dependencies:
+      '@crossbind/extension-android-key':
+        specifier: workspace:^
+        version: link:../android-key
       '@crossbind/extension-macos':
         specifier: workspace:^
         version: link:../macos
@@ -5518,6 +5634,12 @@ importers:
         specifier: workspace:^
         version: link:../../core/mobile
     devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/harmonyos:
+    dependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -6129,6 +6251,15 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/lambda:
+    dependencies:
+      '@crossbind/extension-node-addon':
+        specifier: workspace:^
+        version: link:../node-addon
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/language:
     dependencies:
       '@crossbind/core-app-page':
@@ -6597,6 +6728,12 @@ importers:
         specifier: workspace:^
         version: link:../windows
     devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/obsidian:
+    dependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -7318,6 +7455,33 @@ importers:
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
+
+  extensions/quickjs:
+    dependencies:
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../docker
+      '@crossbind/extension-linux':
+        specifier: workspace:*
+        version: link:../linux
+      '@crossbind/extension-rust':
+        specifier: workspace:^
+        version: link:../rust
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/raspberry-pi:
+    dependencies:
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../app
+      '@crossbind/extension-deb':
+        specifier: workspace:^
+        version: link:../deb
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/react-native:
     dependencies:
@@ -8185,6 +8349,12 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/steam-deck:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/stripe:
     dependencies:
       '@crossbind/core-mobile':
@@ -8632,12 +8802,66 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/tv:
+    dependencies:
+      '@xmldom/xmldom':
+        specifier: ^0.9.12
+        version: 0.9.12
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/tvos:
+    dependencies:
+      '@crossbind/core-mobile':
+        specifier: workspace:^
+        version: link:../../core/mobile
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/unity:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/unreal:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/updater:
     dependencies:
       '@crossbind/core-app-page':
         specifier: workspace:^
         version: link:../../core/app-page
     devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/uxp:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/vercel:
+    dependencies:
+      '@crossbind/extension-node-addon':
+        specifier: workspace:^
+        version: link:../node-addon
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/visionos:
+    dependencies:
+      '@crossbind/core-mobile':
+        specifier: workspace:^
+        version: link:../../core/mobile
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -8650,6 +8874,12 @@ importers:
       vite:
         specifier: ^8.3.3
         version: 8.3.8(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
+
+  extensions/vscode:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/wasi:
     dependencies:
@@ -8685,6 +8915,30 @@ importers:
       terser:
         specifier: ^5.51.4
         version: 5.51.4
+
+  extensions/watchos:
+    dependencies:
+      '@crossbind/core-mobile':
+        specifier: workspace:^
+        version: link:../../core/mobile
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/wear-os:
+    dependencies:
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../app
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/web-extension:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/webp/android:
     dependencies:

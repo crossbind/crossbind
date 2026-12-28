@@ -1,0 +1,11 @@
+[package]
+name = "apple-counter"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+
+[workspace]

@@ -1,0 +1,16 @@
+import { initNative, CONF_INT } from '@crossbind/conformance/native/confconstants.h';
+import { Version, VersionReq } from 'cargo:semver';
+import { Counter } from './app/src/native/counter.rs';
+
+await initNative();
+const req = VersionReq.parse('^1.2');
+const version = Version.parse('1.4.0');
+const counter = new Counter(40);
+try {
+    if (CONF_INT !== 42 || counter.add(2) !== CONF_INT || !req.matches(version)) throw new Error('Incorrect native import');
+} finally {
+    req.delete();
+    version.delete();
+    counter.delete();
+}
+console.log('hooks', CONF_INT);
