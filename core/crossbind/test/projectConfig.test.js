@@ -8,6 +8,7 @@ import rust from '../../../extensions/rust/index.js';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import { firstPlatform } from '../src/config/targets.js';
+import { webTargets } from '../src/integration/pageTargets.js';
 import { buildGroups, linePlatforms, prepare } from '../src/config/commands.js';
 import { settingsFor } from '../src/config/settings.js';
 import addExtension from '../src/actions/addExtension.js';
@@ -84,6 +85,21 @@ test('translates paths and evaluates per-target settings with the public names',
     expect(config.licenses.sourceTag).toBe('v{version}');
     const spec = config.forTarget({ platform: 'win32', arch: 'x64', runtime: 'mt', output: 'node-addon', buildType: 'debug' });
     expect(spec).toMatchObject({ env: { OS: 'windows', THREADS: 'mt' }, compileFlags: ['-Dwindows', 'false'], linkFlags: ['node-addon'] });
+});
+
+test('the page and the CLI select the same archive when a project names its own Wasm ABI', async () => {
+    const config = await read(`platforms: ['wasm'], output: 'browser',
+        extensions: [{ name: 'wasm', contract: 13, root: import.meta.dirname, platform: {
+            host: 'macos', toolchain() {}, threading: ['st'],
+            machines: { wasm32: { cpu: 'wasm32', os: 'emscripten', archInFiles: 'custom32' } },
+        } }]`);
+    useConfig(config);
+    const [group] = buildGroups(await prepare(config, {}));
+    expect(group.params.arch).toEqual(['custom32']);
+    const page = webTargets(config);
+    expect(page?.params.arch).toEqual(group.params.arch);
+    expect(page.release.arch).toBe('custom32');
+    expect(page.debug.arch).toBe('custom32');
 });
 
 test('platform lists and the children of contract 13 extensions vary independently', async () => {

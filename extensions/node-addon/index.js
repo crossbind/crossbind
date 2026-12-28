@@ -12,8 +12,8 @@ import scopedEmbind from './scopedEmbind.js';
 const folderOf = (name) => path.dirname(fs.realpathSync(fileURLToPath(import.meta.resolve(`${name}/package.json`))));
 const NAPI = folderOf('@crossbind/core-embind-napi');
 const JSI = folderOf('@crossbind/core-embind-jsi');
-// Any machine that runs Node, an outsider's too: of Apple's that is macOS alone.
-const isDesktop = ({ os, vendor }) => !['emscripten', 'wasi', 'android'].includes(os) && (vendor !== 'apple' || os === 'macos');
+// A platform extension can use Node's OS names or crossbind's. Other hosts supply their own output.
+const desktop = new Set(['macos', 'windows', 'linux', 'aix', 'cygwin', 'darwin', 'freebsd', 'haiku', 'netbsd', 'openbsd', 'sunos', 'win32']);
 const debugOf = ({ buildType }) => (buildType === 'debug' ? '.debug' : '');
 const addonOf = ({ project }, machine, target) => `${project.name}.${machine}${debugOf(target)}.node`;
 const loaderOf = ({ project }, target) => `${project.name}.native${debugOf(target)}.cjs`;
@@ -57,7 +57,7 @@ function bundled({ platform, crossbind }) {
 
 const addon = {
     bundled,
-    runsOn: ({ machine }) => isDesktop(machine),
+    runsOn: ({ machine: { os, vendor } }) => vendor === 'apple' ? os === 'macos' : desktop.has(os),
     binding: { nodeDev: { platform: 'host', format: 'napi' }, compileFlags: [`-I${JSI}/cpp/src`, `-I${NAPI}/third_party/node-api-jsi/jsi`] },
     packaged,
     inputs: () => [JSI, NAPI],

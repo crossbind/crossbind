@@ -7,6 +7,7 @@ import { checkExtensions, planFor, planStores, versionsOf } from '../src/publish
 import { apart, common, filesOf, forBuild, pack as packFiles, publishProducts } from '../src/publish/distribution.js';
 import { machine } from '../src/publish/settings.js';
 import { inTurn, percentage } from '../src/publish/commands.js';
+import { takes as steamApps } from '../../../e2e/platform-steam/preview.mjs';
 
 const pack = (name, from, makes) => ({ name, packager: { from: { any: from }, makes, make() {} } });
 const zip = pack('zip', 'app', 'zip');
@@ -64,6 +65,22 @@ test('a platform store releases separately, any groups all platforms', () => {
     expect(common(place.map(plan => plan.product))).toEqual({ version: '1' });
     place[1].product.version = '2';
     expect(versionsOf(place)[0]).toMatch(/1 for linux and 2 for windows/);
+});
+
+test('one Steam preview receives only the app folder for each requested machine', async () => {
+    const steam = store(steamApps, 'steam');
+    checkExtensions([steam]);
+    const groups = ['linux', 'windows'].map(platform => ({
+        ...group(platform, 'game', []),
+        files: [{ name: platform, form: 'app', arch: 'x64' }, { name: platform + '.debug', form: 'symbols' }],
+    }));
+    const calls = select(groups, steam);
+    expect(calls).toHaveLength(1);
+    const files = (await Promise.all(calls[0].map(plan => packFiles(plan, {}, true)))).flat();
+    expect(files).toMatchObject([
+        { platform: 'linux', form: 'app', arch: 'x64' },
+        { platform: 'windows', form: 'app', arch: 'x64' },
+    ]);
 });
 
 test('a project store receives one project across targets', () => {

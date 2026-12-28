@@ -2,27 +2,36 @@ import image from './image.json' with { type: 'json' };
 
 const ndk = '/opt/android-sdk/ndk/current';
 const bin = ndk + '/toolchains/llvm/prebuilt/linux-x86_64/bin/';
-const machines = (facts) => ({
-    arm64: { cpu: 'aarch64', archInFiles: 'arm64-v8a', ...facts },
-    x64: { cpu: 'x86_64', archInFiles: 'x86_64', ...facts },
-});
+// The NDK's ARMv7 compiler wrapper and configure's host triple use different CPU names.
+const abis = new Map([
+    ['arm64-v8a', { cpu: 'aarch64', triple: 'aarch64-linux-android' }],
+    ['x86_64', { cpu: 'x86_64', triple: 'x86_64-linux-android' }],
+    ['armeabi-v7a', { cpu: 'arm', triple: 'arm-linux-androideabi', clang: 'armv7a-linux-androideabi' }],
+]);
+const phone = abi => ({ cpu: abis.get(abi).cpu, archInFiles: abi, os: 'android', version: '33' });
 
 export default (options = {}) => ({
     name: 'android', contract: 13, root: import.meta.dirname, options,
     platform: {
-        machines: machines({ os: 'android', version: '33' }),
+        machines: { arm64: phone('arm64-v8a'), x64: phone('x86_64') },
         notices: ({ dir }) => [`if [ -x ${bin}clang ]; then ${bin}clang --version > ${dir}/clang-version.txt; fi`],
         libTypes: ['shared', 'static'],
         image,
         toolchain({ machine, threading }) {
-            const triple = machine.cpu + '-linux-android';
-            const compiler = bin + triple + machine.version;
+            const abi = abis.get(machine.archInFiles);
+            if (!abi || abi.cpu !== machine.cpu) throw new Error(`crossbind: unsupported Android ABI '${machine.archInFiles}' for CPU '${machine.cpu}'.`);
+            const apiLevel = Number(machine.version);
+            // The pinned r30 NDK supplies API 21 through 37 wrappers for these ABIs.
+            if (!/^\d+$/.test(machine.version) || apiLevel < 21 || apiLevel > 37) {
+                throw new Error(`crossbind: unsupported Android API level '${machine.version}'. Expected 21 through 37.`);
+            }
+            const compiler = bin + (abi.clang ?? abi.triple) + apiLevel;
             return {
                 packages: {
-                    ndk, apiLevel: Number(machine.version), env: {}, flags: threading === 'mt' ? ['-pthread'] : [],
+                    ndk, apiLevel, env: {}, flags: threading === 'mt' ? ['-pthread'] : [],
                     compilers: { c: bin + 'clang', cpp: bin + 'clang++' },
                 },
-                triple, compileFlags: ['-pthread'], linkFlags: ['-pthread'],
+                triple: abi.triple, compileFlags: ['-pthread'], linkFlags: ['-pthread'],
                 buildEnv: {
                     CC: compiler + '-clang', CXX: compiler + '-clang++', AR: bin + 'llvm-ar', AS: bin + 'llvm-as',
                     LD: bin + 'ld', RANLIB: bin + 'llvm-ranlib', STRIP: bin + 'llvm-strip', NM: bin + 'llvm-nm',
@@ -31,7 +40,7 @@ export default (options = {}) => ({
                 cmake: {
                     CMAKE_TOOLCHAIN_FILE: ndk + '/build/cmake/android.toolchain.cmake',
                     ANDROID_ABI: machine.archInFiles,
-                    ANDROID_PLATFORM: 'android-' + machine.version, ANDROID_STL: 'c++_shared',
+                    ANDROID_PLATFORM: 'android-' + apiLevel, ANDROID_STL: 'c++_shared',
                 },
             };
         },

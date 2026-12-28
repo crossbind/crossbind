@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import { cmake } from 'crossbind/kit';
 import { fileOf, startersOf } from './starters.js';
 
-const isDesktop = ({ os, vendor }) => !['emscripten', 'wasi', 'android'].includes(os) && (vendor !== 'apple' || os === 'macos');
+// Command starters run on Node hosts, including those supplied by other platform extensions.
+const desktop = new Set(['macos', 'windows', 'linux', 'aix', 'cygwin', 'darwin', 'freebsd', 'haiku', 'netbsd', 'openbsd', 'sunos', 'win32']);
 const endingOf = ({ os }) => (os === 'windows' ? '.exe' : '');
 const foldersOf = ({ project, targets, data, work }) => Object.fromEntries(targets.filter(({ files, forms, buildType }) => files?.length && forms.includes('executable') && buildType === 'release').map((target) => {
     const folder = `${work}/${project.name}-${target.machine.name}`;
@@ -15,7 +16,7 @@ const foldersOf = ({ project, targets, data, work }) => Object.fromEntries(targe
 }));
 
 const executable = {
-    runsOn: ({ machine }) => isDesktop(machine),
+    runsOn: ({ machine: { os, vendor } }) => vendor === 'apple' ? os === 'macos' : desktop.has(os),
     forms: { any: ['executable'] },
     build(context) {
         const { project, machine, buildType, link, work } = context;

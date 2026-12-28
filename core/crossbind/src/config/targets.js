@@ -2,7 +2,7 @@ import { outputsOf, outputFor } from './outputs.js';
 import { parseArgs } from 'node:util';
 import hostPlatform from '../utils/hostPlatform.js';
 import { buildPlatform } from './platformNames.js';
-import { archiveArch, publicPlatform, platformFor, platforms } from './platforms.js';
+import { publicPlatform, platformFor, platforms } from './platforms.js';
 
 export { buildPlatform, publicPlatform };
 export const resolvePlatform = (name) => (name === 'host' ? publicPlatform(hostPlatform()) : name);
@@ -30,8 +30,16 @@ function* machinesOf(extensions, byPlatform) {
             || !Array.isArray(modes) || !modes.length || modes.some(mode => !['st', 'mt'].includes(mode))) {
             throw new Error('crossbind: ' + platform + ' needs valid platform, machine and threading names.');
         }
+        const archives = new Set();
         for (const arch of arches) {
             const { machine } = platformFor({ extensions: byPlatform?.get(platform) ?? extensions }, { platform, arch });
+            // Both the public machine name and its archive name must resolve to this machine alone.
+            const file = machine.archInFiles ?? arch;
+            if (typeof file !== 'string' || !/^[\w-]+$/.test(file) || archives.has(file)
+                || (file !== arch && Object.hasOwn(spec.machines, file))) {
+                throw new Error('crossbind: ' + platform + ' needs a valid, unique archive name for ' + arch + '.');
+            }
+            archives.add(file);
             for (const threading of new Set(modes)) for (const buildType of ['release', 'debug']) {
                 yield { platform, arch, machine, threading, buildType };
             }
@@ -46,7 +54,7 @@ function jobs(extensions, byPlatform) {
     const selected = [];
     for (const job of machinesOf(extensions, byPlatform)) {
         const { platform, arch, threading, buildType } = job;
-        const base = { platform: buildPlatform(platform), arch: archiveArch(platform, arch), runtime: threading, buildType };
+        const base = { platform: buildPlatform(platform), arch: job.machine.archInFiles ?? arch, runtime: threading, buildType };
         const matches = [];
         let archiveOnly = true;
         const outputs = catalogs.get(platform) ?? defaults;
