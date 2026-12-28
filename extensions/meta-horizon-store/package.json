@@ -1,0 +1,28 @@
+{
+    "name": "@crossbind/extension-meta-horizon-store",
+    "version": "2.0.0-beta.94",
+    "description": "crossbind app extension: sends an Android app to the Meta Horizon Store, to testers first and then to everyone.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/meta-horizon-store#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "src"
+    ],
+    "crossbind": {
+        "category": "publishing"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "publishing",
+        "meta-horizon-store",
+        "meta-quest",
+        "publisher",
+        "app"
+    ]
+}

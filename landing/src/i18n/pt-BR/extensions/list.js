@@ -76,6 +76,8 @@ export default {
         'Um zip de Windows, para quem não quer programa de instalação',
     "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
         'O pacote MSIX de um app de Windows, para a Microsoft Store ou para distribuir assinado',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone':
+        'Envia um app Android para a Meta Horizon Store, primeiro para os testadores e depois para todos',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
         'Envia os snaps de um app de Linux para a Snap Store, primeiro para os testadores e depois para todos',
     "A Linux app's snap, strictly confined, for the Snap Store":

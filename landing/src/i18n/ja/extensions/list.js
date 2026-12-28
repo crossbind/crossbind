@@ -67,6 +67,8 @@ export default {
     'A Windows zip, for those who take no setup program': 'セットアッププログラムを使わない人のための、Windows の zip',
     "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
         'Microsoft Store 向け、または署名して配布するための、Windows アプリの MSIX パッケージ',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone':
+        'Android アプリを Meta Horizon Store に送り、まずテスターに、その後すべての人に公開します',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
         'Linux アプリの snap を Snap Store に送り、まずテスターに、その後すべての人に公開します',
     "A Linux app's snap, strictly confined, for the Snap Store": 'Snap Store 向けの、厳格に隔離された Linux アプリの snap',

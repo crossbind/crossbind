@@ -158,7 +158,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | `crossbind upload` and `crossbind release` | `src/publish/commands.js`, `src/publish/distribution.js` |
 | Product and store selection | `src/publish/plan.js` |
 | Project and app facts for native parts | `extensions/app/src/actions/appContext.js` |
-| crossbind's own publishers, which use the api alone: Google Play, App Store Connect with App Review, for iOS and macOS, the Microsoft Store through Partner Center's submission API, the Snap Store, GitHub Releases, each store's `guide` for `crossbind store`, and the listings, images and questions the stores share | `extensions/google-play/`, `extensions/app-store/`, `extensions/microsoft-store/`, `extensions/snap-store/`, `extensions/github/`, `core/store-kit/`, `src/publish/commands.js` |
+| crossbind's own publishers, which use the api alone: Google Play, App Store Connect with App Review, for iOS and macOS, the Microsoft Store through Partner Center's submission API, the Snap Store, the Meta Horizon Store through Meta's own program, GitHub Releases, each store's `guide` for `crossbind store`, and the listings, images and questions the stores share | `extensions/google-play/`, `extensions/app-store/`, `extensions/microsoft-store/`, `extensions/snap-store/`, `extensions/meta-horizon-store/`, `extensions/github/`, `core/store-kit/`, `src/publish/commands.js` |
 | xcodebuild with its log, the fix of a failure's cause, and the teams Xcode is signed in to | `extensions/app/src/actions/xcodebuild.js` |
 
 ### Project configuration

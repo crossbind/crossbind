@@ -3,6 +3,7 @@ import app from '@crossbind/extension-app';
 import appStore from '@crossbind/extension-app-store';
 import clipboard from '@crossbind/extension-clipboard';
 import googlePlay from '@crossbind/extension-google-play';
+import metaHorizonStore from '@crossbind/extension-meta-horizon-store';
 import microsoftStore from '@crossbind/extension-microsoft-store';
 import nativeUI from '@crossbind/extension-native-ui';
 import preview from '@crossbind/extension-preview';
@@ -36,6 +37,7 @@ export default {
         snapStore(),
         appStore(),
         googlePlay(),
+        metaHorizonStore({ appId: '1532809923247703', ageGroup: 'TEENS_AND_ADULTS' }),
         // The app's Product identity in Partner Center.
         microsoftStore({
             name: 'BugraSARI.crossbindLab',

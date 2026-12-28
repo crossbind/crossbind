@@ -12,6 +12,8 @@ export default {
         'يرفع تطبيق iOS أو macOS إلى App Store Connect، من أجل TestFlight و App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'نص حافظة النظام، قراءةً وكتابةً متى سمح النظام للتطبيق بذلك.',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone.':
+        'يرسل تطبيق Android إلى Meta Horizon Store، للمختبِرين أولًا ثم للجميع.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'يرسل حزم snap لتطبيق Linux إلى Snap Store، للمختبِرين أولًا ثم للجميع.',
     "An Android app in a window on Meta Quest headsets.":

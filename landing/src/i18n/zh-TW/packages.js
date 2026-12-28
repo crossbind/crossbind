@@ -11,6 +11,8 @@ export default {
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
         '把 iOS 或 macOS 應用程式上傳到 App Store Connect，用於 TestFlight 和 App Review。',
     "The system clipboard's text, read and written whenever the system lets an app.": '系統剪貼簿中的文字，只要系統允許應用程式存取，就能讀取和寫入。',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone.':
+        '把 Android 應用程式送到 Meta Horizon Store，先提供給測試人員，再提供給所有人。',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         '把 Linux 應用程式的 snap 送到 Snap Store，先提供給測試人員，再提供給所有人。',
     "An Android app in a window on Meta Quest headsets.":

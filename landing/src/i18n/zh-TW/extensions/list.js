@@ -61,6 +61,8 @@ export default {
     'A Windows zip, for those who take no setup program': 'Windows zip 檔，給不想用安裝程式的人',
     "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
         'Windows 應用程式的 MSIX 套件，用於 Microsoft Store，或簽署後自行發送',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone':
+        '把 Android 應用程式送到 Meta Horizon Store，先提供給測試人員，再提供給所有人',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
         '把 Linux 應用程式的 snap 送到 Snap Store，先提供給測試人員，再提供給所有人',
     "A Linux app's snap, strictly confined, for the Snap Store": 'Linux 應用程式的 snap，嚴格隔離，用於 Snap Store',

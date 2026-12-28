@@ -12,6 +12,8 @@ export default {
         'TestFlight와 App Review를 위해 iOS 또는 macOS 앱을 App Store Connect에 업로드합니다.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         '시스템 클립보드의 텍스트. 시스템이 앱에 허용할 때마다 읽고 씁니다.',
+    'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone.':
+        'Android 앱을 Meta Horizon Store로 보내 먼저 테스터에게, 그다음 모두에게 출시합니다.',
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
         'Linux 앱의 snap을 Snap Store로 보내 먼저 테스터에게, 그다음 모두에게 출시합니다.',
     "An Android app in a window on Meta Quest headsets.":
