@@ -73,8 +73,11 @@ test('the real workspace is classified into publishable Linux, macOS and assembl
     assert.equal(packages.length, 425);
     assert.equal(packages.find(({ name }) => name === '@crossbind/extension-openxr').buildKind, 'linux');
     assert.ok(packages.find(({ name }) => name === '@crossbind/extension-xr').publishLocalDependencies.includes('@crossbind/core-app-page'));
-    assert.ok(packages.find(({ name }) => name === 'create-crossbind').publishLocalDependencies.includes('@crossbind/extension-xr'));
-    assert.ok(!packages.some(({ name }) => name === '@crossbind/example-web-threejs-vr'));
+    const creatorDependencies = packages.find(({ name }) => name === 'create-crossbind').publishLocalDependencies;
+    for (const extension of ['xr', 'openxr', 'godot']) assert.ok(creatorDependencies.includes(`@crossbind/extension-${extension}`));
+    for (const example of ['web-threejs-vr', 'app-openxr', 'godot-openxr']) {
+        assert.ok(!packages.some(({ name }) => name === `@crossbind/example-${example}`));
+    }
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-mobile'));
     assert.ok(packages.find(({ name }) => name === '@crossbind/extension-firebase').publishLocalDependencies.includes('@crossbind/core-mobile'));
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-app-page'));

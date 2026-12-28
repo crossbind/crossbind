@@ -1,7 +1,7 @@
 // The Examples page (src/pages/examples.js) in Russian, keyed by its English; its controls are in ui.js.
 export default {
     'OpenXR · Signal lights': 'OpenXR · Signal lights',
-    'OpenXR · Pulse (Godot)': 'OpenXR · Pulse (Godot)',
+    'OpenXR · Pulse': 'OpenXR · Pulse',
     'Mobile · Services': 'Мобильные · Сервисы',
     Examples: 'Примеры',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':

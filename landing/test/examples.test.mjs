@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import TEMPLATE_MANIFEST from '../../tooling/create-app/src/manifest.json' with { type: 'json' };
 import { DEMOS as HOSTED_DEMOS } from '../../scripts/site/build-example-demos.mjs';
+import packagesCatalog from '../generated/packages-catalog.js';
 import { APP_LIST } from '../src/apps/appList.js';
 import { mobileSummaries } from '../src/extensions/mobile.js';
 import VR_GUIDE from '../src/guide/pages/virtual-reality.js';
 import EXAMPLES_PAGE, {
-    APP_GROUPS, commandsFor, DEFAULT_TEMPLATE, examplePages, groupApps, PROJECT_GROUPS, servicesPublished, serviceTemplateFor, TEMPLATE_GROUPS,
+    APP_GROUPS, commandsFor, DEFAULT_TEMPLATE, examplePages, groupApps, servicesPublished, serviceTemplateFor, TEMPLATE_GROUPS,
 } from '../src/pages/examples.js';
 import { RELEASE } from '../src/release.js';
 
@@ -42,16 +43,19 @@ test('WebXR starts from the repository until its generator ships', () => {
     if (xr.workspace) assert.ok(xr.source.endsWith('/tree/main/examples/web-threejs-vr'));
 });
 
-test('OpenXR projects link the checkout and use its build scripts without a generator template', () => {
-    const { templates } = PROJECT_GROUPS.find(group => group.id === 'openxr');
-    assert.deepEqual(templates.map(entry => entry.key), ['app-openxr', 'godot-openxr']);
+test('OpenXR projects use the checkout until their templates ship on the selected channel', () => {
+    const { templates } = TEMPLATE_GROUPS.find(group => group.id === 'openxr');
+    assert.deepEqual(templates.map(entry => words(entry.command).slice(-2)), [['OpenXR', 'Signal lights'], ['OpenXR', 'Pulse']]);
     for (const entry of templates) {
         const folder = `examples/${entry.key}`;
         const { scripts, homepage } = JSON.parse(readFileSync(new URL(`../../${folder}/package.json`, import.meta.url), 'utf8'));
-        assert.equal(`${entry.source}#readme`, homepage);
-        assert.ok(VR_GUIDE.blocks.some(block => block.text?.includes(`](${entry.source})`)));
+        assert.equal(entry.workspace, !packagesCatalog.creatorTemplates.includes(entry.key));
+        const ref = entry.workspace ? 'main' : 'create-crossbind@' + RELEASE.companions['create-crossbind'].version;
+        assert.ok(entry.source.endsWith(`/tree/${ref}/${folder}`));
+        assert.ok(VR_GUIDE.blocks.some(block => block.text?.includes(`](${homepage.split('#')[0]})`)));
         const targets = Object.keys(scripts).filter(script => /^build:(android|windows|linux)$/.test(script));
-        assert.deepEqual(commandsFor(entry).sort(), targets.map(script => `pnpm --dir ${folder} run ${script}`).sort());
+        assert.deepEqual(commandsFor({ ...entry, workspace: true }).sort(), targets.map(script => `pnpm --dir ${folder} run ${script}`).sort());
+        assert.deepEqual(commandsFor({ ...entry, workspace: false }), [entry.command]);
     }
 });
 

@@ -16,6 +16,10 @@ export function runSteps(entry, scripts, pm) {
         return ['cd ios && pod install && cd ..', launch];
     }
     if (entry.kind === 'lib') return [`${pm} run build`];
+    if (entry.group === 'OpenXR') {
+        const builds = ['build:android', 'build:windows', 'build:linux'].filter(has).map((script) => `${pm} run ${script}`);
+        return builds.length ? [builds.join('\n   # or: ')] : [];
+    }
     if (has('dev')) return [`${pm} run dev`];
     if (has('start')) return has('build') ? [`${pm} run build`, `${pm} start`] : [`${pm} start`];
     if (has('preview')) return [`${pm} run build`, `${pm} run preview`];

@@ -11,7 +11,7 @@ import {
     DEFAULT_LANGUAGE, isTranslated, LANGUAGES, localizePath, msg, pathIn, sectionLabel, splitLanguage, translate,
 } from '../i18n/index.js';
 import AGENT_PAGE from '../pages/agent.js';
-import EXAMPLES_PAGE, { commandsFor, PROJECT_GROUPS } from '../pages/examples.js';
+import EXAMPLES_PAGE, { commandsFor, TEMPLATE_GROUPS } from '../pages/examples.js';
 import COMPARE_PAGE, { COMPARE_PAGES } from '../compare/index.js';
 import EXTENSIONS_PAGE, { EXTENSION_PAGES } from '../pages/extensions.js';
 import LICENSE_PAGE from '../pages/license.js';
@@ -66,7 +66,7 @@ function entry(source, lang) {
     return `- [${doc.title}](${doc.url}): ${doc.description}`;
 }
 
-const exampleEntries = (lang) => PROJECT_GROUPS.flatMap((group) => group.templates.map((template) => {
+const exampleEntries = (lang) => TEMPLATE_GROUPS.flatMap((group) => group.templates.map((template) => {
     const demo = DEMOS.get(template.key);
     const live = demo ? `; ${translate(lang, 'live at {url}', { url: `${SITE}${localizePath(lang, demo.href)}` })}` : '';
     const commands = commandsFor(template).map((command) => `\`${command}\``).join(', ');

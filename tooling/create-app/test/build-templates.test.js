@@ -95,6 +95,25 @@ test('a packaged app stays out of its template', () => {
     assert.equal(makeFilter(electron)(path.join(REPO_ROOT, electron.source, 'out')), false);
 });
 
+test('OpenXR templates ship the scene and presets without local builds, credentials or Godot imports', () => {
+    for (const entry of [entryOf('app-openxr'), entryOf('godot-openxr')]) {
+        const keep = makeFilter(entry);
+        const file = name => path.join(REPO_ROOT, entry.source, name);
+        for (const name of ['release', 'dist', '.crossbind', 'node_modules', '.env', 'debug.keystore']) {
+            assert.equal(keep(file(name)), false, name);
+        }
+        if (entry.key === 'godot-openxr') {
+            for (const name of ['.godot', 'addons', 'android', 'main.gd.uid', 'pulse.svg.import', 'openxr_action_map.tres', 'export_credentials.cfg']) {
+                assert.equal(keep(file(name)), false, name);
+            }
+        }
+        const sources = entry.key === 'godot-openxr'
+            ? ['project.godot', 'profile.json', 'export_presets.cfg', 'main.gd', 'main.tscn', 'src/native/pulse.cpp']
+            : ['index.html', 'main.js', 'lights.js', 'crossbind.config.mjs'];
+        for (const name of sources) assert.ok(fs.existsSync(file(name)) && keep(file(name)), name);
+    }
+});
+
 test('all templates exclude local settings and signing material while keeping the example environment', () => {
     for (const entry of MANIFEST) {
         const keep = makeFilter(entry);

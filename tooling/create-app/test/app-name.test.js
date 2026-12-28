@@ -7,9 +7,10 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { androidAppId, appDisplayName, appId } from '../../../extensions/app/src/utils/appOptions.js';
+import { presetFor, projectOf } from '../../../extensions/godot/src/project.js';
 import { makeFilter } from '../scripts/build-templates.js';
 import {
-    appIdProblem, appName, nameDesktopApp, nameElectronApp, nameExpoApp, setReactNativeId, suggestedAppId,
+    appIdProblem, appName, nameDesktopApp, nameElectronApp, nameExpoApp, nameGodotApp, nameOpenXRApp, setReactNativeId, suggestedAppId,
 } from '../src/app-name.js';
 
 const PKG_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -92,6 +93,52 @@ test('a template without an app id says nothing of one', async (t) => {
     const { screen } = await create(t, 'desktop-electron', ['my-app', 'Desktop'], [['Choose framework / variant', `\u001b[A${ENTER}`]]);
 
     assert.doesNotMatch(screen, /App id/);
+});
+
+test('both OpenXR templates accept the full CLI choice without prompting and suggest their own platforms', async (t) => {
+    const id = suggestedAppId('my-scene');
+    for (const [key, label, file] of [
+        ['app-openxr', 'Signal lights', 'crossbind.config.mjs'],
+        ['godot-openxr', 'Pulse', 'export_presets.cfg'],
+    ]) {
+        const { screen, project } = await create(t, key, ['my-scene', 'OpenXR', label]);
+        assert.ok(screen.includes(`App id: ${id}, in ${file}.`), screen);
+        assert.ok(read(project, file).includes(id));
+        assert.match(screen, /run build:android/);
+        assert.match(screen, /run build:windows/);
+        assert.equal(screen.includes('run build:linux'), key === 'godot-openxr');
+        assert.deepEqual(filesHolding(project, 'dev.crossbind.'), []);
+    }
+});
+
+test('Signal lights gives the Hands build its own Android id and escapes the project name in both JS and HTML', async (t) => {
+    const project = scaffold(t, 'app-openxr');
+    const name = "Bob's <VR> & co";
+    await nameOpenXRApp(project, name, 'com.acme.scene');
+    const config = pathToFileURL(path.join(project, 'crossbind.config.mjs'));
+    const saved = process.env.VITE_XR_FEATURES;
+    t.after(() => {
+        if (saved === undefined) delete process.env.VITE_XR_FEATURES;
+        else process.env.VITE_XR_FEATURES = saved;
+    });
+    for (const hands of [false, true]) {
+        process.env.VITE_XR_FEATURES = hands ? '1' : '0';
+        const { default: sample } = await import(`${config.href}?hands=${hands}`);
+        const app = sample.extensions.find(ext => ext.name === 'app').options;
+        assert.equal(sample.name, name);
+        assert.equal(androidAppId({ app }), hands ? 'com.acme.scene.hands' : 'com.acme.scene');
+        assert.equal(app.name, hands ? `${name} Hands` : name);
+    }
+    assert.ok(read(project, 'index.html').includes("<h1>Bob's &lt;VR&gt; &amp; co</h1>"));
+});
+
+test('Pulse names both the binary and Godot project and replaces its Android id', async (t) => {
+    const project = scaffold(t, 'godot-openxr');
+    const name = "Bob's Game";
+    await nameGodotApp(project, name, 'com.acme.game');
+    assert.equal((await configOf(project)).name, name);
+    assert.equal(projectOf(project).name, name);
+    assert.equal(presetFor(project, 'android').options['package/unique_name'], 'com.acme.game');
 });
 
 test('an app is named after its project folder', () => {
