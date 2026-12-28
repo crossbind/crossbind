@@ -113,7 +113,7 @@ export default function App() {
         { type: 'p', text: 'See [Godot export options](/reference/config/crossbind-config/#godot).' },
         {
             type: 'p',
-            text: 'Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.',
+            text: 'Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK, or an app bundle for Google Play. XR on Android requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.',
         },
         {
             type: 'code',
@@ -142,6 +142,10 @@ export default {
         openxr({ devices: ['quest'], handTracking: true, passthrough: true }),
     ],
 };`,
+        },
+        {
+            type: 'p',
+            text: '`devices` takes `quest`, `pico`, `androidxr` and `steamvr`, and has all of them by default. On Android XR, `passthrough: true` needs `openxr/environment_blend_mode=2` in `project.godot` in place of `openxr/extensions/meta/passthrough`.',
         },
     ],
 };

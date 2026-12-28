@@ -16,8 +16,10 @@ export default {
     "The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.":
         "يبدأ الزر الجلسة وينهيها. تنتهي الجلسة أيضًا عند إزالة المكوّن. اضبط `autoStart` للمعاينة أو عند اختيار المحرّك الأصلي صراحةً. يتطلّب WebXR تفاعلًا من المستخدم.",
     "Godot / OpenXR": "Godot / OpenXR",
+    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK, or an app bundle for Google Play. XR on Android requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
+        "فعّل إضافة crossbind وOpenXR وبرامج تظليل XR. يستخدم Android إعداد Gradle مسبقًا وملف APK لمعمارية ARM64، أو حزمة تطبيق لمتجر Google Play. يتطلب تشغيل XR على Android إصدار Godot 4.6 أو أحدث. يمكن استخدام ملف APK واحد لنظارات Quest وPico. لميزات الشركات المصنّعة، ثبّت OpenXR Vendors واختر شركة واحدة لكل إعداد مسبق.",
+    "`devices` takes `quest`, `pico`, `androidxr` and `steamvr`, and has all of them by default. On Android XR, `passthrough: true` needs `openxr/environment_blend_mode=2` in `project.godot` in place of `openxr/extensions/meta/passthrough`.":
+        "يقبل `devices` القيم `quest` و`pico` و`androidxr` و`steamvr`، ويضمّها كلها افتراضيًا. على Android XR، يحتاج `passthrough: true` إلى `openxr/environment_blend_mode=2` في `project.godot` بدلًا من `openxr/extensions/meta/passthrough`.",
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         'راجع [خيارات التصدير في Godot](/reference/config/crossbind-config/#godot).',
-    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
-        "فعّل إضافة crossbind وOpenXR وبرامج تظليل XR. يستخدم Android إعداد Gradle مسبقًا وملف APK لمعمارية ARM64. يتطلب تشغيل XR على Android إصدار Godot 4.6 أو أحدث. يمكن استخدام ملف APK واحد لنظارات Quest وPico. لميزات الشركات المصنّعة، ثبّت OpenXR Vendors واختر شركة واحدة لكل إعداد مسبق.",
 };

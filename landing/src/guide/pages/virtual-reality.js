@@ -112,7 +112,7 @@ pnpm run build:windows
 pnpm run build:linux` },
         {
             type: 'p',
-            text: 'With a headset connected over USB, `godot open` installs and opens the last Android build and shows its log. Without one, a Mac with Apple silicon runs the project in [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), which you install yourself. It shows the scene and the controls, not the frame rate of a headset.',
+            text: 'With a headset connected over USB, `godot open` installs and opens the last Android build and shows its log, with the frame rate on a Quest. Without one, a Mac with Apple silicon runs the project in [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), which you install yourself. It shows the scene and the controls, not the frame rate of a headset.',
         },
         { type: 'code', file: 'shell', code: `pnpm exec crossbind godot open -p android
 pnpm exec crossbind openxr simulator` },
@@ -120,6 +120,12 @@ pnpm exec crossbind openxr simulator` },
             type: 'p',
             text: 'For a device-specific Pulse build, install [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest` or `PULSE_DEVICE=pico`.',
         },
+        {
+            type: 'p',
+            text: 'For Android XR headsets, name `androidxr` in `devices`. Google asks for Godot 4.6.2, OpenXR Vendors 5.1 and a minimum SDK of 34 in the export preset, or later ones. In Play Console, add Android XR under Test and release > Advanced settings > Form factors. [Google Play](/guide/google-play/) then takes the game on a testing track of its own, and a release puts it out on Android XR alone:',
+        },
+        { type: 'code', file: 'shell', code: `npx crossbind upload google-play -p android --track android_xr:qa
+npx crossbind release google-play -p android` },
         { type: 'p', text: 'See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.' },
     ],
 };

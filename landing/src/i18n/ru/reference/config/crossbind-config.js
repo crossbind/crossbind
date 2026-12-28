@@ -176,8 +176,8 @@ export default {
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
         'Для тестов с Node-API 7 выберите вариант сборки `harmonyos-node`, платформу `macos` или `linux` и настройку `arch: process.arch`. Используйте `CROSSBIND_HARMONY_NODE`, чтобы выбрать код Node в мосте. CMake 3.18 или новее собирает `dist/host/*.node` для локальных тестов.',
     Godot: 'Godot',
-    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
-        'Установите [расширение Godot](/extensions/godot/) и соответствующие шаблоны экспорта. Включите плагин crossbind в Godot. Для Gradle и [OpenXR](/reference/js/xr/#godot) оставьте `godot()`, чтобы экспортировать APK для ARM64.',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK, or an app bundle for Google Play.':
+        'Установите [расширение Godot](/extensions/godot/) и соответствующие шаблоны экспорта. Включите плагин crossbind в Godot. Для Gradle и [OpenXR](/reference/js/xr/#godot) оставьте `godot()`, чтобы экспортировать APK для ARM64 или app bundle для Google Play.',
     'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
         'Для телефонов с Android эта конфигурация включает `arm64-v8a` и `x86_64`. Используйте стандартный шаблон APK, отключите Gradle и явно задайте идентификатор в `package/unique_name`, например `com.example.game`.',
     'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':

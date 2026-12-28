@@ -136,7 +136,7 @@ export default {
         {
             type: 'entries',
             items: [
-                { name: '`--track`', text: "The testing track an upload puts the bundle on, out to its testers at once: `alpha`, `beta` or one of your own. `production` is refused, as a release puts out on production what the testers have had.", default: '`internal`' },
+                { name: '`--track`', text: "The testing track an upload puts the bundle on, out to its testers at once: `alpha`, `beta` or one of your own. `production` is refused, as a release puts out on production what the testers have had. A form factor's testing track has its prefix, as `android_xr:qa`, and a release from it goes to that form factor's production.", default: '`internal`' },
             ],
         },
         {

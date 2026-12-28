@@ -16,8 +16,10 @@ export default {
     "The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.":
         "El botón inicia y finaliza la sesión. La sesión también termina al desmontar el componente. Usa `autoStart` para la vista previa o si eliges expresamente el backend nativo. WebXR requiere un gesto del usuario.",
     "Godot / OpenXR": "Godot / OpenXR",
+    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK, or an app bundle for Google Play. XR on Android requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
+        "Activa el complemento de crossbind, OpenXR y los shaders de XR. Android usa una configuración preestablecida de Gradle y un APK para ARM64, o un app bundle para Google Play. XR en Android requiere Godot 4.6 o posterior. Quest y Pico pueden compartir un APK. Para usar funciones específicas del fabricante, instala OpenXR Vendors y elige un fabricante por configuración.",
+    "`devices` takes `quest`, `pico`, `androidxr` and `steamvr`, and has all of them by default. On Android XR, `passthrough: true` needs `openxr/environment_blend_mode=2` in `project.godot` in place of `openxr/extensions/meta/passthrough`.":
+        "`devices` admite `quest`, `pico`, `androidxr` y `steamvr`, y los incluye todos de forma predeterminada. En Android XR, `passthrough: true` necesita `openxr/environment_blend_mode=2` en `project.godot` en lugar de `openxr/extensions/meta/passthrough`.",
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         'Consulta las [opciones de exportación de Godot](/reference/config/crossbind-config/#godot).',
-    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
-        "Activa el complemento de crossbind, OpenXR y los shaders de XR. Android usa una configuración preestablecida de Gradle y un APK para ARM64. XR en Android requiere Godot 4.6 o posterior. Quest y Pico pueden compartir un APK. Para usar funciones específicas del fabricante, instala OpenXR Vendors y elige un fabricante por configuración.",
 };

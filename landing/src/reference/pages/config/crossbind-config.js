@@ -727,7 +727,7 @@ export default {
         { type: 'h2', id: 'godot', text: 'Godot' },
         {
             type: 'p',
-            text: 'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.',
+            text: 'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK, or an app bundle for Google Play.',
         },
         {
             type: 'p',

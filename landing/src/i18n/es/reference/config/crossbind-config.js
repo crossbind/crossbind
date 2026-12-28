@@ -178,8 +178,8 @@ export default {
     'To test with Node-API 7, select `harmonyos-node`, platform `macos` or `linux`, and `arch: process.arch`. Use `CROSSBIND_HARMONY_NODE` to select the Node code in the bridge. CMake 3.18 or later builds `dist/host/*.node` for local tests.':
         'Para probar con Node-API 7, elige la salida `harmonyos-node`, la plataforma `macos` o `linux` y `arch: process.arch`. Usa `CROSSBIND_HARMONY_NODE` para seleccionar el código de Node en el puente. CMake 3.18 o posterior compila `dist/host/*.node` para las pruebas locales.',
     Godot: 'Godot',
-    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
-        'Instala la [extensión de Godot](/extensions/godot/) y las plantillas de exportación correspondientes. Activa el plugin de crossbind en Godot. Para Gradle y [OpenXR](/reference/js/xr/#godot), conserva la opción predeterminada `godot()` para exportar un APK ARM64.',
+    'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK, or an app bundle for Google Play.':
+        'Instala la [extensión de Godot](/extensions/godot/) y las plantillas de exportación correspondientes. Activa el plugin de crossbind en Godot. Para Gradle y [OpenXR](/reference/js/xr/#godot), conserva la opción predeterminada `godot()` para exportar un APK ARM64 o un app bundle para Google Play.',
     'For Android phones, this configuration includes `arm64-v8a` and `x86_64`. Use the stock APK template, disable Gradle and set `package/unique_name` to an explicit ID such as `com.example.game`.':
         'Para teléfonos Android, esta configuración incluye `arm64-v8a` y `x86_64`. Usa la plantilla de APK estándar, desactiva Gradle y asigna a `package/unique_name` un identificador explícito como `com.example.game`.',
     'Install JDK 17 and `python3`. Point `ANDROID_HOME` at an SDK with Build Tools 35 or later.':
