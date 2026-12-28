@@ -118,6 +118,11 @@ pnpm run build:linux` },
 pnpm exec crossbind openxr simulator` },
         {
             type: 'p',
+            text: '**Record session** in the simulator\'s header saves what your head, hands and buttons did. With `--replay`, the same moves test the game after each change. The command fails if the game logs an error, as `push_error()` does, if it crashes, or if it no longer has an action of the recording:',
+        },
+        { type: 'code', file: 'shell', code: 'pnpm exec crossbind openxr simulator --replay test/walk.vrs' },
+        {
+            type: 'p',
             text: 'For a device-specific Pulse build, install [Godot OpenXR Vendors 5.2.1](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/5.2.1-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest`, `PULSE_DEVICE=pico` or `PULSE_DEVICE=androidxr`.',
         },
         {
@@ -126,6 +131,11 @@ pnpm exec crossbind openxr simulator` },
         },
         { type: 'code', file: 'shell', code: `npx crossbind upload google-play -p android --track android_xr:qa
 npx crossbind release google-play -p android` },
+        {
+            type: 'p',
+            text: 'For Steam Frame, add a Linux export preset with the architecture `arm64` in Godot. A Linux build without `-a arm64` stays x64:',
+        },
+        { type: 'code', file: 'shell', code: 'npx crossbind build -p linux -a arm64' },
         { type: 'p', text: 'See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.' },
     ],
 };
