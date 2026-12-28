@@ -20,6 +20,8 @@ export default {
         "先使用 `addonOnly` 构建编辑器所需的 GDExtension，再导出游戏。交替按下左右扳机即可加分。",
     "See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.":
         "有关手部跟踪和透视功能，请参阅 [OpenXR 设置](/reference/js/xr/#godot)。",
+    "With a headset connected over USB, `godot open` installs and opens the last Android build and shows its log. Without one, a Mac with Apple silicon runs the project in [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), which you install yourself. It shows the scene and the controls, not the frame rate of a headset.":
+        "通过 USB 连接头显后，`godot open` 会安装并打开最近一次的 Android 构建，并显示其日志。没有头显时，搭载 Apple 芯片的 Mac 可在你自行安装的 [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/) 中运行项目。模拟器能呈现场景和操作，但不能反映头显上的帧率。",
     "For a device-specific Pulse build, install [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest` or `PULSE_DEVICE=pico`.":
         "要为特定设备构建 Pulse，请在项目中安装 [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable)，然后设置 `PULSE_DEVICE=quest` 或 `PULSE_DEVICE=pico` 并运行 `pnpm run build:android`。",
 };

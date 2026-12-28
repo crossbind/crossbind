@@ -7,7 +7,8 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        ".": "./index.js"
+        ".": "./index.js",
+        "./imported": "./src/imported.js"
     },
     "files": [
         "index.js",

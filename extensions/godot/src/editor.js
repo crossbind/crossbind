@@ -71,8 +71,8 @@ function mobileTemplate({ program, version, project, platform, options, buildTyp
     return custom ? { template: local(custom) } : {};
 }
 
-// The editor of the machine, of the project's Godot version, with the platform's export template.
-export function editorFor({ settings, run, platform, arch, buildType, project, preset }) {
+// The editor of the machine, of the project's Godot version.
+export function programFor({ settings, run, project }) {
     if (!settings.GODOT) throw new Error(noGodot(project));
     const program = programOf(settings.GODOT);
     if (!isProgram(program)) throw new Error(`crossbind: GODOT is ${settings.GODOT}, which is no program: name Godot's, as /Applications/Godot.app/Contents/MacOS/Godot.`);
@@ -80,6 +80,12 @@ export function editorFor({ settings, run, platform, arch, buildType, project, p
     if (project.godot && project.godot !== version.minor) {
         throw new Error(`crossbind: the project is for Godot ${project.godot}, and ${program} is Godot ${version.text}: name Godot ${project.godot} with GODOT, or open the project in Godot ${version.minor} once to move it there.`);
     }
+    return { program, version };
+}
+
+// The same, with the platform's export template.
+export function editorFor({ settings, run, platform, arch, buildType, project, preset }) {
+    const { program, version } = programFor({ settings, run, project });
     const spec = platformOf(platform);
     const mobile = ['android', 'ios'].includes(platform)
         ? mobileTemplate({ program, version, project, platform, options: preset?.options ?? {}, buildType }) : {};

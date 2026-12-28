@@ -5,8 +5,9 @@ import { parseConfig } from './configFile.js';
 import { editorFor } from './editor.js';
 import { androidExport, desktopArch, exportOf } from './facts.js';
 import { FOLDER, GDEXTENSION, tagOf } from './folder.js';
+import { importProject } from './imported.js';
 import { assertBinary, libraryOf } from './platform.js';
-import { extensionsOf, filesOf, ignoreFolders, listedExtensions, needsRecovery, presetFor, projectOf, stampOf } from './project.js';
+import { filesOf, ignoreFolders, presetFor, projectOf, stampOf } from './project.js';
 
 const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 export const PLUGIN = 'res://addons/crossbind/plugin.cfg';
@@ -107,12 +108,6 @@ export function applyExportOptions({ platform, buildType, given }, project, pres
         }
     }
     return overrides;
-}
-
-// P7 of the design: a project whose GDExtensions Godot has not listed yet is first imported in recovery mode.
-export function importProject({ program, run, project, files }) {
-    if (needsRecovery(extensionsOf(files), listedExtensions(project))) run([program, '--headless', '--recovery-mode', '--path', project.root, '--import']);
-    run([program, '--headless', '--path', project.root, '--import']);
 }
 
 // The name of what a build exports for a platform other than macOS, whose app has the product's.
