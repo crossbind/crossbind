@@ -70,6 +70,10 @@ test('a prebuilt game refuses symlinked source directories, links, credentials a
     fs.symlinkSync(folder, join(root, 'alias'), 'junction');
     assert.throws(() => assemble('alias'), /unsafe game source/);
     assert.throws(() => assemble(game.source, folder), /separate/);
+    // A second build would package its own previous archive, even when the output leaf is new.
+    assert.throws(() => assemble(game.source, join(root, 'alias', 'nested')), /separate/);
+    if (fs.existsSync(join(root, 'EXPORT'))) assert.throws(() => assemble(game.source, join(root, 'EXPORT', 'nested')), /separate/);
+    assert.equal(fs.existsSync(join(folder, 'nested')), false);
     for (const name of ['.git', 'node_modules', '.crossbind', '.env.local', 'signing.pem']) {
         const file = join(folder, 'data', name);
         fs.writeFileSync(file, 'excluded');

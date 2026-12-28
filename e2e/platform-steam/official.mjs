@@ -55,17 +55,21 @@ const profile = `(version 1)
 (allow file-write* (literal "/dev/null") (subpath (param "HOME")) (subpath (param "TMP"))
     (subpath (param "OUTPUT")) (subpath (param "LOGS")))`;
 
-export function verifyPreview({ status, error, stdout, stderr }, output, expected, depot) {
+export function verifyPreview({ status, error, stdout, stderr }, output, expected, depot, target) {
     if (error) throw error;
     const log = stdout + stderr;
     if (/Not logged on/i.test(log)) throw new Error('SteamCMD refused the preview without a login (exit ' + status + ').');
     if (status !== 0 || /ERROR!|Fatal Error/i.test(log)) throw new Error('SteamCMD preview failed (exit ' + status + ').');
+    // Match complete depot paths. A file in a backup directory cannot stand in for the root launcher.
+    const roots = ['', './'];
+    if (target) roots.push(target + '/', 'content/' + target + '/', join(dirname(output), 'content', target).split(sep).join('/') + '/');
+    const prefix = '(?:^|[\\s"])(?:' + roots.map(RegExp.escape).join('|') + ')';
     for (const name of fs.readdirSync(output)) {
         const file = join(output, name);
         if (!/\.txt$/i.test(name) || /log/i.test(name) || !fs.lstatSync(file).isFile()) continue;
         if (depot && !name.split(/\D+/).includes(String(depot))) continue;
         const text = fs.readFileSync(file, 'utf8').replaceAll('\\', '/');
-        const lists = entry => new RegExp('(?:^|[\\s"/])' + RegExp.escape(entry) + '(?:$|[\\s"])', 'm').test(text);
+        const lists = entry => new RegExp(prefix + RegExp.escape(entry) + '(?:$|[\\s"])', 'm').test(text);
         if (expected.length && expected.every(lists)) return file;
     }
     throw new Error('SteamCMD did not produce a text manifest listing the staged files.');
@@ -82,7 +86,8 @@ export function runSteamPreview(context, { appId, depots }, client, execute = sp
     const script = writeSteamPreview(context, { appId, depots });
     const cwd = dirname(script);
     const output = join(cwd, 'output');
-    const expected = Object.keys(depots).map(target => {
+    const targets = Object.keys(depots);
+    const expected = targets.map(target => {
         const dir = join(cwd, 'content', target);
         return fs.readdirSync(dir, { recursive: true }).filter(file => fs.lstatSync(join(dir, file)).isFile())
             .map(file => file.split(sep).join('/'));
@@ -98,7 +103,7 @@ export function runSteamPreview(context, { appId, depots }, client, execute = sp
         cwd, env, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', timeout: 120000, windowsHide: true,
     });
     const ids = Object.values(depots);
-    const reports = expected.map((files, i) => verifyPreview(result, output, files, ids.length > 1 ? ids[i] : undefined));
+    const reports = expected.map((files, i) => verifyPreview(result, output, files, ids.length > 1 ? ids[i] : undefined, targets[i]));
     if (new Set(reports).size !== ids.length) throw new Error('Expected a separate SteamCMD manifest for each depot.');
     return { appId, script, reports };
 }
@@ -131,7 +136,7 @@ async function preview(cache, game) {
     const log = join(work, 'cli.log');
     fs.writeFileSync(log, (result.stdout ?? '') + (result.stderr ?? ''));
     console.log('SteamCMD preview log', log);
-    console.log('SteamCMD preview manifest', verifyPreview(result, output, expected));
+    console.log('SteamCMD preview manifest', verifyPreview(result, output, expected, undefined, 'linux-x64'));
 }
 
 if (import.meta.main) {

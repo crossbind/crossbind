@@ -7,6 +7,13 @@ function archiveName(name) {
     if (typeof name !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/i.test(name)) throw new Error('Invalid Steam archive name.');
 }
 
+// On the first build only an ancestor of outDir may exist, and that ancestor can be a link into the export.
+function outputPath(outDir) {
+    let parent = path.resolve(outDir);
+    while (parent !== path.dirname(parent) && !fs.lstatSync(parent, { throwIfNoEntry: false })) parent = path.dirname(parent);
+    return path.resolve(fs.realpathSync.native(parent), path.relative(parent, outDir));
+}
+
 // Use a prebuilt Linux export as an ordinary app. A Godot or app output already provides this form.
 export function deckGame({ root = process.cwd(), source, executable, ...other } = {}) {
     if (Object.keys(other).length) throw new Error('deckGame accepts only root, source and executable.');
@@ -29,9 +36,10 @@ export function deckGame({ root = process.cwd(), source, executable, ...other } 
                 if (!fs.lstatSync(folder, { throwIfNoEntry: false })?.isDirectory()) throw new Error('Missing or unsafe game source directory.');
                 depotEntry(folder);
             }
-            const destination = path.join(outDir, name);
+            folder = fs.realpathSync.native(folder);
+            const destination = outputPath(path.join(outDir, name));
             const overlaps = dir => inside(folder, dir) || inside(dir, folder);
-            if (overlaps(fs.realpathSync(work)) || overlaps(destination) || inside(folder, outDir)) {
+            if (overlaps(fs.realpathSync.native(work)) || overlaps(destination)) {
                 throw new Error('Keep the game source separate from the build and output folders.');
             }
             checkGame(folder, executable);

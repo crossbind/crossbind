@@ -65,6 +65,14 @@ test('official preview fails closed on login errors, helper failures or absent a
     const manifest = join(dir, 'depot_1001.txt');
     fs.writeFileSync(manifest, 'old-' + listing);
     assert.throws(() => check({}), /manifest/);
+    fs.writeFileSync(manifest, 'old/' + listing);
+    assert.throws(() => check({}), /manifest/);
+    fs.writeFileSync(manifest, listing.replace('level one', 'archive/level one'));
+    assert.throws(() => check({}), /manifest/);
+    const target = platform => verifyPreview({ status: 0, stdout: '', stderr: '' }, dir, files, 1001, platform);
+    fs.writeFileSync(manifest, 'content/linux-x64/launch.sh\n"linux-x64/level one/data.pck"\n');
+    assert.throws(() => target('windows-x64'), /manifest/);
+    assert.equal(target('linux-x64'), manifest);
     fs.writeFileSync(manifest, listing);
     assert.equal(check({}), manifest);
     assert.throws(() => check({ stdout: 'Fatal Error' }), /preview failed/);

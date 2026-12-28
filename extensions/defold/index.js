@@ -58,14 +58,16 @@ function build({ work, machine, run }, options, files) {
         for (const file of sources) copy(file, 'src/' + basename(file));
         for (const file of headers) copy(file, 'include/' + basename(file));
         const lib = join(directory, 'lib/arm64-osx/lib' + library + '.a');
+        // __FILE__ and file!() can otherwise expose the random build directory in the archive.
+        const prefix = scratch.path + '=.';
         if (language === 'cpp') {
             const object = join(scratch.path, 'producer.o');
             run(['c++', '-arch', 'arm64', '-mmacosx-version-min=' + machine.version, '-std=c++17', '-O2',
-                '-I' + join(directory, 'include'), '-c', source, '-o', object]);
+                '-ffile-prefix-map=' + prefix, '-I' + join(directory, 'include'), '-c', source, '-o', object]);
             run(['ar', 'rcs', lib, object], { env: { ZERO_AR_DATE: '1' } });
         } else {
-            run(['rustc', '--target=aarch64-apple-darwin', '--edition=2024', '--crate-type=staticlib', '-O', source, '-o', lib],
-                { env: { MACOSX_DEPLOYMENT_TARGET: machine.version } });
+            run(['rustc', '--target=aarch64-apple-darwin', '--edition=2024', '--crate-type=staticlib',
+                '--remap-path-prefix', prefix, '-O', source, '-o', lib], { env: { MACOSX_DEPLOYMENT_TARGET: machine.version } });
         }
         run(['lipo', lib, '-verify_arch', 'arm64']);
         // Declare the product, but publish the editable extension by file. Crossbind can

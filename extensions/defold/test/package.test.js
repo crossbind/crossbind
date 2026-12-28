@@ -57,9 +57,12 @@ test('the bridge must declare the symbol named in the manifest', t => {
     assert.match(extension.doctor({ config: {} })[0].fail, /single Defold extension name/);
 });
 
-test('two clean C++ builds produce identical archives despite different object dates', { skip: !apple }, t => {
+test('clean Defold archives are reproducible across staging paths and object dates', { skip: !apple }, t => {
     const { options, work } = project(t);
-    const output = defold({ ...options, cpp: 'stats.cc' }).outputs.defold;
+    fs.appendFileSync(join(options.root, 'bridge/stats.h'), 'extern "C" const char* header() { return __FILE__; }\n');
+    fs.appendFileSync(join(options.root, 'stats.cc'), 'extern "C" const char* source() { return __FILE__; }\n');
+    fs.appendFileSync(join(options.root, 'stats.rs'), '#[unsafe(no_mangle)] pub extern "C" fn source() -> *const u8 { file!().as_ptr() }\n');
+    const output = defold({ ...options, cpp: 'stats.cc', rust: 'stats.rs' }).outputs.defold;
     const build = date => {
         const cwd = fs.mkdtempSync(join(work, 'clean-'));
         output.build({
@@ -70,9 +73,16 @@ test('two clean C++ builds produce identical archives despite different object d
                 execFileSync(program, args, { cwd, env: { ...process.env, ...env }, timeout: 30000 });
             },
         });
-        return fs.readFileSync(join(cwd, 'cpp/stats/lib/arm64-osx/libstats.a'));
+        return ['cpp', 'rust'].map(language => {
+            const data = fs.readFileSync(join(cwd, language, 'stats/lib/arm64-osx/libstats.a'));
+            assert.ok(!data.includes(cwd), language + ' embedded the staging path');
+            return data;
+        });
     };
-    assert.deepEqual(build(1700000000), build(1750000000));
+    const first = build(1700000000);
+    const second = build(1750000000);
+    assert.ok(first[0].equals(second[0]));
+    assert.ok(first[1].equals(second[1]));
 });
 
 test('a single producer uses its own compiler and stages only the public extension files', { skip: !apple }, t => {
