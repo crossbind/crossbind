@@ -111,6 +111,7 @@ export function verifiedArchive(pin, name) {
         return archive;
     }
     if (process.env.CROSSBIND_FASTLY_OFFLINE === '1') throw new Error('Missing offline Fastly archive ' + name);
+    console.warn(`crossbind: Downloading ${basename(pin.url)} to ${archive} for Fastly. The archive will be verified before use.`);
     const work = fs.mkdtempSync(join(cache, '.download-'));
     try {
         const temp = join(work, name);

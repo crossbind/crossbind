@@ -124,6 +124,25 @@ test('Fastly rejects a missing or ambiguous top-level identity before the CLI ca
     for (const name of ['../other', 'bad/name', 'a'.repeat(87)]) assert.throws(() => validate(name), /package name/);
 });
 
+test('a Fastly cache miss announces the pinned tool and destination before curl starts', { skip: process.platform === 'win32' }, () => {
+    using temp = fs.mkdtempDisposableSync(join(import.meta.dirname, '.test-cache-'));
+    const cache = join(temp.path, 'cache');
+    fs.writeFileSync(join(temp.path, 'curl'), '#!/bin/sh\necho "curl started" >&2\nexit 1\n', { mode: 0o755 });
+    for (const tool of ['fastly', 'wasiSdk']) {
+        const file = hostTool(tool).url.split('/').at(-1);
+        const script = `import { toolArchive } from './compile.js'; toolArchive('${tool}');`;
+        const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+            cwd: extension.root, encoding: 'utf8',
+            env: { ...process.env, CROSSBIND_FASTLY_CACHE: cache, CROSSBIND_FASTLY_OFFLINE: '', PATH: temp.path },
+        });
+        assert.equal(result.status, 1);
+        const notice = result.stderr.split('curl started')[0];
+        assert.match(result.stderr, /curl started/);
+        assert.match(notice, /Downloading/);
+        assert.ok(notice.includes(join(cache, file)), notice);
+    }
+});
+
 test('the offline Fastly CLI build fails closed on missing or changed cache archives', { skip: process.platform === 'win32' }, () => {
     using temp = fs.mkdtempDisposableSync(join(import.meta.dirname, '.test-cache-'));
     const root = temp.path;
@@ -139,6 +158,7 @@ test('the offline Fastly CLI build fails closed on missing or changed cache arch
         });
         assert.equal(proc.status, 1, proc.error?.message ?? proc.stderr);
         assert.match(proc.stderr, error);
+        assert.doesNotMatch(proc.stderr, /Downloading/);
         assert.equal(fs.existsSync(join(root, 'dist/cpp.tar.gz')), false);
     }
     fails('relative/cache', /absolute path/);
