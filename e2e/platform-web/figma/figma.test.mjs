@@ -5,6 +5,7 @@ import path from 'node:path';
 import { before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
+import { parseHTML } from 'linkedom';
 import config from './crossbind.config.mjs';
 
 let code, html;
@@ -21,9 +22,9 @@ before(() => {
 });
 
 // The sandbox has no Wasm. Only the isolated UI frame can run C++.
-function start(wasm = true) {
+function start(wasm = true, ui = html) {
     const requests = [], notices = [];
-    const buttons = Object.fromEntries([...html.matchAll(/<button id="(\w+)"/g)].map(([, id]) => [id, {}]));
+    const buttons = {};
     const window = {};
     const parent = { postMessage({ pluginMessage }, target) {
         assert.equal(target, '*');
@@ -36,16 +37,33 @@ function start(wasm = true) {
         on(event, handler) { assert.equal(event, 'close'); this.stop = handler; },
         closePlugin() { this.closed = true; this.stop(); },
         showUI(text) {
-            const document = { getElementById: id => buttons[id] };
-            runInNewContext(text.match(/<script>([\s\S]+)<\/script>/)[1], { window, parent, document }, {
+            const { document } = parseHTML(text);
+            const scripts = document.querySelectorAll('script');
+            assert.equal(scripts.length, 1, 'Expected one Figma UI script');
+            assert.ok(!scripts[0].hasAttribute('src'), 'The offline UI script must be inline');
+            for (const button of document.querySelectorAll('button[id]')) buttons[button.id] = button;
+            runInNewContext(scripts[0].textContent, { window, parent, document }, {
                 contextCodeGeneration: { wasm },
             });
         },
     };
-    runInNewContext(code, { figma, __html__: html, WebAssembly: undefined });
+    runInNewContext(code, { figma, __html__: ui, WebAssembly: undefined });
     const deliver = (pluginMessage, source = parent) => window.onmessage({ source, data: { pluginMessage } });
     return { figma, buttons, requests, notices, deliver };
 }
+
+test('the UI runs the inline script with mixed-case tags and ignores commented markup', () => {
+    const ui = html.replace('</script>', '</ScRiPt>').replace('<script>', '<!-- <script>ignored</script> --><SCRIPT>');
+    const { buttons, requests, notices, deliver } = start(true, ui);
+    buttons.count.onclick();
+    deliver(requests[0]);
+    assert.deepEqual(notices, ['Selected rectangles and ellipses: 0']);
+});
+
+test('the offline UI requires exactly one inline script', () => {
+    assert.throws(() => start(true, '<script src="ui.js"></script>'), /must be inline/);
+    assert.throws(() => start(true, '<script></script><script></script>'), /Expected one Figma UI script/);
+});
 
 test('two shape counts can finish out of order, once per request', () => {
     const { figma, buttons, requests, notices, deliver } = start();
