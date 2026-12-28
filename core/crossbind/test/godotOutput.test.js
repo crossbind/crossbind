@@ -8,6 +8,7 @@ import { editorFor, findGodot, programOf, templatesOf, versionOf } from '../../.
 import { exportOf, isLower, macosFacts } from '../../../extensions/godot/src/facts.js';
 import { folderFiles, gdextension, libraries } from '../../../extensions/godot/src/folder.js';
 import { apiVersionOf, apiVersions, dataOf, dataSource } from '../../../extensions/godot/src/native.js';
+import godotOutput from '../../../extensions/godot/src/output.js';
 import { filesOf, ignoreFolders, needsRecovery, presetFor, projectOf } from '../../../extensions/godot/src/project.js';
 import { outputFor, outputsOf } from '../src/config/outputs.js';
 import { checkCommands } from '../src/run/extensionCommands.js';
@@ -574,6 +575,25 @@ test.each([['linux', 'Linux'], ['windows', 'Windows Desktop']])('the %s preset p
     writeFiles(game, { 'export_presets.cfg': presetText(0, 'PC', 'binary_format/architecture="arm64"', display) });
     expect(output.build({ ...options, arch: 'x64' })).toEqual([]);
     expect(() => output.build({ ...options, arch: 'arm64' })).toThrow('Python');
+});
+
+test('a Linux ARM64 debug export keeps the x64 editor library when both machines are offered', () => {
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'PC', 'binary_format/architecture="arm64"', 'Linux') });
+    const targets = ['x64', 'arm64'].map(arch => desktopTarget('linux', arch, 'debug'));
+    const editor = targets[0];
+    const output = godotOutput({}, { platform: 'linux', arch: 'x64' });
+    const project = { root: game, name: 'spike' };
+    const run = argv => {
+        if (argv[0] === 'python3') return 'Python 3.11.0';
+        if (argv[0] === 'make') fs.writeFileSync(upath.join(editor.work, 'libcrossbind.so'), desktopBytes('linux', 'x64'));
+    };
+    editor.files = output.build({ ...editor, targets, project, run, args: [], data: {}, env: {}, source: '/core/cmake', toolchain: { cmake: {} } });
+    const work = upath.join(root, 'folder');
+    fs.mkdirSync(work);
+    output.into.files({ project, work, targets, host: 'linux', data: {} });
+    const { libraries } = parseConfig(fs.readFileSync(upath.join(work, 'crossbind.gdextension'), 'utf8'));
+    expect(libraries['linux.debug.arm64']).toMatch(/\.arm64\.[0-9a-f]{16}\.so$/);
+    expect(libraries['linux.debug.x86_64']).toMatch(/\.x86_64\.[0-9a-f]{16}\.so$/);
 });
 
 test.skipIf(isWindows).each([

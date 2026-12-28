@@ -3,7 +3,7 @@ import { assembleAndroid, androidFacts, androidSetIn } from './android.js';
 import { assemble } from './export.js';
 import { assembleIos, iosFacts, iosSetIn } from './ios.js';
 import { desktopArch, desktopFacts, macosFacts, macosSetIn } from './facts.js';
-import { FOLDER, folderFiles } from './folder.js';
+import { FOLDER, folderFiles, HOST } from './folder.js';
 import { buildLibrary, CPP } from './native.js';
 import { presetFor, projectOf } from './project.js';
 
@@ -17,7 +17,7 @@ const platforms = {
 
 const picksMachine = ({ platform, targets }) => ['windows', 'linux'].includes(platform) && targets?.length > 1;
 
-export default function output({ presets } = {}) {
+export default function output({ presets } = {}, editor = { platform: HOST, arch: process.arch }) {
     return {
         runsOn: ({ platform, arch }) => Object.hasOwn(platforms, platform) && (platforms[platform].machines?.includes(arch) ?? true),
         // Use each platform's compiler for its library. The editor always runs on the host.
@@ -26,7 +26,9 @@ export default function output({ presets } = {}) {
         compiles: true,
         inputs: context => [CPP, `${context.project.root}/project.godot`, ...(picksMachine(context) ? [`${context.project.root}/export_presets.cfg`] : [])],
         build(context) {
-            if (picksMachine(context)) {
+            // The editor loads its own debug library even when exporting a game for the other CPU.
+            const forEditor = context.buildType === 'debug' && context.platform === editor.platform && context.arch === editor.arch;
+            if (picksMachine(context) && !forEditor) {
                 const { project, platform, targets } = context;
                 const preset = presetFor(project.root, platform, presets);
                 if (desktopArch({ preset, platform, archs: targets.map(target => target.arch) }) !== context.arch) return [];
