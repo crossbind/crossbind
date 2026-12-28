@@ -168,6 +168,45 @@ test('declared npm packages use node exports and take their transitive imports w
     assert.equal(await handler(21), 42);
 });
 
+test('a relocated bundle keeps package imports, CommonJS JSON data and explicitly requested userland builtins', async t => {
+    const root = workspace(t);
+    const lib = join(root, 'node_modules', 'messages');
+    const decoder = join(lib, 'node_modules', 'string_decoder');
+    fs.mkdirSync(decoder, { recursive: true });
+    fs.writeFileSync(join(root, 'package.json'), JSON.stringify({ dependencies: { messages: '1' } }));
+    fs.writeFileSync(join(root, 'index.mjs'), "export { default, default as handler } from 'messages';");
+    fs.writeFileSync(join(lib, 'package.json'), JSON.stringify({
+        name: 'messages', type: 'module', main: 'index.js', dependencies: { string_decoder: '1' },
+        imports: { '#style': { node: './style.cjs', default: './browser.js' }, '#data': './codes.json' },
+    }));
+    fs.writeFileSync(join(lib, 'index.js'), `
+        import style from '#style';
+        import data from '#data' with { type: 'json' };
+        export default async () => {
+            const { default: other } = await import('./codes.json', { with: { type: 'json' } });
+            return other === data && style(data);
+        };
+    `);
+    fs.writeFileSync(join(lib, 'style.cjs'), `
+        const codes = require('./codes.json');
+        const decoder = require('string_decoder/');
+        module.exports = data => [
+            data === codes && codes === require('./codes'), codes[42], Object.hasOwn(codes, '__proto__'),
+            decoder, typeof require('string_decoder').StringDecoder,
+        ];
+    `);
+    fs.writeFileSync(join(lib, 'codes.json'), '\uFEFF{"42":"answer","__proto__":{}}');
+    fs.writeFileSync(join(decoder, 'package.json'), JSON.stringify({ name: 'string_decoder', main: 'index.js' }));
+    fs.writeFileSync(join(decoder, 'index.js'), "module.exports = 'installed';");
+    const deployed = join(workspace(t), 'output.mjs');
+    fs.writeFileSync(deployed, await handlerSource({ ...project, root }, 'index.mjs', 'handler'));
+    fs.renameSync(join(root, 'node_modules'), join(root, 'unavailable'));
+    const module = await import(pathToFileURL(deployed));
+    for (const entry of ['handler', 'default']) {
+        assert.deepEqual(await module[entry](), [true, 'answer', true, 'installed', 'function']);
+    }
+});
+
 test('only configured runtime packages can be loaded by a computed name in a relocated handler', async t => {
     const root = workspace(t);
     const lib = join(root, 'node_modules', '@app', 'dynamic');
@@ -261,6 +300,18 @@ test('a dependency using CommonJS file globals needs runtimePackages, but local 
     }
     write('module.exports = (__filename) => ({ __dirname: __filename }).__dirname;');
     await compile();
+    write(`module.exports = () => {
+        if (typeof __dirname === 'string') return __dirname;
+        if ('undefined' !== typeof __filename && __filename.length) return 'unexpected';
+        return typeof __filename !== 'undefined' ? __filename : 'fallback';
+    };`);
+    const file = join(workspace(t), 'guarded.mjs');
+    fs.writeFileSync(file, await compile());
+    assert.equal((await import(pathToFileURL(file))).handler(), 'fallback');
+    for (const condition of ["typeof __filename === 'undefined'", "typeof __dirname !== 'undefined'"]) {
+        write("module.exports = () => " + condition + " && __filename;");
+        await assert.rejects(compile(), /probe.*__filename.*runtimePackages/);
+    }
 });
 
 test('handler dependencies cannot import unrelated files or undeclared packages', async t => {
@@ -270,9 +321,14 @@ test('handler dependencies cannot import unrelated files or undeclared packages'
     fs.writeFileSync(join(root, 'package.json'), JSON.stringify({
         dependencies: { checked: '1.0.0', absent: '1.0.0' }, devDependencies: { dev: '1.0.0' },
     }));
-    fs.writeFileSync(join(lib, 'package.json'), JSON.stringify({ name: 'checked', main: 'index.js', type: 'module' }));
+    fs.writeFileSync(join(lib, 'package.json'), JSON.stringify({
+        name: 'checked', main: 'index.js', type: 'module', imports: { '#escape': './link.json' },
+    }));
     fs.writeFileSync(join(root, 'private.js'), 'export default 42;');
     fs.symlinkSync(join(root, 'private.js'), join(lib, 'link.js'));
+    fs.writeFileSync(join(root, 'private.json'), '42');
+    fs.symlinkSync(join(root, 'private.json'), join(lib, 'link.json'));
+    fs.writeFileSync(join(lib, 'invalid.json'), '{"value":}');
     const compile = () => handlerSource({ ...project, root }, 'index.mjs', 'handler');
     for (const [source, reason] of [
         ['dev', /Declare a runtime dependency/], ['absent', /Install the handler dependency/],
@@ -285,9 +341,19 @@ test('handler dependencies cannot import unrelated files or undeclared packages'
     fs.writeFileSync(join(root, 'index.mjs'), "export { default as handler } from 'checked';");
     for (const [source, reason] of [
         ['../../private.js', /outside the project/], ['./link.js', /outside the project/],
-        ['undeclared', /Declare a runtime dependency/],
+        ['undeclared', /Declare a runtime dependency/], ['undeclared/', /Declare a runtime dependency/],
+        ['undeclared//', /Unsupported handler import/], ['./invalid.json', /Invalid JSON.*invalid\.json/],
+        ['./link.json', /outside the project/], ['#escape', /outside the project/],
     ]) {
         fs.writeFileSync(join(lib, 'index.js'), "export { default } from '" + source + "';");
+        await assert.rejects(compile(), reason);
+    }
+    for (const [code, reason] of [
+        ["import data from '#escape' with { type: 'json' }; export default data;", /outside the project/],
+        ["export default () => import('./link.json', { with: { type: 'json' } });", /outside the project/],
+        ["export { default } from './index.js' with { type: 'json' };", /Expected a JSON module/],
+    ]) {
+        fs.writeFileSync(join(lib, 'index.js'), code);
         await assert.rejects(compile(), reason);
     }
 });

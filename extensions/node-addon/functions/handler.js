@@ -20,8 +20,9 @@ function packageName(source) {
 
 // Resolve only dependencies declared by the importing package.
 function installed(owner, source, allowMissingOptional = false) {
-    const parts = source.split('/');
     const name = packageName(source);
+    // "string_decoder/" asks Node for the npm package, even when there is a builtin.
+    const parts = (source === name + '/' ? name : source).split('/');
     if (!/^(?:@[\w.-]+\/)?[\w.-]+$/.test(name) || parts.some(part => !part || part === '.' || part === '..' || /[\\%?#:]/.test(part))) {
         throw new Error('Unsupported handler import: ' + source);
     }
@@ -49,6 +50,26 @@ function guarded(node) {
     return false;
 }
 
+// In the deployed ES module typeof an unbound CommonJS file global is
+// "undefined". Accept a read only on a branch that the same check rules out.
+function guardedFileGlobal(node) {
+    for (let child = node; child.parent; child = child.parent) {
+        const parent = child.parent;
+        const logical = parent.type === 'LogicalExpression' && child === parent.right && parent.operator !== '??';
+        const conditional = parent.type === 'IfStatement' || parent.type === 'ConditionalExpression';
+        if (!logical && (!conditional || child === parent.test)) continue;
+        const test = logical ? parent.left : parent.test;
+        if (test.type !== 'BinaryExpression' || !['==', '===', '!=', '!=='].includes(test.operator)) continue;
+        const [type, literal] = test.left.operator === 'typeof' ? [test.left, test.right] : [test.right, test.left];
+        if (type.operator !== 'typeof' || type.argument.name !== node.name || typeof literal.value !== 'string') continue;
+        const equal = literal.value === 'undefined';
+        const result = test.operator.startsWith('!') ? !equal : equal;
+        const whenTrue = logical ? parent.operator === '&&' : child === parent.consequent;
+        if (result !== whenTrue) return true;
+    }
+    return false;
+}
+
 // Inspect the dependency before CommonJS converts require calls to imports.
 // A missing optional package must throw at the call site, inside the package's catch.
 async function checkDependency(plugin, code, owner, runtime) {
@@ -60,6 +81,7 @@ async function checkDependency(plugin, code, owner, runtime) {
             if ((name !== '__dirname' && name !== '__filename') || scope.contains(name)) return;
             if (!parent.computed && (parent.property === node || (parent.key === node && !parent.shorthand))) return;
             if (parent.type === 'UnaryExpression' && parent.operator === 'typeof') return;
+            if (guardedFileGlobal(node)) return;
             const { name: pkg } = JSON.parse(readFileSync(path.join(owner, 'package.json'), 'utf8'));
             throw new Error(`Dependency ${pkg} uses ${name}. List its files in runtimePackages.`);
         },
@@ -69,7 +91,7 @@ async function checkDependency(plugin, code, owner, runtime) {
             const method = callee.object?.name === 'module' && !callee.computed && callee.property.name === 'require' && !scope.contains('module');
             if ((!direct && !method) || args.length !== 1 || !guarded(node)) return;
             const source = args[0].type === 'TemplateLiteral' && !args[0].expressions.length ? args[0].quasis[0].value.cooked : args[0].value;
-            if (typeof source !== 'string' || source.startsWith('.') || isBuiltin(source) || runtime.has(packageName(source))) return;
+            if (typeof source !== 'string' || source.startsWith('.') || source.startsWith('#') || isBuiltin(source) || runtime.has(packageName(source))) return;
             if (installed(owner, source, true)) return;
             const message = JSON.stringify('Cannot find module ' + source);
             codeEditor.overwrite(node.start, node.end, `(() => { throw Object.assign(new Error(${message}), { code: 'MODULE_NOT_FOUND' }); })()`);
@@ -96,9 +118,14 @@ function checkModule(source, file, json, bindings) {
     if (Object.hasOwn(bindings, source) && bindings[source].some(key => key !== 'default' && key !== '*')) {
         throw new Error('JSON module ' + source + ' has only a default export.');
     }
-    const data = readFileSync(file, 'utf8');
+    jsonSource(file, source);
+}
+
+function jsonSource(file, source = file) {
+    const data = readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
     try {
-        JSON.parse(data.replace(/^\uFEFF/, ''));
+        JSON.parse(data);
+        return data;
     } catch {
         throw new Error('Invalid JSON module ' + source);
     }
@@ -151,13 +178,17 @@ export async function handlerSource(project, handler, entry, runtimePackages = {
     const requests = new Map();
     const required = new Set();
 
-    // Keep the package's own module context for require(), data and .node files.
-    // Never replace a nested dependency with another version from the project.
-    function external(source, owner, attributes) {
+    function jsonAttribute(source, attributes) {
         if (Object.keys(attributes).some(key => key !== 'type' || attributes.type !== 'json')) {
             throw new Error('Unsupported import attributes for ' + source);
         }
-        const json = attributes.type === 'json';
+        return attributes.type === 'json';
+    }
+
+    // Keep the package's own module context for require(), data and .node files.
+    // Never replace a nested dependency with another version from the project.
+    function external(source, owner, attributes) {
+        const json = jsonAttribute(source, attributes);
         const previous = requests.get(source);
         if (previous && previous.json !== json) throw new Error('Inconsistent import attributes for ' + source);
         const folder = previous?.folder ?? installed(root, source);
@@ -177,7 +208,7 @@ export async function handlerSource(project, handler, entry, runtimePackages = {
         return file;
     }
 
-    function resolveId(source, importer, options) {
+    async function resolveId(source, importer, options) {
         if (!importer) return local(root, source);
         if (isBuiltin(source)) return { id: source, external: true };
         // node-resolve calls back with the file it selected for this specifier.
@@ -197,11 +228,21 @@ export async function handlerSource(project, handler, entry, runtimePackages = {
             if (/\.m?js$/.test(file)) return file;
             throw new Error('Unsupported handler import: ' + source);
         }
-        const folder = relative ? owner : dependency(owner ?? root, source);
+        // Let node-resolve apply package.json "imports" conditions. An internal
+        // alias must still resolve to a file inside its own package.
+        const internal = owner && source.startsWith('#');
+        const folder = relative || internal ? owner : dependency(owner ?? root, source);
         if (relative) inside(folder, path.resolve(path.dirname(importer), source), source);
-        if (!resolved) return null;
-        if (resolved.external || !/\.[cm]?js$/.test(resolved.id)) {
-            throw new Error('Expected an installed JavaScript module for ' + source);
+        if (!resolved) {
+            if (!jsonAttribute(source, options.attributes)) return null;
+            // Rollup gives attributed imports a separate identity. Reuse the
+            // same JSON module for ESM imports and CommonJS require calls.
+            const module = await this.resolve(source, importer, { ...options, attributes: {}, skipSelf: false });
+            if (!module?.id.endsWith('.json')) throw new Error('Expected a JSON module for ' + source);
+            return module;
+        }
+        if (resolved.external || !/\.(?:[cm]?js|json)$/.test(resolved.id)) {
+            throw new Error('Expected an installed JavaScript or JSON module for ' + source);
         }
         const file = realpathSync(resolved.id);
         inside(folder, file, source);
@@ -246,7 +287,7 @@ export async function handlerSource(project, handler, entry, runtimePackages = {
             resolveDynamicImport(source, importer, { attributes }) {
                 if (typeof source === 'string') {
                     if (runtime.has(packageName(source))) return external(source, owners.get(importer), attributes);
-                    return this.resolve(source, importer);
+                    return this.resolve(source, importer, { attributes, skipSelf: false });
                 }
                 if (!runtime.size || owners.has(importer)) {
                     throw new Error('Handler dynamic imports require a string literal or configured runtimePackages.');
@@ -266,6 +307,10 @@ export async function handlerSource(project, handler, entry, runtimePackages = {
                 };
             },
             load(id) {
+                if (owners.has(id) && id.endsWith('.json')) {
+                    // JSON.parse preserves "__proto__" as an ordinary key.
+                    return 'export default JSON.parse(' + JSON.stringify(jsonSource(id)) + ');';
+                }
                 if (id !== native) return null;
                 // All native declarations share one loader and one initialization per function instance.
                 return {
@@ -280,7 +325,7 @@ for (const name of import.meta.requiredBindings) {
                 };
             },
         },
-        nodeResolve({ rootDir: root, exportConditions: ['node'], extensions: ['.js', '.mjs', '.cjs'] }),
+        nodeResolve({ rootDir: root, exportConditions: ['node'], extensions: ['.js', '.mjs', '.cjs', '.json'] }),
         commonjs({ ignoreTryCatch: false })],
     });
     try {
