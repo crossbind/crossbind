@@ -1,5 +1,13 @@
 // The /extensions/ page (src/pages/extensions.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
+    "Package native Node.js functions for AWS Lambda on Linux":
+        "Đóng gói các hàm Node.js dùng mã máy cho AWS Lambda trên Linux",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Đóng gói các hàm Node.js cho Linux theo định dạng Vercel Build Output API v3",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Build ứng dụng kiosk toàn màn hình cho Linux ARM64 và đóng gói cho Debian trên Raspberry Pi",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Dùng Clang để build file thực thi và addon Node-API cho FreeBSD amd64",
     "Package a Figma plugin with WebAssembly embedded in its UI":
         "Đóng gói plugin Figma có WebAssembly nhúng trong giao diện",
     "Package an Obsidian plugin with optional embedded WebAssembly":

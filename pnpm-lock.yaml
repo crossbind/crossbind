@@ -71,15 +71,27 @@ importers:
       '@crossbind/extension-figma':
         specifier: workspace:^
         version: link:extensions/figma
+      '@crossbind/extension-freebsd':
+        specifier: workspace:^
+        version: link:extensions/freebsd
+      '@crossbind/extension-lambda':
+        specifier: workspace:^
+        version: link:extensions/lambda
       '@crossbind/extension-obsidian':
         specifier: workspace:^
         version: link:extensions/obsidian
       '@crossbind/extension-quickjs':
         specifier: workspace:^
         version: link:extensions/quickjs
+      '@crossbind/extension-raspberry-pi':
+        specifier: workspace:^
+        version: link:extensions/raspberry-pi
       '@crossbind/extension-tv':
         specifier: workspace:^
         version: link:extensions/tv
+      '@crossbind/extension-vercel':
+        specifier: workspace:^
+        version: link:extensions/vercel
       '@crossbind/extension-vscode':
         specifier: workspace:^
         version: link:extensions/vscode
@@ -4085,6 +4097,12 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/freebsd:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/gdal/android:
     dependencies:
       '@crossbind/extension-curl-android':
@@ -6164,6 +6182,15 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/lambda:
+    dependencies:
+      '@crossbind/extension-node-addon':
+        specifier: workspace:^
+        version: link:../node-addon
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/language:
     dependencies:
       '@crossbind/core-app-page':
@@ -7371,6 +7398,18 @@ importers:
       '@crossbind/extension-rust':
         specifier: workspace:^
         version: link:../rust
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/raspberry-pi:
+    dependencies:
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../app
+      '@crossbind/extension-deb':
+        specifier: workspace:^
+        version: link:../deb
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -8703,6 +8742,15 @@ importers:
         specifier: workspace:^
         version: link:../../core/app-page
     devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/vercel:
+    dependencies:
+      '@crossbind/extension-node-addon':
+        specifier: workspace:^
+        version: link:../node-addon
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind

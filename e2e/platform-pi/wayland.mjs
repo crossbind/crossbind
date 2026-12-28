@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { deb, inspect } from './run.mjs';
-import { autostart } from './labwc.mjs';
+import { autostart } from '@crossbind/extension-raspberry-pi';
+import kiosk from './kiosk/package.json' with { type: 'json' };
 
 export function checkStartup(log, titles = [undefined], labwc = false) {
     const sessions = labwc ? ['headless', 'x11'] : ['weston'];
@@ -57,5 +58,5 @@ export function wayland({ first, second, launcher, titles, runtime }) {
 
 if (import.meta.main) {
     inspect(deb);
-    wayland({ first: deb, launcher: autostart('', '--enable') });
+    wayland({ first: deb, launcher: autostart('', '--enable', kiosk.name) });
 }

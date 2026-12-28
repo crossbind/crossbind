@@ -53,6 +53,22 @@ export default {
         'Gunakan [ekstensi QuickJS](/extensions/quickjs/) untuk membuat berkas eksekusi versi rilis di macOS atau untuk Linux ARM64. Sediakan berkas Rust, berkas header C++ dengan deklarasi dalam namespace `quickjs_api`, atau keduanya. Contoh ini menggunakan Rust di Mac dengan Apple silicon.',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'Skrip ini mencetak `42`. Setiap skrip berjalan dalam konteksnya sendiri. Untuk menggunakan C++, tambahkan `header` ke `quickjs()` dan cantumkan folder kode sumber di `nativeDir`.',
+    'AWS Lambda': 'AWS Lambda',
+    'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
+        '[Ekstensi Lambda](/extensions/lambda/) mengemas `index.mjs` dengan titik masuk `index.handler`. Gunakan `handler` untuk memilih berkas sumber lain. Hilangkan `prebuilt` untuk [membangun dari kode sumber](/guide/node/#functions).',
+    'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
+        'Untuk Lambda dan Vercel, `prebuilt` menentukan direktori relatif terhadap direktori akar proyek. Untuk setiap `{arch}`, sertakan `<name>.linux-<arch>.node`, `<name>.native.cjs`, dan semua berkas dalam `data/` jika ada. Ganti `<name>` dengan nama proyek.',
+    'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
+        'Hanya handler yang dibangun dengan `prebuilt` yang dapat mengimpor binding dari modul virtual `crossbind/native`. Node.js tidak dapat memuatnya secara langsung. Contoh berikut menggunakan addon yang mengekspor `rustDouble`.',
+    Vercel: 'Vercel',
+    'The [Vercel extension](/extensions/vercel/) bundles the default export of `serve.mjs` for the Node.js runtime. Set `handler` to change the source file. Each architecture gets its own Build Output API v3 directory.':
+        '[Ekstensi Vercel](/extensions/vercel/) membundel ekspor bawaan `serve.mjs` untuk runtime Node.js. Atur `handler` untuk mengganti berkas sumber. Setiap arsitektur memiliki direktori Build Output API v3 tersendiri.',
+    'Raspberry Pi': 'Raspberry Pi',
+    'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
+        '[Ekstensi Raspberry Pi](/extensions/raspberry-pi/) membangun aplikasi kios layar penuh Linux ARM64 sebagai paket Debian. `labwc: true` menulis cuplikan konfigurasi ke berkas `.labwc` terpisah dan membiarkan pengaturan mulai otomatis tetap sama. Jika aplikasi Anda sudah memakai bundler, panggil `piDeb()` dan atur `without` ke `["deb", "tar-gz"]`.',
+    FreeBSD: 'FreeBSD',
+    'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
+        '[Ekstensi FreeBSD](/extensions/freebsd/) menggunakan Clang di FreeBSD amd64. Untuk kompilasi silang, tambahkan `clang`, `clang++`, dan `ld.lld` ke `PATH`. Tetapkan jalur absolut ke sistem dasar FreeBSD 14.4 amd64 yang sudah diekstrak pada `CROSSBIND_FREEBSD_SYSROOT` atau opsi `sysroot`.',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         '[Ekstensi Fastly](/extensions/fastly/) mengemas handler HTTP secara lokal. Gunakan nama proyek yang sama dengan yang tercantum di `fastly.toml`. Modul Wasm yang sudah dikompilasi harus mengekspor `_start` dan mengimpor `fastly_http_resp.send_downstream`.',

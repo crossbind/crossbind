@@ -1,5 +1,5 @@
 import cpp from '../../../extensions/cpp/index.js';
-import freebsd from './freebsd.mjs';
+import freebsd from '@crossbind/extension-freebsd';
 
 export default {
     platforms: ['freebsd'],

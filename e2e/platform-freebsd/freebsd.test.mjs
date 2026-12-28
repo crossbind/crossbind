@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import executable from '../../extensions/executable/index.js';
 import nodeAddon from '../../extensions/node-addon/index.js';
 import config from './project/crossbind.config.mjs';
-import freebsd, { checkElf } from './project/freebsd.mjs';
+import freebsd, { checkElf } from '@crossbind/extension-freebsd';
 import { checkGuest, pinnedRevision, stageBridge, vmOptions } from './vm/host.mjs';
 
 test('the pinned bridge is an explicit native build option, independent of flag order', () => {
@@ -38,13 +38,14 @@ test('an incomplete guest or a different SWIG build cannot pass the native packa
     const options = vmOptions(['--native', '--pinned-bridge']);
     const log = [
         'FreeBSD 14.4-RELEASE amd64', 'SWIG revision ' + pinnedRevision,
-        'PASS SWIG embind on freebsd x64', 'PASS FreeBSD Rust ABI', '\x1b[?25hFreeBSD x64: 42',
+        'PASS FreeBSD extension package', 'PASS SWIG embind on freebsd x64', 'PASS FreeBSD Rust ABI', '\x1b[?25hFreeBSD x64: 42',
         'PASS FreeBSD x64 CLI and Node-API v26.15.1', 'PASS FreeBSD native -p host', 'PASS FreeBSD guest', 'Guest status 0',
     ].join('\r\n');
     checkGuest(log, options);
     assert.throws(() => checkGuest(log.replace(pinnedRevision, 'other'), options), /pinned SWIG/);
     assert.throws(() => checkGuest(log.replace('Guest status 0', 'Guest status 1'), options), /Guest status 1/);
     assert.throws(() => checkGuest(log.replace('PASS FreeBSD Rust ABI', ''), options), /Rust ABI/);
+    assert.throws(() => checkGuest(log.replace('PASS FreeBSD extension package', ''), options), /extension package/);
 });
 
 test('the external FreeBSD platform exposes only amd64, first to the CLI then to Node', () => {
@@ -57,9 +58,9 @@ test('the external FreeBSD platform exposes only amd64, first to the CLI then to
 });
 
 test('a missing or incomplete FreeBSD SDK fails before falling back to host headers or libraries', () => {
-    assert.throws(() => freebsd('.').platform.toolchain(), /absolute path/);
-    assert.throws(() => freebsd(import.meta.dirname).platform.toolchain(), /missing usr\/include\/sys\/param.h/);
-    const native = freebsd('').platform;
+    assert.throws(() => freebsd({ sysroot: '.' }).platform.toolchain(), /absolute path/);
+    assert.throws(() => freebsd({ sysroot: import.meta.dirname }).platform.toolchain(), /missing usr\/include\/sys\/param.h/);
+    const native = freebsd({ sysroot: '' }).platform;
     if (process.platform === 'freebsd' && process.arch === 'x64') {
         assert.equal(native.toolchain().buildEnv.CXX, 'clang++');
     } else {
@@ -79,7 +80,7 @@ test('the cross SDK must match the FreeBSD release, architecture and loader', t 
     const dir = fs.mkdtempSync(join(import.meta.dirname, 'sdk-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const sdk = join(dir, 'base');
-    const toolchain = () => freebsd(sdk).platform.toolchain();
+    const toolchain = () => freebsd({ sysroot: sdk }).platform.toolchain();
     const write = (file, data) => {
         const path = join(sdk, file);
         fs.mkdirSync(dirname(path), { recursive: true });

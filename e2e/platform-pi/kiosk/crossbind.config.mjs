@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { join } from 'node:path';
-import piKiosk from '../pi.mjs';
+import { piKiosk } from '@crossbind/extension-raspberry-pi';
 
 export default piKiosk({
     root: import.meta.dirname,

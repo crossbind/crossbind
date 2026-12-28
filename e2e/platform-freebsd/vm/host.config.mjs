@@ -1,6 +1,6 @@
 // The guest generates probe.i.cpp locally with the workspace's SWIG WebAssembly module.
 import nodeAddon from '@crossbind/extension-node-addon';
-import freebsd from './freebsd.mjs';
+import freebsd from '@crossbind/extension-freebsd';
 
 // The linker keeps the Bridge archive's static registrations. The Source archive is demand-loaded.
 const addon = nodeAddon();

@@ -5,9 +5,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { download } from 'crossbind/kit';
-import { checkProgram } from '../platform-abi/elf.mjs';
-import { checkElf } from './project/freebsd.mjs';
+import { checkProgram, download } from 'crossbind/kit';
+import { checkElf } from '@crossbind/extension-freebsd';
 
 const root = import.meta.dirname;
 const cwd = join(root, 'project');

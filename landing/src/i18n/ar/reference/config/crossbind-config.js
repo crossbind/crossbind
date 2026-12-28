@@ -53,6 +53,22 @@ export default {
         'استخدم [إضافة QuickJS](/extensions/quickjs/) لبناء ملف تنفيذي في وضع الإصدار على macOS أو لنظام Linux بمعمارية ARM64. حدّد ملف Rust أو ملف ترويسة C++ يحتوي على التصريحات ضمن نطاق الأسماء `quickjs_api`، أو كليهما. يستخدم هذا المثال لغة Rust على جهاز Mac بمعالج Apple silicon.',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'يطبع البرنامج النصي `42`. يعمل كل برنامج نصي في سياق مستقل. لاستخدام C++، أضف `header` إلى `quickjs()` وأدرج مجلدات الشيفرة المصدرية في `nativeDir`.',
+    'AWS Lambda': 'AWS Lambda',
+    'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
+        'تُحزّم [إضافة Lambda](/extensions/lambda/) الملف `index.mjs` بنقطة الدخول `index.handler`. يمكن اختيار ملف مصدر آخر باستخدام `handler`. ولإجراء [بناء من المصدر](/guide/node/#functions)، يمكن حذف `prebuilt`.',
+    'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
+        'يُحدّد `prebuilt` في Lambda وVercel مجلدًا بمسار نسبي من جذر المشروع. لكل `{arch}`، يجب تضمين الملفين `<name>.linux-<arch>.node` و`<name>.native.cjs` وأي ملفات في `data/`. يوضع اسم المشروع مكان `<name>`.',
+    'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
+        'وحدها دوال المعالجة المبنية باستخدام `prebuilt` تستطيع استيراد الارتباطات من الوحدة الافتراضية `crossbind/native`. لا يمكن لـ Node.js تحميلها مباشرةً. تستخدم الأمثلة إضافة تُصدّر `rustDouble`.',
+    Vercel: 'Vercel',
+    'The [Vercel extension](/extensions/vercel/) bundles the default export of `serve.mjs` for the Node.js runtime. Set `handler` to change the source file. Each architecture gets its own Build Output API v3 directory.':
+        'تُحزّم [إضافة Vercel](/extensions/vercel/) التصدير الافتراضي للملف `serve.mjs` لبيئة تشغيل Node.js. يمكن تغيير ملف المصدر بتعيين `handler`. لكل معمارية مجلد Build Output API v3 مستقل.',
+    'Raspberry Pi': 'Raspberry Pi',
+    'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
+        'تُنشئ [إضافة Raspberry Pi](/extensions/raspberry-pi/) حزمة Debian لتطبيق كشك يعمل بملء الشاشة على Linux ARM64. يكتب `labwc: true` مقتطفًا في ملف `.labwc` منفصل ويُبقي إعدادات التشغيل التلقائي كما هي. إذا كان التطبيق يستخدم أداة تحزيم، فيمكن استدعاء `piDeb()` وضبط `without` على `["deb", "tar-gz"]`.',
+    FreeBSD: 'FreeBSD',
+    'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
+        'تستخدم [إضافة FreeBSD](/extensions/freebsd/) المترجم Clang على FreeBSD amd64. للترجمة المتقاطعة، يجب إضافة `clang` و`clang++` و`ld.lld` إلى `PATH`. يُضبط `CROSSBIND_FREEBSD_SYSROOT` أو الخيار `sysroot` على المسار المطلق لنظام FreeBSD 14.4 amd64 الأساسي بعد فك ضغطه.',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         'تُنشئ [إضافة Fastly](/extensions/fastly/) حزمة لمعالج طلبات HTTP محليًا. استخدم اسم المشروع نفسه الوارد في `fastly.toml`. يجب أن تُصدّر وحدة Wasm المبنية مسبقًا `_start` وأن تستورد `fastly_http_resp.send_downstream`.',

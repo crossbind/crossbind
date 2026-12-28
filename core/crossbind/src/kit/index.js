@@ -6,3 +6,4 @@ export { default as writeIfChanged } from './writeIfChanged.js';
 export { cmake, configure, make, copySource, joinPrograms } from './recipe.js';
 export { iconIco, iconPng } from './icon.js';
 export { checkFiles, copyPage, embedWasm, localPage } from './page.js';
+export { checkProgram } from './elf.js';

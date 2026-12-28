@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import linux from '../../extensions/linux/index.js';
 import config from './kiosk/crossbind.config.mjs';
 import { autostart } from './labwc.mjs';
-import piKiosk, { checkHost, piDeb } from './pi.mjs';
+import { checkHost, piDeb, piKiosk } from '@crossbind/extension-raspberry-pi';
 import { checkStartup } from './wayland.mjs';
 
 test('the fullscreen app selects only the arm64 GNU Linux host and Debian installer', () => {
@@ -18,7 +18,7 @@ test('the fullscreen app selects only the arm64 GNU Linux host and Debian instal
     assert.equal(app.outputs[output].runsOn({ machine, arch }), true);
     assert.equal(app.options.window.fullscreen, true);
     const packages = [...app.extensions, ...config.extensions].filter(item => item.packager?.from.linux && !config.without.includes(item.name));
-    assert.equal(packages[0].name, 'pi-deb');
+    assert.equal(packages[0].name, 'raspberry-pi');
     assert.equal(packages[0].options.labwc, false);
     assert.deepEqual(packages.map(item => item.packager.makes), ['deb']);
 });

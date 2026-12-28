@@ -4,6 +4,8 @@ export default {
         "Bun et Deno",
     "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
         "Après la compilation du module natif, préchargez les hooks générés pour importer les en-têtes et les modules Rust. Cet exemple utilise un Mac avec puce Apple. Limitez l’accès FFI de Deno au fichier `.node` de votre machine.",
+    'With an existing addon, use `prebuilt` for [Lambda](/reference/config/crossbind-config/#lambda) or [Vercel](/reference/config/crossbind-config/#vercel). Existing imports from `@crossbind/extension-node-addon/functions` still work.':
+        'Si vous disposez déjà d’un module natif, utilisez `prebuilt` pour [Lambda](/reference/config/crossbind-config/#lambda) ou [Vercel](/reference/config/crossbind-config/#vercel). Les imports depuis `@crossbind/extension-node-addon/functions` continuent de fonctionner.',
     "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
         "Exécutez `crossbind doctor` pour vérifier le gestionnaire et ses imports. Lambda exige aussi que `zip` soit dans le `PATH`.",
     'Lambda and Vercel functions':

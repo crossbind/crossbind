@@ -16,11 +16,13 @@ import esbuild from './esbuild.js';
 import fastly from './fastly.js';
 import figma from './figma.js';
 import files from './files.js';
+import freebsd from './freebsd.js';
 import github from './github.js';
 import godot from './godot.js';
 import openxr from './openxr.js';
 import googlePlay from './google-play.js';
 import instance from './instance.js';
+import lambda from './lambda.js';
 import language from './language.js';
 import links from './links.js';
 import menu from './menu.js';
@@ -40,6 +42,7 @@ import pageNavigation from './page-navigation.js';
 import pagePermissions from './page-permissions.js';
 import power from './power.js';
 import quickjs from './quickjs.js';
+import raspberryPi from './raspberry-pi.js';
 import reactNative from './react-native.js';
 import rollup from './rollup.js';
 import rsbuild from './rsbuild.js';
@@ -51,6 +54,7 @@ import snapStore from './snap-store.js';
 import tarGz from './tar-gz.js';
 import tv from './tv.js';
 import updater from './updater.js';
+import vercel from './vercel.js';
 import vite from './vite.js';
 import vscode from './vscode.js';
 import webExtension from './web-extension.js';
@@ -121,11 +125,13 @@ export default {
     '/extensions/fastly/': fastly,
     '/extensions/figma/': figma,
     '/extensions/files/': files,
+    '/extensions/freebsd/': freebsd,
     '/extensions/github/': github,
     '/extensions/godot/': godot,
     '/extensions/openxr/': openxr,
     '/extensions/google-play/': googlePlay,
     '/extensions/instance/': instance,
+    '/extensions/lambda/': lambda,
     '/extensions/language/': language,
     '/extensions/links/': links,
     '/extensions/menu/': menu,
@@ -145,6 +151,7 @@ export default {
     '/extensions/page-permissions/': pagePermissions,
     '/extensions/power/': power,
     '/extensions/quickjs/': quickjs,
+    '/extensions/raspberry-pi/': raspberryPi,
     '/extensions/react-native/': reactNative,
     '/extensions/rollup/': rollup,
     '/extensions/rsbuild/': rsbuild,
@@ -156,6 +163,7 @@ export default {
     '/extensions/tar-gz/': tarGz,
     '/extensions/tv/': tv,
     '/extensions/updater/': updater,
+    '/extensions/vercel/': vercel,
     '/extensions/vite/': vite,
     '/extensions/vscode/': vscode,
     '/extensions/web-extension/': webExtension,

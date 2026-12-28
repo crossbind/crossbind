@@ -1,5 +1,13 @@
 // The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
 export default {
+    "Package native Node.js functions for AWS Lambda on Linux":
+        "Mengemas fungsi native Node.js untuk AWS Lambda di Linux",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Mengemas fungsi Node.js untuk Linux sesuai Vercel Build Output API v3",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Membangun aplikasi kios layar penuh untuk Linux ARM64 dan mengemasnya untuk Debian di Raspberry Pi",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Mengompilasi program dan addon Node-API untuk FreeBSD amd64 dengan Clang",
     "Package a Figma plugin with WebAssembly embedded in its UI":
         "Mengemas plugin Figma dengan WebAssembly yang disematkan dalam antarmukanya",
     "Package an Obsidian plugin with optional embedded WebAssembly":

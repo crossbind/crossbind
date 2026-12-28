@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { lambda, vercel } from '../../extensions/node-addon/functions/index.js';
+import lambda from '@crossbind/extension-lambda';
+import vercel from '@crossbind/extension-vercel';
 import { handlerSource } from '../../extensions/node-addon/functions/handler.js';
 import { elf, workspace } from './fixture.mjs';
 

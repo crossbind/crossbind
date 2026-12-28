@@ -1,5 +1,12 @@
 // The /extensions/ page (src/pages/extensions.js) in Korean, keyed by its English: its rows and what search reads.
 export default {
+    "Package native Node.js functions for AWS Lambda on Linux": "Linux의 AWS Lambda용 네이티브 Node.js 함수를 패키징합니다",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Linux용 Node.js 함수를 Vercel Build Output API v3 형식으로 패키징합니다",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Linux ARM64용 전체 화면 키오스크 앱을 빌드하고 Raspberry Pi에서 실행되는 Debian용으로 패키징합니다",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Clang으로 FreeBSD amd64용 실행 파일과 Node-API 애드온을 빌드합니다",
     "Package a Figma plugin with WebAssembly embedded in its UI": "UI에 WebAssembly를 내장한 Figma 플러그인을 패키징합니다",
     "Package an Obsidian plugin with optional embedded WebAssembly": "Obsidian 플러그인을 패키징할 때 필요에 따라 WebAssembly를 포함합니다",
     "Package VS Code extensions for the local desktop and web extension hosts":

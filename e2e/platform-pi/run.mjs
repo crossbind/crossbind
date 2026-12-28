@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import kiosk from './kiosk/package.json' with { type: 'json' };
-import { checkHost } from './pi.mjs';
+import { checkHost } from '@crossbind/extension-raspberry-pi';
 
 const cwd = join(import.meta.dirname, 'kiosk');
 const { name } = kiosk;

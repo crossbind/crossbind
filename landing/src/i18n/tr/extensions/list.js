@@ -1,5 +1,13 @@
 // The /extensions/ page (src/pages/extensions.js) in Turkish, keyed by its English: its rows and what search reads.
 export default {
+    "Package native Node.js functions for AWS Lambda on Linux":
+        "Linux üzerinde çalışan native Node.js fonksiyonlarını AWS Lambda için paketler",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Linux için Node.js fonksiyonlarını Vercel Build Output API v3 biçiminde paketler",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Raspberry Pi için tam ekran bir Linux ARM64 kiosk uygulaması derler ve Debian paketi oluşturur",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Clang ile FreeBSD amd64 için çalıştırılabilir dosyalar ve Node-API eklentileri derler",
     "Package a Figma plugin with WebAssembly embedded in its UI":
         "Arayüzüne WebAssembly gömülmüş bir Figma eklentisini paketler",
     "Package an Obsidian plugin with optional embedded WebAssembly":

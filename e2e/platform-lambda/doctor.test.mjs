@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { lambda, vercel } from '../../extensions/node-addon/functions/index.js';
+import lambda from '@crossbind/extension-lambda';
+import vercel from '@crossbind/extension-vercel';
 import { elf, workspace } from './fixture.mjs';
 
 const project = { name: 'function-probe', root: join(import.meta.dirname, 'project') };

@@ -1,5 +1,12 @@
 // The /extensions/ page (src/pages/extensions.js) in Japanese, keyed by its English: its rows and what search reads.
 export default {
+    "Package native Node.js functions for AWS Lambda on Linux": "Linux 上の AWS Lambda 向けに Node.js のネイティブ関数をパッケージ化します",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Linux 向けの Node.js 関数を Vercel Build Output API v3 形式でパッケージ化します",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Linux ARM64 向けの全画面キオスクアプリをビルドし、Raspberry Pi 上の Debian 向けにパッケージ化します",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Clang で FreeBSD amd64 向けの実行ファイルと Node-API アドオンをビルドします",
     "Package a Figma plugin with WebAssembly embedded in its UI": "UI に WebAssembly を埋め込んだ Figma プラグインをパッケージ化します",
     "Package an Obsidian plugin with optional embedded WebAssembly":
         "Obsidian プラグインをパッケージ化し、必要に応じて WebAssembly を埋め込みます",

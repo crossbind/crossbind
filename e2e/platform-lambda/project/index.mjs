@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import gte from 'semver/functions/gte.js';
 import valid from 'semver/functions/valid.js';
-import { cppEcho } from './src/native/echo.h';
-import { rustDouble } from './src/native/number.rs';
+import { cppEcho, rustDouble } from './bindings.mjs';
 
 const prefix = readFileSync(new URL('./data/prefix.txt', import.meta.url), 'utf8').trim();
 

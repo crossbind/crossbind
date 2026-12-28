@@ -6,9 +6,13 @@ import { spec } from 'node:test/reporters';
 const extensionGroups = {
     fastly: 'portable',
     figma: 'web',
+    freebsd: 'portable',
+    lambda: 'native',
     obsidian: 'web',
     quickjs: 'darwin',
+    'raspberry-pi': 'portable',
     tv: 'web',
+    vercel: 'native',
     vscode: 'native',
     'web-extension': 'web',
 };
@@ -22,7 +26,8 @@ export function groupFor(file) {
     // Reuse the real plugin ZIP in test-platform-windows.yml before its artifact upload.
     if (file === 'e2e/platform-unreal/verify.test.mjs') return 'win64';
     if (platform === 'platform-web') return 'web';
-    if (platform === 'platform-vscode' || file === 'e2e/platform-lambda/package.test.mjs') return 'native';
+    // Function fixtures exercise the same zip and unzip tools as the standalone packages.
+    if (['platform-lambda', 'platform-vercel', 'platform-vscode'].includes(platform)) return 'native';
     return 'portable';
 }
 

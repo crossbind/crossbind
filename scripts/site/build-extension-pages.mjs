@@ -18,7 +18,7 @@ const LANGUAGES = { sh: 'shell', js: 'JavaScript' };
 // The platforms an app has, and desktop's three, as core's extensionSteps.js names them.
 const APP_PLATFORMS = ['macos', 'ios', 'linux', 'windows', 'android'];
 const DESKTOP_PLATFORMS = ['macos', 'linux', 'windows'];
-const ROLE_KEYS = ['publisher', 'installer', 'host', 'app', 'integration', 'language', 'packageSource'];
+const ROLE_KEYS = ['publisher', 'installer', 'host', 'app', 'integration', 'language', 'packageSource', 'platform', 'outputs', 'packager'];
 
 const inOrder = (names) => APP_PLATFORMS.filter((platform) => names.includes(platform));
 const shipsTo = (platform) => inOrder([platform].flat().flatMap((one) => (one === 'desktop' ? DESKTOP_PLATFORMS : [one])));
@@ -35,9 +35,11 @@ function roleOf(extension, file) {
         const own = inOrder(Object.keys(part));
         return { role: 'app', platforms: own.length ? own : APP_PLATFORMS };
     }
+    // An output can package its own build, as a serverless function does.
+    if (extension.platform || extension.outputs) return { role: 'integration', platforms: null };
     if (extension.packager) return { role: 'installer', platforms: inOrder(Object.keys(extension.packager.from)) };
     if (extension.installer) return { role: 'installer', platforms: shipsTo(extension.installer.platform) };
-    if (extension.integration || extension.outputs || extension.gives?.['godot:export']) return { role: 'integration', platforms: null };
+    if (extension.integration || extension.gives?.['godot:export']) return { role: 'integration', platforms: null };
     if (extension.language) return { role: 'language', platforms: null };
     if (extension.packageSource || extension.combine) return { role: 'source', platforms: null };
     throw new Error(`${file} gives none of ${ROLE_KEYS.join(', ')}, by which /extensions/ says what it is.`);

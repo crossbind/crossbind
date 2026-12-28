@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { join } from 'node:path';
-import { autostart } from './labwc.mjs';
+import { autostart } from '@crossbind/extension-raspberry-pi';
 import { build, inspect } from './run.mjs';
 import { wayland } from './wayland.mjs';
 import { labwcArchive } from './labwc-runtime.mjs';
@@ -20,7 +20,7 @@ function release(version, title, labwc) {
     const files = ['index.html', 'tv.js', script, 'startup.js'];
     fs.writeFileSync(join(root, 'package.json'), JSON.stringify({ name: app, version, private: true }));
     fs.writeFileSync(join(root, 'crossbind.config.mjs'), `
-import piKiosk from '../pi.mjs';
+import { piKiosk } from '@crossbind/extension-raspberry-pi';
 export default {
     ...piKiosk({
         root: import.meta.dirname, id: 'dev.crossbind.museum', name: 'Museum',

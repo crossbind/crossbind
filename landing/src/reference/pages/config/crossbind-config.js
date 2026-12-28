@@ -98,6 +98,103 @@ print(doubleIt(21));`,
             type: 'p',
             text: 'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.',
         },
+        { type: 'h2', id: 'lambda', text: 'AWS Lambda' },
+        {
+            type: 'p',
+            text: 'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import lambda from '@crossbind/extension-lambda';
+
+export default {
+    platforms: ['linux'],
+    arch: ['arm64', 'x64'],
+    output: 'lambda',
+    extensions: [lambda({ prebuilt: 'native/{arch}' })],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.',
+        },
+        {
+            type: 'p',
+            text: 'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.',
+        },
+        {
+            type: 'code',
+            file: 'index.mjs',
+            code: `import { rustDouble } from 'crossbind/native';
+
+export async function handler({ value }) {
+    return { doubled: rustDouble(value) };
+}`,
+        },
+        { type: 'h2', id: 'vercel', text: 'Vercel' },
+        {
+            type: 'p',
+            text: 'The [Vercel extension](/extensions/vercel/) bundles the default export of `serve.mjs` for the Node.js runtime. Set `handler` to change the source file. Each architecture gets its own Build Output API v3 directory.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import vercel from '@crossbind/extension-vercel';
+
+export default {
+    platforms: ['linux'],
+    arch: ['arm64', 'x64'],
+    output: 'vercel',
+    extensions: [vercel({ prebuilt: 'native/{arch}' })],
+};`,
+        },
+        {
+            type: 'code',
+            file: 'serve.mjs',
+            code: `import { rustDouble } from 'crossbind/native';
+
+export default function serve(request, response) {
+    response.end(String(rustDouble(21)));
+}`,
+        },
+        { type: 'h2', id: 'raspberry-pi', text: 'Raspberry Pi' },
+        {
+            type: 'p',
+            text: 'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import { piKiosk } from '@crossbind/extension-raspberry-pi';
+
+export default piKiosk({
+    root: import.meta.dirname,
+    id: 'org.example.museum',
+    name: 'Museum',
+    source: 'public',
+    files: ['index.html', 'start.js'],
+    labwc: true,
+});`,
+        },
+        { type: 'h2', id: 'freebsd', text: 'FreeBSD' },
+        {
+            type: 'p',
+            text: 'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import freebsd from '@crossbind/extension-freebsd';
+import cpp from '@crossbind/extension-cpp';
+
+export default {
+    platforms: ['freebsd'],
+    arch: 'x64',
+    output: ['executable', 'node-addon'],
+    extensions: [freebsd(), cpp()],
+};`,
+        },
         { type: 'h2', id: 'fastly', text: 'Fastly Compute' },
         {
             type: 'p',

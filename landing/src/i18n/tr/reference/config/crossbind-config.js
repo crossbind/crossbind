@@ -53,6 +53,22 @@ export default {
         "macOS üzerinde ya da ARM64 mimarili Linux için release modunda bir program derlemek üzere [QuickJS uzantısını](/extensions/quickjs/) kullanın. Bir Rust dosyası, `quickjs_api` ad alanında bildirimler içeren bir C++ başlık dosyası ya da her ikisini birden belirtin. Bu örnekte Apple çipli bir Mac'te Rust kullanılıyor.",
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'Betik `42` yazdırır. Her betik kendi bağlamında çalışır. C++ için `quickjs()` çağrısına `header` seçeneğini ekleyin ve kaynak klasörlerini `nativeDir` içinde listeleyin.',
+    'AWS Lambda': 'AWS Lambda',
+    'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
+        '[Lambda uzantısı](/extensions/lambda/) `index.mjs` dosyasını `index.handler` olarak paketler. Başka bir kaynak dosyası seçmek için `handler` ayarını kullanın. [Kaynaktan derlemek](/guide/node/#functions) için `prebuilt` ayarını kaldırın.',
+    'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
+        'Lambda ve Vercel için `prebuilt` dizinini proje köküne göre belirtin. Her `{arch}` için `<name>.linux-<arch>.node` ve `<name>.native.cjs` dosyalarını, varsa `data/` içindeki dosyaları ekleyin. `<name>` yerine proje adını yazın.',
+    Vercel: 'Vercel',
+    'The [Vercel extension](/extensions/vercel/) bundles the default export of `serve.mjs` for the Node.js runtime. Set `handler` to change the source file. Each architecture gets its own Build Output API v3 directory.':
+        '[Vercel uzantısı](/extensions/vercel/) `serve.mjs` dosyasının varsayılan dışa aktarımını Node.js için paketler. Kaynak dosyasını `handler` ile değiştirin. Her mimari için ayrı bir Build Output API v3 dizini oluşturulur.',
+    'Raspberry Pi': 'Raspberry Pi',
+    'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
+        '[Raspberry Pi uzantısı](/extensions/raspberry-pi/) Linux ARM64 için tam ekran kiosk uygulamasını Debian paketi olarak derler. `labwc: true` ayrı bir `.labwc` dosyası oluşturur ve otomatik başlatma ayarını değiştirmez. Mevcut uygulama bir paketleyici kullanıyorsa `piDeb()` çağırın ve `without` değerini `["deb", "tar-gz"]` olarak ayarlayın.',
+    FreeBSD: 'FreeBSD',
+    'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
+        '[FreeBSD uzantısı](/extensions/freebsd/) FreeBSD amd64 üzerinde Clang kullanır. Çapraz derleme için `clang`, `clang++` ve `ld.lld` araçlarını `PATH` değişkenine ekleyin. Çıkardığınız FreeBSD 14.4 amd64 temel sisteminin mutlak yolunu `CROSSBIND_FREEBSD_SYSROOT` veya `sysroot` ile belirtin.',
+    'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
+        'Yalnızca `prebuilt` ile derlenen işleyiciler `crossbind/native` sanal modülünden bağlamaları içe aktarabilir. Node.js bu modülü doğrudan yükleyemez. Bu örneklerde `rustDouble` işlevini dışa aktaran bir eklenti kullanılıyor.',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         '[Fastly uzantısı](/extensions/fastly/) bir HTTP işleyicisini yerel olarak paketler. `fastly.toml` dosyasında aynı proje adını kullanın. Önceden derlenmiş bir Wasm modülü `_start` fonksiyonunu dışa aktarmalı ve `fastly_http_resp.send_downstream` fonksiyonunu içe aktarmalıdır.',

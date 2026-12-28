@@ -18,8 +18,9 @@ const ADDED = ['activities', 'app-store', 'github', 'google-play', 'microsoft-st
 const MOBILE = Object.keys(JSON.parse(fs.readFileSync(upath.join(REPOSITORY, 'e2e/mobile-services/package.json'), 'utf8')).dependencies)
     .filter(name => name.startsWith(OWN_PACKAGE) && name !== OWN_PACKAGE + 'app').map(name => name.slice(OWN_PACKAGE.length));
 const OPTIONAL = [
-    ...ADDED, ...MOBILE, 'app', 'cargo', 'clipboard', 'conan', 'cpp', 'fastly', 'figma', 'godot', 'native-ui', 'obsidian',
-    'openxr', 'preview', 'quickjs', 'react-native', 'react-native-ios', 'rust', 'tv', 'vscode', 'web-extension', 'xr',
+    ...ADDED, ...MOBILE, 'app', 'cargo', 'clipboard', 'conan', 'cpp', 'fastly', 'figma', 'freebsd', 'godot', 'lambda',
+    'native-ui', 'obsidian', 'openxr', 'preview', 'quickjs', 'raspberry-pi', 'react-native', 'react-native-ios', 'rust',
+    'tv', 'vercel', 'vscode', 'web-extension', 'xr',
 ];
 
 const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })

@@ -51,7 +51,7 @@ export function checkGuest(log, { native, pinned }) {
     if (pinned && !lines.includes('SWIG revision ' + pinnedRevision)) {
         throw new Error('The FreeBSD guest did not run the pinned SWIG revision.');
     }
-    const local = native ? ['PASS SWIG embind on freebsd x64', 'PASS FreeBSD native -p host'] : [];
+    const local = native ? ['PASS FreeBSD extension package', 'PASS SWIG embind on freebsd x64', 'PASS FreeBSD native -p host'] : [];
     for (const line of ['FreeBSD 14.4-RELEASE amd64', 'FreeBSD x64: 42', 'PASS FreeBSD Rust ABI',
         'PASS FreeBSD x64 CLI and Node-API v26.15.1', ...local, 'PASS FreeBSD guest']) {
         if (!lines.includes(line)) throw new Error('Missing guest result: ' + line);
@@ -99,6 +99,12 @@ export async function stageHost({ fixture, work, scratch, payload, run, fetchFil
     const project = join(sources, 'project');
     mkdirSync(project, { recursive: true });
     stageCli(resolve(fixture, '../../core/crossbind'), modules);
+    // The optional platform must work from the files shipped to an application.
+    const platform = join(modules, '@crossbind/extension-freebsd');
+    const archive = join(scratch, 'freebsd.tgz');
+    run('pnpm', ['--dir', resolve(fixture, '../../extensions/freebsd'), '--config.ignore-scripts=true', 'pack', '--out', archive]);
+    mkdirSync(platform);
+    run('bsdtar', ['--no-same-owner', '--no-same-permissions', '-xf', archive, '--strip-components', '1', '-C', platform]);
     const version = JSON.parse(readFileSync(join(modules, 'rollup/package.json'))).version;
     if (version !== '5.2.1') throw new Error('Update the FreeBSD Rollup pin for ' + version);
     const binding = await fetchFile('https://registry.npmjs.org/@rollup/rollup-freebsd-x64/-/rollup-freebsd-x64-5.2.1.tgz',
@@ -106,7 +112,7 @@ export async function stageHost({ fixture, work, scratch, payload, run, fetchFil
     const dir = join(modules, '@rollup/rollup-freebsd-x64');
     mkdirSync(dir, { recursive: true });
     run('bsdtar', ['--no-same-owner', '-xf', binding, '--strip-components', '1', '-C', dir]);
-    for (const name of ['package.json', 'freebsd.mjs', 'src']) cpSync(join(fixture, 'project', name), join(project, name), { recursive: true });
+    for (const name of ['package.json', 'src']) cpSync(join(fixture, 'project', name), join(project, name), { recursive: true });
     copyFileSync(join(import.meta.dirname, 'host.config.mjs'), join(project, 'crossbind.config.mjs'));
     await stageBridge({ bridge: resolve(fixture, '../../tooling/bridge-tools'), modules, run, fetchFile, pinned });
     for (const file of ['swig.mjs', 'probe.i']) copyFileSync(join(import.meta.dirname, file), join(sources, file));

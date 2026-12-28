@@ -54,6 +54,22 @@ export default {
         'Usa l’[estensione QuickJS](/extensions/quickjs/) per compilare un eseguibile in modalità release su macOS o per Linux su ARM64. Specifica un file Rust, un file di intestazione C++ con le dichiarazioni nel namespace `quickjs_api` o entrambi. Questo esempio usa Rust su un Mac con chip Apple.',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'Lo script stampa `42`. Ogni script viene eseguito nel proprio contesto. Per il C++, aggiungi l’opzione `header` a `quickjs()` ed elenca le cartelle dei sorgenti in `nativeDir`.',
+    'AWS Lambda': 'AWS Lambda',
+    'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
+        'L’[estensione Lambda](/extensions/lambda/) crea un pacchetto di `index.mjs` con `index.handler` come punto di ingresso. Usa `handler` per scegliere un altro file sorgente. Ometti `prebuilt` per [compilare dai sorgenti](/guide/node/#functions).',
+    'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
+        'Per Lambda e Vercel, `prebuilt` indica una cartella relativa alla radice del progetto. Per ogni `{arch}`, includi `<name>.linux-<arch>.node`, `<name>.native.cjs` e gli eventuali file in `data/`. Sostituisci `<name>` con il nome del progetto.',
+    'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
+        'Solo i gestori compilati con `prebuilt` possono importare i binding dal modulo virtuale `crossbind/native`. Node.js non può caricarlo direttamente. Questi esempi usano un addon che esporta `rustDouble`.',
+    Vercel: 'Vercel',
+    'The [Vercel extension](/extensions/vercel/) bundles the default export of `serve.mjs` for the Node.js runtime. Set `handler` to change the source file. Each architecture gets its own Build Output API v3 directory.':
+        'L’[estensione Vercel](/extensions/vercel/) prepara l’esportazione predefinita di `serve.mjs` per il runtime Node.js. Imposta `handler` per cambiare il file sorgente. Ogni architettura ha una cartella Build Output API v3 distinta.',
+    'Raspberry Pi': 'Raspberry Pi',
+    'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
+        'L’[estensione Raspberry Pi](/extensions/raspberry-pi/) crea un pacchetto Debian per un’app in modalità chiosco a schermo intero su Linux ARM64. `labwc: true` scrive un frammento di configurazione in un file `.labwc` separato e lascia invariato l’avvio automatico. Se la tua app usa già un bundler, chiama `piDeb()` e imposta `without` su `["deb", "tar-gz"]`.',
+    FreeBSD: 'FreeBSD',
+    'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
+        'L’[estensione FreeBSD](/extensions/freebsd/) usa Clang su FreeBSD amd64. Per la compilazione incrociata, aggiungi `clang`, `clang++` e `ld.lld` a `PATH`. Imposta `CROSSBIND_FREEBSD_SYSROOT` o l’opzione `sysroot` sul percorso assoluto del sistema base FreeBSD 14.4 amd64 estratto.',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         'L’[estensione Fastly](/extensions/fastly/) crea in locale un pacchetto contenente un gestore HTTP. Usa lo stesso nome di progetto in `fastly.toml`. Un modulo Wasm precompilato deve esportare `_start` e importare `fastly_http_resp.send_downstream`.',

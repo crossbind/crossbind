@@ -18,12 +18,18 @@ test('the platform matrix runs every discovered group once with its prerequisite
     assert.ok(files.includes('e2e/platform-apple/check.mjs'));
     for (const [file, group] of [
         ['extensions/figma/test/package.test.js', 'web'],
+        ['extensions/freebsd/test/package.test.js', 'portable'],
+        ['extensions/lambda/test/package.test.js', 'native'],
         ['extensions/obsidian/test/package.test.js', 'web'],
         ['extensions/quickjs/test/source.test.mjs', 'darwin'],
+        ['extensions/raspberry-pi/test/package.test.js', 'portable'],
         ['extensions/tv/test/package.test.js', 'web'],
+        ['extensions/vercel/test/package.test.js', 'native'],
         ['extensions/vscode/test/package.test.js', 'native'],
         ['extensions/web-extension/test/package.test.js', 'web'],
         ['e2e/platform-fastly/fastly.test.mjs', 'portable'],
+        ['e2e/platform-lambda/prebuilt.test.mjs', 'native'],
+        ['e2e/platform-vercel/package.test.mjs', 'native'],
     ]) {
         assert.ok(files.includes(file), file);
         assert.equal(groupFor(file), group);
@@ -42,6 +48,8 @@ test('kit and package changes trigger platform tests with the required packaging
     for (const input of ['core/**', 'extensions/**', 'e2e/platform-*/**']) {
         assert.equal(workflow.split(' - ' + input + '\n').length, 3, input);
     }
+    const archives = workflow.split('- name:').find((step) => /apt-get install .*\bzip unzip\b/.test(step));
+    assert.ok(archives?.includes("matrix.group == 'native'"), 'native function packages need zip and unzip');
     for (const [tool, group] of [
         ['@webos-tools/cli', 'web'],
         ['@vscode/vsce', 'native'],

@@ -16,6 +16,17 @@ if [ -f sources.tar ]; then
     cmake --version
     tar --no-xattrs -xf sources.tar -C /tmp
     cd /tmp
+    node --input-type=module -e '
+        import assert from "node:assert/strict";
+        import freebsd from "@crossbind/extension-freebsd";
+        const { name, platform, doctor } = freebsd();
+        assert.equal(name, "freebsd");
+        assert.equal(platform.host, process.platform);
+        assert.equal(platform.toolchain().buildEnv.CXX, "clang++");
+        const results = await doctor({ config: { platforms: ["host"], arch: "x64" } });
+        assert.ok(results.length && results.every(line => line.ok), JSON.stringify(results));
+    '
+    echo "PASS FreeBSD extension package"
     node swig.mjs
     rustc --version
     rustc --sysroot /usr/local --edition=2024 --crate-type=cdylib -O producer.rs -o libprobe.so

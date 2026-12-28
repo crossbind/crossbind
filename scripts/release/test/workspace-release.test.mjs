@@ -70,12 +70,29 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 432);
+    assert.equal(packages.length, 436);
     const cli = packages.find(({ name }) => name === 'crossbind');
-    for (const extension of ['fastly', 'figma', 'obsidian', 'quickjs', 'tv', 'vscode', 'web-extension']) {
+    const integrations = {
+        fastly: [],
+        figma: [],
+        freebsd: [],
+        lambda: ['node-addon'],
+        obsidian: [],
+        quickjs: [],
+        'raspberry-pi': ['app', 'deb'],
+        tv: [],
+        vercel: ['node-addon'],
+        vscode: [],
+        'web-extension': [],
+    };
+    for (const [extension, dependencies] of Object.entries(integrations)) {
         const name = `@crossbind/extension-${extension}`;
-        assert.equal(packages.find((candidate) => candidate.name === name)?.buildKind, 'linux', name);
+        const integration = packages.find((candidate) => candidate.name === name);
+        assert.equal(integration?.buildKind, 'linux', name);
         assert.ok(!cli.runtimeLocalDependencies.includes(name), `${name} must remain opt-in`);
+        for (const dependency of dependencies) {
+            assert.ok(integration.publishLocalDependencies.includes(`@crossbind/extension-${dependency}`), `${name} needs ${dependency}`);
+        }
     }
     assert.equal(packages.find(({ name }) => name === '@crossbind/extension-openxr').buildKind, 'linux');
     assert.ok(packages.find(({ name }) => name === '@crossbind/extension-xr').publishLocalDependencies.includes('@crossbind/core-app-page'));

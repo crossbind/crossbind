@@ -226,14 +226,15 @@ deno run --node-modules-dir=manual --allow-read=./dist --allow-ffi=./dist/my-app
         {
             type: 'code',
             file: 'shell',
-            code: `npm install -D crossbind${suffix} @crossbind/extension-cpp${suffix} @crossbind/extension-rust${suffix} @crossbind/extension-node-addon${suffix}`,
+            code: `npm install -D crossbind${suffix} @crossbind/extension-cpp${suffix} @crossbind/extension-rust${suffix} @crossbind/extension-lambda${suffix} @crossbind/extension-vercel${suffix}`,
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
             code: `import cpp from '@crossbind/extension-cpp';
 import rust from '@crossbind/extension-rust';
-import { lambda, vercel } from '@crossbind/extension-node-addon/functions';
+import lambda from '@crossbind/extension-lambda';
+import vercel from '@crossbind/extension-vercel';
 
 export default {
     name: 'my-function',
@@ -284,6 +285,10 @@ export default async function serve(request, response) {
 const extensions = [cpp(), rust(), lambda({ runtimePackages }), vercel({ runtimePackages })];`,
         },
         { type: 'p', text: 'Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.' },
+        {
+            type: 'p',
+            text: 'With an existing addon, use `prebuilt` for [Lambda](/reference/config/crossbind-config/#lambda) or [Vercel](/reference/config/crossbind-config/#vercel). Existing imports from `@crossbind/extension-node-addon/functions` still work.',
+        },
         { type: 'p', text: 'The build creates the files locally. It does not deploy them.' },
 
         { type: 'h2', id: 'limits', text: 'Limits' },

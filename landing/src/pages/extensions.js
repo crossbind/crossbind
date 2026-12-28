@@ -101,12 +101,16 @@ export const EXTENSION_ROWS = [
     row('godot', "A Godot project's C++ as a GDExtension, and its export handed to crossbind's installers and stores", { isAdded: true }),
     row('openxr', 'OpenXR for Godot exports and native Android and Windows apps', { isAdded: true }),
     row('fastly', 'Build Fastly Compute packages from C++, Rust or WebAssembly', { isAdded: true }),
+    row('lambda', 'Package native Node.js functions for AWS Lambda on Linux', { isAdded: true }),
+    row('vercel', 'Package Linux Node.js functions for Vercel Build Output API v3', { isAdded: true }),
     row('quickjs', 'Run JavaScript with C++ or Rust bindings in a QuickJS executable', { isAdded: true }),
     row('web-extension', 'Package Manifest V3 extensions for Chrome, Firefox and Safari', { isAdded: true }),
     row('figma', 'Package a Figma plugin with WebAssembly embedded in its UI', { isAdded: true }),
     row('obsidian', 'Package an Obsidian plugin with optional embedded WebAssembly', { isAdded: true }),
     row('vscode', 'Package VS Code extensions for the local desktop and web extension hosts', { isAdded: true }),
     row('tv', 'Package a web page for Samsung Tizen and LG webOS TVs', { isAdded: true }),
+    row('raspberry-pi', 'Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi', { isAdded: true }),
+    row('freebsd', 'Build FreeBSD amd64 executables and Node-API addons with Clang', { isAdded: true }),
 ];
 
 // The community's rows, each under the category its package names or Other, as npm served them when the site was

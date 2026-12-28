@@ -53,6 +53,22 @@ export default {
         'Dùng [extension QuickJS](/extensions/quickjs/) để tạo file thực thi bản release trên macOS hoặc cho Linux ARM64. Bạn có thể cung cấp file Rust, file header C++ chứa các khai báo trong namespace `quickjs_api` hoặc cả hai. Ví dụ này dùng Rust trên máy Mac có chip Apple silicon.',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'Script in ra `42`. Mỗi script chạy trong một ngữ cảnh riêng. Để dùng C++, hãy thêm `header` vào `quickjs()` và liệt kê các thư mục mã nguồn trong `nativeDir`.',
+    'AWS Lambda': 'AWS Lambda',
+    'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
+        '[Tiện ích Lambda](/extensions/lambda/) đóng gói `index.mjs` với điểm vào `index.handler`. Dùng `handler` để chọn tệp nguồn khác. Bỏ `prebuilt` để [biên dịch từ mã nguồn](/guide/node/#functions).',
+    'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
+        'Với Lambda và Vercel, `prebuilt` chỉ định thư mục theo đường dẫn tương đối từ thư mục gốc của dự án. Với mỗi `{arch}`, hãy thêm `<name>.linux-<arch>.node`, `<name>.native.cjs` và các tệp trong `data/` nếu có. Thay `<name>` bằng tên dự án.',
+    'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
+        'Chỉ những hàm xử lý được biên dịch với `prebuilt` mới có thể nhập liên kết từ mô-đun ảo `crossbind/native`. Node.js không thể tải trực tiếp mô-đun này. Các ví dụ sau dùng addon xuất `rustDouble`.',
+    Vercel: 'Vercel',
+    'The [Vercel extension](/extensions/vercel/) bundles the default export of `serve.mjs` for the Node.js runtime. Set `handler` to change the source file. Each architecture gets its own Build Output API v3 directory.':
+        '[Tiện ích Vercel](/extensions/vercel/) đóng gói phần xuất mặc định của `serve.mjs` cho môi trường chạy Node.js. Đặt `handler` để đổi tệp nguồn. Mỗi kiến trúc có một thư mục Build Output API v3 riêng.',
+    'Raspberry Pi': 'Raspberry Pi',
+    'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
+        '[Tiện ích Raspberry Pi](/extensions/raspberry-pi/) tạo gói Debian cho ứng dụng kiosk toàn màn hình trên Linux ARM64. `labwc: true` ghi một đoạn cấu hình vào tệp `.labwc` riêng và giữ nguyên thiết lập tự khởi động. Nếu ứng dụng của bạn đã dùng công cụ đóng gói, hãy gọi `piDeb()` và đặt `without` thành `["deb", "tar-gz"]`.',
+    FreeBSD: 'FreeBSD',
+    'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
+        '[Tiện ích FreeBSD](/extensions/freebsd/) dùng Clang trên FreeBSD amd64. Để biên dịch chéo, hãy thêm `clang`, `clang++` và `ld.lld` vào `PATH`. Đặt `CROSSBIND_FREEBSD_SYSROOT` hoặc tùy chọn `sysroot` thành đường dẫn tuyệt đối đến hệ thống cơ sở FreeBSD 14.4 amd64 đã giải nén.',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         '[Extension Fastly](/extensions/fastly/) đóng gói trình xử lý HTTP ngay trên máy của bạn. Đặt tên dự án trùng với tên trong `fastly.toml`. Module Wasm đã build sẵn phải export `_start` và import `fastly_http_resp.send_downstream`.',

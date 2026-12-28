@@ -1,5 +1,13 @@
 // The /extensions/ page (src/pages/extensions.js) in Spanish, keyed by its English: its rows and what search reads.
 export default {
+    "Package native Node.js functions for AWS Lambda on Linux":
+        "Empaqueta funciones nativas de Node.js para AWS Lambda en Linux",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "Empaqueta funciones de Node.js para Linux según la Build Output API v3 de Vercel",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "Compila una aplicación de quiosco a pantalla completa para Linux ARM64 y la empaqueta para Debian en Raspberry Pi",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang":
+        "Compila ejecutables y complementos de Node-API para FreeBSD amd64 con Clang",
     "Package a Figma plugin with WebAssembly embedded in its UI":
         "Empaqueta un complemento de Figma con WebAssembly integrado en la interfaz",
     "Package an Obsidian plugin with optional embedded WebAssembly":

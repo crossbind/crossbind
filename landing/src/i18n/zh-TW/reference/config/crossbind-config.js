@@ -50,6 +50,22 @@ export default {
         '使用 [QuickJS 擴充功能](/extensions/quickjs/)在 macOS 上建置發行版執行檔，也可以為 Linux ARM64 建置。請提供 Rust 檔案或在 `quickjs_api` 命名空間中包含宣告的 C++ 標頭檔，也可以同時提供兩者。本例在搭載 Apple 晶片的 Mac 上使用 Rust。',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         '指令碼會輸出 `42`。每個指令碼都有獨立的執行環境。若要使用 C++，請將 `header` 加入 `quickjs()`，並在 `nativeDir` 中列出原始碼資料夾。',
+    'AWS Lambda': 'AWS Lambda',
+    'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
+        '[Lambda 擴充套件](/extensions/lambda/)將 `index.mjs` 打包，進入點為 `index.handler`。用 `handler` 選擇其他原始檔。若要[從原始碼建置](/guide/node/#functions)，請省略 `prebuilt`。',
+    'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
+        '在 Lambda 和 Vercel 中，`prebuilt` 以相對於專案根目錄的路徑指定目錄。每個 `{arch}` 目錄都要包含 `<name>.linux-<arch>.node`、`<name>.native.cjs`，以及 `data/` 中的所有檔案（如有）。將 `<name>` 換成專案名稱。',
+    'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
+        '只有使用 `prebuilt` 建置的處理函式才能從虛擬模組 `crossbind/native` 匯入綁定。Node.js 無法直接載入這個模組。以下範例使用會匯出 `rustDouble` 的原生附加元件。',
+    Vercel: 'Vercel',
+    'The [Vercel extension](/extensions/vercel/) bundles the default export of `serve.mjs` for the Node.js runtime. Set `handler` to change the source file. Each architecture gets its own Build Output API v3 directory.':
+        '[Vercel 擴充套件](/extensions/vercel/)為 Node.js 執行環境打包 `serve.mjs` 的預設匯出。用 `handler` 變更原始檔。每種架構都有獨立的 Build Output API v3 目錄。',
+    'Raspberry Pi': 'Raspberry Pi',
+    'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
+        '[Raspberry Pi 擴充套件](/extensions/raspberry-pi/)將 Linux ARM64 全螢幕自助服務機應用程式建置成 Debian 套件。`labwc: true` 會將設定片段寫入獨立的 `.labwc` 檔案，並保留現有的自動啟動設定。如果應用程式已使用打包工具，請呼叫 `piDeb()` 並將 `without` 設為 `["deb", "tar-gz"]`。',
+    FreeBSD: 'FreeBSD',
+    'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
+        '[FreeBSD 擴充套件](/extensions/freebsd/)在 FreeBSD amd64 上使用 Clang。若要交叉編譯，請將 `clang`、`clang++` 和 `ld.lld` 加入 `PATH`。將 `CROSSBIND_FREEBSD_SYSROOT` 或 `sysroot` 選項設為解壓縮後的 FreeBSD 14.4 amd64 基礎系統的絕對路徑。',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         '[Fastly 擴充功能](/extensions/fastly/)會在本機封裝 HTTP 處理常式。請確認專案名稱與 `fastly.toml` 中的名稱一致。預先建置的 Wasm 模組必須匯出 `_start` 並匯入 `fastly_http_resp.send_downstream`。',

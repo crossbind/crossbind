@@ -1,7 +1,8 @@
 // node e2e/platform-steam/deck.mjs path/to/export/game.x86_64
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkProgram } from '../platform-abi/elf.mjs';
+import { fileURLToPath } from 'node:url';
+import { checkProgram } from 'crossbind/kit';
 import { writeSteamPreview } from './preview.mjs';
 import { checkSteamCmd } from './publisher.mjs';
 
@@ -50,7 +51,7 @@ export function steamDeck({ root, appId, depotId }) {
             from: { linux: 'app' }, makes: 'steam-deck',
             needs: { executable: { why: 'the Steam Deck launcher needs the game executable' } },
             inputs: () => [import.meta.filename, path.join(import.meta.dirname, 'preview.mjs'),
-                path.join(import.meta.dirname, '../platform-abi/elf.mjs')],
+                fileURLToPath(new URL('.', import.meta.resolve('crossbind/kit')))],
             make({ file, work, platform, arch, name, project, product, run }) {
                 if (platform !== 'linux' || arch !== 'x64') throw new Error('Steam Deck needs one Linux x64 app.');
                 if (typeof name !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/i.test(name)) throw new Error('Invalid Steam archive name.');

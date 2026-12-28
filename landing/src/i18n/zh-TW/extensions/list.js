@@ -1,5 +1,11 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (Taiwan), keyed by its English: its rows and what search reads.
 export default {
+    "Package native Node.js functions for AWS Lambda on Linux": "為 Linux 上的 AWS Lambda 打包原生 Node.js 函式",
+    "Package Linux Node.js functions for Vercel Build Output API v3":
+        "依 Vercel Build Output API v3 格式打包適用於 Linux 的 Node.js 函式",
+    "Build a fullscreen Linux ARM64 kiosk and package it for Debian on Raspberry Pi":
+        "建置適用於 Linux ARM64 的全螢幕自助服務機應用程式，並打包成 Raspberry Pi 上的 Debian 套件",
+    "Build FreeBSD amd64 executables and Node-API addons with Clang": "使用 Clang 為 FreeBSD amd64 建置執行檔和 Node-API 附加元件",
     "Package a Figma plugin with WebAssembly embedded in its UI": "將介面內嵌 WebAssembly 的 Figma 外掛程式打包",
     "Package an Obsidian plugin with optional embedded WebAssembly": "打包 Obsidian 外掛程式時可選擇是否內嵌 WebAssembly",
     "Package VS Code extensions for the local desktop and web extension hosts": "為本機桌面版和網頁版 VS Code 打包擴充功能",

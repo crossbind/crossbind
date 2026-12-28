@@ -53,6 +53,22 @@ export default {
         'Użyj [rozszerzenia QuickJS](/extensions/quickjs/), aby zbudować plik wykonywalny w trybie wydania na macOS lub dla Linuksa na ARM64. Podaj plik źródłowy w języku Rust, plik nagłówkowy C++ z deklaracjami w przestrzeni nazw `quickjs_api` lub oba te pliki. W tym przykładzie używamy języka Rust na Macu z układem Apple.',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'Skrypt wypisuje `42`. Każdy skrypt działa we własnym kontekście. Jeśli używasz C++, dodaj `header` do wywołania `quickjs()` i wymień katalogi z kodem źródłowym w `nativeDir`.',
+    'AWS Lambda': 'AWS Lambda',
+    'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
+        '[Rozszerzenie Lambda](/extensions/lambda/) pakuje `index.mjs` z punktem wejścia `index.handler`. Aby wybrać inny plik źródłowy, użyj `handler`. Pomiń `prebuilt`, aby [zbudować ze źródeł](/guide/node/#functions).',
+    'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
+        'W przypadku Lambda i Vercel `prebuilt` wskazuje katalog względem katalogu głównego projektu. Dla każdej architektury `{arch}` dodaj `<name>.linux-<arch>.node`, `<name>.native.cjs` oraz ewentualne pliki z `data/`. Zastąp `<name>` nazwą projektu.',
+    'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
+        'Tylko funkcje obsługi zbudowane z `prebuilt` mogą importować powiązania z modułu wirtualnego `crossbind/native`. Node.js nie może wczytać go bezpośrednio. Te przykłady korzystają z dodatku, który eksportuje `rustDouble`.',
+    Vercel: 'Vercel',
+    'The [Vercel extension](/extensions/vercel/) bundles the default export of `serve.mjs` for the Node.js runtime. Set `handler` to change the source file. Each architecture gets its own Build Output API v3 directory.':
+        '[Rozszerzenie Vercel](/extensions/vercel/) pakuje domyślny eksport z `serve.mjs` dla środowiska Node.js. Aby zmienić plik źródłowy, ustaw `handler`. Każda architektura ma osobny katalog Build Output API v3.',
+    'Raspberry Pi': 'Raspberry Pi',
+    'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
+        '[Rozszerzenie Raspberry Pi](/extensions/raspberry-pi/) buduje pakiet Debiana z pełnoekranową aplikacją w trybie kiosku dla systemu Linux ARM64. Ustawienie `labwc: true` zapisuje fragment konfiguracji w osobnym pliku `.labwc` i pozostawia autostart bez zmian. Jeśli aplikacja korzysta już z bundlera, wywołaj `piDeb()` i ustaw `without` na `["deb", "tar-gz"]`.',
+    FreeBSD: 'FreeBSD',
+    'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
+        '[Rozszerzenie FreeBSD](/extensions/freebsd/) korzysta z kompilatora Clang we FreeBSD amd64. W przypadku kompilacji skrośnej dodaj `clang`, `clang++` i `ld.lld` do `PATH`. Ustaw `CROSSBIND_FREEBSD_SYSROOT` lub opcję `sysroot` na ścieżkę bezwzględną do rozpakowanego systemu bazowego FreeBSD 14.4 amd64.',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         '[Rozszerzenie Fastly](/extensions/fastly/) lokalnie pakuje funkcję obsługi żądań HTTP. Użyj tej samej nazwy projektu co w pliku `fastly.toml`. Gotowy moduł Wasm musi eksportować `_start` i importować `fastly_http_resp.send_downstream`.',

@@ -1,6 +1,7 @@
 // CROSSBIND_RUNNER=docker node e2e/platform-lambda/verify-packages.mjs
 // Requires the Linux toolchain and both Node 24 images in the local Docker cache.
-// --prebuilt <probe-build-folder> <new-output-folder> runs CLI packaging only using project/dist and <arch>/probe.node.
+// After verify-project.mjs, --prebuilt uses its real addons with no C++ or Rust source files.
+// With --prebuilt <probe-build-folder> <new-output-folder> just package using <arch>/probe.node, without Docker.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -17,19 +18,26 @@ const linux = JSON.parse(fs.readFileSync(join(repo, 'extensions/linux/image.json
 const headers = join(repo, 'core/embind-napi/third_party/node-api-jsi/node-api');
 const arches = { arm64: 'aarch64', x64: 'x86_64' };
 const prebuilt = process.argv[2] === '--prebuilt';
-if (process.argv.length !== (prebuilt ? 5 : 2)) throw new Error('Usage: verify-packages.mjs [--prebuilt <probe-build-folder> <new-output-folder>]');
+const packageOnly = prebuilt && process.argv.length === 5;
+if (!packageOnly && process.argv.length !== (prebuilt ? 3 : 2)) throw new Error('Usage: verify-packages.mjs [--prebuilt [<probe-build-folder> <new-output-folder>]]');
 const root = fs.mkdtempSync(join(fixture, 'runtime-'));
 const pkg = join(root, 'node_modules/my-lib');
 const dist = join(root, 'dist');
+const project = JSON.parse(fs.readFileSync(join(source, 'package.json')));
+const nativeFiles = arch => [project.name + '.linux-' + arch + '.node', project.name + '.native.cjs', 'data/prefix.txt'];
 
 function prepare() {
-    if (!prebuilt) execFileSync('docker', ['image', 'inspect', '--format', '{{.Id}}', linux, ...Object.values(images)]);
+    if (!packageOnly) execFileSync('docker', ['image', 'inspect', '--format', '{{.Id}}', linux, ...Object.values(images)]);
     fs.cpSync(join(fixture, 'runtime'), root, { recursive: true });
-    for (const name of ['src', 'crossbind.cargo.lock', 'prefix.txt', 'serve.mjs']) {
-        fs.cpSync(join(source, name), join(root, name), { recursive: true });
+    if (prebuilt) {
+        fs.writeFileSync(join(root, 'bindings.mjs'), "export { cppEcho, rustDouble } from 'crossbind/native';\n");
+    } else {
+        for (const name of ['src', 'crossbind.cargo.lock', 'prefix.txt', 'bindings.mjs']) {
+            fs.cpSync(join(source, name), join(root, name), { recursive: true });
+        }
     }
+    fs.copyFileSync(join(source, 'serve.mjs'), join(root, 'serve.mjs'));
     fs.copyFileSync(join(source, 'index.mjs'), join(root, 'application.mjs'));
-    const project = JSON.parse(fs.readFileSync(join(source, 'package.json')));
     project.dependencies = { ...project.dependencies, 'my-lib': '1.0.0' };
     fs.writeFileSync(join(root, 'package.json'), JSON.stringify(project));
     fs.cpSync(join(fixture, 'my-lib'), pkg, { recursive: true });
@@ -39,6 +47,12 @@ function prepare() {
         const folder = join(pkg, 'build', arch);
         fs.mkdirSync(folder, { recursive: true });
         if (prebuilt) {
+            const built = join(source, 'dist', arch, '.vercel/output/functions/api/native.func');
+            const addon = join(root, 'prebuilt', arch);
+            fs.mkdirSync(join(addon, 'data'), { recursive: true });
+            for (const entry of nativeFiles(arch)) fs.copyFileSync(join(built, entry), join(addon, entry));
+        }
+        if (packageOnly) {
             fs.copyFileSync(resolve(process.argv[3], arch, 'probe.node'), join(folder, 'probe.node'));
             continue;
         }
@@ -79,6 +93,11 @@ function inspect(arch, extra) {
     try {
         execFileSync('unzip', ['-q', join(dist, 'lambda-linux-' + arch + '.zip'), '-d', task]);
         for (const out of [task, vercel]) {
+            if (prebuilt) {
+                for (const file of nativeFiles(arch)) {
+                    assert.ok(fs.readFileSync(join(out, file)).equals(fs.readFileSync(join(root, 'prebuilt', arch, file))), 'Stale ' + file);
+                }
+            }
             const modules = join(out, 'node_modules');
             assert.deepEqual(fs.readdirSync(modules), ['my-lib']);
             const home = join(modules, 'my-lib');
@@ -98,7 +117,7 @@ try {
     prepare();
     build({ extra: true });
     for (const arch of Object.keys(arches)) inspect(arch, true);
-    if (prebuilt) {
+    if (packageOnly) {
         const out = resolve(process.argv[4]);
         fs.mkdirSync(out);
         fs.cpSync(dist, out, { recursive: true });

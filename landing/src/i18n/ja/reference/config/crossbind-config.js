@@ -51,6 +51,22 @@ export default {
         '[QuickJS 拡張機能](/extensions/quickjs/)を使って、リリース版の実行ファイルを macOS 上でビルドするか、Linux ARM64 向けにビルドします。Rust ファイル、`quickjs_api` 名前空間に宣言を記述した C++ ヘッダー、またはその両方を指定してください。この例では、Apple シリコン搭載の Mac で Rust を使います。',
     'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
         'スクリプトは `42` を出力します。各スクリプトは独立したコンテキストで実行されます。C++ を使う場合は、`header` を `quickjs()` に追加し、ソースフォルダーを `nativeDir` に列挙します。',
+    'AWS Lambda': 'AWS Lambda',
+    'The [Lambda extension](/extensions/lambda/) packages `index.mjs` as `index.handler`. Use `handler` to select a different source file. Omit `prebuilt` to [build from source](/guide/node/#functions).':
+        '[Lambda 拡張機能](/extensions/lambda/)は `index.mjs` をパッケージ化し、`index.handler` をエントリーポイントにします。別のソースファイルを使う場合は `handler` で指定します。[ソースからビルド](/guide/node/#functions)するには `prebuilt` を省略します。',
+    'For Lambda and Vercel, `prebuilt` is a directory relative to the project root. For each `{arch}`, include `<name>.linux-<arch>.node`, `<name>.native.cjs` and any `data/` files. Replace `<name>` with the project name.':
+        'Lambda と Vercel の `prebuilt` にはプロジェクトルートからの相対パスでディレクトリを指定します。各 `{arch}` に `<name>.linux-<arch>.node` と `<name>.native.cjs` を置き、`data/` にファイルがあればそれも含めます。`<name>` はプロジェクト名に置き換えてください。',
+    'Only handlers built with `prebuilt` can import bindings from the virtual module `crossbind/native`. Node.js cannot load it directly. These examples use an addon that exports `rustDouble`.':
+        '仮想モジュール `crossbind/native` からバインディングをインポートできるのは、`prebuilt` でビルドしたハンドラーだけです。Node.js から直接読み込むことはできません。以下の例では `rustDouble` をエクスポートするアドオンを使います。',
+    Vercel: 'Vercel',
+    'The [Vercel extension](/extensions/vercel/) bundles the default export of `serve.mjs` for the Node.js runtime. Set `handler` to change the source file. Each architecture gets its own Build Output API v3 directory.':
+        '[Vercel 拡張機能](/extensions/vercel/)は `serve.mjs` のデフォルトエクスポートを Node.js ランタイム向けにバンドルします。ソースファイルを変えるには `handler` を指定します。アーキテクチャごとに Build Output API v3 のディレクトリが作られます。',
+    'Raspberry Pi': 'Raspberry Pi',
+    'The [Raspberry Pi extension](/extensions/raspberry-pi/) builds a fullscreen Linux ARM64 kiosk as a Debian package. `labwc: true` writes a separate `.labwc` snippet and leaves autostart unchanged. For an existing app with a bundler, use `piDeb()` and set `without` to `["deb", "tar-gz"]`.':
+        '[Raspberry Pi 拡張機能](/extensions/raspberry-pi/)は Linux ARM64 用の全画面キオスクアプリを Debian パッケージとしてビルドします。`labwc: true` を指定すると設定の一部を別の `.labwc` ファイルに書き出し、自動起動の設定はそのままにします。既存アプリでバンドラーを使っている場合は、`piDeb()` を呼び出し、`without` を `["deb", "tar-gz"]` に設定します。',
+    FreeBSD: 'FreeBSD',
+    'The [FreeBSD extension](/extensions/freebsd/) uses Clang on FreeBSD amd64. To cross-compile, put `clang`, `clang++` and `ld.lld` on `PATH`. Set `CROSSBIND_FREEBSD_SYSROOT` or the `sysroot` option to the absolute path of an extracted FreeBSD 14.4 amd64 base system.':
+        '[FreeBSD 拡張機能](/extensions/freebsd/)は FreeBSD amd64 上で Clang を使います。クロスコンパイルするには `clang`、`clang++`、`ld.lld` に `PATH` を通してください。`CROSSBIND_FREEBSD_SYSROOT` または `sysroot` オプションに、展開した FreeBSD 14.4 amd64 のベースシステムの絶対パスを指定します。',
     'Fastly Compute': 'Fastly Compute',
     'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
         '[Fastly 拡張機能](/extensions/fastly/)は HTTP ハンドラーをローカルでパッケージ化します。プロジェクト名は `fastly.toml` の名前と一致させてください。ビルド済みの Wasm モジュールを使う場合は、`_start` をエクスポートし、`fastly_http_resp.send_downstream` をインポートする必要があります。',

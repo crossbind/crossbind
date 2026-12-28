@@ -4,6 +4,8 @@ export default {
         "Bun 和 Deno",
     "After building the addon, preload the generated hooks to import headers and Rust modules. This example uses an Apple silicon Mac. Give Deno FFI access only to the `.node` file for your machine.":
         "建置附加元件後，預先載入產生的掛鉤，即可匯入標頭檔和 Rust 模組。本例使用搭載 Apple 晶片的 Mac。僅允許 Deno 透過 FFI 存取適用於本機的 `.node` 檔案。",
+    'With an existing addon, use `prebuilt` for [Lambda](/reference/config/crossbind-config/#lambda) or [Vercel](/reference/config/crossbind-config/#vercel). Existing imports from `@crossbind/extension-node-addon/functions` still work.':
+        '已有原生附加元件時，可透過 `prebuilt` 將它用於 [Lambda](/reference/config/crossbind-config/#lambda) 或 [Vercel](/reference/config/crossbind-config/#vercel)。現有的程式碼仍可從 `@crossbind/extension-node-addon/functions` 匯入。',
     "Run `crossbind doctor` to check the handler and its imports. Lambda also needs `zip` on `PATH`.":
         "執行 `crossbind doctor` 檢查處理函式及其匯入的模組。Lambda 還需要在 `PATH` 中找到 `zip`。",
     'Lambda and Vercel functions':

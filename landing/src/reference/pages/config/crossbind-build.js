@@ -44,6 +44,10 @@ export default {
             type: 'p',
             text: '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.',
         },
+        {
+            type: 'p',
+            text: '`checkProgram(source, { target, machine, loader })` checks an ELF64 executable from a file path or a `Buffer`. Optional settings include `abi`, `libraries` and `allowStatic`.',
+        },
         { type: 'h2', id: 'configure-step', text: 'Configuration' },
         { type: 'p', text: 'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.' },
         { type: 'h2', id: 'lifecycle', text: 'Reuse' },

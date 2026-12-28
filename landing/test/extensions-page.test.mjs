@@ -70,10 +70,11 @@ test("every package of the repository has one row, which opens the extension's o
     }
 });
 
-test('each optional output links to its own section of the configuration reference', () => {
+test('each optional output, platform and device packager links to its own configuration section', () => {
     const config = findSitePage('/reference/config/crossbind-config/');
-    for (const { id, href, keywords, isAdded } of ROWS) {
-        if (!isAdded || !keywords.includes('output')) continue;
+    for (const { id, href, keywords, isAdded, category, role } of ROWS) {
+        const devicePackager = category === 'integrations' && role === 'installer';
+        if (!isAdded || !(keywords.includes('output') || keywords.includes('platform') || devicePackager)) continue;
         const target = `${config.href}#${id}`;
         assert.ok(config.blocks.some((block) => block.id === id), `missing section ${target}`);
         assert.ok(findSitePage(href).blocks.some(({ text }) => text?.includes(`](${target})`)), `${href} must link to ${target}`);

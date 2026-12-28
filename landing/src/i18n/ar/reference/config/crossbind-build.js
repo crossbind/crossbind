@@ -30,6 +30,8 @@ export default {
         'ويوفّر kit أيضًا `download` و `cacheDir` و `withLock` و `withLockSync` و `findFiles` و `writeIfChanged` و `copySource` و `joinPrograms` و `iconIco` و `iconPng`.',
     'For page outputs, import `localPage` from `crossbind/kit`. Set `name` and `files`. Supply a `source` directory or let the project build the page. Use `prepare(directory, context)` to edit the staged copy.':
         'لإخراج الصفحات، يمكنك استيراد `localPage` من `crossbind/kit` وضبط `name` و `files`. يمكنك تحديد مجلد في `source` أو ترك بناء الصفحة للمشروع. تُستخدم `prepare(directory, context)` لتعديل النسخة المعدّة للتحزيم.',
+    '`checkProgram(source, { target, machine, loader })` checks an ELF64 executable from a file path or a `Buffer`. Optional settings include `abi`, `libraries` and `allowStatic`.':
+        'تتحقق `checkProgram(source, { target, machine, loader })` من ملف تنفيذي بتنسيق ELF64 باستخدام مسار الملف أو كائن `Buffer`. تشمل الإعدادات الاختيارية `abi` و`libraries` و`allowStatic`.',
     '`checkFiles(page, files)` rejects duplicate paths and symbolic links. `copyPage(page, directory, files)` checks and copies the listed files into a new or empty directory. `await embedWasm(file, bytes)` replaces one `/* crossbind.wasm */` marker with the validated Wasm bytes as a list of decimal numbers.':
         'ترفض `checkFiles(page, files)` المسارات المكررة والروابط الرمزية. تتحقق `copyPage(page, directory, files)` من الملفات المدرجة وتنسخها إلى مجلد جديد أو فارغ. تستبدل `await embedWasm(file, bytes)` بالعلامة الوحيدة `/* crossbind.wasm */` قائمة أعداد عشرية تمثل بايتات Wasm بعد التحقق منها.',
     'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
