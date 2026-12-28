@@ -3,8 +3,8 @@ export default {
     Privacy: '개인정보 처리방침',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'crossbind.dev, 플레이그라운드, crossbind cloud가 사용자에 관해 무엇을 얼마 동안 보관하는지, 이를 삭제하는 방법, 그리고 게시용 Google 로그인 정보가 어디에 남는지 설명합니다.',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, the apps you make with an assistant, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.":
-        'crossbind.dev는 분석 도구를 쓰지 않으며 추적 쿠키를 설정하지 않습니다. 플레이그라운드와 crossbind cloud는 서비스 운영과 악용 방지에 필요한 것만 보관합니다. 로그인하면 이메일 주소, GitHub ID와 이름 또는 Apple이나 Google이 발급한 사용자 식별자, 사용량, 어시스턴트로 만든 앱, 그리고 스냅샷으로 업로드한 프로젝트의 웹 빌드입니다. GitHub 또는 Google 토큰, 결제 수단은 보관하지 않습니다. Apple 토큰은 암호화하여 보관하며, Apple 로그인을 종료하는 데만 사용합니다. CLI가 Google Play에 게시할 때 쓰는 Google 로그인 정보는 사용자의 컴퓨터에만 남습니다. 채팅에서 하는 업로드는 별도의 로그인을 한 번만 사용하며, crossbind cloud는 이를 보관하지 않습니다. 최종 변경일: 2026년 12월 27일.',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, the apps you make with an assistant, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 28 December 2026.":
+        'crossbind.dev는 분석 도구를 쓰지 않으며 추적 쿠키를 설정하지 않습니다. 플레이그라운드와 crossbind cloud는 서비스 운영과 악용 방지에 필요한 것만 보관합니다. 로그인하면 이메일 주소, GitHub ID와 이름 또는 Apple이나 Google이 발급한 사용자 식별자, 사용량, 어시스턴트로 만든 앱, 그리고 스냅샷으로 업로드한 프로젝트의 웹 빌드입니다. GitHub 또는 Google 토큰, 결제 수단은 보관하지 않습니다. Apple 토큰은 암호화하여 보관하며, Apple 로그인을 종료하는 데만 사용합니다. CLI가 Google Play에 게시할 때 쓰는 Google 로그인 정보는 사용자의 컴퓨터에만 남습니다. 채팅에서 하는 업로드는 별도의 로그인을 한 번만 사용하며, crossbind cloud는 이를 보관하지 않습니다. 최종 변경일: 2026년 12월 28일.',
     'This site': '이 사이트',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         '페이지는 Cloudflare가 제공하는 정적 파일입니다. 테마 설정과 플레이그라운드 및 자습서의 샘플에 한 수정 내용은 브라우저의 로컬 저장소에 보관되며, 브라우저 밖으로 나가지 않습니다.',
@@ -33,8 +33,8 @@ export default {
         'crossbind cloud에 연결한 어시스턴트로 만들거나 crossbind cloud 페이지에서 직접 만든 앱은 crossbind cloud에 보관됩니다. 저장한 모든 버전의 소스 코드, 앱 이름, 스토어용 문구, 변경 내용 메모와 함께 각 버전을 누가 언제 저장했는지가 보관됩니다. 앱이 삭제되거나 해당 워크스페이스를 소유한 계정이 삭제될 때까지 보관됩니다. 그 워크스페이스의 구성원과 읽기를 허용한 어시스턴트가 읽을 수 있습니다.',
     "A connected assistant reads or changes only what you allow. crossbind cloud keeps which assistant it is, what you allowed and its tokens, as hashes, until you disconnect it or the connection ends, 30 days after you made it. What the assistant reads from your apps, their source included, also reaches the company that runs it, under that company's own privacy policy.":
         '연결된 어시스턴트는 허용한 것만 읽거나 변경합니다. crossbind cloud는 어떤 어시스턴트인지, 무엇을 허용했는지, 그리고 해시로 바꾼 토큰을 연결을 끊거나 연결한 지 30일이 지나 연결이 끝날 때까지 보관합니다. 어시스턴트가 앱에서 읽은 내용은 소스 코드를 포함해 어시스턴트를 운영하는 회사에도 전달되며, 그 회사의 개인정보 처리방침이 적용됩니다.',
-    'Anyone with the link of a preview you share can open the app and read its source, for 15 minutes or until you stop the preview. A version you open in the crossbind app is kept as a snapshot is, for your account alone, and deleting the app deletes it too.':
-        '공유한 미리 보기의 링크가 있는 사람은 누구나 15분 동안 또는 미리 보기를 중지할 때까지 앱을 열고 소스 코드를 읽을 수 있습니다. crossbind 앱에서 연 버전은 스냅샷처럼 사용자의 계정만을 위해 보관되며, 앱을 삭제하면 함께 삭제됩니다.',
+    'No link opens the app to someone who is signed out. A version you open in the crossbind app is kept as a snapshot is, for your account alone, and deleting the app deletes it too.':
+        '로그인하지 않은 사람은 어떤 링크로도 앱을 열 수 없습니다. crossbind 앱에서 연 버전은 스냅샷처럼 사용자의 계정만을 위해 보관되며, 앱을 삭제하면 함께 삭제됩니다.',
     "Your account's sign-ins": '계정의 로그인 방법',
     "Your account is crossbind's own. You sign in to it, on its page at [api.crossbind.dev/login](https://api.crossbind.dev/login), with an Apple ID, a Google account, a GitHub account or more than one of them: one of each can be linked to it, and one unlinked as long as another is left. A passkey you add, or a code sent to your email address, signs in too.":
         '계정은 crossbind 자체 계정입니다. [api.crossbind.dev/login](https://api.crossbind.dev/login)의 계정 페이지에서 Apple ID, Google 계정, GitHub 계정 중 하나 또는 여러 개로 로그인합니다. 각각 하나씩 연결할 수 있으며, 다른 하나가 남아 있는 한 하나의 연결을 해제할 수 있습니다. 추가한 패스키나 이메일 주소로 보낸 코드로도 로그인할 수 있습니다.',
@@ -112,8 +112,6 @@ export default {
     'An app you make with an assistant: the source of each version, its name, store texts and notes':
         '어시스턴트로 만든 앱: 각 버전의 소스 코드, 이름, 스토어용 문구, 메모',
     'Until the app, or the account that owns its workspace, is deleted': '앱이나 해당 워크스페이스를 소유한 계정이 삭제될 때까지',
-    'A preview you share of such an app': '그 앱의 공유한 미리 보기',
-    '15 minutes, or until you stop it': '15분 동안, 또는 중지할 때까지',
     'An assistant you connect: which one, what you allowed, and its tokens as hashes': '연결한 어시스턴트: 어떤 어시스턴트인지, 허용한 내용, 토큰(해시로 보관)',
     'Until you disconnect it, or 30 days': '연결을 끊을 때까지, 또는 30일',
     "A workspace's activity: who did what, and when": '워크스페이스 활동: 누가 언제 무엇을 했는지',

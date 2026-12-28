@@ -3,8 +3,8 @@ export default {
     Privacy: '隐私',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'crossbind.dev、演练场和 crossbind cloud 会保存你的哪些信息、保存多久、如何删除，以及用于发布的 Google 登录凭据保存在哪里。',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, the apps you make with an assistant, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.":
-        'crossbind.dev 不做任何统计分析，也不设置跟踪 Cookie。演练场和 crossbind cloud 只保存运行和防止滥用所需的信息：登录后你的电子邮件地址，你的 GitHub id 和用户名，或 Apple 或 Google 为你提供的 id；你的用量；你用助手创建的应用；以及你作为快照上传的项目 Web 构建产物。不保存 GitHub 或 Google 令牌，也不保存任何支付信息。Apple 令牌会加密保存，仅用于终止你的“通过 Apple 登录”。CLI 用于发布到 Google Play 的 Google 登录凭据保留在你自己的机器上；从聊天中上传时会单独登录，只用一次，crossbind cloud 不会保存。最后修改于 2026年12月27日。',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, the apps you make with an assistant, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 28 December 2026.":
+        'crossbind.dev 不做任何统计分析，也不设置跟踪 Cookie。演练场和 crossbind cloud 只保存运行和防止滥用所需的信息：登录后你的电子邮件地址，你的 GitHub id 和用户名，或 Apple 或 Google 为你提供的 id；你的用量；你用助手创建的应用；以及你作为快照上传的项目 Web 构建产物。不保存 GitHub 或 Google 令牌，也不保存任何支付信息。Apple 令牌会加密保存，仅用于终止你的“通过 Apple 登录”。CLI 用于发布到 Google Play 的 Google 登录凭据保留在你自己的机器上；从聊天中上传时会单独登录，只用一次，crossbind cloud 不会保存。最后修改于 2026年12月28日。',
     'This site': '本站',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         '这些页面是由 Cloudflare 提供的静态文件。你的浏览器会在本地存储中保存你的主题，以及你在演练场和教程中对示例所做的修改；这些数据都不会离开你的浏览器。',
@@ -33,8 +33,8 @@ export default {
         '你用连接到 crossbind cloud 的助手，或直接在 crossbind cloud 的页面上创建的应用，会保存在 crossbind cloud 中：每个已保存版本的源代码、应用名称、商店文案和更改说明，以及每个版本由谁在何时保存。这些内容会一直保留，直到该应用或其工作区所属的账号被删除。该工作区的成员可以读取这些内容，你允许读取的助手也可以。',
     "A connected assistant reads or changes only what you allow. crossbind cloud keeps which assistant it is, what you allowed and its tokens, as hashes, until you disconnect it or the connection ends, 30 days after you made it. What the assistant reads from your apps, their source included, also reaches the company that runs it, under that company's own privacy policy.":
         '已连接的助手只能读取或更改你允许的内容。crossbind cloud 会保存它是哪个助手、你允许了什么，以及它的令牌（以哈希形式），直到你断开连接，或连接在建立 30 天后结束。助手从你的应用中读取的内容，包括源代码，也会传到运营该助手的公司，并适用该公司自己的隐私政策。',
-    'Anyone with the link of a preview you share can open the app and read its source, for 15 minutes or until you stop the preview. A version you open in the crossbind app is kept as a snapshot is, for your account alone, and deleting the app deletes it too.':
-        '任何拥有你所分享预览链接的人，都可以在 15 分钟内或在你停止预览之前打开应用并查看其源代码。你在 crossbind 应用中打开的版本会像快照一样保存，仅供你的账号使用；删除你创建的应用时，它也会一并删除。',
+    'No link opens the app to someone who is signed out. A version you open in the crossbind app is kept as a snapshot is, for your account alone, and deleting the app deletes it too.':
+        '未登录的人无法通过任何链接打开应用。你在 crossbind 应用中打开的版本会像快照一样保存，仅供你的账号使用；删除你创建的应用时，它也会一并删除。',
     "Your account's sign-ins": '你账号的登录方式',
     "Your account is crossbind's own. You sign in to it, on its page at [api.crossbind.dev/login](https://api.crossbind.dev/login), with an Apple ID, a Google account, a GitHub account or more than one of them: one of each can be linked to it, and one unlinked as long as another is left. A passkey you add, or a code sent to your email address, signs in too.":
         '你的账号是 crossbind 自己的账号。你可以在 [api.crossbind.dev/login](https://api.crossbind.dev/login) 页面上用 Apple ID、Google 账号、GitHub 账号或其中多个登录：每种各可关联一个，只要还保留另一个，就可以解除其中一个的关联。你添加的通行密钥（passkey），或发送到你电子邮件地址的验证码，也可以登录。',
@@ -111,8 +111,6 @@ export default {
         '快照：项目的 Web 构建产物、名称和 id、用于配对设备的密钥',
     'An app you make with an assistant: the source of each version, its name, store texts and notes': '你用助手创建的应用：每个版本的源代码、名称、商店文案和说明',
     'Until the app, or the account that owns its workspace, is deleted': '直到该应用或其工作区所属的账号被删除',
-    'A preview you share of such an app': '你分享的此类应用的预览',
-    '15 minutes, or until you stop it': '15 分钟，或直到你停止它',
     'An assistant you connect: which one, what you allowed, and its tokens as hashes': '你连接的助手：是哪个助手、你允许的内容，以及它的令牌（以哈希形式）',
     'Until you disconnect it, or 30 days': '直到你断开连接，或 30 天',
     "A workspace's activity: who did what, and when": '工作区的活动记录：谁在何时做了什么',

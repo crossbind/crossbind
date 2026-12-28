@@ -104,7 +104,7 @@ test('names what is kept of an app made with an assistant, who reads it, and wha
     assert.ok(text.includes('["An app you make with an assistant: the source of each version, its name, store texts and notes","Until the app, or the account that owns its workspace, is deleted"]'));
     assert.ok(text.includes('also reaches the company that runs it'));
     assert.ok(text.includes('["An assistant you connect: which one, what you allowed, and its tokens as hashes","Until you disconnect it, or 30 days"]'));
-    assert.ok(text.includes('for 15 minutes or until you stop the preview'));
+    assert.ok(text.includes('No link opens the app to someone who is signed out'));
 });
 
 test('names what crossbind cloud does with a Google sign-in from a chat, and the upload key it keeps', () => {
