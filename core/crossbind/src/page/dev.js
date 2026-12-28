@@ -65,7 +65,7 @@ const report = (error) => console.error(error.message);
 export async function servePage(context, asked, { port: named, host = LOCALHOST, words = [] } = {}) {
     const { paths, project, config } = context;
     if (named !== undefined && (!Number.isInteger(Number(named)) || Number(named) < 0 || Number(named) > 65535)) stop('invalid port ' + named);
-    const tool = toolOf(project, projectOf(config).config.page);
+    const tool = toolOf(project, projectOf(config).config.page, asked.output);
     const port = await portOf(host, named);
     const url = urlOf(host, port);
     if (tool.serve) {

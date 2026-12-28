@@ -5,7 +5,7 @@ import upath from 'upath';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import assertPageFolder from '../src/integration/pageFolder.js';
-import { toolOf, pageAsked, askedOf, assertPage } from '../src/page/build.js';
+import { toolOf, pageOutputs, pageAsked, askedOf, assertPage } from '../src/page/build.js';
 import { checkCommands } from '../src/run/extensionCommands.js';
 import { runToEnd, startProgram } from '../src/page/session.js';
 import { outputsOf } from '../src/config/outputs.js';
@@ -156,6 +156,44 @@ test('two detected tools need a choice, and an explicit script needs no installe
     expect(() => toolOf(project)).toThrow(/configs/);
     expect(toolOf(project, 'next').name).toBe('next');
     expect(() => toolOf(project, 'missing')).toThrow(/no tool/);
+});
+
+test('page discovery includes any platform that needs the page and lists its output once', () => {
+    expect(pageOutputs({ outputs: {
+        app: [{}, { page: true }, { page: { glue: 'host.js' } }],
+        library: {}, kiosk: { page: true },
+    } })).toEqual(['app', 'kiosk']);
+});
+
+test('each local page uses its own source unless the project chooses one for all outputs', () => {
+    const kit = pathToFileURL(upath.resolve(import.meta.dirname, '../src/kit/page.js')).href;
+    writeFiles(root, {
+        'first/index.html': 'one',
+        'second/index.html': 'two',
+        'crossbind.config.js': `import { localPage } from '${kit}';
+            const names = ['first', 'second'];
+            export default {
+                platforms: ['wasm'], output: names, outDir: 'release',
+                extensions: names.map(name => localPage({
+                    name, source: import.meta.dirname + '/' + name, files: ['index.html'],
+                })),
+            };`,
+    });
+    const project = { root };
+    expect(toolOf(project, undefined, 'first').name).toBe('first');
+    expect(toolOf(project, 'first', 'second').name).toBe('first');
+    expect(toolOf(project, ['node', 'make.js'], 'second').build()).toEqual(['node', 'make.js']);
+    expect(() => toolOf(project, undefined, 'unrelated')).toThrow(/configs/);
+    const built = run('build');
+    expect(built.status, built.stderr).toBe(0);
+    const read = name => fs.readFileSync(upath.join(root, 'release', name, 'index.html'), 'utf8');
+    expect(read('first')).toBe('one');
+    expect(read('second')).toBe('two');
+    writeFiles(root, { 'second/index.html': 'updated' });
+    const filtered = run('build', '-o', 'second');
+    expect(filtered.status, filtered.stderr).toBe(0);
+    expect(read('first')).toBe('one');
+    expect(read('second')).toBe('updated');
 });
 
 test('an output tells its page and license collector which target is being built', async () => {
