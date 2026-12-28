@@ -11,6 +11,7 @@ export default function openxr(requested) {
         commands: {
             simulator: {
                 help: "opens the Godot project in Meta XR Simulator, on a Mac with Apple silicon, with the arguments after -- for the game",
+                options: { replay: { help: 'a recording of the simulator, as test/walk.vrs, to replay: fails where the game logs an error' } },
                 run: simulator,
             },
         },

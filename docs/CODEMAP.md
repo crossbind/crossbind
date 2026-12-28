@@ -120,7 +120,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | An Android app's debug APK opened on the attached device through the machine's adb, its log relayed, for `crossbind app dev` and `crossbind app open` | `extensions/app/src/actions/androidDevice.js`; adb itself, shared with Godot's: `extensions/android/device.js` |
 | `crossbind godot open`: the last build's APK opened on the attached phone or headset, with its log and a Quest's frame rate | `extensions/godot/src/open.js` |
 | A Godot game's APK or app bundle, and the key that signs its release | `extensions/godot/src/facts.js`, `extensions/godot/src/androidSigner.js` |
-| `crossbind openxr simulator`: a Godot project in Meta XR Simulator on a Mac | `extensions/openxr/godot/simulator.js`, `extensions/godot/src/imported.js` |
+| `crossbind openxr simulator`: a Godot project in Meta XR Simulator on a Mac, and `--replay` of a recording as a test | `extensions/openxr/godot/simulator.js`, `extensions/openxr/godot/replay.js`, `extensions/godot/src/imported.js` |
 | Gradle in the android-app image with no network: the release APK, and the bundle signed with the upload key the environment names; the debug APKs of a development session in one container | `extensions/app/src/actions/androidGradle.js` |
 | `crossbind app open`: the app the last build made, built for the Simulator, for an iPhone or iPad or as a debuggable APK and opened on its own page with no server, its console in the terminal; and the e2e runs' way to it, which hands them the app's id, the device and the built app | `extensions/app/src/product/open.js`, `extensions/app/src/actions/openOnPhone.js` |
 | The bridges a native binary binds: own headers, headers bound whole, imported headers | `src/actions/nativeBridges.js` |
