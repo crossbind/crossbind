@@ -34,6 +34,9 @@ export function sizeOf(width, height) {
 // snapd mounts a snap there, by the folder of the app's own files (app.paths()).
 export const isSnap = ({ resources }) => resources.startsWith('/snap/');
 
+// How the web view of Meta's headsets names itself. Their front camera shows the user's avatar, the rear one the room.
+export const isHeadset = (userAgent) => userAgent.includes(' VR Safari/');
+
 async function wordsOf(error, isInSnap) {
     if (NONE.has(error?.name)) return await isInSnap() ? t(NO_CAMERA_IN_SNAP, { command: ALLOW_IN_SNAP }) : t(NO_CAMERA);
     if (error?.name === 'NotAllowedError') return t(CAMERA_OFF);
@@ -100,12 +103,12 @@ async function drawn(stream, make, ended) {
 }
 
 // One picture of the camera: `mediaDevices` the page's, `make(tag)` an element of the page's document, `ended` a signal
-// that aborts as the run ends, `isInSnap()` whether the app runs from a snap.
-export async function takePicture({ mediaDevices, make, ended, isInSnap = async () => false }) {
+// that aborts as the run ends, `isInSnap()` whether the app runs from a snap, `isOnHeadset` whether on a headset.
+export async function takePicture({ mediaDevices, make, ended, isInSnap = async () => false, isOnHeadset = false }) {
     if (!mediaDevices?.getUserMedia) throw new Error(t(NO_CAMERA));
     let stream;
     try {
-        stream = await mediaDevices.getUserMedia({ video: true });
+        stream = await mediaDevices.getUserMedia({ video: isOnHeadset ? { facingMode: 'environment' } : true });
     } catch (error) {
         throw new Error(await wordsOf(error, isInSnap), { cause: error });
     }

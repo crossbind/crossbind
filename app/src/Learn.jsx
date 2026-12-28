@@ -10,7 +10,7 @@ import { setFile } from '@crossbind/learn/src/project.js';
 import { SAMPLES } from '@crossbind/learn/src/samples.js';
 import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
-import { isSnap, takePicture } from './camera.js';
+import { isHeadset, isSnap, takePicture } from './camera.js';
 import { DEVICE_STEPS, isDeviceStep, namesOf } from './device.js';
 import { i18n, t } from './i18n/index.js';
 import { usePages } from './pages.js';
@@ -46,6 +46,7 @@ const sampleOf = (id) => LEARN_SAMPLES.find((sample) => sample.id === id);
 const PERFORMED = Object.freeze({
     camera: (made, ended) => takePicture({
         mediaDevices: navigator.mediaDevices, make: (tag) => document.createElement(tag), ended, isInSnap: async () => isSnap(await app.paths()),
+        isOnHeadset: isHeadset(navigator.userAgent),
     }),
     'dialog.message': async ({ message }) => { await dialog.message({ message }); },
     'clipboard.writeText': async ({ text }) => { await writeText(text); },

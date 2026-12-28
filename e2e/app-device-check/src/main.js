@@ -2,7 +2,7 @@ import { initNative, Native } from './native/native.h';
 import { say, selectLog } from './log.js';
 import { readNotes, saveNote } from './storage.js';
 import {
-    cameraOff, cameraOn, pickVideo, readPart, readWhole, seekToMiddle, watchVideos,
+    cameraOff, cameraOn, rearCameraOn, pickVideo, readPart, readWhole, seekToMiddle, watchVideos,
 } from './media.js';
 import {
     alertUp, closeCover, confirmUp, coverScreen, exitFullScreen, fullScreen, messageUp, picked, pickerClosed, promptUp, whereAmI,
@@ -12,7 +12,7 @@ import './style.css';
 // What each button does, by the block it is in and its data-do.
 const ACTIONS = {
     storage: { save: saveNote, read: readNotes },
-    camera: { on: cameraOn, off: cameraOff },
+    camera: { on: cameraOn, rear: rearCameraOn, off: cameraOff },
     location: { where: whereAmI },
     over: { cover: coverScreen, full: fullScreen },
     cover: { close: closeCover },

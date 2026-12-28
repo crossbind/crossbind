@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    CAMERA_OFF, FRAME_MS, LIGHT_MS, MOST, NO_CAMERA, NO_PICTURE, isSnap, sizeOf, takePicture,
+    CAMERA_OFF, FRAME_MS, LIGHT_MS, MOST, NO_CAMERA, NO_PICTURE, isHeadset, isSnap, sizeOf, takePicture,
 } from '../src/camera.js';
 import { ENDED } from '../src/relay.js';
 
@@ -69,6 +69,18 @@ test('the call answers its width, its height and four bytes a pixel, the tracks 
         assert.ok(picture.data instanceof Uint8Array && !(picture.data instanceof Uint8ClampedArray));
         assert.equal(picture.data.length, expected[0] * expected[1] * 4);
         assert.deepEqual(Object.keys(picture).sort(), ['data', 'height', 'width']);
+    }
+});
+
+test('a headset gives the picture of its rear camera, the room, and any other device that of its default one', async () => {
+    const quest = 'Mozilla/5.0 (Linux; Android 14; Quest 3 Build/UP1A.231005.007.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/156.0.8078.47 VR Safari/537.36';
+    const phone = 'Mozilla/5.0 (Linux; Android 16; Pixel 9 Build/BP2A.250605.031; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/156.0.8078.47 Mobile Safari/537.36';
+    for (const [userAgent, video] of [[quest, { facingMode: 'environment' }], [phone, true]]) {
+        const made = camera();
+        const asked = [];
+        const mediaDevices = { getUserMedia: async (constraints) => { asked.push(constraints); return made.stream; } };
+        await takePicture({ mediaDevices, make: made.make, ended: live().signal, isOnHeadset: isHeadset(userAgent) });
+        assert.deepEqual(asked, [{ video }]);
     }
 });
 
