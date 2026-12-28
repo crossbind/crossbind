@@ -125,6 +125,30 @@ test('an uploaded asset GitHub shows only on a later read is waited for', async 
     assert.deepEqual(waits, [1000]);
 });
 
+test('VR archive retries match the digest without downloading binaries and fail closed on a conflict', async () => {
+    const asset = { name: 'Crossbind-VR.zip', file: 'unused.zip', digest: 'sha256:' + 'a'.repeat(64) };
+    const remote = { name: asset.name, digest: asset.digest, browser_download_url: 'archive-url' };
+    const github = { release: async () => ({ ...RELEASE, assets: [remote] }) };
+    const run = () => ensureGitHubRelease({ ...RELEASE_OPTIONS, github, assets: [asset] });
+    assert.equal((await run()).assets[asset.name], 'archive-url');
+    remote.digest = 'sha256:' + 'b'.repeat(64);
+    await assert.rejects(run(), /refusing to overwrite/);
+    delete remote.digest;
+    await assert.rejects(run(), /refusing to overwrite/);
+});
+
+test('a newly uploaded VR asset must have the expected digest before the release completes', async () => {
+    const asset = { name: 'Crossbind-VR.zip', file: 'unused.zip', digest: 'sha256:' + 'a'.repeat(64) };
+    for (const digest of [asset.digest, 'sha256:' + 'b'.repeat(64), undefined]) {
+        const remote = { name: asset.name, digest, browser_download_url: 'archive-url' };
+        const shown = lagging(RELEASE, { ...RELEASE, assets: [remote] }, 1);
+        const github = { release: shown.read, uploadAsset: shown.write };
+        const upload = ensureGitHubRelease({ ...RELEASE_OPTIONS, github, assets: [asset], sleep: async () => {} });
+        if (digest === asset.digest) assert.equal((await upload).assets[asset.name], 'archive-url');
+        else await assert.rejects(upload, /failed digest verification/);
+    }
+});
+
 test('a matching GitHub rerun reuses the release and identical assets', async () => {
     const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-release-test-'));
     const manifest = path.join(temporary, 'crossbind-release.json');

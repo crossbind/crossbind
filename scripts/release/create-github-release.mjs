@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GitHubCliRelease, ensureGitHubRelease, ensureGitTag } from './github-release.mjs';
+import { vrAssets } from './vr-assets.mjs';
 import {
     appendGitHubOutput,
     buildReleasePlan,
@@ -41,6 +42,7 @@ if (fs.readFileSync(bodyPath, 'utf8') !== expectedBody) {
     throw new Error(`${bodyPath} does not match the body rendered from ${plan.notes.source}.`);
 }
 
+const examples = await vrAssets(valueOf('--vr-dir'), manifest.git.commit);
 const github = new GitHubCliRelease({ cwd: root });
 await ensureGitTag({ github, tag: manifest.git.tag, commit: manifest.git.commit, apply: true });
 const completed = await ensureGitHubRelease({
@@ -53,6 +55,7 @@ const completed = await ensureGitHubRelease({
     assets: [
         { name: MANIFEST_ASSET_NAME, file: manifestPath },
         { name: path.basename(TOOLCHAIN_DIGEST_SOURCE), file: path.resolve(root, TOOLCHAIN_DIGEST_SOURCE) },
+        ...examples,
     ],
     apply: true,
 });

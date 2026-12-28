@@ -234,9 +234,12 @@ export async function ensureGitHubRelease({
     for (const asset of assets) {
         const existingAsset = release.assets?.find((candidate) => candidate.name === asset.name);
         if (existingAsset) {
-            const current = await github.downloadAsset(existingAsset);
-            const expected = fs.readFileSync(asset.file);
-            if (!Buffer.from(current).equals(expected)) {
+            // The VR archives exceed the CLI's download buffer. Require the release API's
+            // SHA-256 for these files, and keep byte comparison for the small metadata.
+            const matches = asset.digest
+                ? existingAsset.digest === asset.digest
+                : Buffer.from(await github.downloadAsset(existingAsset)).equals(fs.readFileSync(asset.file));
+            if (!matches) {
                 throw new Error(`${tag} asset ${asset.name} conflicts with the generated file; refusing to overwrite it.`);
             }
             log(`${tag} asset ${asset.name} already matches; reusing it.`);
@@ -251,11 +254,12 @@ export async function ensureGitHubRelease({
         const named = (candidate) => candidate.name === asset.name;
         release = await readBack(
             () => github.release(tag),
-            (current) => Boolean(current?.assets?.some(named)),
+            (current) => Boolean(current?.assets?.some((candidate) => named(candidate) && (!asset.digest || candidate.digest))),
             sleep,
         );
         const uploaded = release?.assets?.find(named);
         if (!uploaded) throw new Error(`${tag} asset ${asset.name} was not visible after upload.`);
+        if (asset.digest && uploaded.digest !== asset.digest) throw new Error(`${tag} asset ${asset.name} failed digest verification.`);
         log(`${tag} asset ${asset.name} uploaded.`);
         resolvedAssets[asset.name] = uploaded.browser_download_url;
     }

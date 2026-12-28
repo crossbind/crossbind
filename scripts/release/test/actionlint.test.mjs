@@ -536,6 +536,19 @@ test('only a writing plan on main requests approval, before the parallel builds 
     assert.ok(wait < download && download < publish.indexOf('publish-workspace-release.mjs --apply'));
 });
 
+test('only crossbind releases require VR downloads and restore the exact approved artifact before publishing', () => {
+    const build = releaseJob('vr_examples');
+    assert.ok(build.includes("needs.plan.outputs.hasCrossbind == 'true'"));
+    assert.ok(build.includes('uses: ./.github/workflows/package-xr.yml'));
+    const assemble = releaseJob('assemble');
+    assert.ok(assemble.includes("needs.vr_examples.result == 'success' && needs.vr_examples.outputs.artifactId != ''"));
+    assert.ok(assemble.includes("needs.plan.outputs.hasCrossbind == 'false' && needs.vr_examples.result == 'skipped'"));
+    assert.match(assemble, /needs\.vr_examples\.outputs\.artifactId[\s\S]*workspace-release-artifacts\/vr-artifact-id[\s\S]*id: train/);
+    const publish = releaseJob('publish');
+    assert.match(publish, /vr-artifact-id[\s\S]*artifact-ids: \$\{\{ steps\.vr\.outputs\.id \}\}[\s\S]*digest-mismatch: error/);
+    assert.match(publish, /vr-assets\.mjs[\s\S]*publish-workspace-release\.mjs --apply[\s\S]*create-github-release\.mjs --apply[\s\S]*--vr-dir/);
+});
+
 test('assembly and both required Node matrices guard the exact train artifact', () => {
     const verified = releaseJob('verified');
     const condition = /if: >-\n\s+\$\{\{ (.*?) \}\}/s.exec(verified)?.[1] ?? '';

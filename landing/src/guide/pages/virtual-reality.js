@@ -1,3 +1,4 @@
+import { fill } from '../../i18n/index.js';
 import { RELEASE } from '../../release.js';
 
 const suffix = RELEASE.distTagSuffix;
@@ -9,6 +10,10 @@ export default {
     lede: 'Run the [Three.js example](https://github.com/crossbind/crossbind/tree/main/examples/web-threejs-vr) from the repository root. Select a bar to start a wave. Try `?view=react` for the JSX version.',
     blocks: [
         { type: 'code', file: 'shell', code: 'pnpm --dir examples/web-threejs-vr dev' },
+        {
+            type: 'p',
+            text: fill('Check the [GitHub release]({release}) for `Crossbind-Quest-Pico-Test.zip` (two Android APKs) or `Crossbind-VR.zip` (all examples). The APKs use test keys.', { release: RELEASE.githubReleaseUrl }),
+        },
         { type: 'h2', id: 'webxr', text: 'WebXR' },
         {
             type: 'p',
@@ -45,8 +50,12 @@ button.onclick = async () => {
 };`,
         },
         { type: 'h2', id: 'app', text: 'Android / Windows' },
-        { type: 'code', file: 'shell', code: `pnpm --dir e2e/xr-app build:android
-pnpm --dir e2e/xr-app build:windows` },
+        {
+            type: 'p',
+            text: 'In [Signal lights](https://github.com/crossbind/crossbind/tree/main/examples/app-openxr), pull the trigger to light each cube. Set `VITE_XR_FEATURES=1` to try hand tracking and passthrough.',
+        },
+        { type: 'code', file: 'shell', code: `pnpm --dir examples/app-openxr run build:android
+pnpm --dir examples/app-openxr run build:windows` },
         {
             type: 'p',
             text: 'In a [crossbind app](/guide/apps/), add the native OpenXR extension. Wait for `initNative()` before starting the [scene](/reference/js/xr/). Check head tracking, selection and exit on a headset with an active OpenXR runtime.',
@@ -78,7 +87,7 @@ session.render(new Scene().add(new Box({ onSelect: () => session.end() })));`,
         { type: 'h2', id: 'godot', text: 'Godot' },
         {
             type: 'p',
-            text: 'For the [Godot example](https://github.com/crossbind/crossbind/tree/main/extensions/godot/test/xr), install Docker, Godot 4.6.1 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.',
+            text: 'For the [Godot example](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr), install Docker, Godot 4.6.1 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.',
         },
         {
             type: 'code',
@@ -96,10 +105,15 @@ export default {
 };`,
         },
         { type: 'p', text: 'Build the editor’s GDExtension first with `addonOnly`, then export the game. Alternate the left and right triggers to increase the score.' },
-        { type: 'code', file: 'shell', code: `cd extensions/godot/test/xr
-GODOT_ADDON_ONLY=1 node ../../../../core/crossbind/src/cli.js build -o godot -p host -b debug
-node ../../../../core/crossbind/src/cli.js build -o godot -p android -b debug
-node ../../../../core/crossbind/src/cli.js build -o godot -p windows -b debug` },
+        { type: 'code', file: 'shell', code: `cd examples/godot-openxr
+GODOT_ADDON_ONLY=1 pnpm exec crossbind build -o godot -p host -b debug
+pnpm run build:android
+pnpm run build:windows
+pnpm run build:linux` },
+        {
+            type: 'p',
+            text: 'For a device-specific Pulse build, install [Godot OpenXR Vendors 4.3.0](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/4.3.0-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest` or `PULSE_DEVICE=pico`.',
+        },
         { type: 'p', text: 'See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.' },
     ],
 };

@@ -1,26 +1,14 @@
 name: Godot OpenXR exports
 on:
-    workflow_dispatch:
-    pull_request:
-        paths:
-            - .github/workflows/test-godot-xr.yml
-            - extensions/godot/**
-            - extensions/openxr/godot/**
-            - extensions/openxr/index.js
-            - core/crossbind/test/godotOutput.test.js
-            - core/crossbind/test/openxr.test.js
+    workflow_call:
 
 permissions:
     contents: read
 
-concurrency:
-    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-    cancel-in-progress: true
-
 jobs:
     export:
         runs-on: ubuntu-24.04
-        timeout-minutes: 40
+        timeout-minutes: 50
         env:
             CROSSBIND_RUNNER: docker
         steps:
@@ -55,7 +43,7 @@ jobs:
                   templates=editor_data/export_templates/4.6.1.stable
                   mkdir -p "$templates"
                   unzip -qj templates.tpz templates/android_source.zip templates/linux_debug.x86_64 'templates/windows_debug_x86_64*.exe' templates/version.txt -d "$templates"
-                  keytool -genkeypair -keystore "$PWD/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 7 -dname "CN=Android Debug,O=Crossbind,C=US"
+                  keytool -genkeypair -keystore "$PWD/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Crossbind,C=US"
                   cat > editor_data/editor_settings-4.6.tres <<EOF
                   [gd_resource type="EditorSettings" format=3]
 
@@ -67,35 +55,96 @@ jobs:
                   export/android/debug_keystore_pass = "android"
                   EOF
                   echo "CROSSBIND_GODOT=$PWD/Godot_v4.6.1-stable_linux.x86_64" >> "$GITHUB_ENV"
-            - name: Export the C++ game and check the signed headset APK
-              working-directory: extensions/godot/test/xr
+            - name: Export Pulse for desktop and generic OpenXR headsets
+              working-directory: examples/godot-openxr
               shell: bash
               run: |
-                  node ../../../../core/crossbind/src/cli.js build -o godot -p linux,windows,android -b debug 2>&1 | tee "$RUNNER_TEMP/export.log"
+                  pnpm run build:xr 2>&1 | tee "$RUNNER_TEMP/export.log"
                   if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
-                  apk=dist/godot-xr.android-arm64.debug.apk
+                  out="$RUNNER_TEMP/xr-pulse"
+                  mkdir -p "$out/notices"
+                  cp dist/godot-xr.android-arm64.debug.apk "$out/Pulse-Godot-Android-arm64.apk"
+                  cp ../../extensions/godot/third_party/godot-cpp/LICENSE.md "$out/notices/godot-cpp.md"
+                  engine=https://raw.githubusercontent.com/godotengine/godot/4.6.1-stable
+                  curl -fsSL --retry 3 "$engine/LICENSE.txt" -o "$out/notices/Godot.txt"
+                  curl -fsSL --retry 3 "$engine/COPYRIGHT.txt" -o "$out/notices/Godot-Third-Party.txt"
+                  echo "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80  $out/notices/Godot.txt" | sha256sum -c -
+                  echo "dc043a7dbf69632560219e72fbc61ef9fa7338c7a773660acd81b51590b69104  $out/notices/Godot-Third-Party.txt" | sha256sum -c -
+                  # The editor on Linux links its own debug library under a content-derived name.
+                  (cd dist/godot-xr.linux-x64.debug && zip -q -X -MM "$out/Pulse-Godot-Linux-x64.zip" godot-xr.x86_64 godot-xr.pck libcrossbind.linux.debug.x86_64*.so)
+                  (cd dist/godot-xr.win32-x64.debug && zip -q -X -MM "$out/Pulse-Godot-Windows-x64.zip" godot-xr.exe godot-xr.pck libcrossbind.windows.debug.x86_64.dll)
+                  cp -R "$out/notices" "$RUNNER_TEMP/notices"
+                  cp ../../LICENSE "$RUNNER_TEMP/notices/crossbind.txt"
+                  cp ../../extensions/openxr/LICENSE-OpenXR "$RUNNER_TEMP/notices/OpenXR.txt"
+                  cd "$RUNNER_TEMP"
+                  for archive in "$out"/*.zip; do zip -q -X -r "$archive" notices; done
+            - name: Export Quest and Pico with Godot OpenXR Vendors 4.3.0
+              working-directory: examples/godot-openxr
+              shell: bash
+              run: |
+                  out="$RUNNER_TEMP/xr-pulse"
+                  # Install the MIT add-on only after the desktop and generic Android builds.
+                  repo=GodotVR/godot_openxr_vendors
+                  curl -fsSL --retry 3 "https://github.com/$repo/releases/download/4.3.0-stable/godotopenxrvendorsaddon.zip" -o "$RUNNER_TEMP/vendors.zip"
+                  echo "10e2ac24d3dbc6f7a20ac242a144d8b1ab4ee8f41abfcecc46aee1234822edd2  $RUNNER_TEMP/vendors.zip" | sha256sum -c -
+                  unzip -q "$RUNNER_TEMP/vendors.zip" -d "$RUNNER_TEMP/vendors"
+                  plugin=addons/godotopenxrvendors
+                  cp -R "$RUNNER_TEMP/vendors/asset/$plugin" addons/
+                  curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/4.3.0-stable/LICENSE" -o "$out/notices/Godot-OpenXR-Vendors.txt"
+                  echo "6133abb9ee2e3752675df201d5a5c0942a0762558b35d2471ebfae72cad82b61  $out/notices/Godot-OpenXR-Vendors.txt" | sha256sum -c -
+                  cp "$plugin/khronos/LICENSE" "$out/notices/Khronos.txt"
+                  cp "$plugin/meta/LICENSE-LOADER" "$out/notices/Meta-Loader.txt"
+                  cp "$plugin/meta/LICENSE-SDK" "$out/notices/Meta-SDK.txt"
+                  cp "$plugin/pico/LICENSE" "$out/notices/Pico.txt"
+                  for device in Quest Pico; do
+                      PULSE_DEVICE="$(echo "$device" | tr 'A-Z' 'a-z')" pnpm run build:android 2>&1 | tee "$RUNNER_TEMP/$device.log"
+                      if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/$device.log"; then exit 1; fi
+                      cp dist/godot-xr.android-arm64.debug.apk "$out/Pulse-Godot-$device-arm64.apk"
+                  done
+            - name: Check signatures, native entry points and device features in all three APKs
+              shell: bash
+              run: |
+                  cd "$RUNNER_TEMP"
                   tools="$ANDROID_HOME/build-tools/35.0.1"
-                  "$tools/apksigner" verify "$apk"
-                  "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
-                  grep -F 'org.khronos.openxr.intent.category.IMMERSIVE_HMD' "$RUNNER_TEMP/manifest.txt"
-                  grep -F 'android.hardware.vr.headtracking' "$RUNNER_TEMP/manifest.txt"
-                  unzip -p "$apk" assets/_cl_ | strings | grep -Fx -- '--xr_mode_openxr'
-                  unzip -p "$apk" lib/arm64-v8a/libcrossbind.android.debug.arm64.so > "$RUNNER_TEMP/pulse.so"
-                  readelf -Ws "$RUNNER_TEMP/pulse.so" | grep -E 'GLOBAL +DEFAULT +[0-9]+ +crossbind_init$'
+                  for device in Android Quest Pico; do
+                      apk="xr-pulse/Pulse-Godot-$device-arm64.apk"
+                      "$tools/apksigner" verify "$apk"
+                      "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$device.txt"
+                      grep -F 'package="dev.crossbind.pulse"' "$device.txt"
+                      grep -F 'org.khronos.openxr.intent.category.IMMERSIVE_HMD' "$device.txt"
+                      grep -F 'android.hardware.vr.headtracking' "$device.txt"
+                      unzip -p "$apk" assets/_cl_ | strings | grep -Fx -- '--xr_mode_openxr'
+                      unzip -p "$apk" lib/arm64-v8a/libcrossbind.android.debug.arm64.so > pulse.so
+                      readelf -Ws pulse.so | grep -E 'GLOBAL +DEFAULT +[0-9]+ +crossbind_init$'
+                      unzip -p "$apk" lib/arm64-v8a/libopenxr_loader.so > loader.so
+                      readelf -Ws loader.so | grep -E 'GLOBAL +DEFAULT +[0-9]+ +xrGetInstanceProcAddr$'
+                      # Godot 4.6 supplies the common loader. Device support lives in the add-on and manifest.
+                      if [[ "$device" != Android ]]; then
+                          unzip -p "$apk" lib/arm64-v8a/libgodotopenxrvendors.so > vendor.so
+                          readelf -Ws vendor.so | grep -E 'GLOBAL +DEFAULT +[0-9]+ +plugin_library_init$'
+                      fi
+                  done
+                  grep -F 'com.oculus.permission.HAND_TRACKING' Quest.txt
+                  grep -F 'com.oculus.feature.PASSTHROUGH' Quest.txt
+                  grep -F 'pvr.app.type' Pico.txt
+                  grep -F '"handtracking"' Pico.txt
+                  if grep -F 'pvr.app.type' Android.txt Quest.txt || grep -F 'com.oculus.permission.HAND_TRACKING' Android.txt Pico.txt; then exit 1; fi
             - name: Exercise both controller signals and native state without a headset
               shell: bash
               run: |
-                  cp -R extensions/godot/test/xr/dist/godot-xr.linux-x64.debug "$RUNNER_TEMP/game"
                   cd "$RUNNER_TEMP"
+                  unzip -q xr-pulse/Pulse-Godot-Linux-x64.zip -d game
                   timeout 60 game/godot-xr.x86_64 --headless --xr-mode off --quit-after 120 --log-file "$PWD/game.log"
                   if grep -E '^(SCRIPT )?ERROR:' game.log; then exit 1; fi
                   grep -F 'Pulse controller and native streak check passed' game.log
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
-                  name: godot-xr-windows
-                  path: extensions/godot/test/xr/dist/godot-xr.win32-x64.debug/
+                  name: xr-pulse
+                  path: ${{ runner.temp }}/xr-pulse/
+                  compression-level: 0
+                  overwrite: true
                   if-no-files-found: error
-                  retention-days: 1
+                  retention-days: 7
     windows:
         needs: export
         runs-on: windows-2025
@@ -103,11 +152,11 @@ jobs:
         steps:
             - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
-                  name: godot-xr-windows
-                  path: game
+                  name: xr-pulse
             - name: Check the exported scene and DLL without SteamVR
               shell: pwsh
               run: |
+                  Expand-Archive -LiteralPath .\Pulse-Godot-Windows-x64.zip -DestinationPath game
                   $log = Join-Path $PWD 'game.log'
                   $game = Start-Process -FilePath .\game\godot-xr.exe -ArgumentList '--headless', '--xr-mode', 'off', '--quit-after', '120', '--log-file', $log -PassThru -NoNewWindow
                   if (-not $game.WaitForExit(60000)) {

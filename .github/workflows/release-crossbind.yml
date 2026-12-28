@@ -569,11 +569,17 @@ jobs:
                   overwrite: true
                   retention-days: 30
 
+    vr_examples:
+        needs: plan
+        if: ${{ needs.plan.outputs.hasCrossbind == 'true' }}
+        uses: ./.github/workflows/package-xr.yml
+
     assemble:
         name: Assemble the complete package train
         needs:
             - plan
             - validate
+            - vr_examples
             - build_linux
             - build_native
             - pack_wasm
@@ -585,6 +591,8 @@ jobs:
         if: >-
             ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.packageCount != '0' &&
             needs.validate.result == 'success' &&
+            ((needs.plan.outputs.hasCrossbind == 'true' && needs.vr_examples.result == 'success' && needs.vr_examples.outputs.artifactId != '') ||
+            (needs.plan.outputs.hasCrossbind == 'false' && needs.vr_examples.result == 'skipped')) &&
             (needs.build_linux.result == 'success' || needs.build_linux.result == 'skipped') &&
             (needs.build_native.result == 'success' || needs.build_native.result == 'skipped') &&
             (needs.pack_wasm.result == 'success' || fromJSON(needs.plan.outputs.webBuilds).branches[0] == null) &&
@@ -674,6 +682,15 @@ jobs:
                   node scripts/release/package-crossbind.mjs \
                     --tarball "$RUNNER_TEMP/workspace-release-artifacts/tarballs/${{ steps.assemble.outputs.crossbindTarball }}" \
                     --artifact-dir "$RUNNER_TEMP/crossbind-smoke"
+            # Keep the ZIPs out of every Node verification download. An approved train pins
+            # the same immutable VR artifact on a publish-only retry, even for a rebuilt SHA.
+            - name: Record the verified VR download artifact
+              if: ${{ needs.plan.outputs.hasCrossbind == 'true' }}
+              env:
+                  VR_ARTIFACT: ${{ needs.vr_examples.outputs.artifactId }}
+              run: |
+                  [[ "$VR_ARTIFACT" =~ ^[1-9][0-9]*$ ]]
+                  echo "$VR_ARTIFACT" > "$RUNNER_TEMP/workspace-release-artifacts/vr-artifact-id"
             - name: Preserve the complete approved train
               id: train
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -843,6 +860,26 @@ jobs:
                   digest-mismatch: error
                   merge-multiple: true
                   path: ${{ runner.temp }}/workspace-release-artifacts
+            - name: Read the VR artifact ID from the approved train
+              if: ${{ needs.plan.outputs.hasCrossbind == 'true' }}
+              id: vr
+              run: |
+                  id=$(cat "$RUNNER_TEMP/workspace-release-artifacts/vr-artifact-id")
+                  [[ "$id" =~ ^[1-9][0-9]*$ ]]
+                  echo "id=$id" >> "$GITHUB_OUTPUT"
+            - name: Restore the exact VR downloads before publication
+              if: ${{ needs.plan.outputs.hasCrossbind == 'true' }}
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  artifact-ids: ${{ steps.vr.outputs.id }}
+                  github-token: ${{ github.token }}
+                  run-id: ${{ github.run_id }}
+                  digest-mismatch: error
+                  merge-multiple: true
+                  path: ${{ runner.temp }}/vr-downloads
+            - name: Verify the VR downloads belong to this release commit
+              if: ${{ needs.plan.outputs.hasCrossbind == 'true' }}
+              run: node scripts/release/vr-assets.mjs "$RUNNER_TEMP/vr-downloads"
             - name: Publish or reuse every tarball, verify provenance, then complete exact tags
               id: npm
               env:
@@ -871,6 +908,7 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   node scripts/release/create-github-release.mjs --apply \
+                    --vr-dir "$RUNNER_TEMP/vr-downloads" \
                     --manifest "$RUNNER_TEMP/workspace-release-results/crossbind-release.json" \
                     --body "$RUNNER_TEMP/workspace-release-results/github-release-body.md" \
                     --output "$RUNNER_TEMP/workspace-release-results/crossbind-release-output.json" \

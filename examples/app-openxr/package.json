@@ -1,20 +1,24 @@
 {
-    "name": "@crossbind/e2e-xr-app",
+    "name": "@crossbind/example-app-openxr",
     "version": "0.0.0",
     "private": true,
     "description": "OpenXR scene and controller selection in the Android and Windows app hosts",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/examples/app-openxr#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
     "license": "MIT",
     "type": "module",
     "scripts": {
-        "build": "crossbind build",
+        "build:xr": "crossbind build -p android,windows",
         "build:android": "crossbind build -p android",
         "build:windows": "crossbind build -p windows",
         "test": "node --test lights.test.js"
     },
+    "dependencies": {
+        "@crossbind/extension-xr": "workspace:^"
+    },
     "devDependencies": {
         "@crossbind/extension-app": "workspace:^",
         "@crossbind/extension-openxr": "workspace:^",
-        "@crossbind/extension-xr": "workspace:^",
         "crossbind": "workspace:^",
         "vite": "^8.2.1"
     }

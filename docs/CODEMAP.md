@@ -50,7 +50,7 @@ crossbind/
 │       ├── standalone-napi/          ← Node-API addons with nothing to build, every public header exported from its root
 │       ├── standalone-napi-<platform>-<arch>/ ← the addon npm installs on a matching machine
 │       └── standalone-wasi/          ← upstream CLI as npm commands (where upstream ships one)
-├── examples/                         ← reference integrations, published as create-crossbind templates
+├── examples/                         ← reference integrations and create-crossbind template sources
 ├── e2e/                              ← internal test benches + conformance kit
 ├── benchmarks/compare/               ← the studies behind the site's comparison pages, one command each, and their results
 ├── agents/                           ← one portable skill, generated references, contributor context
@@ -303,6 +303,9 @@ To add a new `extensions/<X>`: see `docs/playbooks/new-port.md` (uses `extension
 | `examples/web-svelte-vite` | Vite + Svelte |
 | `examples/web-react-rspack` | Rspack/Webpack + React |
 | `examples/web-vanilla` | Plain HTML + bundler-less |
+| `examples/web-threejs-vr` | Ripple, the Three.js WebXR template with JavaScript and React scenes |
+| `examples/app-openxr` | Signal lights, the Android and Windows OpenXR app with optional hand tracking and passthrough |
+| `examples/godot-openxr` | Pulse, the Godot OpenXR scene with a C++ GDExtension and Android, Linux and Windows exports |
 | `examples/backend-nodejs-wasm` | Node.js consumer |
 | `examples/backend-nodejs-native` | Node.js app that builds its own addon (`-p host -e node`, `build:desktop` for every desktop platform) |
 | `examples/backend-nodejs-standalone` | Node.js app on the Node-API addons `@crossbind/example-lib-prebuilt-matrix` ships (`/node/napi`), nothing to build |

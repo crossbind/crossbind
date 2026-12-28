@@ -1,0 +1,16 @@
+crossbind • Quest and Pico headset test
+
+Both ARM64 APKs use test keys and can be installed side by side. If a previous
+test build has a different signature, uninstalling it removes its local data.
+Check SHA256SUMS before installing. Licenses are in notices/.
+
+1. Open Signal Lights. Turn your head slightly. The three cubes should stay
+   in place. Point and press the trigger on each cube. Check for “All lights
+   on!”, then switch one off. Select EXIT and reopen the app.
+2. Open Signal Lights Hands. Record HANDS and PASSTHROUGH. When HANDS is ON,
+   set down the controllers and pinch once while pointing at a cube. Holding
+   the pinch should toggle it only once. When PASSTHROUGH is ON, check that
+   you can see the room. When both are OFF, try the controllers.
+
+Report the commit in BUILD.txt, headset model, system version, feature states,
+what worked and the first error or unexpected result. No recording is needed.

@@ -1,0 +1,73 @@
+name: VR example downloads
+
+on:
+    workflow_dispatch:
+    workflow_call:
+        outputs:
+            artifactId:
+                description: Immutable artifact with both tested VR archives
+                value: ${{ jobs.bundle.outputs.artifactId }}
+    pull_request:
+        branches: [main]
+        paths:
+            - .github/workflows/package-xr.yml
+            - .github/workflows/test-godot-xr.yml
+            - .github/workflows/test-xr-app.yml
+            - .github/workflows/release-crossbind.yml
+            - scripts/xr/**
+            - examples/app-openxr/**
+            - examples/godot-openxr/**
+            - examples/web-threejs-vr/**
+            - extensions/xr/**
+            - extensions/openxr/**
+            - extensions/godot/**
+            - extensions/app/**
+            - core/app-page/**
+            - core/crossbind/test/godotOutput.test.js
+            - core/crossbind/test/openxr.test.js
+            - '!**/*.md'
+
+permissions:
+    contents: read
+
+concurrency:
+    group: xr-examples-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: true
+
+jobs:
+    signal:
+        uses: ./.github/workflows/test-xr-app.yml
+    pulse:
+        uses: ./.github/workflows/test-godot-xr.yml
+    bundle:
+        needs: [signal, pulse]
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        outputs:
+            artifactId: ${{ steps.archives.outputs.artifact-id }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+                  package-manager-cache: false
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  pattern: xr-*
+                  path: ${{ runner.temp }}/inputs
+                  digest-mismatch: error
+            - name: Assemble the headset test and all nine examples
+              run: |
+                  node --test scripts/release/test/vr-assets.test.mjs
+                  node scripts/xr/package.mjs "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/downloads"
+                  node scripts/release/vr-assets.mjs "$RUNNER_TEMP/downloads"
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              id: archives
+              with:
+                  name: Crossbind-VR-downloads-${{ github.run_attempt }}
+                  path: ${{ runner.temp }}/downloads/*.zip
+                  compression-level: 0
+                  if-no-files-found: error
+                  retention-days: 7

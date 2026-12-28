@@ -1,0 +1,21 @@
+{
+    "name": "@crossbind/example-godot-openxr",
+    "private": true,
+    "version": "0.0.0",
+    "description": "Pulse, a Godot OpenXR game with a C++ GDExtension for Android, Windows and Linux",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "scripts": {
+        "build:xr": "crossbind build -o godot -p linux,windows,android -b debug",
+        "build:android": "crossbind build -o godot -p android -b debug",
+        "build:windows": "crossbind build -o godot -p windows -b debug",
+        "build:linux": "crossbind build -o godot -p linux -b debug"
+    },
+    "devDependencies": {
+        "@crossbind/extension-godot": "workspace:^",
+        "@crossbind/extension-openxr": "workspace:^",
+        "crossbind": "workspace:^"
+    }
+}

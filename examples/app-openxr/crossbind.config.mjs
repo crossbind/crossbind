@@ -5,7 +5,7 @@ import openxr from '@crossbind/extension-openxr/app';
 const features = process.env.VITE_XR_FEATURES === '1';
 
 export default {
-    name: 'crossbind-e2e-xr-app',
+    name: 'signal-lights',
     output: 'app',
     platforms: ['android', 'windows'],
     arch: ({ platform }) => ({ android: 'arm64', windows: 'x64' })[platform],
