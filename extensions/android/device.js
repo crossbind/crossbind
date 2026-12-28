@@ -56,12 +56,13 @@ export function installOnDevice(serial, id, apk) {
 
 export const endOnDevice = (serial, id) => spawnSync(adbPath(), ['-s', serial, 'shell', 'am', 'force-stop', id]);
 
-// What shows the log of the started app's process alone, without the divider logcat starts with, until the process ends.
+// What shows the log of the started app's process alone, without the divider logcat starts with, until the process ends:
+// what it wrote as it is, or with format 'tag' under its tag, as I/godot   : it.
 // The pattern that ends logcat names it first, so it matches not the shell whose command line holds it too.
-export function logOf(serial, id, tags) {
+export function logOf(serial, id, tags, format = 'raw') {
     const pid = spawnSync(adbPath(), ['-s', serial, 'shell', 'pidof', id], { encoding: 'utf8' }).stdout?.trim();
     if (!pid) throw new Error(`crossbind: ${id} stopped as it started on ${serial}; its log is in \`adb logcat\`.`);
-    const logcat = `logcat -v raw --pid=${pid} -s ${tags.join(' ')}`;
+    const logcat = `logcat -v ${format} --pid=${pid} -s ${tags.join(' ')}`;
     return [adbPath(), '-s', serial, 'shell',
         `${logcat} | grep -v '^--------- ' & while [ -d /proc/${pid} ]; do sleep 1; done; pkill -f '^${logcat}'`];
 }

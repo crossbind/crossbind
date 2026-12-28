@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import { PassThrough } from 'node:stream';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -19,11 +20,27 @@ const { default: godot } = await import('../../../extensions/godot/index.js');
 
 let folder;
 let started;
+let device;
+const logged = [];
 const session = { ended: Promise.resolve(0), close: vi.fn() };
 const open = (given) => godot().commands.open.run({
-    platform: 'android', project: { name: 'game', root: folder }, outDir: folder, log: () => {},
-    start: (argv) => { started = argv; return session; }, ...given,
+    platform: 'android', project: { name: 'game', root: folder }, outDir: folder, log: (line) => logged.push(line),
+    start: (argv) => {
+        started = argv;
+        device = new PassThrough();
+        return { ...session, child: { stdout: device } };
+    },
+    ...given,
 });
+// What the game's session shows of the device's log.
+async function shown(lines) {
+    const { ended } = open();
+    logged.length = 0;
+    device.end(lines.map((line) => `${line}\n`).join(''));
+    expect(await ended).toBe(0);
+    return [...logged];
+}
+const second = (rate, late) => `I/VrApi   : FPS=${rate},Prd=38ms,Tear=0,Early=0,Stale=${late},Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-1,Fov=0`;
 function build(name, seconds) {
     const file = upath.join(folder, name);
     fs.copyFileSync(upath.join(import.meta.dirname, 'demo.apk'), file);
@@ -40,6 +57,7 @@ beforeEach(() => {
     pid = '4242';
     calls.length = 0;
     started = undefined;
+    logged.length = 0;
     session.close.mockClear();
 });
 afterEach(() => {
@@ -60,7 +78,31 @@ describe('crossbind godot open', () => {
         expect(upath.normalize(install.at(-1))).toBe(last);
         expect(calls).toContainEqual([...device, 'shell', 'am', 'start', '-S', '-W', 'com.example.demo']);
         expect(started.slice(1, -1)).toEqual([...device, 'shell']);
-        expect(started.at(-1)).toMatch(/^logcat -v raw --pid=4242 -s godot:V AndroidRuntime:E /);
+        expect(started.at(-1)).toMatch(/^logcat -v tag --pid=4242 -s godot:V AndroidRuntime:E VrApi:I /);
+    });
+
+    test('shows what the game and Android log as they wrote it', async () => {
+        build('game.android-arm64.apk', 1000);
+
+        expect(await shown(['I/godot   : Level 2: vase saved', 'I/godot   : ', 'E/AndroidRuntime: FATAL EXCEPTION: main']))
+            .toEqual(['Level 2: vase saved', '', 'FATAL EXCEPTION: main']);
+    });
+
+    test("shows a headset's frame rate as it starts, while frames are late and once they are not", async () => {
+        build('game.android-arm64.apk', 1000);
+
+        expect(await shown([
+            second('72/72', 0), second('73/72', 0), 'I/godot   : boom', second('58/72', 14), second('60/72', 12), second('72/72', 0), second('72/72', 0),
+        ])).toEqual([
+            'godot: 72/72 fps, late frames: 0', 'boom', 'godot: 58/72 fps, late frames: 14', 'godot: 60/72 fps, late frames: 12',
+            'godot: 72/72 fps, late frames: 0',
+        ]);
+    });
+
+    test("leaves out what else the headset's runtime logs", async () => {
+        build('game.android-arm64.apk', 1000);
+
+        expect(await shown(['I/VrApi   : OVR::Stats thread stopped'])).toEqual([]);
     });
 
     test('ends the game with the command', async () => {
