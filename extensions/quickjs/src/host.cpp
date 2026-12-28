@@ -8,6 +8,7 @@
 #include <iterator>
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -236,28 +237,61 @@ static int init(JSContext *ctx, JSModuleDef *module) {
     return 0;
 }
 
+// A catch handler can arrive in a later job. Keep each rejected promise alive
+// until it is handled or the queue empties, even when two share a reason.
+struct Rejections {
+    JSContext *ctx;
+    std::unordered_map<void *, JSValue> pending;
+    bool failed = false;
+
+    static void track(JSContext *ctx, JSValueConst promise, JSValueConst, JS_BOOL handled, void *opaque) {
+        auto &state = *static_cast<Rejections *>(opaque);
+        auto key = JS_VALUE_GET_PTR(promise);
+        if (handled) {
+            if (state.pending.erase(key)) JS_FreeValue(ctx, promise);
+        } else {
+            try {
+                if (state.pending.emplace(key, promise).second) JS_DupValue(ctx, promise);
+            } catch (...) {
+                state.failed = true;
+            }
+        }
+    }
+
+    ~Rejections() {
+        for (const auto &item : pending) JS_FreeValue(ctx, item.second);
+    }
+};
+
 static bool evaluate(JSContext *ctx, const std::string &script, const char *file) {
     auto module = JS_NewCModule(ctx, "native", init);
     if (!module) return false;
     for (const auto &item : exports) {
         if (JS_AddModuleExport(ctx, module, item.name) < 0) return false;
     }
-    JSValue promise = JS_Eval(ctx, script.data(), script.size(), file, JS_EVAL_TYPE_MODULE);
-    const bool ok = !JS_IsException(promise) && JS_PromiseState(ctx, promise) == JS_PROMISE_FULFILLED;
-    if (!JS_IsException(promise) && JS_PromiseState(ctx, promise) == JS_PROMISE_PENDING) {
-        std::fprintf(stderr, "%s: asynchronous modules are unsupported\n", file);
-        JS_FreeValue(ctx, promise);
+    JSRuntime *rt = JS_GetRuntime(ctx);
+    Rejections rejections{ctx, {}};
+    JS_SetHostPromiseRejectionTracker(rt, Rejections::track, &rejections);
+    LocalValue moduleResult{ctx, JS_Eval(ctx, script.data(), script.size(), file, JS_EVAL_TYPE_MODULE)};
+    int status = JS_IsException(moduleResult.value) ? -1 : 1;
+    while (status > 0) status = JS_ExecutePendingJob(rt, nullptr);
+    JS_SetHostPromiseRejectionTracker(rt, nullptr, nullptr);
+    if (rejections.failed) {
+        std::fprintf(stderr, "%s: cannot track promise rejections\n", file);
         return false;
     }
-    if (!ok) {
-        JSValue error = JS_IsException(promise) ? JS_GetException(ctx) : JS_PromiseResult(ctx, promise);
-        const char *message = JS_ToCString(ctx, error);
-        std::fprintf(stderr, "%s: %s\n", file, message ? message : "module failed");
+    if (status < 0 || !rejections.pending.empty()) {
+        LocalValue error{ctx, status < 0 ? JS_GetException(ctx) : JS_PromiseResult(ctx, rejections.pending.begin()->second)};
+        const char *message = JS_ToCString(ctx, error.value);
+        std::fprintf(stderr, "%s: %s%s\n", file, status < 0 ? "" : "unhandled rejection: ", message ? message : "module failed");
         JS_FreeCString(ctx, message);
-        JS_FreeValue(ctx, error);
+        return false;
     }
-    JS_FreeValue(ctx, promise);
-    return ok;
+    if (JS_PromiseState(ctx, moduleResult.value) != JS_PROMISE_FULFILLED) {
+        std::fprintf(stderr, "%s: asynchronous modules must settle without external events\n", file);
+        return false;
+    }
+    return true;
 }
 
 static bool run(JSRuntime *rt, const char *file) {

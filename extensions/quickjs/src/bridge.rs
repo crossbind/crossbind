@@ -1,5 +1,5 @@
 use std::ffi::c_void;
-use std::panic::{UnwindSafe, catch_unwind};
+use std::panic::{AssertUnwindSafe, catch_unwind};
 
 // Matches the C++ Input view. Neither side retains a borrowed argument across calls.
 #[repr(C)]
@@ -114,8 +114,10 @@ impl Reply for &str {
     }
 }
 
-fn invoke<T: Reply>(out: *mut c_void, call: impl FnOnce() -> Result<T, String> + UnwindSafe) {
-    match catch_unwind(call).unwrap_or_else(|_| Err("Rust panic".into())) {
+fn invoke<T: Reply>(out: *mut c_void, call: impl FnOnce() -> Result<T, String>) {
+    // The FFI boundary must contain panics even for receivers with interior
+    // mutability. Never retry a call or reuse its result after a panic.
+    match catch_unwind(AssertUnwindSafe(call)).unwrap_or_else(|_| Err("Rust panic".into())) {
         Ok(value) => value.send(out),
         Err(error) => unsafe { quickjs_text(out, error.as_ptr(), error.len(), true) },
     }

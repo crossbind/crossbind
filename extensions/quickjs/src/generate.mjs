@@ -45,9 +45,13 @@ export function cppFunctions(header, compiler, flags = [], run) {
         '-Xclang', '-ast-dump-filter=quickjs_api', header,
     ];
     const json = run ? run(argv, { isRead: true, hasNetwork: false }) : execFileSync(compiler, argv.slice(1), { encoding: 'utf8' });
-    const root = JSON.parse(json || 'null');
-    if (root?.kind !== 'NamespaceDecl' || root.name !== 'quickjs_api') throw new Error('Expected namespace quickjs_api');
-    return (root.inner ?? []).map(fn => {
+    // Clang prints one JSON object per matching declaration, including each
+    // reopening of the namespace. A newline between } and { separates documents.
+    const roots = JSON.parse('[' + String(json).replace(/}\s*\n\s*\{/g, '},{') + ']');
+    if (!roots.length || roots.some(root => root?.kind !== 'NamespaceDecl' || root.name !== 'quickjs_api')) {
+        throw new Error('Expected namespace quickjs_api');
+    }
+    return roots.flatMap(root => root.inner ?? []).map(fn => {
         if (fn.kind === 'CXXRecordDecl') return cppClass(fn);
         if (fn.kind !== 'FunctionDecl') throw new Error('Unsupported QuickJS declaration: ' + fn.name);
         return cppSignature(fn);
@@ -170,7 +174,7 @@ extern "C" void quickjs_drop_${i}(Object${i} *);
 using Bound${i} = Native<Object${i}, quickjs_drop_${i}>;`);
                 rust.push(`#[unsafe(no_mangle)]
 extern "C" fn quickjs_drop_${i}(object: *mut source::${fn.name}) {
-    let _ = catch_unwind(|| drop(unsafe { Box::from_raw(object) }));
+    let _ = catch_unwind(AssertUnwindSafe(|| drop(unsafe { Box::from_raw(object) })));
 }`);
             } else {
                 const children = functions.filter(item => item.base === fn.name).map(item => `Native<quickjs_api::${item.name}>`);

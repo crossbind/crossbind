@@ -65,6 +65,17 @@ test('QuickJS rejects ambiguous and unsupported C++ classes', { skip: process.pl
     assert.throws(() => bind('class A { public: A(); int dispose(); };'), /Duplicate QuickJS export dispose/);
 });
 
+test('QuickJS reads reopened C++ namespaces in order and validates every declaration', () => {
+    const block = name => JSON.stringify({
+        kind: 'NamespaceDecl', name: 'quickjs_api',
+        inner: [{ kind: 'FunctionDecl', name, type: { qualType: 'int ()' } }],
+    }, null, 2);
+    const parse = second => cppFunctions('api.hpp', 'clang++', [], () => block('first') + '\r\n' + second);
+    assert.deepEqual(parse(block('second')).map(fn => fn.name), ['first', 'second']);
+    assert.throws(() => generate(parse(block('first'))), /Duplicate QuickJS export first/);
+    assert.throws(() => parse(block('second').replace('quickjs_api', 'quickjs_api_other')), /Expected namespace quickjs_api/);
+});
+
 test('QuickJS detects collisions across real C++ and Rust declarations', { skip: process.platform !== 'darwin' }, () => {
     const cpp = cppFunctions('-', '/usr/bin/clang++', [], ([compiler, ...args]) => execFileSync(compiler, args, {
         input: 'namespace quickjs_api { int cppText(); class A { public: A(); int value(); }; class B : public A { public: B(); }; }',

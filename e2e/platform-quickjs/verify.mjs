@@ -48,6 +48,19 @@ globalThis.ran = true;
 print('result', cppTotal(35, rustTotal(3, 4)));`);
 assert.equal(run('print.mjs'), 'result 42\n');
 assert.equal(run('print.mjs', 2), 'result 42\nresult 42\n');
+writeFileSync(join(cwd, 'jobs.mjs'), `import { cppTotal, rustTotal } from 'native';
+const late = Promise.reject('caught later');
+Promise.resolve().then(() => late.catch(() => print('caught')));
+print('start');
+await Promise.resolve();
+Promise.resolve().then(() => cppTotal(35, rustTotal(3, 4))).then(print);`);
+assert.equal(run('jobs.mjs', 2), 'start\ncaught\n42\n'.repeat(2));
+writeFileSync(join(cwd, 'unhandled.mjs'), `(async () => { await 0; throw new Error('after await'); })();`);
+assert.throws(() => run('unhandled.mjs'), /unhandled rejection: Error: after await/);
+writeFileSync(join(cwd, 'shared.mjs'), `const reason = new Error('same reason');
+Promise.reject(reason);
+Promise.reject(reason).catch(() => {});`);
+assert.throws(() => run('shared.mjs'), /unhandled rejection: Error: same reason/);
 writeFileSync(join(cwd, 'pending.mjs'), 'await new Promise(() => {});');
 assert.throws(() => run('pending.mjs'), /asynchronous modules/);
 assert.match(readFileSync(host + '.quickjs.LICENSE', 'utf8'), /Fabrice Bellard/);
@@ -79,9 +92,25 @@ writeFileSync(rust, readFileSync(rust, 'utf8').replace('impl RustCounter {', `im
 appendFileSync(rust, `
 pub fn rust_borrow(value: &str) -> &str { value }
 pub fn rust_borrow_bytes(value: &[u8]) -> &[u8] { value }
+
+pub struct Log {
+    values: std::cell::RefCell<Vec<i32>>,
+    scale: Box<dyn Fn(i32) -> i32>,
+}
+impl Log {
+    pub fn new() -> Self { Self { values: std::cell::RefCell::new(Vec::new()), scale: Box::new(|x| 2 * x) } }
+    pub fn push(&self, value: i32) -> i32 { self.values.borrow_mut().push(value); (self.scale)(value) }
+    pub fn fail(&self) -> i32 { let _borrow = self.values.borrow_mut(); panic!("while borrowed") }
+}
 `);
 build();
 run('new.mjs');
+writeFileSync(join(cwd, 'log.mjs'), `import { Log } from 'native';
+const log = new Log();
+try { log.fail(); } catch (error) { print(error.message); }
+print(log.push(21));
+log.dispose();`);
+assert.equal(run('log.mjs'), 'Rust panic\n42\n');
 run(script);
 const rename = text => text.replaceAll('cppXor', 'cppEdited').replaceAll('CppCounter', 'EditedCounter');
 for (const file of ['native/api.hpp', 'native/api.cpp']) {

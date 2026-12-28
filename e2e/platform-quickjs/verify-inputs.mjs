@@ -29,11 +29,12 @@ if (Object.keys(native).sort().join(',') !== ${JSON.stringify(exports)} || !(${c
 }
 
 for (const dir of ['include', 'src', 'rust']) mkdirSync(join(cwd, dir));
-write('include/delta.h', 'constexpr int delta = 7;\n');
-write(header, '#include "delta.h"\nnamespace quickjs_api { int offset(int value); inline int adjustment() { return delta; } }\n');
+const delta = n => `namespace quickjs_api { inline int adjustment() { return ${n}; } }\n`;
+write('include/delta.h', delta(7));
+write(header, '#include "delta.h"\nnamespace quickjs_api { int offset(int value); }\n');
 write('src/calculation.cpp', '#include "../include/calculation.h"\nint quickjs_api::offset(int value) { return value + 7; }\n');
 verify({ header }, 'adjustment,offset', 'native.offset(35) === 42 && native.adjustment() === 7');
-write('include/delta.h', 'constexpr int delta = 8;\n');
+write('include/delta.h', delta(8));
 verify({ header }, 'adjustment,offset', 'native.adjustment() === 8');
 write(rust, 'pub fn double_it(value: i32) -> i32 { value * 2 }\n');
 verify({ header, rust }, 'adjustment,doubleIt,offset', 'native.doubleIt(native.offset(14)) === 42');
