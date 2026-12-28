@@ -8,6 +8,7 @@ import { describe, expect, test, vi } from 'vitest';
 const state = { config: { general: { name: 'demo-app' }, target: {}, app: {}, paths: {}, extensions: [] }, targets: [] };
 vi.mock('./projectFixture.js', () => ({ default: state }));
 
+const { default: pagePermissions } = await import('../../../extensions/page-permissions/index.js');
 const { default: writeGradleProject } = await import('../../../extensions/app/src/actions/gradleProject.js');
 const { androidVersion, appBuildNumber, publishApp } = await import('../../../extensions/app/src/actions/buildApp.js');
 
@@ -65,6 +66,29 @@ describe("an Android app's Gradle project", () => {
         expect(launcher).toContain('com.oculus.intent.category.VR');
         const gradle = fs.readFileSync(upath.join(to, 'app/build.gradle'), 'utf8');
         expect(gradle).toContain("launchMode: 'singleTask', appTheme: '@android:style/Theme.Black.NoTitleBar.Fullscreen'");
+    });
+
+    test('opens in a window of the size an extension gives, which an immersive app has none of', ({ onTestFinished }) => {
+        const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-'));
+        onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
+        const to = upath.join(root, 'demo-android');
+        const parts = [part(root, 'arm64-v8a')];
+        const written = (options) => {
+            writeGradleProject(to, { parts, id: 'com.example.demo', label: 'Demo', version: { name: '1', code: 1 }, ...options });
+            return fs.readFileSync(upath.join(to, 'app/src/main/AndroidManifest.xml'), 'utf8');
+        };
+        const owner = 'the extension headset';
+        expect(written({})).not.toContain('<layout');
+        const activityOf = (manifest) => manifest.match(/<activity android:name="dev\.crossbind\.app\.CrossbindActivity"[\s\S]*?<\/activity>/)[0];
+        expect(activityOf(written({ window: { owner, width: 1024, height: 640 } }))).toContain('<layout android:defaultWidth="1024dp" android:defaultHeight="640dp" />');
+        expect(activityOf(written({ window: { owner, width: 800, height: 600, minWidth: 360, minHeight: 500 }, urlSchemes: [{ scheme: 'demo' }] })))
+            .toContain('<layout android:defaultWidth="800dp" android:defaultHeight="600dp" android:minWidth="360dp" android:minHeight="500dp" />');
+        const manifest = upath.join(root, 'headset.xml');
+        fs.writeFileSync(manifest, '<manifest><uses-feature android:name="android.hardware.vr.headtracking" android:required="true" /></manifest>');
+        expect(() => written({
+            window: { owner, width: 1024, height: 640 },
+            manifests: [{ name: 'openxr', file: manifest }], extensionPermissions: ['org.khronos.openxr.permission.OPENXR'],
+        })).toThrow('crossbind: the extension headset gives the app a window, and an immersive OpenXR app has none: list one of them in crossbind.config.js.');
     });
 
     test('writes Android extension IDs as non-translatable resources', ({ onTestFinished }) => {
@@ -602,6 +626,35 @@ describe("an Android app's Gradle project", () => {
         state.config.app = { window: { backgroundColor: 'red' } };
         expect(() => publishApp(android, { to: upath.join(os.tmpdir(), 'crossbind-android-color') })).toThrow('app({ window: { backgroundColor } }) "red" is no color');
         state.config.app = {};
+    });
+
+    test("warns of a permission an extension's store takes no app with, and builds the app", ({ onTestFinished }) => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-')));
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const { extensions, paths } = state.config;
+        onTestFinished(() => {
+            warn.mockRestore();
+            Object.assign(state.config, { extensions, paths, app: {} });
+            fs.rmSync(root, { recursive: true, force: true });
+        });
+        const { dir } = part(root, 'x86_64');
+        const given = (name, android) => ({ name, contract: 13, root, gives: { 'app:part': { android } } });
+        Object.assign(state.config, {
+            paths: { build: root },
+            app: { permissions: { camera: 'To scan a code' } },
+            extensions: [
+                pagePermissions(),
+                given('contacts', { permissions: ['android.permission.READ_CONTACTS'] }),
+                given('headset', { window: { width: 1024, height: 640 }, prohibitedPermissions: ['android.permission.READ_CONTACTS', 'android.permission.CAMERA'] }),
+            ],
+        });
+        const to = upath.join(root, 'out');
+        publishApp({ platform: 'android', arch: 'x86_64', buildType: 'debug' }, { to, group: [{ arch: 'x86_64', appName: upath.basename(dir) }] });
+        expect(warn.mock.calls.map(([line]) => line)).toEqual([
+            'crossbind: app({ permissions }) asks for android.permission.CAMERA, and the store the extension headset is for takes no app with it.',
+            'crossbind: the extension contacts asks for android.permission.READ_CONTACTS, and the store the extension headset is for takes no app with it.',
+        ]);
+        expect(fs.readFileSync(upath.join(to, 'app/src/main/AndroidManifest.xml'), 'utf8')).toContain('<layout android:defaultWidth="1024dp" android:defaultHeight="640dp" />');
     });
 
     test('takes the devices of app({ permissions }) alone, before it writes the project', () => {

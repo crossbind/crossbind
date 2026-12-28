@@ -1,4 +1,4 @@
-export { archiveSources, extensionCmakeArgs, extensionPart, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource } from './utils/appExtensions.js';
+export { archiveSources, extensionCmakeArgs, extensionPart, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, prohibitedLines, registrationSource } from './utils/appExtensions.js';
 export { carriedFilesOf, copyCarriedFiles } from './utils/appFiles.js';
 export {
     activityTypeOwners, appLinkParts, fileTypeOwners, iosDocumentTypes, iosShortcutItems, linkOwners, macDocumentTypes,

@@ -13,13 +13,14 @@ const COMPILED = ['sources', 'includes', 'defines'];
 // compiles with and the files it carries: the frameworks an Apple host links, the libraries another links, an Apple
 // app's entitlements, Info.plist keys and their texts by language, an iOS app's reasons for Apple's required reason API and the targets of Apple's
 // app extensions it adds, and of an Android app the folder of its Java with the class in it the app calls, the
-// permissions it asks for, a manifest of its own, the resources the app takes and whether the app sends plain http.
+// permissions it asks for, a manifest of its own, the resources the app takes, whether the app sends plain http, the
+// window it opens in where the system shows apps in windows, and the permissions its store takes no app with.
 const PLATFORM_PARTS = {
     macos: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'localizedPlist'],
     ios: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'localizedPlist', 'privacy', 'targets', 'swiftPackages', 'xcodeSources'],
     linux: [...COMPILED, 'files', 'libraries', 'packages', 'depends'],
     windows: [...COMPILED, 'files', 'libraries'],
-    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'resources', 'maven', 'verification', 'cleartext', 'strings'],
+    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'resources', 'maven', 'verification', 'cleartext', 'strings', 'window', 'prohibitedPermissions'],
 };
 // An Android permission, as its manifest names it.
 const PERMISSION = /^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)+$/;
@@ -186,6 +187,19 @@ function checkedPermissions(where, permissions) {
     return permissions;
 }
 
+// The window an Android app opens in, in dp, with the least its user shrinks it to.
+function checkedWindow(where, window) {
+    const isSize = (key) => Number.isInteger(window[key]) && window[key] > 0;
+    if (!isObject(window) || !isSize('width') || !isSize('height')
+        || !Object.keys(window).every((key) => ['width', 'height', 'minWidth', 'minHeight'].includes(key) && isSize(key))) {
+        throw new Error(`crossbind: ${where} is no window, as { width: 1024, height: 640, minWidth: 360, minHeight: 500 } is: whole numbers of dp, the least two left out or not.`);
+    }
+    if (window.minWidth > window.width || window.minHeight > window.height) {
+        throw new Error(`crossbind: ${where} opens smaller than the least it shrinks to: lower minWidth or minHeight.`);
+    }
+    return window;
+}
+
 const LICENSE_KEYS = ['name', 'version', 'license', 'file', 'source', 'sha256', 'notes'];
 
 // The code of others an extension carries, which the app's license report lists: its name and version, its license as
@@ -281,7 +295,8 @@ function checkedPlatform(where, root, platform, part) {
         if (key === 'localizedPlist') return [key, checkedLocalizedPlist(at, value)];
         if (key === 'privacy') return [key, checkedPrivacy(value, at)];
         if (key === 'targets') return [key, checkedTargets(at, root, value)];
-        if (key === 'permissions') return [key, checkedPermissions(at, value)];
+        if (key === 'permissions' || key === 'prohibitedPermissions') return [key, checkedPermissions(at, value)];
+        if (key === 'window') return [key, checkedWindow(at, value)];
         if (key === 'packages') return [key, checkedPackages(at, value)];
         if (key === 'depends') return [key, checkedDepends(at, value)];
         if (key === 'swiftPackages') return [key, checkedSwiftPackages(at, value)];
@@ -394,6 +409,11 @@ const unique = (items) => [...new Set(items)];
 // The Debian packages a Linux app needs beside WebKitGTK and GTK, as its extensions' Linux parts list them, each once.
 export const linuxDepends = (extensions) => unique(extensions.flatMap((extension) => extension.app?.linux?.depends ?? []));
 
+// A line for each permission an owner asks for that an extension's store takes no Android app with.
+export const prohibitedLines = (prohibited, owned) => prohibited.flatMap(([store, refused]) => owned.flatMap(([owner, permissions]) => permissions
+    .filter((permission) => refused.includes(permission))
+    .map((permission) => `crossbind: ${owner} asks for ${permission}, and the store ${store} is for takes no app with it.`)));
+
 // What the extensions add on one platform: the names and folders of those with native code, the sources the host
 // compiles, by their full paths, the frameworks and the libraries it links, each once, the Java folders of an Android
 // app with the class of each, and the entitlements of an Apple one by their owners, for mergedEntitlements().
@@ -417,6 +437,11 @@ export function extensionPart(extensions, platform) {
         owners.set(target.name, extension.name);
         return { ...target, owner: extension.name, root: extension.root };
     }));
+    const windows = owned('window');
+    if (windows.length > 1) {
+        const names = extensions.filter((extension) => own(extension).window).map(({ name }) => name);
+        throw new Error(`crossbind: the extensions ${names.join(' and ')} both give the Android app its window: list one of them in crossbind.config.js.`);
+    }
     return {
         native: native.map(({ name, options, roles, given }) => ({ name, options: options ?? null, roles: roles ?? [], given: given ?? [] })),
         roots: native.map(({ root }) => root),
@@ -456,6 +481,9 @@ export function extensionPart(extensions, platform) {
         localizedPlist: owned('localizedPlist'),
         privacy: owned('privacy'),
         permissions: unique(extensions.flatMap((extension) => own(extension).permissions ?? [])),
+        permissionOwners: owned('permissions'),
+        prohibited: owned('prohibitedPermissions'),
+        window: windows.length > 0 ? { owner: windows[0][0], ...windows[0][1] } : null,
         // Whether an Android app's extension asks for plain http to any address.
         cleartext: extensions.some((extension) => own(extension).cleartext === true),
         manifests: extensions.filter((extension) => own(extension).manifest)

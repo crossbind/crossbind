@@ -30,6 +30,7 @@ describe('what a preview cannot run', () => {
             { name: 'acme-java', gives: { 'app:part': { android: { java: 'native/android', class: 'dev.acme.Camera' } } } },
             { name: 'acme-page', gives: { 'app:part': {} } },
             { name: 'acme-files', gives: { 'app:part': { files: ['data.txt'] } } },
+            { name: 'acme-manifest', gives: { 'app:part': { android: { manifest: 'AndroidManifest.xml' } } } },
             { name: 'clipboard', gives: { 'app:part': { sources: ['native/clipboard.cpp'] } } },
         ];
         expect(previewBlockers(project({ extensions }), web)).toEqual(['acme-camera', 'acme-plist', 'acme-java'].map((name) => `crossbind: the extension ${name} has native code, which the crossbind app does not carry: crossbind app dev runs it.`));

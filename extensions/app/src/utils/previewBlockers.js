@@ -6,7 +6,7 @@ export const CARRIED_EXTENSIONS = ['clipboard', 'preview'];
 const WEB_EXTENSIONS = ['clipboard', 'preview', 'native-ui'];
 const PLATFORMS = ['macos', 'ios', 'linux', 'windows', 'android'];
 // What of an extension's app part is native code, or the app's own build, which the crossbind app has instead.
-const NATIVE_PARTS = ['sources', 'java', 'libraries', 'frameworks', 'plist', 'entitlements', 'targets', 'manifest', 'packages'];
+const NATIVE_PARTS = ['sources', 'java', 'libraries', 'frameworks', 'plist', 'entitlements', 'targets', 'packages'];
 
 const isGiven = (value) => value !== undefined && value !== null && value !== false
     && (typeof value !== 'object' || Object.keys(value).length > 0);

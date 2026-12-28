@@ -7,7 +7,7 @@ import upath from 'upath';
 import { afterEach, describe, expect, test } from 'vitest';
 import { EXTENSION_CONTRACT, checkedExtension as checked, checkedPackageSource, listedExtension, withoutNamed } from '../src/utils/extensions.js';
 import {
-    archiveSources, checkedPart, extensionCmakeArgs, extensionPart, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource, withPart,
+    archiveSources, checkedPart, extensionCmakeArgs, extensionPart, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, prohibitedLines, registrationSource, withPart,
 } from '../../../extensions/app/src/utils/appExtensions.js';
 
 function checkedExtension({ app, ...extension }, root, where) {
@@ -88,7 +88,7 @@ describe('an extension', () => {
     test('adds parts of the platforms an app builds for alone, each of what that platform takes', () => {
         expect(check({ web: {} })).toThrow("crossbind: dialog's app takes sources, includes, defines, files, urlSchemes, fileTypes, links, activityTypes, shortcutItems, licenses and macos, ios, linux, windows, android; web is none of them.");
         expect(check({ linux: { frameworks: ['Gtk'] } })).toThrow("crossbind: dialog's app.linux takes sources, includes, defines, files, libraries, packages, depends; frameworks is none of them.");
-        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, resources, maven, verification, cleartext, strings; entitlements is none of them.");
+        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, resources, maven, verification, cleartext, strings, window, prohibitedPermissions; entitlements is none of them.");
     });
 
     test("carries files and folders of its own, every platform's and each one's, which keep their places, and no link", () => {
@@ -319,6 +319,22 @@ describe('an extension', () => {
         for (const cleartext of ['true', 1, null]) {
             expect(check({ android: { cleartext } })).toThrow("crossbind: dialog's app.android.cleartext is true or false: whether the app may send plain http to any address");
         }
+    });
+
+    test('opens an Android app in a window of its size, in dp, where the system shows apps in windows', () => {
+        for (const window of [{ width: 1024, height: 640 }, { width: 1024, height: 640, minWidth: 360, minHeight: 640 }]) {
+            expect(check({ android: { window } })()).toMatchObject({ app: { android: { window } } });
+        }
+        for (const window of [1024, null, [], {}, { width: 1024 }, { width: 0, height: 640 }, { width: 10.5, height: 640 }, { width: '1024', height: 640 }, { width: 1024, height: 640, maxWidth: 1600 }, { width: 1024, height: 640, minWidth: 0 }]) {
+            expect(check({ android: { window } })).toThrow("crossbind: dialog's app.android.window is no window, as { width: 1024, height: 640, minWidth: 360, minHeight: 500 } is: whole numbers of dp, the least two left out or not.");
+        }
+        expect(check({ android: { window: { width: 1024, height: 640, minHeight: 641 } } })).toThrow("crossbind: dialog's app.android.window opens smaller than the least it shrinks to: lower minWidth or minHeight.");
+    });
+
+    test('names the Android permissions its store takes no app with', () => {
+        const prohibitedPermissions = ['android.permission.READ_CONTACTS'];
+        expect(check({ android: { prohibitedPermissions } })()).toMatchObject({ app: { android: { prohibitedPermissions } } });
+        expect(check({ android: { prohibitedPermissions: ['READ_CONTACTS'] } })).toThrow("crossbind: dialog's app.android.prohibitedPermissions is no list of Android permissions, each by its full name, as android.permission.READ_CONTACTS.");
     });
 
     test("lists the code of others it carries, with the file of its license's text", () => {
@@ -681,6 +697,31 @@ describe("what an app's extensions add on a platform", () => {
         expect(extensionPart(all, 'android').cleartext).toBe(true);
         expect(extensionPart(all.slice(1), 'android').cleartext).toBe(false);
         expect(extensions().map((extension) => extensionPart([extension], 'android').cleartext)).toEqual([false, false]);
+    });
+
+    test("is an Android app's window, which one extension gives", () => {
+        const window = { width: 1024, height: 640 };
+        const all = checkedParts({
+            headset: { json: { contract: 13, name: 'headset', app: { android: { window } } } },
+            tablet: { json: { contract: 13, name: 'tablet', app: { android: { window } } } },
+            plain: { json: { contract: 13, name: 'plain', app: {} } },
+        });
+        expect(extensionPart([all[0], all[2]], 'android').window).toEqual({ owner: 'the extension headset', ...window });
+        expect(extensionPart([all[2]], 'android').window).toBe(null);
+        expect(() => extensionPart(all, 'android')).toThrow('crossbind: the extensions headset and tablet both give the Android app its window: list one of them in crossbind.config.js.');
+    });
+
+    test('is a line for each permission asked for that a store takes no Android app with, naming who asks', () => {
+        const all = checkedParts({
+            contacts: { json: { contract: 13, name: 'contacts', app: { android: { permissions: ['android.permission.READ_CONTACTS', 'android.permission.CAMERA'] } } } },
+            headset: { json: { contract: 13, name: 'headset', app: { android: { prohibitedPermissions: ['android.permission.READ_CONTACTS', 'android.permission.ACCESS_FINE_LOCATION', 'android.permission.SEND_SMS'] } } } },
+        });
+        const { prohibited, permissionOwners } = extensionPart(all, 'android');
+        expect(prohibitedLines(prohibited, [['app({ permissions })', ['android.permission.ACCESS_FINE_LOCATION']], ...permissionOwners])).toEqual([
+            'crossbind: app({ permissions }) asks for android.permission.ACCESS_FINE_LOCATION, and the store the extension headset is for takes no app with it.',
+            'crossbind: the extension contacts asks for android.permission.READ_CONTACTS, and the store the extension headset is for takes no app with it.',
+        ]);
+        expect(prohibitedLines([], permissionOwners)).toEqual([]);
     });
 
     test("is an Android app's Java folders with their classes and an Apple app's entitlements, by their owners", () => {
