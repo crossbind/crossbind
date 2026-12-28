@@ -12,9 +12,9 @@ const archive = 'quickjs-' + version + '.tar.xz';
 const cache = resolve(import.meta.dirname, '../../.chatgpt/validation/quickjs');
 
 // Share only the verified archive. Each host gets its own extracted tree and compiler outputs.
-export function quickjsSource() {
+export function quickjsSource(extractTo) {
     mkdirSync(cache, { recursive: true });
-    const work = mkdtempSync(join(cache, 'source-'));
+    const work = extractTo ?? mkdtempSync(join(cache, 'source-'));
     const file = join(cache, archive);
     const cached = existsSync(file);
     const bytes = cached ? readFileSync(file) : execFileSync('curl', [

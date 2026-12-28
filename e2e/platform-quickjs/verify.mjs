@@ -1,7 +1,7 @@
 // Exercise cold, cached and edited inputs in a second project without changing the checked-in example.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, cpSync, mkdirSync, mkdtempDisposableSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { security } from '../../extensions/docker/index.js';
 import linuxImage from '../../extensions/linux/image.json' with { type: 'json' };
@@ -9,7 +9,8 @@ import linuxImage from '../../extensions/linux/image.json' with { type: 'json' }
 const root = import.meta.dirname;
 const tmp = join(root, 'tmp');
 mkdirSync(tmp, { recursive: true });
-const cwd = mkdtempSync(join(tmp, 'generated-'));
+using project = mkdtempDisposableSync(join(tmp, 'generated-'));
+const cwd = project.path;
 const cli = resolve(root, '../../core/crossbind/src/cli.js');
 const linux = process.argv.includes('--linux') || process.platform === 'linux';
 const target = linux ? 'linux-arm64' : 'darwin-' + process.arch;

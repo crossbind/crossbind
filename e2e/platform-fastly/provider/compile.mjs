@@ -38,18 +38,24 @@ export function checkHandler(bytes) {
     if (!WebAssembly.validate(bytes)) throw new Error('Fastly needs a core Wasm module, not a WASI component.');
     const module = new WebAssembly.Module(bytes);
     const entry = WebAssembly.Module.exports(module).some(item => item.kind === 'function' && item.name === '_start');
-    const reply = WebAssembly.Module.imports(module).some(item => item.module === 'fastly_http_resp' && item.name === 'send_downstream');
+    const reply = WebAssembly.Module.imports(module).some(item =>
+        item.kind === 'function' && item.module === 'fastly_http_resp' && item.name === 'send_downstream');
     if (!entry || !reply) throw new Error('Fastly needs _start and the send_downstream HTTP hostcall.');
 }
 
-function pack(output, language, { root, name }) {
-    const project = fs.mkdtempSync(join(tools, '.package-'));
+function pack(output, language, { root, name }, prebuilt) {
+    const project = fs.mkdtempSync(join(output, '.package-'));
     try {
         const wasm = join(output, language + '.wasm');
-        const bytes = fs.readFileSync(wasm);
+        const bytes = fs.readFileSync(prebuilt ?? wasm);
         checkHandler(bytes);
+        if (prebuilt) fs.writeFileSync(wasm, bytes);
         fs.copyFileSync(join(root, 'fastly.toml'), join(project, 'fastly.toml'));
-        execFileSync(join(tools, 'fastly'), ['compute', 'pack', '--wasm-binary=' + wasm], { cwd: project, env: cliEnv(project) });
+        // Keep the executable private to this invocation so concurrent packagers never replace an active CLI.
+        install('fastly', project);
+        execFileSync(join(project, 'fastly'), ['compute', 'pack', '--wasm-binary=' + wasm], {
+            cwd: project, env: { ...cliEnv(project), TMPDIR: project },
+        });
         const archive = join(project, 'pkg', name + '.tar.gz');
         const manifest = fs.readFileSync(join(root, 'fastly.toml'));
         const packed = normalizePackage(fs.readFileSync(archive), name, bytes, manifest);
@@ -59,6 +65,12 @@ function pack(output, language, { root, name }) {
     } finally {
         fs.rmSync(project, { recursive: true, force: true });
     }
+}
+
+// Package an existing Compute HTTP module without running Cargo, a C++ compiler or a linker.
+export function packPrebuilt({ work, project, inputs }) {
+    pack(work, 'handler', project, inputs[1]);
+    return ['handler.wasm', 'handler.tar.gz'];
 }
 
 export function verifiedArchive(pin, name) {
@@ -96,9 +108,9 @@ export function verifiedArchive(pin, name) {
     }
 }
 
-function install(name) {
+function install(name, destination = tools) {
     const archive = toolArchive(name);
-    run('tar', ['--no-same-owner', '-xf', archive, '-C', tools, name]);
+    run('tar', ['--no-same-owner', '-xf', archive, '-C', destination, name]);
 }
 
 // Pre-fetch another host's verified archives for network-isolated serving.
@@ -137,7 +149,6 @@ export function compile(language, { work, project, toolchain, run: execute }) {
     if (language === 'rust' && !run('rustc', ['--version']).startsWith('rustc 1.99.1 ')) {
         throw new Error('The pinned Fastly Rust sysroot requires Rust 1.99.1.');
     }
-    install('fastly');
     if (language === 'cpp') {
         compileCpp(temp, project, toolchain, execute);
     } else {

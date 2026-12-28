@@ -7,6 +7,7 @@ import { cli } from './build.mjs';
 import config from './crossbind.config.mjs';
 import { rollup } from './linux/run.mjs';
 import { checkHandler, hostTool, verifiedArchive } from './provider/compile.mjs';
+import fastly from './provider/index.mjs';
 
 const [extension] = config.extensions;
 const target = {
@@ -34,6 +35,48 @@ test('Fastly outputs use only the opt-in preview 1 machine and do not claim JS b
 test('reject components and ordinary Wasm without the Fastly HTTP ABI before packing', () => {
     assert.throws(() => checkHandler(Buffer.of(0, 97, 115, 109, 13, 0, 1, 0)), /core Wasm module/);
     assert.throws(() => checkHandler(Buffer.of(0, 97, 115, 109, 1, 0, 0, 0)), /send_downstream/);
+    // A valid module with the right names but an i32 global instead of the required function.
+    const name = text => [text.length, ...Buffer.from(text)];
+    const imports = [1, ...name('fastly_http_resp'), ...name('send_downstream'), 3, 127, 0];
+    const bytes = Buffer.from([
+        0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 2, imports.length, ...imports,
+        3, 2, 1, 0, 7, 10, 1, ...name('_start'), 0, 0, 10, 4, 1, 2, 0, 11,
+    ]);
+    assert.equal(WebAssembly.validate(bytes), true);
+    assert.throws(() => checkHandler(bytes), /send_downstream/);
+});
+
+test('prebuilt handlers opt in with just a manifest and project-local Wasm file', () => {
+    using temp = fs.mkdtempDisposableSync(join(import.meta.dirname, '.test-prebuilt-'));
+    const root = temp.path;
+    const project = { root, name: 'prebuilt' };
+    const manifest = join(root, 'fastly.toml');
+    const source = join(root, 'handlers/server.wasm');
+    fs.mkdirSync(join(root, 'handlers'));
+    fs.writeFileSync(manifest, 'name = "prebuilt"\n');
+    fs.writeFileSync(source, 'not a module');
+    assert.equal(extension.outputs['fastly-wasm'], undefined);
+    const output = wasm => fastly({ wasm }).outputs['fastly-wasm'];
+    const spec = output('handlers/server.wasm');
+    const inputs = spec.inputs({ project });
+    assert.deepEqual(inputs, [manifest, source]);
+    assert.equal(spec.runsOn(target), true);
+    assert.equal(spec.runsOn({ ...target, threading: 'mt' }), false);
+    assert.throws(() => spec.build({ inputs, project, work: root }), /core Wasm module/);
+    assert.equal(fs.existsSync(join(root, 'handler.wasm')), false);
+    for (const file of [null, 1, 'server.cpp', 'file:handler.wasm', '..\\other.wasm']) {
+        assert.throws(() => output(file), /project-relative/);
+    }
+    for (const file of ['/outside.wasm', '../outside.wasm', 'handlers/../server.wasm']) {
+        assert.throws(() => output(file).inputs({ project }), /input path/);
+    }
+    fs.symlinkSync(source, join(root, 'linked.wasm'));
+    fs.symlinkSync(join(root, 'handlers'), join(root, 'linked'));
+    for (const file of ['missing.wasm', 'linked.wasm', 'linked/server.wasm']) {
+        assert.throws(() => output(file).inputs({ project }), /regular file/);
+    }
+    fs.writeFileSync(manifest, 'name = "different-project"\n');
+    assert.throws(() => spec.inputs({ project }), /must name/);
 });
 
 test('selects a pinned CLI and Viceroy for each supported host CPU', () => {

@@ -7,6 +7,7 @@ struct Input {
     len: usize,
 }
 
+#[allow(dead_code)] // A consumer can opt into just one of these conversions.
 impl Input {
     // The generated wrapper pairs each pointer with its element count and keeps it alive through send.
     unsafe fn slice<T>(&self) -> &[T] {

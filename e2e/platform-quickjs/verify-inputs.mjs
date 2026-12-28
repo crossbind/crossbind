@@ -1,0 +1,44 @@
+// Build a separate consumer that opts into just the files its application uses.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempDisposableSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const root = import.meta.dirname;
+const tmp = join(root, 'tmp');
+mkdirSync(tmp, { recursive: true });
+using project = mkdtempDisposableSync(join(tmp, 'inputs-'));
+const cwd = project.path;
+const cli = resolve(root, '../../core/crossbind/src/cli.js');
+const provider = new URL('./provider/index.mjs', import.meta.url).href;
+const write = (file, text) => writeFileSync(join(cwd, file), text);
+const header = 'include/calculation.h';
+const rust = 'rust/numbers.rs';
+
+function verify(options, exports, check) {
+    write('crossbind.config.mjs', `import quickjs from ${JSON.stringify(provider)};
+export default {
+    name: 'quickjs-inputs', platforms: ['macos'], arch: process.arch, output: 'quickjs',
+    ${options.header ? "nativeDir: ['include', 'src']," : ''}
+    extensions: ({ platform }) => [quickjs(platform, ${JSON.stringify(options)})],
+};`);
+    write('consumer.mjs', `import * as native from 'native';
+if (Object.keys(native).sort().join(',') !== ${JSON.stringify(exports)} || !(${check}))
+    throw new Error('Unexpected QuickJS exports: ' + Object.keys(native).join(','));`);
+    execFileSync(process.execPath, [cli, 'build', '-o', 'quickjs'], { cwd, timeout: 90000, stdio: 'inherit' });
+    execFileSync(join(cwd, 'dist', 'quickjs.darwin-' + process.arch), ['consumer.mjs'], { cwd, timeout: 15000, stdio: 'inherit' });
+}
+
+for (const dir of ['include', 'src', 'rust']) mkdirSync(join(cwd, dir));
+write('include/delta.h', 'constexpr int delta = 7;\n');
+write(header, '#include "delta.h"\nnamespace quickjs_api { int offset(int value); inline int adjustment() { return delta; } }\n');
+write('src/calculation.cpp', '#include "../include/calculation.h"\nint quickjs_api::offset(int value) { return value + 7; }\n');
+verify({ header }, 'adjustment,offset', 'native.offset(35) === 42 && native.adjustment() === 7');
+write('include/delta.h', 'constexpr int delta = 8;\n');
+verify({ header }, 'adjustment,offset', 'native.adjustment() === 8');
+write(rust, 'pub fn double_it(value: i32) -> i32 { value * 2 }\n');
+verify({ header, rust }, 'adjustment,doubleIt,offset', 'native.doubleIt(native.offset(14)) === 42');
+rmSync(join(cwd, header));
+rmSync(join(cwd, 'include/delta.h'));
+rmSync(join(cwd, 'src/calculation.cpp'));
+verify({ rust }, 'doubleIt', 'native.doubleIt(21) === 42');
+console.log('PASS QuickJS C++ only, mixed and Rust only with custom project paths');

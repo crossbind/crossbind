@@ -1,12 +1,13 @@
-#include "api.hpp"
 #include "class.hpp"
 #include "quickjs.h"
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <exception>
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
