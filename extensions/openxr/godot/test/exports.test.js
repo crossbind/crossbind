@@ -92,6 +92,7 @@ test('Quest hands and passthrough need the project settings and the vendor add-o
         'xr_features/xr_mode': 1,
         'xr_features/enable_meta_plugin': true,
         'gradle_build/target_sdk': '34',
+        'package/exclude_from_recents': true,
         'meta_xr_features/hand_tracking': 1,
         'meta_xr_features/passthrough': 2,
     });
