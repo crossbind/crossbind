@@ -3,9 +3,6 @@ import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import commonjs from '@rollup/plugin-commonjs';
-import { nodeResolve } from '@rollup/plugin-node-resolve';
-import { rollup } from 'rollup';
 
 const native = '\0crossbind:function-bindings';
 
@@ -101,7 +98,7 @@ function checkEntries(root, requests, runtimePackages, arches, bindings) {
     }
 }
 
-export async function handlerSource(project, handler, entry, runtimePackages = {}, arches = ['x64', 'arm64']) {
+export async function handlerSource(project, handler, entry, runtimePackages = {}, arches = ['x64', 'arm64'], prebuilt) {
     if (typeof handler !== 'string' || path.isAbsolute(handler) || !handler.endsWith('.mjs')) {
         throw new Error('Expected a project-relative .mjs handler.');
     }
@@ -144,6 +141,11 @@ export async function handlerSource(project, handler, entry, runtimePackages = {
         const { resolved, importee } = options.custom?.['node-resolve'] ?? {};
         if (resolved) source = importee;
         const owner = owners.get(importer);
+        // Prebuilt projects may ship only a loader and binary, with no headers or Rust sources.
+        if (source === 'crossbind/native') {
+            if (owner || prebuilt === undefined) throw new Error('Use crossbind/native only in a prebuilt function’s own sources.');
+            return native;
+        }
         if (runtime.has(packageName(source))) return external(source, owner, options.attributes);
         const relative = source.startsWith('./') || source.startsWith('../');
         if (!owner && relative) {
@@ -164,6 +166,10 @@ export async function handlerSource(project, handler, entry, runtimePackages = {
         return { ...resolved, id: file };
     }
 
+    // Discovering the function extension must not load the host's native Rollup binary.
+    const { default: commonjs } = await import('@rollup/plugin-commonjs');
+    const { nodeResolve } = await import('@rollup/plugin-node-resolve');
+    const { rollup } = await import('rollup');
     const build = await rollup({
         input: handler,
         onwarn(warning, warn) {

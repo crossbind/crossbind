@@ -1,12 +1,25 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import nodeAddon from '../index.js';
 import { checkAddon, checkArch, checkVercel, stage, writeOutput, zipFunction } from './files.js';
 import { handlerSource } from './handler.js';
+import { prebuiltFiles } from './prebuilt.js';
 import { checkRuntimePackages, stageRuntimePackages } from './runtimePackages.js';
 
-const addon = nodeAddon().outputs['node-addon'];
+// The source compiler uses Rollup's host addon. Defer that import until a build asks for it.
+let compiler;
+const addon = () => compiler ??= createRequire(import.meta.url)('../index.js').default().outputs['node-addon'];
+
+const compile = {
+    binding: { get compileFlags() { return addon().binding.compileFlags; } },
+    inputs: context => addon().inputs(context),
+    build(context) {
+        // Keep the intermediate private to this build, including on cache hits.
+        const [file] = addon().build(context);
+        return { [file]: {} };
+    },
+};
 
 function checkProject({ name }) {
     if (typeof name !== 'string' || !/^[a-z0-9_-][a-z0-9_.-]*$/i.test(name)) {
@@ -16,14 +29,11 @@ function checkProject({ name }) {
 }
 
 // Two machines can supply different data and environment settings under the same names.
-async function stageFunction(project, target, script, source, runtimePackages) {
+async function stageCompiled(project, target, dir) {
     const { arch, data, files, work } = target;
     const [binary] = Object.keys(files);
     const loader = project.name + '.native.cjs';
-    const made = await addon.assemble({ project, work, data, targets: [target] });
-    const dir = join(work, 'function');
-    fs.rmSync(dir, { recursive: true, force: true });
-    fs.mkdirSync(dir);
+    const made = await addon().assemble({ project, work, data, targets: [target] });
     stage(join(work, binary), join(dir, binary));
     checkAddon(join(dir, binary), arch);
     for (const [from, name] of Object.entries(made)) {
@@ -36,17 +46,15 @@ async function stageFunction(project, target, script, source, runtimePackages) {
         const file = name === loader ? join(work, from) : from;
         stage(file, to, fs.lstatSync(file).isDirectory());
     }
-    stageRuntimePackages(project.root, dir, arch, runtimePackages);
-    fs.writeFileSync(join(dir, script), source);
-    return dir;
 }
 
-function descriptor(name, handler, runtimePackages, packager) {
+function descriptor(name, handler, runtimePackages, prebuilt, packager) {
     const form = name + '-function';
     const aws = name === 'lambda';
-    const sourceFor = (project, arches) => handlerSource(project, handler, aws ? 'handler' : 'default', runtimePackages, arches);
+    const sourceFor = (project, arches) => handlerSource(project, handler, aws ? 'handler' : 'default', runtimePackages, arches, prebuilt);
     return {
-        name, contract: 13, root: dirname(import.meta.dirname), options: { handler, runtimePackages },
+        name, contract: 13, root: dirname(import.meta.dirname),
+        options: { handler, runtimePackages, ...(prebuilt !== undefined && { prebuilt }) },
         async doctor({ project, config }) {
             if (config.output && ![config.output].flat().includes(name)) return [];
             const lines = [];
@@ -58,7 +66,10 @@ function descriptor(name, handler, runtimePackages, packager) {
                     : config.arch;
                 const arches = selected == null ? ['x64', 'arm64'] : [selected].flat().filter(arch => arch === 'x64' || arch === 'arm64');
                 if (!arches.length) throw new Error('Select x64 or arm64 for Linux functions.');
-                for (const arch of arches) checkRuntimePackages(project.root, arch, runtimePackages);
+                for (const arch of arches) {
+                    if (prebuilt !== undefined) prebuiltFiles(project, prebuilt, arch);
+                    checkRuntimePackages(project.root, arch, runtimePackages);
+                }
                 await sourceFor(project, arches);
                 lines.push({ ok: `Handler ${handler} bundles for ${name}.` });
             } catch (error) {
@@ -75,23 +86,24 @@ function descriptor(name, handler, runtimePackages, packager) {
                     && ['arm64', 'x64'].includes(arch) && buildType === 'release',
                 forms: { linux: [form] },
                 product: { facts: ({ project }) => checkProject(project) },
-                bundled: addon.bundled,
-                binding: { compileFlags: addon.binding.compileFlags },
-                inputs: addon.inputs,
-                build(context) {
-                    // Keep the intermediate private to this build, including on cache hits.
-                    const [file] = addon.build(context);
-                    return { [file]: {} };
-                },
+                bundled: context => addon().bundled(context),
+                ...(prebuilt === undefined && compile),
                 async assemble({ project, targets, outDir }) {
+                    checkProject(project);
                     const source = await sourceFor(project, targets.map(target => target.arch));
                     const outputs = {};
                     for (const target of targets) {
                         const { arch } = target;
                         checkArch(arch);
                         if (!aws) checkVercel(outDir, arch);
-                        const file = await stageFunction(project, target, aws ? 'index.mjs' : 'serve.mjs', source, runtimePackages);
-                        outputs[file] = { form, arch };
+                        const dir = join(target.work, 'function');
+                        fs.rmSync(dir, { recursive: true, force: true });
+                        fs.mkdirSync(dir, { recursive: true });
+                        if (prebuilt === undefined) await stageCompiled(project, target, dir);
+                        else prebuiltFiles(project, prebuilt, arch, dir);
+                        stageRuntimePackages(project.root, dir, arch, runtimePackages);
+                        fs.writeFileSync(join(dir, aws ? 'index.mjs' : 'serve.mjs'), source);
+                        outputs[dir] = { form, arch };
                     }
                     return outputs;
                 },
@@ -106,15 +118,15 @@ function descriptor(name, handler, runtimePackages, packager) {
     };
 }
 
-export function lambda({ handler = 'index.mjs', runtimePackages = {} } = {}) {
-    return descriptor('lambda', handler, runtimePackages, {
+export function lambda({ handler = 'index.mjs', runtimePackages = {}, prebuilt } = {}) {
+    return descriptor('lambda', handler, runtimePackages, prebuilt, {
         makes: 'lambda-zip',
         make: ({ file, arch, work }) => [zipFunction(file, arch, work)],
     });
 }
 
-export function vercel({ handler = 'serve.mjs', runtimePackages = {} } = {}) {
-    return descriptor('vercel', handler, runtimePackages, {
+export function vercel({ handler = 'serve.mjs', runtimePackages = {}, prebuilt } = {}) {
+    return descriptor('vercel', handler, runtimePackages, prebuilt, {
         makes: 'vercel-build-output',
         make({ file, arch, work }) {
             checkArch(arch);
