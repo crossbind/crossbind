@@ -4,8 +4,9 @@ import JavaScriptCore
 // Exercise each .appex's worker twice in macOS JavaScriptCore. Safari's
 // extension message port and getURL are modeled locally, with no network.
 let resources = URL(fileURLWithPath: CommandLine.arguments[1])
-let worker = try String(contentsOf: resources.appendingPathComponent("worker.js"), encoding: .utf8)
-let bytes = try Data(contentsOf: resources.appendingPathComponent("add.wasm"))
+let worker = try String(contentsOf: resources.appendingPathComponent(CommandLine.arguments[2]), encoding: .utf8)
+let module = CommandLine.arguments[3]
+let bytes = try Data(contentsOf: resources.appendingPathComponent(module))
 let payload = bytes.map { String($0) }.joined(separator: ",")
 
 for _ in 0..<2 {
@@ -18,7 +19,7 @@ for _ in 0..<2 {
             onMessage: { addListener(listener) { receive = listener; } }
         } };
         globalThis.fetch = async url => ({
-            ok: url === 'safari-web-extension://offline/add.wasm',
+            ok: url === 'safari-web-extension://offline/\(module)',
             arrayBuffer: async () => new Uint8Array([\(payload)]).buffer
         });
         """)

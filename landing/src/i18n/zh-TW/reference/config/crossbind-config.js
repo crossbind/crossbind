@@ -45,6 +45,21 @@ export default {
     'List of store names to use by default for upload, release and store commands.': '上傳、發布和商店指令預設使用的商店名稱清單。',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         '輸出擴充功能宣告它產生的內容。應用程式的身分和顯示選項在 [app()](/reference/app/window/) 上設定。函式庫的封存檔和配方細節在 [library](/reference/extension-api/libraries/) 上設定。',
+    QuickJS: 'QuickJS',
+    'Use the [QuickJS extension](/extensions/quickjs/) to build a release executable on macOS or for Linux ARM64. Supply a Rust file, a C++ header with declarations in `quickjs_api`, or both. This example uses Rust on an Apple silicon Mac.':
+        '使用 [QuickJS 擴充功能](/extensions/quickjs/)在 macOS 上建置發行版執行檔，也可以為 Linux ARM64 建置。請提供 Rust 檔案或在 `quickjs_api` 命名空間中包含宣告的 C++ 標頭檔，也可以同時提供兩者。本例在搭載 Apple 晶片的 Mac 上使用 Rust。',
+    'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
+        '指令碼會輸出 `42`。每個指令碼都有獨立的執行環境。若要使用 C++，請將 `header` 加入 `quickjs()`，並在 `nativeDir` 中列出原始碼資料夾。',
+    'Fastly Compute': 'Fastly Compute',
+    'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
+        '[Fastly 擴充功能](/extensions/fastly/)會在本機封裝 HTTP 處理常式。請確認專案名稱與 `fastly.toml` 中的名稱一致。預先建置的 Wasm 模組必須匯出 `_start` 並匯入 `fastly_http_resp.send_downstream`。',
+    'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
+        '執行 `npx crossbind build` 即可產生 `handler.tar.gz`。從原始碼建置時，選擇 `fastly-cpp` 會使用 `main.cpp`，選擇 `fastly-rust` 則會同時使用 `main.rs`、`Cargo.toml` 和 `Cargo.lock`。可以透過 `cpp` 或 `rust` 覆寫預設路徑，並在 `inputs` 中列出其他原始碼檔案。',
+    'Browser extensions': '瀏覽器擴充功能',
+    'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
+        '[瀏覽器擴充功能套件](/extensions/web-extension/)會從 `source` 複製你列出的檔案。請納入符合 Manifest V3 規範的彈出視窗和 service worker。Firefox 會將這個 worker 當作背景指令碼使用。請聲明擴充功能實際收集的資料。',
+    'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
+        '執行 `npx crossbind build` 即可產生兩個 ZIP 檔和一個 Firefox 原始碼封存檔。若在已安裝 Xcode 的 macOS 上建置，還要匯入 `safari`，將 `safari` 加入 `output`，再將下列呼叫加入 `extensions`。請在專案根目錄放入一張 1024 × 1024 像素的 PNG 圖片。產生的 macOS 和 iOS 應用程式都尚未簽署。',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '安裝 [Godot 擴充套件](/extensions/godot/)和相符的匯出範本。在 Godot 中啟用 crossbind 外掛程式。使用 Gradle 和 [OpenXR](/reference/js/xr/#godot) 時，保留 `godot()` 即可匯出 ARM64 APK。',

@@ -49,6 +49,21 @@ export default {
         'Lista de nomes de lojas usados por padrão nos comandos de envio, lançamento e loja.',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'A extensão de saída declara o que produz. Defina a identidade e as opções de exibição do app em [app()](/reference/app/window/). Defina a biblioteca estática e os detalhes da receita de uma biblioteca em [library](/reference/extension-api/libraries/).',
+    QuickJS: 'QuickJS',
+    'Use the [QuickJS extension](/extensions/quickjs/) to build a release executable on macOS or for Linux ARM64. Supply a Rust file, a C++ header with declarations in `quickjs_api`, or both. This example uses Rust on an Apple silicon Mac.':
+        'Use a [extensão do QuickJS](/extensions/quickjs/) para gerar um executável em modo de lançamento no macOS ou para Linux ARM64. Forneça um arquivo Rust, um cabeçalho C++ com declarações no namespace `quickjs_api` ou ambos. Este exemplo usa Rust em um Mac com chip da Apple.',
+    'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
+        'O script exibe `42`. Cada script é executado em seu próprio contexto. Para usar C++, adicione `header` à chamada de `quickjs()` e liste as pastas do código-fonte em `nativeDir`.',
+    'Fastly Compute': 'Fastly Compute',
+    'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
+        'A [extensão da Fastly](/extensions/fastly/) empacota localmente um manipulador de requisições HTTP. Use o mesmo nome de projeto que consta em `fastly.toml`. Um módulo Wasm pré-compilado precisa exportar `_start` e importar `fastly_http_resp.send_downstream`.',
+    'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
+        'Execute `npx crossbind build` para criar `handler.tar.gz`. Para compilar a partir do código-fonte, escolha `fastly-cpp` para `main.cpp` ou `fastly-rust` para `main.rs` com os arquivos `Cargo.toml` e `Cargo.lock`. Use `cpp` ou `rust` para alterar esses caminhos e liste os arquivos de código-fonte adicionais em `inputs`.',
+    'Browser extensions': 'Extensões de navegador',
+    'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
+        'O [pacote de extensões de navegador](/extensions/web-extension/) copia os arquivos que você listar da pasta `source`. Inclua um pop-up e um service worker de acordo com o Manifest V3. O Firefox usa o service worker como script em segundo plano. Declare os dados que sua extensão realmente coleta.',
+    'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
+        'Execute `npx crossbind build` para criar os dois arquivos ZIP e um arquivo com o código-fonte da extensão para Firefox. No macOS com Xcode, importe também `safari`, adicione `safari` a `output` e inclua a chamada a seguir em `extensions`. Coloque uma imagem PNG de 1024 × 1024 pixels na raiz do projeto. Os apps para macOS e iOS são gerados sem assinatura.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         'Instale a [extensão do Godot](/extensions/godot/) e os modelos de exportação correspondentes. Ative o plugin do crossbind no Godot. Para usar Gradle e [OpenXR](/reference/js/xr/#godot), mantenha `godot()` para exportar um APK ARM64.',

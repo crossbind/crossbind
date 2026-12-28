@@ -1,5 +1,11 @@
 // The /extensions/ page (src/pages/extensions.js) in Japanese, keyed by its English: its rows and what search reads.
 export default {
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "C++、Rust、WebAssembly から Fastly Compute パッケージをビルドします",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "QuickJS の実行ファイルで C++ または Rust のバインディングを使って JavaScript を実行します",
+    "Package Manifest V3 extensions for Chrome, Firefox and Safari":
+        "Chrome、Firefox、Safari 向けの Manifest V3 拡張機能をパッケージ化します",
     "OpenXR for Godot exports and native Android and Windows apps":
         "Godot のエクスポートと Android および Windows のネイティブアプリ向けの OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "アプリページ用のネイティブコントロール、フォーム、リストと React、Vue、Svelte のアダプター",

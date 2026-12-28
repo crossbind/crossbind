@@ -1,4 +1,4 @@
-import fastly from './provider/index.mjs';
+import fastly from '@crossbind/extension-fastly';
 
 export default {
     name: 'crossbind-fastly',

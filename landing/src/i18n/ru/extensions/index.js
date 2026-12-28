@@ -13,6 +13,7 @@ import deb from './deb.js';
 import dialog from './dialog.js';
 import dmg from './dmg.js';
 import esbuild from './esbuild.js';
+import fastly from './fastly.js';
 import files from './files.js';
 import github from './github.js';
 import godot from './godot.js';
@@ -36,6 +37,7 @@ import pageLocation from './page-location.js';
 import pageNavigation from './page-navigation.js';
 import pagePermissions from './page-permissions.js';
 import power from './power.js';
+import quickjs from './quickjs.js';
 import reactNative from './react-native.js';
 import rollup from './rollup.js';
 import rsbuild from './rsbuild.js';
@@ -47,6 +49,7 @@ import snapStore from './snap-store.js';
 import tarGz from './tar-gz.js';
 import updater from './updater.js';
 import vite from './vite.js';
+import webExtension from './web-extension.js';
 import webpack from './webpack.js';
 import zip from './zip.js';
 
@@ -111,6 +114,7 @@ export default {
     '/extensions/dialog/': dialog,
     '/extensions/dmg/': dmg,
     '/extensions/esbuild/': esbuild,
+    '/extensions/fastly/': fastly,
     '/extensions/files/': files,
     '/extensions/github/': github,
     '/extensions/godot/': godot,
@@ -134,6 +138,7 @@ export default {
     '/extensions/page-navigation/': pageNavigation,
     '/extensions/page-permissions/': pagePermissions,
     '/extensions/power/': power,
+    '/extensions/quickjs/': quickjs,
     '/extensions/react-native/': reactNative,
     '/extensions/rollup/': rollup,
     '/extensions/rsbuild/': rsbuild,
@@ -145,6 +150,7 @@ export default {
     '/extensions/tar-gz/': tarGz,
     '/extensions/updater/': updater,
     '/extensions/vite/': vite,
+    '/extensions/web-extension/': webExtension,
     '/extensions/webpack/': webpack,
     '/extensions/zip/': zip,
 };

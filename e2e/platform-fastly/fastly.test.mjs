@@ -6,8 +6,8 @@ import test from 'node:test';
 import { cli } from './build.mjs';
 import config from './crossbind.config.mjs';
 import { rollup } from './linux/run.mjs';
-import { checkHandler, hostTool, verifiedArchive } from './provider/compile.mjs';
-import fastly from './provider/index.mjs';
+import { checkHandler, hostTool, verifiedArchive } from '../../extensions/fastly/compile.js';
+import fastly from '@crossbind/extension-fastly';
 
 const [extension] = config.extensions;
 const target = {
@@ -53,7 +53,7 @@ test('prebuilt handlers opt in with just a manifest and project-local Wasm file'
     const manifest = join(root, 'fastly.toml');
     const source = join(root, 'handlers/server.wasm');
     fs.mkdirSync(join(root, 'handlers'));
-    fs.writeFileSync(manifest, 'name = "prebuilt"\n');
+    fs.writeFileSync(manifest, 'name = "prebuilt"\nmanifest_version = 3\nlanguage = "other"\n');
     fs.writeFileSync(source, 'not a module');
     assert.equal(extension.outputs['fastly-wasm'], undefined);
     const output = wasm => fastly({ wasm }).outputs['fastly-wasm'];
@@ -77,6 +77,80 @@ test('prebuilt handlers opt in with just a manifest and project-local Wasm file'
     }
     fs.writeFileSync(manifest, 'name = "different-project"\n');
     assert.throws(() => spec.inputs({ project }), /must name/);
+});
+
+test('custom source paths and extra files enter the cache key for source builds only', () => {
+    using temp = fs.mkdtempDisposableSync(join(import.meta.dirname, '.test-inputs-'));
+    const root = temp.path;
+    const project = { root, name: 'service' };
+    const options = { cpp: 'src/http.cc', rust: 'src/http.rs', wasm: 'bin/main.wasm', inputs: ['src/api.hpp'] };
+    const { outputs } = fastly(options);
+    const files = ['fastly.toml', options.cpp, options.rust, options.wasm, ...options.inputs, 'Cargo.toml', 'Cargo.lock'];
+    fs.mkdirSync(join(root, 'src'));
+    fs.mkdirSync(join(root, 'bin'));
+    for (const file of files) fs.writeFileSync(join(root, file), '');
+    fs.writeFileSync(join(root, 'fastly.toml'), "manifest_version=3 # Compute\nname='service'\nlanguage='other'\n");
+    for (const [name, expected] of [
+        ['cpp', [options.cpp, ...options.inputs]],
+        ['rust', [options.rust, 'Cargo.toml', 'Cargo.lock', ...options.inputs]],
+        ['wasm', [options.wasm]],
+    ]) {
+        assert.deepEqual(outputs['fastly-' + name].inputs({ project }), ['fastly.toml', ...expected].map(file => join(root, file)));
+    }
+    fs.symlinkSync('src', join(root, 'external'));
+    assert.throws(() => fastly({ cpp: 'external/http.cc' }).outputs['fastly-cpp'].inputs({ project }), /regular file/);
+    assert.throws(() => fastly({ ...options, inputs: ['external/api.hpp'] }).outputs['fastly-cpp'].inputs({ project }), /regular file/);
+    for (const invalid of [
+        { cpp: 'src/http.rs' }, { rust: null }, { cpp: 'C:\\path.cpp' }, { inputs: 'file' },
+        { inputs: ['../outside'] }, { inputs: ['.env'] }, { rust: 'node_modules/api.rs' }, { cpp: 'src//foo.cpp' },
+        { inputs: ['main.cpp'] }, { inputs: ['src/a.hpp', 'src/A.hpp'] }, { inputs: ['Cargo.lock'] },
+    ]) assert.throws(() => fastly(invalid), /project-relative|input path/);
+});
+
+test('Fastly rejects a missing or ambiguous top-level identity before the CLI can run', () => {
+    using temp = fs.mkdtempDisposableSync(join(import.meta.dirname, '.test-manifest-'));
+    const root = temp.path;
+    fs.writeFileSync(join(root, 'main.cpp'), '');
+    const validate = name => extension.outputs['fastly-cpp'].inputs({ project: { root, name } });
+    const manifest = 'manifest_version = 3\nlanguage = "other"\nname = "service"\n';
+    for (const contents of [
+        manifest.replace('3', '2'), manifest.replace('other', 'javascript'),
+        manifest + 'name = "different"', manifest.replace('name = ', '[local_server]\nname = '),
+        manifest.replace('name = ', 'description = """\nname = ') + '"""',
+    ]) {
+        fs.writeFileSync(join(root, 'fastly.toml'), contents);
+        assert.throws(() => validate('service'), /fastly\.toml/);
+    }
+    for (const name of ['../other', 'bad/name', 'a'.repeat(87)]) assert.throws(() => validate(name), /package name/);
+});
+
+test('the offline Fastly CLI build fails closed on missing or changed cache archives', { skip: process.platform === 'win32' }, () => {
+    using temp = fs.mkdtempDisposableSync(join(import.meta.dirname, '.test-cache-'));
+    const root = temp.path;
+    const cache = join(root, 'cache');
+    const archive = join(cache, hostTool('wasiSdk').url.split('/').at(-1));
+    fs.copyFileSync(join(import.meta.dirname, 'fastly.toml'), join(root, 'fastly.toml'));
+    fs.copyFileSync(join(import.meta.dirname, 'main.cpp'), join(root, 'main.cpp'));
+    fs.copyFileSync(join(import.meta.dirname, 'crossbind.config.mjs'), join(root, 'crossbind.config.mjs'));
+    function fails(path, error) {
+        const proc = spawnSync(process.execPath, [cli, 'build', '-o', 'fastly-cpp'], {
+            cwd: root, encoding: 'utf8', timeout: 30000,
+            env: { ...process.env, CROSSBIND_FASTLY_CACHE: path, CROSSBIND_FASTLY_OFFLINE: '1' },
+        });
+        assert.equal(proc.status, 1, proc.error?.message ?? proc.stderr);
+        assert.match(proc.stderr, error);
+        assert.equal(fs.existsSync(join(root, 'dist/cpp.tar.gz')), false);
+    }
+    fails('relative/cache', /absolute path/);
+    fs.symlinkSync(root, join(root, 'linked-cache'), 'dir');
+    fails(join(root, 'linked-cache'), /cache directory without symlinks/);
+    assert.equal(fs.existsSync(join(root, process.platform + '-' + process.arch)), false);
+    fails(cache, /Missing offline Fastly archive/);
+    fs.writeFileSync(archive, 'truncated');
+    fails(cache, /Invalid sha256/);
+    fs.unlinkSync(archive);
+    fs.symlinkSync(join(root, 'main.cpp'), archive);
+    fails(cache, /regular archive/);
 });
 
 test('selects a pinned CLI and Viceroy for each supported host CPU', () => {
@@ -128,7 +202,7 @@ test('Linux builds use the CLI Rollup version and the lockfile integrity for eac
 
 test('the Rust wrapper stabilizes only guest crate metadata and preserves argument boundaries', { skip: process.platform === 'win32' }, () => {
     const invoke = (args, version = '1.0.0') => JSON.parse(execFileSync('sh', [
-        join(import.meta.dirname, 'provider/rustc.sh'), process.execPath, '-e', 'console.log(JSON.stringify(process.argv.slice(1)))',
+        join(extension.root, 'rustc.sh'), process.execPath, '-e', 'console.log(JSON.stringify(process.argv.slice(1)))',
         '--', ...args,
     ], { encoding: 'utf8', env: { ...process.env, CARGO_PKG_NAME: 'probe', CARGO_PKG_VERSION: version } }));
     const host = ['--crate-name', 'probe', '-C', 'metadata=abc', '--out-dir', 'dir with spaces', '-C', 'extra-filename=-abc'];

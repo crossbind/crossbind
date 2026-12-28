@@ -48,6 +48,21 @@ export default {
         'قائمة أسماء المتاجر المستخدمة افتراضيًا في أوامر الرفع والطرح والمتاجر.',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'يعلن ملحق الناتج ما يصنعه. وتُعيَّن هوية التطبيق وخيارات العرض في [app()](/reference/app/window/)، وتفاصيل أرشيف المكتبة ووصفتها في [library](/reference/extension-api/libraries/).',
+    QuickJS: 'QuickJS',
+    'Use the [QuickJS extension](/extensions/quickjs/) to build a release executable on macOS or for Linux ARM64. Supply a Rust file, a C++ header with declarations in `quickjs_api`, or both. This example uses Rust on an Apple silicon Mac.':
+        'استخدم [إضافة QuickJS](/extensions/quickjs/) لبناء ملف تنفيذي في وضع الإصدار على macOS أو لنظام Linux بمعمارية ARM64. حدّد ملف Rust أو ملف ترويسة C++ يحتوي على التصريحات ضمن نطاق الأسماء `quickjs_api`، أو كليهما. يستخدم هذا المثال لغة Rust على جهاز Mac بمعالج Apple silicon.',
+    'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
+        'يطبع البرنامج النصي `42`. يعمل كل برنامج نصي في سياق مستقل. لاستخدام C++، أضف `header` إلى `quickjs()` وأدرج مجلدات الشيفرة المصدرية في `nativeDir`.',
+    'Fastly Compute': 'Fastly Compute',
+    'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
+        'تُنشئ [إضافة Fastly](/extensions/fastly/) حزمة لمعالج طلبات HTTP محليًا. استخدم اسم المشروع نفسه الوارد في `fastly.toml`. يجب أن تُصدّر وحدة Wasm المبنية مسبقًا `_start` وأن تستورد `fastly_http_resp.send_downstream`.',
+    'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
+        'شغّل `npx crossbind build` لإنشاء `handler.tar.gz`. للبناء من المصدر، اختر `fastly-cpp` لملف `main.cpp` أو `fastly-rust` لملف `main.rs` مع `Cargo.toml` و`Cargo.lock`. استخدم `cpp` أو `rust` لتغيير هذه المسارات وأدرج ملفات المصدر الإضافية في `inputs`.',
+    'Browser extensions': 'إضافات المتصفح',
+    'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
+        'تنسخ [حزمة إضافات المتصفح](/extensions/web-extension/) الملفات التي تدرجها في القائمة من المجلد `source`. أضف نافذة منبثقة وعامل خدمة وفق مواصفات Manifest V3. يستخدم Firefox عامل الخدمة كبرنامج نصي يعمل في الخلفية. صرّح بالبيانات التي تجمعها إضافتك فعليًا.',
+    'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
+        'شغّل `npx crossbind build` لإنشاء ملفّي ZIP وأرشيف للشيفرة المصدرية لإضافة Firefox. على macOS مع Xcode، استورد `safari` أيضًا، وأضف `safari` إلى `output`، ثم أضف الاستدعاء التالي إلى `extensions`. ضع صورة PNG بأبعاد 1024 × 1024 بكسل في جذر المشروع. يُبنى كلّ من تطبيقي macOS وiOS من دون توقيع.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         'ثبّت [إضافة Godot](/extensions/godot/) وقوالب التصدير المطابقة. فعّل ملحق crossbind في Godot. عند استخدام Gradle و[OpenXR](/reference/js/xr/#godot)، أبقِ على `godot()` لتصدير ملف APK لمعمارية ARM64.',

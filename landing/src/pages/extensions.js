@@ -100,6 +100,9 @@ export const EXTENSION_ROWS = [
     row('react-native', 'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config', { isAdded: true }),
     row('godot', "A Godot project's C++ as a GDExtension, and its export handed to crossbind's installers and stores", { isAdded: true }),
     row('openxr', 'OpenXR for Godot exports and native Android and Windows apps', { isAdded: true }),
+    row('fastly', 'Build Fastly Compute packages from C++, Rust or WebAssembly', { isAdded: true }),
+    row('quickjs', 'Run JavaScript with C++ or Rust bindings in a QuickJS executable', { isAdded: true }),
+    row('web-extension', 'Package Manifest V3 extensions for Chrome, Firefox and Safari', { isAdded: true }),
 ];
 
 // The community's rows, each under the category its package names or Other, as npm served them when the site was

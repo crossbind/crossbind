@@ -70,7 +70,10 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 425);
+    assert.equal(packages.length, 428);
+    for (const extension of ['fastly', 'quickjs', 'web-extension']) {
+        assert.equal(packages.find(({ name }) => name === `@crossbind/extension-${extension}`)?.buildKind, 'linux', extension);
+    }
     assert.equal(packages.find(({ name }) => name === '@crossbind/extension-openxr').buildKind, 'linux');
     assert.ok(packages.find(({ name }) => name === '@crossbind/extension-xr').publishLocalDependencies.includes('@crossbind/core-app-page'));
     const creatorDependencies = packages.find(({ name }) => name === 'create-crossbind').publishLocalDependencies;

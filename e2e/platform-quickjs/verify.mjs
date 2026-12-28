@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, copyFileSync, cpSync, mkdirSync, mkdtempDisposableSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { security } from '../../extensions/docker/index.js';
-import linuxImage from '../../extensions/linux/image.json' with { type: 'json' };
+import linuxPlatform from '../../extensions/linux/index.js';
 
 const root = import.meta.dirname;
 const tmp = join(root, 'tmp');
@@ -16,17 +16,19 @@ const linux = process.argv.includes('--linux') || process.platform === 'linux';
 const target = linux ? 'linux-arm64' : 'darwin-' + process.arch;
 const host = join(cwd, 'dist', 'quickjs.' + target);
 const flags = linux ? ['-p', 'linux', '-a', 'arm64'] : [];
+const env = { ...process.env, CROSSBIND_QUICKJS_CACHE: process.env.CROSSBIND_QUICKJS_CACHE || resolve(root, '../../.chatgpt/validation/quickjs') };
+if (linux) env.CROSSBIND_RUNNER = 'docker';
 const build = () => execFileSync(process.execPath, [cli, 'build', '-o', 'quickjs', ...flags], {
     // Docker serializes native compilation across projects. Its queue can outlast the build itself.
     cwd, timeout: linux ? 15 * 60 * 1000 : 90000, stdio: 'inherit',
-    env: linux ? { ...process.env, CROSSBIND_RUNNER: 'docker' } : process.env,
+    env,
 });
-function run(file) {
+function run(file, copies = 1) {
     const options = { cwd, timeout: 15000, encoding: 'utf8', stdio: 'pipe' };
-    if (!linux) return execFileSync(host, [file], options);
+    if (!linux) return execFileSync(host, Array(copies).fill(file), options);
     return execFileSync('docker', ['run', '--rm', '--pull=never', '--platform', 'linux/arm64', ...security,
         '--network=none', '--read-only', '-v', host + ':/probe:ro', '-v', resolve(cwd, file) + ':/script.mjs:ro',
-        linuxImage, '/probe', '/script.mjs'], options);
+        linuxPlatform().platform.image, '/probe', ...Array(copies).fill('/script.mjs')], options);
 }
 writeFileSync(join(cwd, 'crossbind.config.mjs'), "export { default } from '../../crossbind.config.mjs';\n");
 cpSync(join(root, 'native'), join(cwd, 'native'), { recursive: true });
@@ -39,7 +41,15 @@ if (linux) {
     assert.equal(elf.readUInt16LE(18), 183, 'expected AArch64 executable');
 }
 const script = join(root, 'generated.mjs');
-run(script);
+run(script, 2);
+writeFileSync(join(cwd, 'print.mjs'), `import { cppTotal, rustTotal } from 'native';
+if (globalThis.ran) throw new Error('context reused');
+globalThis.ran = true;
+print('result', cppTotal(35, rustTotal(3, 4)));`);
+assert.equal(run('print.mjs'), 'result 42\n');
+assert.equal(run('print.mjs', 2), 'result 42\nresult 42\n');
+writeFileSync(join(cwd, 'pending.mjs'), 'await new Promise(() => {});');
+assert.throws(() => run('pending.mjs'), /asynchronous modules/);
 assert.match(readFileSync(host + '.quickjs.LICENSE', 'utf8'), /Fabrice Bellard/);
 const built = statSync(host).mtimeMs;
 build();

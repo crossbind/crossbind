@@ -65,6 +65,15 @@ importers:
 
   .:
     devDependencies:
+      '@crossbind/extension-fastly':
+        specifier: workspace:^
+        version: link:extensions/fastly
+      '@crossbind/extension-quickjs':
+        specifier: workspace:^
+        version: link:extensions/quickjs
+      '@crossbind/extension-web-extension':
+        specifier: workspace:^
+        version: link:extensions/web-extension
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.11.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -3906,6 +3915,8 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/fastly: {}
+
   extensions/files:
     dependencies:
       '@crossbind/core-app-page':
@@ -7325,6 +7336,21 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/quickjs:
+    dependencies:
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../docker
+      '@crossbind/extension-linux':
+        specifier: workspace:*
+        version: link:../linux
+      '@crossbind/extension-rust':
+        specifier: workspace:^
+        version: link:../rust
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/react-native:
     dependencies:
       '@babel/runtime':
@@ -8691,6 +8717,12 @@ importers:
       terser:
         specifier: ^5.51.4
         version: 5.51.4
+
+  extensions/web-extension:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/webp/android:
     dependencies:

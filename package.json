@@ -112,6 +112,9 @@
         "prepare": "node scripts/hooks/install.mjs"
     },
     "devDependencies": {
+        "@crossbind/extension-fastly": "workspace:^",
+        "@crossbind/extension-quickjs": "workspace:^",
+        "@crossbind/extension-web-extension": "workspace:^",
         "cross-spawn": "^7.1.2",
         "crossbind": "workspace:^",
         "prettier": "^3.9.6",

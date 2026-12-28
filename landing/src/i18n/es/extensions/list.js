@@ -1,5 +1,11 @@
 // The /extensions/ page (src/pages/extensions.js) in Spanish, keyed by its English: its rows and what search reads.
 export default {
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "Crea paquetes de Fastly Compute a partir de C++, Rust o WebAssembly",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "Ejecuta JavaScript con bindings de C++ o Rust en un ejecutable de QuickJS",
+    "Package Manifest V3 extensions for Chrome, Firefox and Safari":
+        "Empaqueta extensiones de Manifest V3 para Chrome, Firefox y Safari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR para exportaciones de Godot y aplicaciones nativas de Android y Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Controles, formularios y listas nativos para páginas de aplicaciones con adaptadores para React, Vue y Svelte",

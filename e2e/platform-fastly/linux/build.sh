@@ -3,7 +3,8 @@ set -eu
 
 test "$(node -p process.arch)" = "$1"
 native=/work/overrides/@rollup/rollup-linux-"$1"-gnu
-cache=/work/.chatgpt/validation/fastly
+cache=/work/fastly-cache
+export CROSSBIND_FASTLY_CACHE="$cache" CROSSBIND_FASTLY_OFFLINE=1
 fixture=/work/e2e/platform-fastly
 mkdir -p "$HOME" "$native" "$fixture" "$cache/cargo"
 tar --no-same-owner -xf /archives/rollup.tgz -C "$native" --strip-components=1 \

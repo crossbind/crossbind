@@ -1,9 +1,11 @@
-import { safariExtension } from './extension.mjs';
+import { safari } from '@crossbind/extension-web-extension';
+import { demoOptions } from '../chrome/extension.mjs';
 
 export const name = 'CrossbindProbe';
 export const id = 'dev.crossbind.safariprobe';
-const safari = safariExtension({
-    root: import.meta.dirname, name, id, icon: '../../desktop-app/icon.png',
+const extension = safari({
+    ...demoOptions({ root: import.meta.dirname, bindings: false }),
+    name, id, icon: '../../desktop-app/icon.png',
 });
 
-export default { extensions: [safari], output: 'safari', platforms: ['wasm'] };
+export default { extensions: [extension], output: 'safari', platforms: ['wasm'] };

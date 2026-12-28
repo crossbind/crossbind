@@ -1,5 +1,11 @@
 // The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
 export default {
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "Membuat paket Fastly Compute dari kode C++, Rust, atau WebAssembly",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "Menjalankan JavaScript dengan binding C++ atau Rust dalam program native QuickJS",
+    "Package Manifest V3 extensions for Chrome, Firefox and Safari":
+        "Mengemas ekstensi Manifest V3 untuk Chrome, Firefox, dan Safari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR untuk ekspor Godot dan aplikasi native Android dan Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Kontrol, formulir, dan daftar native untuk halaman aplikasi dengan adaptor React, Vue, dan Svelte",

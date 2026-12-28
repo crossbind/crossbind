@@ -1,5 +1,11 @@
 // The /extensions/ page (src/pages/extensions.js) in Korean, keyed by its English: its rows and what search reads.
 export default {
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "C++, Rust 또는 WebAssembly 코드로 Fastly Compute 패키지를 빌드합니다",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "QuickJS 실행 파일에서 C++ 또는 Rust 바인딩으로 JavaScript를 실행합니다",
+    "Package Manifest V3 extensions for Chrome, Firefox and Safari":
+        "Chrome, Firefox, Safari용 Manifest V3 확장 프로그램을 패키징합니다",
     "OpenXR for Godot exports and native Android and Windows apps": "Godot 내보내기 및 Android와 Windows 네이티브 앱용 OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "앱 페이지용 네이티브 컨트롤, 양식, 목록 및 React, Vue, Svelte 어댑터",
     Extensions: '확장',

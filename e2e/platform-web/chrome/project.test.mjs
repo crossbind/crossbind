@@ -3,20 +3,26 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { chrome, firefox, safari } from '@crossbind/extension-web-extension';
 import { archive, cli } from './exercise.mjs';
-import { webExtension } from './extension.mjs';
-import { firefoxExtension } from '../firefox/extension.mjs';
-import { safariExtension } from '../safari/extension.mjs';
 
 const root = import.meta.dirname;
-const plain = { root, bindings: false };
+const plain = { root, source: 'page', files: ['manifest.json', 'popup.html', 'popup.js', 'worker.js'] };
 
 test('a project supplies one page to both ZIP targets, then removes a stale asset', () => {
     using temp = fs.mkdtempDisposableSync(join(root, 'project-'));
     const cwd = temp.path;
     const page = join(cwd, 'src');
     fs.mkdirSync(join(page, 'ui'), { recursive: true });
-    fs.writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'project-add', version: '1.0.0', private: true }));
+    // Give this consumer only the package's declared files, as an installation would.
+    const folder = new URL('.', import.meta.resolve('@crossbind/extension-web-extension'));
+    const pkg = JSON.parse(fs.readFileSync(new URL('package.json', folder)));
+    const installed = join(cwd, 'node_modules', pkg.name);
+    fs.mkdirSync(installed, { recursive: true });
+    for (const file of ['package.json', ...pkg.files]) fs.cpSync(new URL(file, folder), join(installed, file), { recursive: true });
+    fs.writeFileSync(join(cwd, 'package.json'), JSON.stringify({
+        name: 'project-add', version: '1.0.0', private: true, dependencies: { [pkg.name]: pkg.version },
+    }));
     const manifest = JSON.parse(fs.readFileSync(join(root, 'page/manifest.json')));
     manifest.action.default_popup = 'ui/index.html';
     manifest.background.service_worker = 'service.js';
@@ -32,12 +38,13 @@ test('a project supplies one page to both ZIP targets, then removes a stale asse
     for (const include of [true, false]) {
         const files = ['manifest.json', 'ui/index.html', 'ui/main.js', 'service.js', include ? 'ui/old.txt' : 'add.wasm'];
         fs.writeFileSync(join(cwd, 'crossbind.config.mjs'), `
-import { webExtension } from '../extension.mjs';
-import { firefoxExtension } from '../../firefox/extension.mjs';
-const options = { root: import.meta.dirname, source: 'src', files: ${JSON.stringify(files)}, ${include ? 'buildAdder: true' : ''} };
+import { chrome, firefox } from '@crossbind/extension-web-extension';
+${include ? "import { demoOptions } from '../extension.mjs';" : ''}
+const assets = { root: import.meta.dirname, source: 'src', files: ${JSON.stringify(files)} };
+const options = ${include ? 'demoOptions({ ...assets, buildAdder: true })' : 'assets'};
 export default {
     page: 'chrome', platforms: ['wasm'], output: ['chrome', 'firefox'],
-    extensions: [webExtension({ name: 'chrome', ...options }), firefoxExtension({ id: 'test@project.invalid', ...options })],
+    extensions: [chrome(options), firefox({ id: 'test@project.invalid', ...options })],
 };
 `);
         const env = include ? process.env : { ...process.env, WASM_CXX: join(cwd, 'no-compiler') };
@@ -77,11 +84,29 @@ test('the final manifest cannot replace local entry points or weaken CSP', async
         [{ content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src *" } }, /package-only/],
         [{ content_security_policy: { extension_pages: "SCRIPT-SRC *; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'" } }, /Duplicate CSP/],
     ]) {
-        const extension = webExtension({ name: 'chrome', ...plain, adapt: manifest => ({ ...manifest, ...patch }) });
+        const extension = chrome({ ...plain, prepare(directory, context, manifest) { Object.assign(manifest, patch); } });
         await assert.rejects(extension.outputs.chrome.assemble({ work: temp.path, page: join(root, 'page') }), expected);
     }
-    assert.throws(() => webExtension({ ...plain, files: ['manifest.json', 'Package.zip'] }), /Reserved/);
-    assert.throws(() => firefoxExtension({ ...plain, id: '' }), /Gecko/);
-    assert.throws(() => safariExtension({ ...plain, name: '../escape' }), /Safari app name/);
-    assert.throws(() => safariExtension({ ...plain, name: 'Probe', id: 'dev/escape' }), /bundle identifier/);
+    assert.throws(() => chrome({ ...plain, files: ['manifest.json', 'Package.zip'] }), /Reserved/);
+    assert.throws(() => firefox({ ...plain, id: '' }), /Gecko/);
+    assert.throws(() => safari({ ...plain, name: '../escape' }), /Safari app name/);
+    assert.throws(() => safari({ ...plain, name: 'Probe', id: 'dev/escape' }), /bundle identifier/);
+});
+
+test('generated resources must pass the page and Wasm checks before packaging', async () => {
+    using temp = fs.mkdtempDisposableSync(join(root, 'generated-'));
+    for (const [file, expected] of [
+        ['../private.txt', /Invalid page path/],
+        ['package.zip', /Reserved/],
+        ['broken.wasm', /Invalid packaged Wasm/],
+    ]) {
+        const extension = chrome({
+            ...plain,
+            prepare(directory) {
+                if (file === 'broken.wasm') fs.writeFileSync(join(directory, file), 'broken');
+                return { files: [file] };
+            },
+        });
+        await assert.rejects(extension.outputs.chrome.assemble({ work: temp.path, page: join(root, 'page') }), expected);
+    }
 });

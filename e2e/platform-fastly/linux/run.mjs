@@ -6,8 +6,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
-import { cache, hostTool, verifiedArchive } from '../provider/compile.mjs';
-import sources from '../provider/sources.json' with { type: 'json' };
+import { cache, hostTool, verifiedArchive } from '../../../extensions/fastly/compile.js';
+import sources from '../../../extensions/fastly/sources.json' with { type: 'json' };
 
 const project = resolve(import.meta.dirname, '..');
 const repo = resolve(project, '../..');
@@ -63,7 +63,7 @@ export function run(arch, prepare) {
     }
     for (const dir of ['cache', 'index']) read(join(cache, 'cargo/registry', dir), '/registry/' + dir);
     for (const dir of ['package.json', 'core', 'extensions', 'node_modules']) read(join(repo, dir), '/work/' + dir);
-    for (const file of ['build.mjs', 'verify.mjs', 'crossbind.config.mjs', 'provider', 'fastly.toml',
+    for (const file of ['build.mjs', 'verify.mjs', 'crossbind.config.mjs', 'fastly.toml',
         'Cargo.toml', 'Cargo.lock', 'main.cpp', 'main.rs']) read(join(project, file), '/source/' + file);
     // Snapshot the script before starting. Editing it during a long emulated
     // build must not change what the guest shell reads after compilation.

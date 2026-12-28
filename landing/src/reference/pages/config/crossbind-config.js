@@ -59,6 +59,123 @@ export default {
         },
         { type: 'h2', id: 'export', text: 'Publishing' },
         { type: 'p', text: 'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).' },
+        { type: 'h2', id: 'quickjs', text: 'QuickJS' },
+        {
+            type: 'p',
+            text: 'Use the [QuickJS extension](/extensions/quickjs/) to build a release executable on macOS or for Linux ARM64. Supply a Rust file, a C++ header with declarations in `quickjs_api`, or both. This example uses Rust on an Apple silicon Mac.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import quickjs from '@crossbind/extension-quickjs';
+
+export default {
+    name: 'arithmetic',
+    platforms: ['host'],
+    arch: process.arch,
+    output: 'quickjs',
+    extensions: [quickjs({ rust: 'numbers.rs' })],
+};`,
+        },
+        {
+            type: 'code',
+            file: 'numbers.rs',
+            code: `pub fn double_it(n: i32) -> i32 { n * 2 }`,
+        },
+        {
+            type: 'code',
+            file: 'demo.mjs',
+            code: `import { doubleIt } from 'native';
+print(doubleIt(21));`,
+        },
+        {
+            type: 'code',
+            file: 'shell',
+            code: `npx crossbind build -o quickjs
+./dist/quickjs.darwin-arm64 demo.mjs`,
+        },
+        {
+            type: 'p',
+            text: 'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.',
+        },
+        { type: 'h2', id: 'fastly', text: 'Fastly Compute' },
+        {
+            type: 'p',
+            text: 'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.',
+        },
+        {
+            type: 'code',
+            file: 'fastly.toml',
+            code: `manifest_version = 3
+name = "profile-api"
+language = "other"`,
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import fastly from '@crossbind/extension-fastly';
+
+export default {
+    name: 'profile-api',
+    platforms: ['fastly'],
+    arch: 'wasm32',
+    output: 'fastly-wasm',
+    extensions: [fastly({ wasm: 'bin/main.wasm' })],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.',
+        },
+        { type: 'h2', id: 'web-extension', text: 'Browser extensions' },
+        {
+            type: 'p',
+            text: 'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import { chrome, firefox } from '@crossbind/extension-web-extension';
+
+const assets = {
+    root: import.meta.dirname,
+    source: 'src',
+    files: ['manifest.json', 'popup.html', 'popup.js', 'worker.js', 'answer.wasm'],
+};
+
+export default {
+    page: 'chrome',
+    platforms: ['wasm'],
+    output: ['chrome', 'firefox'],
+    extensions: [
+        chrome(assets),
+        firefox({ ...assets, id: 'answer@example.org', dataCollection: { required: ['none'] } }),
+    ],
+};`,
+        },
+        {
+            type: 'code',
+            file: 'src/manifest.json',
+            code: `{
+    "manifest_version": 3,
+    "name": "Answer",
+    "version": "1.0.0",
+    "action": { "default_popup": "popup.html" },
+    "background": { "service_worker": "worker.js" },
+    "content_security_policy": {
+        "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self';"
+    }
+}`,
+        },
+        {
+            type: 'p',
+            text: 'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `safari({ ...assets, name: 'Answer', id: 'org.example.answer', icon: 'icon.png' })`,
+        },
         { type: 'h2', id: 'godot', text: 'Godot' },
         {
             type: 'p',

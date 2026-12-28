@@ -1,4 +1,4 @@
-import quickjs from './provider/index.mjs';
+import quickjs from '@crossbind/extension-quickjs';
 
 export default {
     name: 'crossbind-quickjs',
@@ -6,5 +6,5 @@ export default {
     arch: process.arch,
     nativeDir: 'native',
     output: 'quickjs',
-    extensions: ({ platform }) => [quickjs(platform)],
+    extensions: [quickjs({ header: 'native/api.hpp', rust: 'functions.rs' })],
 };

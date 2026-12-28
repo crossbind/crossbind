@@ -9,22 +9,22 @@ mkdirSync(tmp, { recursive: true });
 using project = mkdtempDisposableSync(join(tmp, 'inputs-'));
 const cwd = project.path;
 const cli = resolve(root, '../../core/crossbind/src/cli.js');
-const provider = new URL('./provider/index.mjs', import.meta.url).href;
+const env = { ...process.env, CROSSBIND_QUICKJS_CACHE: process.env.CROSSBIND_QUICKJS_CACHE || resolve(root, '../../.chatgpt/validation/quickjs') };
 const write = (file, text) => writeFileSync(join(cwd, file), text);
 const header = 'include/calculation.h';
 const rust = 'rust/numbers.rs';
 
 function verify(options, exports, check) {
-    write('crossbind.config.mjs', `import quickjs from ${JSON.stringify(provider)};
+    write('crossbind.config.mjs', `import quickjs from '@crossbind/extension-quickjs';
 export default {
     name: 'quickjs-inputs', platforms: ['macos'], arch: process.arch, output: 'quickjs',
     ${options.header ? "nativeDir: ['include', 'src']," : ''}
-    extensions: ({ platform }) => [quickjs(platform, ${JSON.stringify(options)})],
+    extensions: [quickjs(${JSON.stringify(options)})],
 };`);
     write('consumer.mjs', `import * as native from 'native';
 if (Object.keys(native).sort().join(',') !== ${JSON.stringify(exports)} || !(${check}))
     throw new Error('Unexpected QuickJS exports: ' + Object.keys(native).join(','));`);
-    execFileSync(process.execPath, [cli, 'build', '-o', 'quickjs'], { cwd, timeout: 90000, stdio: 'inherit' });
+    execFileSync(process.execPath, [cli, 'build', '-o', 'quickjs'], { cwd, env, timeout: 90000, stdio: 'inherit' });
     execFileSync(join(cwd, 'dist', 'quickjs.darwin-' + process.arch), ['consumer.mjs'], { cwd, timeout: 15000, stdio: 'inherit' });
 }
 

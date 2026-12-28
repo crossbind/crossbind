@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { run } from './linux/run.mjs';
-import { cache } from './provider/compile.mjs';
+import { cache } from '../../extensions/fastly/compile.js';
 
 const files = ['cpp.wasm', 'rust.wasm', 'cpp.tar.gz', 'rust.tar.gz'];
 function sums(dir) {
@@ -16,11 +16,10 @@ function sums(dir) {
 function host() {
     const work = fs.mkdtempSync(join(import.meta.dirname, '.test-clean-'));
     try {
-        for (const name of ['build.mjs', 'verify.mjs', 'crossbind.config.mjs', 'fastly.toml', 'Cargo.toml', 'Cargo.lock', 'main.cpp', 'main.rs']) {
+        for (const name of ['crossbind.config.mjs', 'fastly.toml', 'Cargo.toml', 'Cargo.lock', 'main.cpp', 'main.rs']) {
             fs.copyFileSync(join(import.meta.dirname, name), join(work, name));
         }
-        fs.symlinkSync(join(import.meta.dirname, 'provider'), join(work, 'provider'), 'dir');
-        execFileSync(process.execPath, ['verify.mjs'], {
+        execFileSync(process.execPath, [join(import.meta.dirname, 'verify.mjs'), '--cwd'], {
             cwd: work, stdio: 'inherit', env: { ...process.env, CARGO_NET_OFFLINE: 'true' },
         });
         const proof = fs.mkdtempSync(join(cache, process.platform + '-' + process.arch + '-'));

@@ -1,5 +1,11 @@
 // The /extensions/ page (src/pages/extensions.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
+    "Build Fastly Compute packages from C++, Rust or WebAssembly":
+        "Build package Fastly Compute từ mã C++, Rust hoặc WebAssembly",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "Chạy JavaScript với binding C++ hoặc Rust trong một file thực thi QuickJS",
+    "Package Manifest V3 extensions for Chrome, Firefox and Safari":
+        "Đóng gói tiện ích mở rộng Manifest V3 cho Chrome, Firefox và Safari",
     "OpenXR for Godot exports and native Android and Windows apps":
         "OpenXR cho bản xuất Godot và ứng dụng gốc trên Android và Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Điều khiển, biểu mẫu và danh sách gốc cho trang ứng dụng cùng bộ điều hợp React, Vue và Svelte",

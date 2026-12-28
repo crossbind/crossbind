@@ -6,10 +6,12 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { checkHandler, cliEnv, prepareServer, tools } from './provider/compile.mjs';
+import { checkHandler, cliEnv, prepareServer, tools } from '../../extensions/fastly/compile.js';
+
+const project = process.argv.includes('--cwd') ? process.cwd() : import.meta.dirname;
 
 async function verify(language) {
-    const wasm = join(import.meta.dirname, 'dist', language + '.wasm');
+    const wasm = join(project, 'dist', language + '.wasm');
     checkHandler(fs.readFileSync(wasm));
 
     const host = '127.0.0.1';
@@ -23,7 +25,7 @@ async function verify(language) {
         'compute', 'serve', '--metadata-disable', '--addr=' + address, '--file=' + wasm,
         '--viceroy-path=' + join(tools, 'viceroy'),
     ], {
-        cwd: import.meta.dirname, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
+        cwd: project, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
         env: cliEnv(home),
     });
     let log = '';
@@ -69,7 +71,7 @@ async function verify(language) {
 
 // A second host can verify a relocated dist without access to crossbind or the compiler.
 // Viceroy 0.23.0 on Linux arm64 needs glibc 2.38 or later.
-if (!process.argv.includes('--serve-only')) (await import('./build.mjs')).build();
+if (!process.argv.includes('--serve-only')) (await import('./build.mjs')).build([], project);
 prepareServer();
 await verify('cpp');
 await verify('rust');

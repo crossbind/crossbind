@@ -48,6 +48,21 @@ export default {
         'Danh sách tên cửa hàng mà các lệnh tải lên, phát hành và cửa hàng dùng mặc định.',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         'Extension đầu ra khai báo những gì nó tạo ra. Đặt danh tính và tùy chọn hiển thị của ứng dụng trong [app()](/reference/app/window/). Đặt archive và chi tiết recipe của thư viện trong [library](/reference/extension-api/libraries/).',
+    QuickJS: 'QuickJS',
+    'Use the [QuickJS extension](/extensions/quickjs/) to build a release executable on macOS or for Linux ARM64. Supply a Rust file, a C++ header with declarations in `quickjs_api`, or both. This example uses Rust on an Apple silicon Mac.':
+        'Dùng [extension QuickJS](/extensions/quickjs/) để tạo file thực thi bản release trên macOS hoặc cho Linux ARM64. Bạn có thể cung cấp file Rust, file header C++ chứa các khai báo trong namespace `quickjs_api` hoặc cả hai. Ví dụ này dùng Rust trên máy Mac có chip Apple silicon.',
+    'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
+        'Script in ra `42`. Mỗi script chạy trong một ngữ cảnh riêng. Để dùng C++, hãy thêm `header` vào `quickjs()` và liệt kê các thư mục mã nguồn trong `nativeDir`.',
+    'Fastly Compute': 'Fastly Compute',
+    'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
+        '[Extension Fastly](/extensions/fastly/) đóng gói trình xử lý HTTP ngay trên máy của bạn. Đặt tên dự án trùng với tên trong `fastly.toml`. Module Wasm đã build sẵn phải export `_start` và import `fastly_http_resp.send_downstream`.',
+    'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
+        'Chạy `npx crossbind build` để tạo `handler.tar.gz`. Khi build từ mã nguồn, chọn `fastly-cpp` để dùng `main.cpp` hoặc `fastly-rust` để dùng `main.rs` cùng với `Cargo.toml` và `Cargo.lock`. Dùng `cpp` hoặc `rust` để thay đổi các đường dẫn này và liệt kê các file mã nguồn bổ sung trong `inputs`.',
+    'Browser extensions': 'Tiện ích mở rộng trình duyệt',
+    'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
+        '[Gói tiện ích mở rộng trình duyệt](/extensions/web-extension/) sao chép các file bạn liệt kê từ `source`. Hãy đưa cửa sổ bật lên và service worker theo chuẩn Manifest V3 vào gói. Firefox dùng service worker này làm script chạy nền. Hãy khai báo những dữ liệu mà tiện ích thực sự thu thập.',
+    'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
+        'Chạy `npx crossbind build` để tạo hai file ZIP và một file lưu trữ mã nguồn cho Firefox. Trên macOS đã cài Xcode, hãy import thêm `safari`, thêm `safari` vào `output` rồi thêm lời gọi sau vào `extensions`. Đặt một ảnh PNG kích thước 1024 × 1024 pixel ở thư mục gốc của dự án. Cả ứng dụng macOS và iOS đều chưa được ký.',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         'Cài [phần mở rộng Godot](/extensions/godot/) và các mẫu xuất tương ứng. Bật plugin crossbind trong Godot. Khi dùng Gradle và [OpenXR](/reference/js/xr/#godot), giữ nguyên `godot()` để xuất APK cho ARM64.',

@@ -1,4 +1,5 @@
-import { outDir, webExtension } from './extension.mjs';
+import { chrome } from '@crossbind/extension-web-extension';
+import { demoOptions, outDir } from './extension.mjs';
 
-const chrome = webExtension({ name: 'chrome', root: import.meta.dirname });
-export default { extensions: [chrome], output: 'chrome', platforms: ['wasm'], outDir };
+const extension = chrome(demoOptions({ root: import.meta.dirname }));
+export default { extensions: [extension], output: 'chrome', platforms: ['wasm'], outDir };

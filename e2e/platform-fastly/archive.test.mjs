@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { normalizePackage } from './provider/archive.mjs';
+import { normalizePackage } from '../../extensions/fastly/archive.js';
 import { compare } from './reproduce.mjs';
 
 const wasm = Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]);

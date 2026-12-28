@@ -46,6 +46,21 @@ export default {
         'アップロード、リリース、ストアのコマンドがデフォルトで使うストア名のリスト。',
     'The output extension declares what it makes. Set app identity and display options on [app()](/reference/app/window/). Set library archive and recipe details on [library](/reference/extension-api/libraries/).':
         '出力の拡張機能は、何を作るかを宣言します。アプリの ID と表示オプションは [app()](/reference/app/window/) で設定します。ライブラリのアーカイブとレシピの詳細は [library](/reference/extension-api/libraries/) で設定します。',
+    QuickJS: 'QuickJS',
+    'Use the [QuickJS extension](/extensions/quickjs/) to build a release executable on macOS or for Linux ARM64. Supply a Rust file, a C++ header with declarations in `quickjs_api`, or both. This example uses Rust on an Apple silicon Mac.':
+        '[QuickJS 拡張機能](/extensions/quickjs/)を使って、リリース版の実行ファイルを macOS 上でビルドするか、Linux ARM64 向けにビルドします。Rust ファイル、`quickjs_api` 名前空間に宣言を記述した C++ ヘッダー、またはその両方を指定してください。この例では、Apple シリコン搭載の Mac で Rust を使います。',
+    'The script prints `42`. Each script runs in its own context. For C++ add `header` to `quickjs()` and list the source folders in `nativeDir`.':
+        'スクリプトは `42` を出力します。各スクリプトは独立したコンテキストで実行されます。C++ を使う場合は、`header` を `quickjs()` に追加し、ソースフォルダーを `nativeDir` に列挙します。',
+    'Fastly Compute': 'Fastly Compute',
+    'The [Fastly extension](/extensions/fastly/) packages an HTTP handler locally. Match the project name in `fastly.toml`. A prebuilt Wasm module must export `_start` and import `fastly_http_resp.send_downstream`.':
+        '[Fastly 拡張機能](/extensions/fastly/)は HTTP ハンドラーをローカルでパッケージ化します。プロジェクト名は `fastly.toml` の名前と一致させてください。ビルド済みの Wasm モジュールを使う場合は、`_start` をエクスポートし、`fastly_http_resp.send_downstream` をインポートする必要があります。',
+    'Run `npx crossbind build` to create `handler.tar.gz`. To build from source, select `fastly-cpp` for `main.cpp` or `fastly-rust` for `main.rs` with `Cargo.toml` and `Cargo.lock`. Override these paths with `cpp` or `rust` and list additional source files in `inputs`.':
+        '`npx crossbind build` を実行すると `handler.tar.gz` が作成されます。ソースからビルドする場合は、`fastly-cpp` を選ぶと `main.cpp` が、`fastly-rust` を選ぶと `main.rs` と `Cargo.toml`、`Cargo.lock` が使われます。パスを変更するには `cpp` または `rust` を指定し、追加のソースファイルは `inputs` に列挙します。',
+    'Browser extensions': 'ブラウザー拡張機能',
+    'The [browser extension package](/extensions/web-extension/) copies the files you list from `source`. Include a Manifest V3 popup and service worker. Firefox uses the worker as a background script. Declare the data your extension actually collects.':
+        '[ブラウザー拡張機能パッケージ](/extensions/web-extension/)は、指定したファイルを `source` からコピーします。Manifest V3 のポップアップとサービスワーカーを含めてください。Firefox では、このワーカーをバックグラウンドスクリプトとして使います。拡張機能が実際に収集するデータを申告してください。',
+    'Run `npx crossbind build` to create the two ZIPs and a Firefox source archive. On macOS with Xcode, also import `safari`, add `safari` to `output` and add the following call to `extensions`. Supply a 1024 × 1024 PNG at the project root. Both the macOS and iOS apps are unsigned.':
+        '`npx crossbind build` を実行すると、2 つの ZIP ファイルと Firefox 用のソースアーカイブが作成されます。Xcode をインストールした macOS では、`safari` もインポートし、`safari` を `output` に、次の呼び出しを `extensions` に追加します。プロジェクトのルートに 1024 × 1024 ピクセルの PNG ファイルを用意してください。macOS 用と iOS 用のアプリはいずれも未署名です。',
     Godot: 'Godot',
     'Install the [Godot extension](/extensions/godot/) and matching export templates. Enable the crossbind plugin in Godot. For Gradle and [OpenXR](/reference/js/xr/#godot), keep `godot()` to export an ARM64 APK.':
         '[Godot 拡張機能](/extensions/godot/)と対応するエクスポートテンプレートをインストールし、Godot で crossbind プラグインを有効にします。Gradle と [OpenXR](/reference/js/xr/#godot) を使う場合は、`godot()` のままにして ARM64 用 APK をエクスポートします。',

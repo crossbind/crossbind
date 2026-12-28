@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { cli } from './build.mjs';
-import { normalizePackage } from './provider/archive.mjs';
+import { normalizePackage } from '../../extensions/fastly/archive.js';
 
 const root = import.meta.dirname;
 using project = fs.mkdtempDisposableSync(join(root, '.prebuilt-'));
@@ -15,7 +15,7 @@ const name = 'imported-service';
 const manifest = Buffer.from(`manifest_version = 3\nname = "${name}"\nlanguage = "other"\n`);
 fs.mkdirSync(join(cwd, 'handlers'));
 fs.writeFileSync(join(cwd, 'fastly.toml'), manifest);
-fs.writeFileSync(join(cwd, 'crossbind.config.mjs'), `import fastly from '../provider/index.mjs';
+fs.writeFileSync(join(cwd, 'crossbind.config.mjs'), `import fastly from '@crossbind/extension-fastly';
 export default {
     name: '${name}', platforms: ['fastly'], arch: 'wasm32', output: 'fastly-wasm',
     extensions: [fastly({ wasm: 'handlers/service.wasm' })],
@@ -32,6 +32,7 @@ for (const language of ['cpp', 'rust']) {
     fs.writeFileSync(wasm, bytes);
     build();
     assert.deepEqual(fs.readFileSync(join(cwd, 'dist/handler.wasm')), bytes);
+    for (const file of [archive, join(cwd, 'dist/handler.wasm')]) assert.equal(fs.statSync(file).mode & 0o111, 0, file);
     const packed = fs.readFileSync(archive);
     assert.deepEqual(normalizePackage(packed, name, bytes, manifest), packed);
     assert.deepEqual(execFileSync('tar', ['-xzOf', archive, name + '/bin/main.wasm']), bytes);

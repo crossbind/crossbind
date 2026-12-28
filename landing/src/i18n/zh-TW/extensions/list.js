@@ -1,5 +1,9 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (Taiwan), keyed by its English: its rows and what search reads.
 export default {
+    "Build Fastly Compute packages from C++, Rust or WebAssembly": "用 C++、Rust 或 WebAssembly 程式碼建置 Fastly Compute 套件",
+    "Run JavaScript with C++ or Rust bindings in a QuickJS executable":
+        "在 QuickJS 執行檔中執行含有 C++ 或 Rust 綁定的 JavaScript 程式碼",
+    "Package Manifest V3 extensions for Chrome, Firefox and Safari": "為 Chrome、Firefox 和 Safari 封裝 Manifest V3 擴充功能",
     "OpenXR for Godot exports and native Android and Windows apps": "適用於 Godot 匯出專案和 Android 與 Windows 原生應用程式的 OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "應用程式頁面的原生控制項、表單與清單，以及 React、Vue 和 Svelte 介接器",
     Extensions: '擴充功能',
