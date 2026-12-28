@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import test from 'node:test';
+import { once } from 'node:events';
+import { Worker } from 'node:worker_threads';
+import { exercise } from './exercise.mjs';
+import { name } from '../backend-nodejs-native/addon.mjs';
+import { archive, entry, host, vscode } from './package.mjs';
+
+test('the provider isolates the local desktop and single-threaded wasm32 builds', () => {
+    const job = { platform: 'wasm', arch: 'wasm32', threading: 'st', buildType: 'release' };
+    assert.equal(vscode.runsOn(job), true);
+    for (const change of [{ arch: 'wasm64' }, { threading: 'mt' }, { buildType: 'debug' }]) {
+        assert.equal(vscode.runsOn({ ...job, ...change }), false);
+    }
+    const desktop = { platform: 'host', machine: { name: host }, threading: 'mt', buildType: 'release' };
+    assert.equal(vscode.runsOn(desktop), true);
+    assert.equal(vscode.runsOn({ ...desktop, machine: { name: 'other' } }), false);
+});
+
+test('the command reads a provider URI on every run and disposes its registration', async () => {
+    const loader = async () => ({ doubleIt: n => n * 2 });
+    assert.deepEqual(await exercise(entry(false), { loader }), [42, -2147483648, 2147483646]);
+    await assert.rejects(exercise(entry(true)), /File unavailable: .*add\.wasm/);
+});
+
+function inspect(target, assets) {
+    const zip = (...args) => execFileSync('unzip', args, { maxBuffer: 32 * 1024 * 1024 });
+    const file = archive(target);
+    const read = name => zip('-p', file, 'extension/' + name);
+    const expected = ['extension.js', 'package.json', 'LICENSE.txt', ...assets].map(item => 'extension/' + item);
+    assert.deepEqual(zip('-Z1', file).toString().trim().split(/\r?\n/).sort(),
+        ['[Content_Types].xml', 'extension.vsixmanifest', ...expected].sort());
+    const xml = zip('-p', file, 'extension.vsixmanifest').toString();
+    assert.ok(xml.includes(`TargetPlatform="${target}"`));
+    const manifest = JSON.parse(read('package.json'));
+    assert.equal(manifest.publisher + '.' + manifest.name, 'crossbind.crossbind-double');
+    assert.equal(manifest.version, '0.0.1');
+    assert.deepEqual(manifest.contributes.commands.map(item => item.command), ['crossbind.double']);
+    assert.equal(manifest[target === 'web' ? 'browser' : 'main'], './extension.js');
+    assert.equal(manifest[target === 'web' ? 'main' : 'browser'], undefined);
+    assert.equal(read('extension.js').toString(), entry(target === 'web'));
+    return read;
+}
+
+test('the desktop VSIX runs the Rust addon from the archive', async t => {
+    if (!fs.existsSync(archive(host))) return t.skip('Run node e2e/platform-vscode/package.mjs -p host first.');
+    const addon = `${name}.${host}.node`;
+    const loader = `${name}.native.cjs`;
+    const desktop = inspect(host, [addon, loader]);
+    const dir = fs.mkdtempSync(path.join(import.meta.dirname, '.test-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    for (const file of [addon, loader]) {
+        const bytes = desktop(file);
+        assert.ok(bytes.equals(fs.readFileSync(path.resolve(import.meta.dirname, '../backend-nodejs-native/dist', file))), 'Rebuild the VSIX for ' + file);
+        fs.writeFileSync(path.join(dir, file), bytes);
+    }
+    const load = createRequire(path.join(dir, 'extension.js'))('./' + loader);
+    const results = await exercise(desktop('extension.js').toString(), { loader: load });
+    assert.deepEqual(results, [42, -2147483648, 2147483646]);
+});
+
+test('the web VSIX runs the embedded C++ module in a separate worker', async t => {
+    if (!fs.existsSync(archive('web'))) return t.skip('Run node e2e/platform-vscode/package.mjs -p wasm first.');
+    const web = inspect('web', ['add.wasm']);
+    const worker = new Worker(new URL('./exercise.mjs', import.meta.url), {
+        workerData: { web: web('extension.js').toString(), wasm: web('add.wasm') },
+    });
+    let answers;
+    worker.once('message', value => { answers = value; });
+    assert.deepEqual(await once(worker, 'exit'), [0]);
+    assert.deepEqual(answers, [42, -2147483648, 2147483646]);
+});

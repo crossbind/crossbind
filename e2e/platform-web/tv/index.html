@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Offline screenings</title>
+    <style>
+        body { margin: 10vh 9vw; background: #101d2b; color: #f6f4e9; font: 3.4vh/1.4 sans-serif }
+        h1 { margin: 0; font-size: 7vh }
+        button { width: 46%; padding: 4vh 0; margin: 1.5vh 2%; border: 0; background: #263e55; color: inherit; font: inherit }
+        button:focus { outline: .5vh solid #f6f4e9; outline-offset: .5vh; background: #bdf6cd; color: #101d2b }
+        #features { color: #bfcee2; font-size: 2.8vh }
+    </style>
+</head>
+<body>
+    <h1>Offline screenings</h1>
+    <p id="features" role="status">Checking WebAssembly support…</p>
+    <section id="menu">
+        <p>Use the arrows to choose a film. Press OK for details.</p>
+        <div id="films"></div>
+    </section>
+    <section id="details" hidden>
+        <h2 id="title"></h2>
+        <p id="description"></p>
+        <button id="back">Back to films</button>
+    </section>
+    <script src="./tv.js"></script>
+</body>
+</html>

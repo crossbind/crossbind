@@ -1,0 +1,48 @@
+{
+    "fastly": {
+        "url": "https://github.com/fastly/cli/releases/download/v18.0.0/fastly_v18.0.0_{host}.tar.gz",
+        "sha256": {
+            "darwin-amd64": "40e2c6312f69560265ae3c8ca838d4188187fdf851c4ec5eb4729d4e8de2e4fe",
+            "darwin-arm64": "888319a9b470d170d9d2cc8767949caa4a62cb8591929a1329aff69124ecd6fe",
+            "linux-amd64": "293850fef9192ebe6f051e1d285fb55ee7912c8244e9f1da7682584143b27d4c",
+            "linux-arm64": "225cccc9df5b97b6ffbf7bc4ba1aa45d7d5ae5de68dbacba27d9d9d26d2b51f1"
+        },
+        "license": "Apache-2.0"
+    },
+    "viceroy": {
+        "url": "https://github.com/fastly/Viceroy/releases/download/v0.23.0/viceroy_v0.23.0_{host}.tar.gz",
+        "sha256": {
+            "darwin-amd64": "87dde3f3be4bb88d567d57333c778e5be0628e6891932c05994782262ca9402a",
+            "darwin-arm64": "aff023f807e890969f7555fcb7a523d3c3c9c632788f50e921da7b06f8083da3",
+            "linux-amd64": "d2e3e304958c5157cc3a06cc16318ca6f263d0573f37de4ddf3955636d3f96b6",
+            "linux-arm64": "5475c846017544e196e3e7731d78fcd7603d36c4c2729c615918ac6136e939bd"
+        },
+        "license": "Apache-2.0"
+    },
+    "wasiSdk": {
+        "url": "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/wasi-sdk-35.0-{host}.tar.gz",
+        "sha256": {
+            "arm64-macos": "257b6c4cf1fa06006418c59e7c53a5ccf7d7020a8f18698ddef5550c17db3109",
+            "x86_64-macos": "6499bc021cfe4d9130505ea54e3fa2334c994db8839051fb400eefbbe55f3b52",
+            "arm64-linux": "9f80f1cf1a9fcbcd205a9ac1f0a73b3e979b1f21a91838969429a4fd6401c76d",
+            "x86_64-linux": "92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72"
+        },
+        "license": "Apache-2.0",
+        "llvmLicense": "Apache-2.0 WITH LLVM-exception"
+    },
+    "rustStd": {
+        "url": "https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-wasm32-wasip1.tar.xz",
+        "sha256": "d498fbff3fd032f2f5fabc299e5cbf7bc9d64abac6e389fc1a315b69821b48c4",
+        "license": "MIT OR Apache-2.0"
+    },
+    "rustSdk": {
+        "url": "https://static.crates.io/crates/fastly/fastly-0.13.3.crate",
+        "sha256": "1450cc393bf52a6f290e02ad3ce0cfa02fb04c17aad553a749b6d2e5cae03f94",
+        "license": "Apache-2.0 WITH LLVM-exception"
+    },
+    "hostcalls": {
+        "url": "https://raw.githubusercontent.com/fastly/Viceroy/v0.23.0/wasm_abi/compute-at-edge-abi/compute-at-edge.witx",
+        "sha256": "a14e17607f6b94f82617b7cc38e75733653b5fd4e699566d31c4400b081f1ccc",
+        "license": "Apache-2.0"
+    }
+}
