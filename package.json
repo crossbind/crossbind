@@ -55,6 +55,7 @@
         "e2e:ios": "pnpm -r --workspace-concurrency=1 e2e:ios",
         "e2e:android": "pnpm -r --workspace-concurrency=1 e2e:android",
         "e2e:mobile": "pnpm run e2e:ios && pnpm run e2e:android",
+        "e2e:platforms": "node --test \"e2e/platform-*/**/*.test.mjs\"",
         "e2e:wasi": "pnpm -r --workspace-concurrency=1 --filter='./extensions/*/wasi' --filter='./extensions/*/standalone-wasi' e2e",
         "e2e:linux": "pnpm -r --workspace-concurrency=1 --filter='./extensions/*/linux' e2e",
         "e2e:node-packages": "pnpm -r --workspace-concurrency=1 --filter='./extensions/*/standalone-napi' e2e && node scripts/e2e-node-packages-together.mjs",

@@ -1,0 +1,5 @@
+[project]
+title = Crossbind Probe
+
+[bootstrap]
+main_collection = /main.collectionc

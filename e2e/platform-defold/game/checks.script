@@ -1,0 +1,26 @@
+local function check()
+    assert(crossbind.add(-5, 47) == 42)
+    assert(crossbind.add(2147483647, 1) == 2147483648)
+    assert(crossbind.add(-2147483648, -1) == -2147483649)
+    for _, invalid in ipairs({ "5", 1.5, 2147483648, -2147483649, 0/0 }) do
+        assert(not pcall(crossbind.add, invalid, 1))
+    end
+    local ok, reason = pcall(crossbind.add, 0, math.huge)
+    assert(not ok and string.find(reason, "expected a signed 32-bit integer", 1, true))
+    assert(not pcall(crossbind.copy, 123))
+    assert(crossbind.copy("") == "")
+    local text = "İzmir" .. string.char(0) .. "🌊"
+    local first = crossbind.copy(text)
+    for i = 1, 128 do
+        local bytes = text .. string.char(i, 255)
+        assert(crossbind.copy(bytes) == bytes)
+    end
+    collectgarbage("collect")
+    assert(first == text)
+end
+
+function init(self)
+    local ok, reason = pcall(check)
+    io.write(ok and "PASS Defold Lua ABI" or tostring(reason), "\n")
+    sys.exit(ok and 0 or 1)
+end
