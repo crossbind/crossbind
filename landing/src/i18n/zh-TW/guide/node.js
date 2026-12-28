@@ -1,5 +1,15 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Chinese (Taiwan), keyed by its English.
 export default {
+    'Lambda and Vercel functions':
+        'Lambda 和 Vercel 函式',
+    'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':
+        '為使用 glibc 的 Linux 建置 Node.js 24 函式。`crossbind build -b release` 會為每種架構產生一個供 Lambda 使用的 ZIP 檔和一個供 Vercel 使用的目錄。請依照執行函式的 CPU 選擇對應的檔案。',
+    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.':
+        '使用 Lambda 時，請從 `index.mjs` 匯出 `handler`。使用 Vercel 時，請將 HTTP 處理器設為 `serve.mjs` 的預設匯出。照常匯入本機的標頭檔和 Rust 檔案。建置時會一併打包宣告為執行階段依賴套件的 JavaScript 套件。',
+    'For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.':
+        '如果某個套件會在執行時載入檔案，請將它宣告為依賴套件，並列出每個所需檔案相對於該套件安裝目錄的路徑。建置時，crossbind 會一併打包該套件的 `package.json`，並將 `{arch}` 替換為 `arm64` 或 `x64`。請為每種 CPU 架構提供適用於 Linux glibc 環境的 Node-API 二進位檔。處理器中的 `import(name)` 只接受清單中的套件名稱。',
+    'The build creates the files locally. It does not deploy them.':
+        '建置時只會在本機產生檔案，不會部署這些檔案。',
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         '在 Node.js 中以 WebAssembly 或原生 Node-API 附加元件的形式執行 C++，並直接匯入標頭檔。',

@@ -1,5 +1,15 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Spanish, keyed by its English.
 export default {
+    'Lambda and Vercel functions':
+        'Funciones de Lambda y Vercel',
+    'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':
+        'Compila una función de Node.js 24 para Linux con glibc. Por cada arquitectura, `crossbind build -b release` genera un archivo ZIP para Lambda y un directorio para Vercel. Elige los archivos para la CPU que ejecutará la función.',
+    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.':
+        'Para Lambda, exporta `handler` desde `index.mjs`. Para Vercel, exporta un manejador HTTP como exportación predeterminada de `serve.mjs`. Importa los archivos de encabezado locales y los archivos de Rust como de costumbre. La compilación incluye en el bundle los paquetes de JavaScript declarados como dependencias en tiempo de ejecución.',
+    'For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.':
+        'Si un paquete carga archivos en tiempo de ejecución, decláralo como dependencia e indica la ruta de cada archivo necesario con respecto al directorio de instalación del paquete. La compilación incluye el archivo `package.json` del paquete y sustituye `{arch}` por `arm64` o `x64`. Proporciona un binario de Node-API para Linux con glibc por cada CPU. En el manejador, `import(name)` solo acepta los nombres de paquetes de la lista.',
+    'The build creates the files locally. It does not deploy them.':
+        'La compilación genera los archivos de forma local. No los despliega.',
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'Ejecuta C++ en Node.js como WebAssembly o como complemento nativo de Node-API, e importa archivos de encabezado directamente.',

@@ -1,5 +1,15 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Indonesian, keyed by its English.
 export default {
+    "Lambda and Vercel functions":
+        "Fungsi Lambda dan Vercel",
+    "Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.":
+        "Bangun fungsi Node.js 24 untuk Linux dengan glibc. Untuk setiap arsitektur, `crossbind build -b release` membuat berkas ZIP Lambda dan direktori Vercel. Pilih berkas yang sesuai dengan CPU yang menjalankan fungsi.",
+    "Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.":
+        "Ekspor `handler` dari `index.mjs` untuk Lambda dan penangan HTTP default dari `serve.mjs` untuk Vercel. Impor header lokal dan berkas Rust seperti biasa. Proses build menyertakan paket JavaScript yang dideklarasikan sebagai dependensi runtime.",
+    "For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.":
+        "Jika suatu paket memuat berkas saat dijalankan, deklarasikan paket tersebut sebagai dependensi dan cantumkan jalur setiap berkas yang diperlukan relatif terhadap direktori instalasi paket. Proses build menyertakan berkas `package.json` paket tersebut dan mengganti `{arch}` dengan `arm64` atau `x64`. Sediakan biner Node-API untuk Linux dengan glibc bagi setiap CPU. Di dalam penangan, `import(name)` hanya menerima nama paket yang tercantum dalam daftar.",
+    "The build creates the files locally. It does not deploy them.":
+        "Proses build membuat berkas secara lokal tanpa melakukan deployment.",
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'Jalankan C++ di Node.js sebagai WebAssembly atau sebagai addon Node-API native, dan impor file header secara langsung.',

@@ -1,5 +1,15 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in German, keyed by its English.
 export default {
+    'Lambda and Vercel functions':
+        'Funktionen für Lambda und Vercel',
+    'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':
+        'Baue eine Funktion für Node.js 24 unter Linux mit glibc. Für jede Architektur erstellt `crossbind build -b release` eine ZIP-Datei für Lambda und ein Verzeichnis für Vercel. Wähle die Dateien für die CPU aus, auf der die Funktion läuft.',
+    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.':
+        'Exportiere für Lambda `handler` aus `index.mjs` und für Vercel einen HTTP-Handler als Standardexport aus `serve.mjs`. Importiere lokale Header-Dateien und Rust-Dateien wie gewohnt. Der Build bündelt die JavaScript-Pakete, die du als Laufzeitabhängigkeiten deklariert hast.',
+    'For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.':
+        'Wenn ein Paket zur Laufzeit Dateien lädt, deklariere es als Abhängigkeit und gib für jede benötigte Datei den Pfad relativ zum Installationsverzeichnis des Pakets an. Der Build enthält die `package.json` des Pakets und ersetzt `{arch}` durch `arm64` oder `x64`. Stelle für jede CPU eine Node-API-Binärdatei für Linux mit glibc bereit. Im Handler akzeptiert `import(name)` nur die aufgelisteten Paketnamen.',
+    'The build creates the files locally. It does not deploy them.':
+        'Der Build erstellt die Dateien lokal. Er stellt sie nicht bereit.',
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'Führe C++ in Node.js als WebAssembly oder als natives Node-API-Add-on aus und importiere Header-Dateien direkt.',

@@ -1,0 +1,241 @@
+# crossbind için 30 hedefin paralel uygulama planı
+
+28 Aralık 2026 · Başlangıç kodu `0ca67714a` · Yedi tur · 12 paralel alt ajan ve ana ajan
+
+**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [Yedinci turda](platform-work.md#yedinci-tur) on başlığın dokuzunda planlanan doğrulamalar geçti. SteamCMD yetkili oturum bekliyor. [Godot masaüstü denemesinde](https://github.com/crossbind/crossbind/actions/runs/52196397591) 10 iş geçti. x64 ve ARM64 Windows editörleri ilk kez kendi oyun paketlerini üretti. [Android x64 emülatöründe](https://github.com/crossbind/crossbind/actions/runs/52198051432) tek APK ve dört AAB parçası ayrı kurulumlarda aynı sonuçları verdi. Bun ve Deno için 76 tip bildirimi, Lambda ve Vercel için dinamik npm paketi ve QuickJS için nesne sahipliği doğrulandı. FreeBSD 14.4, sabit sürümlü köprü paketindeki SWIG ile Node-API eklentisini kaynaktan derleyip çalıştırdı.
+
+[Altıncı turda](platform-work.md#altıncı-tur) 19 kalemde ilerleme kaydedildi. [Godot masaüstü testlerindeki 12 iş de geçti](https://github.com/crossbind/crossbind/actions/runs/52193774022). Windows ve Linux’ta x64 ve ARM64 için debug ve release oyunları çalıştı. QuickJS’e C++ ve Rust sınıfları, Node işlevlerine npm bağımlılıkları eklendi. Apple örneği cihaz ve simülatör paketlerini CLI üzerinden üretti.
+
+[Beşinci turda](platform-work.md#beşinci-tur) Lambda ve Vercel çıktıları aynı projenin C++ ve Rust kaynaklarından üretildi. Firefox’un geçici eklentisi, VS Code’un masaüstü ve web uzantı süreçleri, Android TV’de uçtan uca WebView mesajı ve Godot AAB’sinden kurulan parçalar gerçek çalışma testlerinden geçti. FreeBSD sanal makinesi C++ bağlama kodunu kendisi üretti. Rust, CLI ve Node-API testleri de aynı sistemde geçti.
+
+[Dördüncü turda](platform-work.md#dördüncü-tur) Godot’un Android ve iOS çıktıları var olan uzantıya bağlandı. CLI’den çıkan uygulamalar Android 15’in 16 KB emülatöründe ve iOS 18.5 simülatöründe çalıştı. Android TV ve Wear OS için ayrı sistem imajları sınandı. FreeBSD 14.4 üzerinde `-p host` ile CLI ve Node-API eklentisi derlendi ve çalıştı. [Windows testleri](https://github.com/crossbind/crossbind/actions/runs/52188550579) x64 ve ARM64’te Bun ve Deno, x64’te ayrıca Unreal için üretilen iki DLL ile geçti. Her hedefin gerçek cihaz, çalışma ortamı ve paket kabulü ayrı izleniyor. [Önceki Godot masaüstü kontrolleri](https://github.com/crossbind/crossbind/actions/runs/52179462102) Windows ve Linux x64 için debug ve release oyunlarını kapsıyor.
+
+[İş listesi, bağımlılıklar ve kabul testleri](platform-work.md) 11 cihaz ve işletim sistemini, 6 çalışma ortamını, 7 eklenti ortamını ve 6 oyun hedefini kapsıyor. Godot'un Windows, Linux, Android ve iOS çıktıları ayrı doğrulandığı için toplam **33 teslim kalemi** var. Android TV ve Google TV aynı iş. Steam Deck cihaz desteği ve Steam dağıtımı ayrı işler.
+
+## Yürütme düzeni
+
+**Ana ajan K0, K1'in hedef seçimi, entegrasyon ve sonuç kaydından sorumlu.** A–L aynı anda çalışır. Herkes mevcut `.chatgpt/worktrees/platform-expansion` worktree’sini kullanır. [İş listesi](platform-work.md) bağımlılıkları ve kabul koşullarını, aşağıdaki tablo dosya sahipliğini ve çalışma sırasını belirler.
+
+K0 için değişmemiş kaynakta kilitli kurulum ve beş test dosyası geçti. İlk turda her ajan aşağıdaki ilk çıktıya odaklanır. K1, W0 veya R01 bekleyenler örnek girdilerle bağımsız test yazabilir. Bağımlı işi birleştirmeden önce gerçek çıktıyla yeniden denerler. Örneğin I kumanda davranışını hemen sınayabilir, D01 için önce W0 ile paketlenmiş V0 sayfasını kullanır.
+
+| Ajan | İlk iş ve teslim | İlk turdaki yazma alanı | Sonraki işler |
+|---|---|---|---|
+| A · Bun | R01 · Aynı Darwin eklentisini Node ve Bun süreçlerinde çalıştır | `e2e/backend-nodejs-native/`, gerekirse `core/embind-napi/js/loader.js` | R02, P04 |
+| B · Web | W0 · Yerel sayfayı doğrula ve paket dizinine taşı | `e2e/platform-web/page.mjs` ve testi, gerekirse `extensions/wasm/` ve `pageContract.test.js` | P05, P06 |
+| C · Godot | G0 · macOS, Windows ve Linux kütüphane kayıtlarını ayır | `extensions/godot/`, `godotOutput.test.js` | G01W, G01L, G01A, G01I |
+| D · Steam | G06 · Yerel oyun çıktısından depot ve VDF üret | `e2e/platform-steam/` | D10, G03 |
+| E · Apple | X0 · Cihaz ve simülatör için küçük arşivleri denetle | `e2e/platform-apple/` | D04, D05, D08 |
+| F · Android | A0 · ABI, API ve Rust eşlemesini varsayılanları koruyarak sına | `extensions/android/`, `extensions/rust/src/cargoTarget.js`, Android ve Cargo hedef testleri | D03, D07 |
+| G · Native | H0 · C++ ve Rust için sayı, UTF-8 ve sahiplik deneyi | `e2e/platform-abi/` | R06, G02, P07 |
+| H · Tarayıcı | P01 · Paket içi Wasm, servis çalışanı, popup, CSP ve ZIP | `e2e/platform-web/chrome/` | P02, P03 |
+| I · TV | V0 · Çevrimdışı sayfa, odak, geri dönüş ve Wasm özellikleri | `e2e/platform-web/tv/` | D01, D02 |
+| J · Sunucu | R03 · Linux mimarisine göre taşınabilir Lambda dosyaları | `e2e/platform-lambda/` | R04, R05 |
+| K · Önbellek | K1 · Derleyici ve makine değişikliklerinin yeniden derleme etkisi | `platforms.js` içindeki `compilerKey`, `compilerIdentity.test.js` | D06, G04 |
+| L · Çıktılar | K1 · Gömülü hedeflerin Node ve CLI seçimini sına | Node ve CLI çıktı sağlayıcıları, `embeddedOutput.test.js` | D09, D11, G05 |
+
+### İkinci turda görev devri
+
+- A, R02 ve P04 üzerinde, J ise R04 ve R05 üzerinde çalışıyor. İki taraf ortak R01 dosyalarını salt okunur açıyor.
+- B, W0 için üretilen C++ ve Rust bağlamalarını `e2e/platform-web/bindings/` altında doğruluyor. I bu çıktıyı D01 ve D02 paketlerine ekliyor. F, D03 ve D07 örneklerinde aynı Gradle araçlarını kullanıyor.
+- H, P02 için P01’in betiklerini ve Wasm derlemesini ortaklaştırıyor. K, K1’den B’nin P05 ve P06 işlerine geçti. Ana ajan P03’ü H’den devraldı. Her eklenti ayrı bir dizine yazıyor.
+- C, G01L ve G01W için gerçek proje ve oyun dışa aktarma yolunu, D ise G06 ve D10 için yerel onay ve çalıştırma testini hazırlıyor. Ana ajan, Windows ve Linux kontrollerini [GitHub Actions akışında](../../.github/workflows/test-godot-desktop.yml) birleştiriyor.
+- E, D08, D05 ve D04 için SwiftUI paketleri, G ise R06 ve G02 için C++ ve Rust tüketicileri hazırlıyor. L, D09 için Linux arm64 uygulamasını Debian paketine dönüştürüyor.
+
+### Üçüncü turda görev devri
+
+Üçüncü turda 12 ajan aynı worktree’de paralel çalıştı. Her dizin `e2e/` altında. Önceki turların ortak kaynakları ile Godot’un masaüstü projesi mobil derlemelerde salt okunur kaldı. Kalıcı test araçları worktree içindeki `.chatgpt/validation/` altında tutulur.
+
+| Ajan | İş | Yazma alanı ve doğrulama |
+|---|---|---|
+| A | R01, R02 | `backend-nodejs-native/e2e/` içinde Bun ve Deno, iki Linux mimarisi ve izin testleri |
+| B | G04 | `platform-defold/` içinde yerel Defold motoru ve Lua köprüsü |
+| C | G01A | `platform-godot-android/` içinde NDK, Godot şablonları ve çevrimdışı paketler |
+| D | G03 | `platform-unreal/` içinde Win64 kütüphaneleri ve motor eklentisi |
+| E | G01I | `platform-godot-ios/` içinde statik bağlama, XCFramework ve Xcode |
+| F | D03, D07 | `platform-android/` içinde başsız Android testleri. C’nin APK’sını aynı ayrılmış emülatörde dene. |
+| G | P07 | `platform-uxp/` içinde Photoshop eklentisi, iki üretici ve tampon iadesi |
+| H | G05 | `platform-cocos/` içinde JSB, TypeScript ve tekrarlanabilir CMake kurulumu |
+| I | D05, D08 | `platform-apple/` içinde Swift, gömülü QuickJS ve C++ |
+| J | R05 | `platform-fastly/` içinde sözleşme 13 ile çalışan yerel çıktı sağlayıcısı |
+| K | D06 | `platform-harmony/` içinde ArkTS, Node-API ve gerçek hedef için derleme yolu |
+| L | D11 | `platform-freebsd/` altında dış platform, CLI ve Node-API. Ana ajan `vm/` dizinini yönetir. |
+
+Ana ajan FreeBSD x64 Rust eşlemesini, konak seçimi testini, yalıtılmış sanal makineyi ve entegrasyonu üstlenir. Bu turda yeni bir Git referansı gönderilmez. Üçüncü tur sonuçları [iş kaydında](platform-work.md#üçüncü-tur) yer alır.
+
+### Dördüncü turda görev devri
+
+Bu turda ortak Godot çıktısı mobil platformları da derler. Diğer yeni çıktılar kendi örnek projelerinde tanımlıdır. Her çıktının hangi ortamda çalıştığı ve hangi kontrolleri beklediği [iş kaydında](platform-work.md#dördüncü-tur) yer alır.
+
+| Ajan | İş | Teslim ve doğrulama |
+|---|---|---|
+| A | R01, R02 | Bun ve Deno için Linux musl ile Windows x64 ve ARM64 testlerini ayır. Çalışan sürecin kullandığı C kütüphanesini denetle. |
+| L | D11 | Yalıtılmış FreeBSD sanal makinesinde yerel Clang ve CMake ile CLI ve Node-API üret. |
+| G | R06 | C++ ve Rust imzalarından QuickJS bağlamaları üret. Değişen imzaları ve hata dönüşlerini sına. |
+| C | G01A | Godot Android paketleme, imza ve arşiv kontrollerini uzantıya bağla. |
+| E | G01I | Godot iOS arşivini ve simülatör uygulamasını CLI ile üret. Dağıtılan uygulamanın sonucunu oku. |
+| F | D03, D07 | Ayrı TV, saat ve 16 KB Android imajlarında uygulamaların koşullarını denetle. Mobil Godot APK’sını çalıştır. |
+| I | D04, D05, D08 | Apple simülatörlerinde uygulama başlatma ve yaşam döngüsü sonuçlarını aynı Swift kodunun diğer SDK derlemelerinden ayrı kaydet. |
+| H | P01–P03 | Chrome, Firefox ve Safari için paket içi Wasm deneylerini gerçek motorlarda çalıştır. |
+| K | P04–P06 | VSIX, Figma ve Obsidian paketlerini çıktı adına göre üret. Eklenti API’lerinin taklit edildiği testleri belirt. |
+| D | G02, G03, G05 | Unity, Unreal, Cocos için CLI paketlerini oluştur ve arşivden açılan kodu denetle. |
+| J | R03–R05 | Lambda ve Vercel paketlerini CLI’ye bağla. Fastly araç seçimindeki makine bağımlılıklarını azalt. |
+| B | G04, G06, D09, D10 | Defold için CLI üretimi, Linux oyunundan Steam paketi, çevrimdışı çalıştırma ve Pi paket kontrolü. |
+
+Ana ajan Godot’un ortak çıktı seçimini, CMake derlemesini, Apple dilimlerini, SDK denetimlerini ve entegrasyon testlerini yürütür. Windows’ta iki mimari için [Actions iş akışı](../../.github/workflows/test-platform-windows.yml) gerçek Bun ve Deno süreçlerini, x64 üzerinde de iki DLL’i bağımsız yükleyen Win64 programını sınar. Testin kapsamı Unreal editörünü içermez.
+
+### Beşinci turda görev devri
+
+Ana ajan, R03 ve R04 için Node-API eklentisini doğrudan projenin kaynaklarından üreten [iki isteğe bağlı sağlayıcıyı](../../extensions/node-addon/functions/index.js), taşınmış işleyici ve paket testlerini, genel kontrolleri ve iki plan dosyasını üstlenir. `e2e/backend-nodejs-native/dist` ve W0 çıktıları bu turda salt okunur. Android emülatörlerini F yönetir. Apple simülatöründe E ve I ayrı cihaz setleri kullanır. Bu turda GitHub’a dosya gönderilmez.
+
+| Ajan | İş | Teslim ve doğrulama |
+|---|---|---|
+| A | R01, R02 | `backend-nodejs-native/e2e` altında TypeScript tüketicileriyle ESM, tür, izin ve kayıt desteğini sına. |
+| B | D09 | `platform-pi` içindeki DEB paketini yalıtılmış Debian ARM64 ortamına kur, Wayland üzerinde çalıştır ve kaldır. |
+| C | G01A | `platform-godot-android` içinde AAB’den cihaza özgü APK’lar üret. İmza, ABI, veri ve hizalamayı denetle. |
+| D | G02, G05 | `platform-unity` ve `platform-cocos` paketlerini kaynak dizini olmayan temiz projelere kur. |
+| E | G01I | Godot iOS sağlayıcısında gerçek Mach-O dilimlerini, arşiv kimliğini ve simülatör uyumunu sına. |
+| F | D03, D07 | `platform-android` içinde WebView mesajını JNI’ye ve sayfaya kadar izle. C ile split APK kurulumunu çalıştır. |
+| G | R06 | `platform-quickjs` içinde C++ ve Rust için otomatik bayt dizisi bağla. Ardından R03 ve R04 işleyici modülünü paketle. |
+| H | P01, P02 | `platform-web/headless` içinde gerçek geçici Firefox eklentisini ve Chrome çalışanının yeniden başlamasını sına. |
+| I | D04, D05, D08 | `platform-apple` içinde Rust arşivlerini bağla ve ortak Swift köprüsünü iOS simülatöründe çalıştır. |
+| J | R05 | `platform-fastly` içinde Linux ARM64 ve x64 ile çevrimdışı derleme ve yerel HTTP testi yap. |
+| K | P04 | `platform-vscode` içinden iki VSIX’i gerçek masaüstü ve web uzantı süreçlerinde çalıştır. |
+| L | D11 | `platform-freebsd/vm` içinde doğrudan kaynaktan SWIG, C++, Rust ve Node-API derlemesini sına. |
+
+### Altıncı turda görev devri
+
+Ana ajan R03 ve R04 için npm bağımlılıklarını, Node.js rehberini, Godot masaüstü iş akışını ve ortak denetimleri üstlenir. Godot test dalı yalnız bu oyunların derlenmesi ve çalıştırılması için kullanılır. Diğer değişiklikler bu worktree’de tutulur.
+
+| Ajan | İş | Teslim ve doğrulama |
+|---|---|---|
+| A | R01, R02 | Rust sınıf bildirimlerini çalışma zamanı girişine taşı. Bun ve Deno tüketicilerinde tipleri ve farklı çalışma dizinlerini sına. |
+| B | D09 | Pi paketini proje varlıklarıyla CLI’den oluştur. Yalıtılmış Debian’da güncelleme ve kaldırma denetimlerini çalıştır. |
+| C | G01W, G01L | Godot ARM64 önayarlarını, editörün kendi debug kütüphanesini ve oyun çıktılarının mimarisini doğrula. |
+| D | G06 | Yerel SteamCMD benzetimiyle önizleme komutunu ve dosyaları doğrula. Ardından beş rehber çevirisini güncelle. |
+| E | G01I | İmzasız cihaz arşivini CLI ile paketleme aşamasına getir. Şablon ve açılış ekranı kontrollerini tamamla. |
+| F | D03, D07 | TV’de yön tuşları ile geri dönüşü, TV ve saatte yaşam döngüsünü Android test API’leriyle sına. |
+| G | R06 | C++ ve Rust sınıflarının QuickJS bağlamalarını, metotlarını ve nesne ömrünü doğrula. |
+| H | P01, P02 | Dağıtılabilir ZIP içinde gerçek çevrimdışı Wasm yükleyicisini, eksik dosya ve bozuk dosya sonrasında toparlanmayı sına. |
+| I | D04, D05, D08 | SwiftUI sağlayıcısıyla altı Apple hedefini CLI üzerinden derle. Ardından beş rehber çevirisini güncelle. |
+| J | R05 | Fastly arşivlerini temiz derlemeler ve farklı makineler arasında karşılaştır. Değişken üst verileri ayıkla. |
+| K | R03, R04 | Ayrı projede işleyici, içe aktarılan modül ve veri güncellemelerinin iki işlev paketine yansımasını doğrula. |
+| L | D11 | FreeBSD konuğunda Node-API için release optimizasyonu kullan. Yerel köprü çıktısı olmayan makinede sabit sürümlü paketi sına. |
+
+### Yedinci turda görev devri
+
+Ana ajan Lambda ve Vercel için paket seçimini ve dinamik içe aktarmayı, Node.js rehberini, GitHub Actions koşularını ve toplu testleri yönetir. Çalışmalar [ilk gruptaki on başlıkla](platform-work.md#yedinci-tur) sınırlıdır.
+
+| Ajan | İş | Teslim ve doğrulama |
+|---|---|---|
+| A | R01, R02 | Rust enum ayrıştırıcısını, modüller arası tipleri ve Cargo bildirimlerini gerçek Bun ve Deno tüketicileriyle test et. |
+| B | D09 | Gerçek labwc oturumunda otomatik açılış, giriş aygıtı yetenekleri, yükseltme ve kaldırmayı doğrula. |
+| C | G01W | Windows x64 ve ARM64 editörleriyle başsız dışa aktar, oluşan oyunları bağımsız çalıştır. |
+| D | G06 | Resmî SteamCMD ile yalıtılmış önizleme dene. Oturum, yükleme ve yayın olmadan doğrulanabilen aşamaları kaydet. |
+| E | G01A | KVM üzerinde x86_64 Android emülatöründe APK ve AAB parçalarını ayrı ayrı kurup çalıştıracak testi hazırla. |
+| F | D03, D07 | Yaşam döngüsü kontrollerini Android TV ve Wear OS imajlarında ayrı süreçlerde tekrarla. |
+| G | R06 | İki dilde dizileri, C++ kalıtımını ve Rust nesnesinin sahipliğini tüketen metotları bağla. |
+| H | P01, P02 | Temiz dizinlerdeki derlemelerin JavaScript ve Wasm dosyalarını iki tarayıcının ZIP’leriyle bayt bayt karşılaştır. |
+| I | R03, R04 | Açık dosya listelerini, npm paket dizinlerini ve üçüncü taraf Node-API dosyalarının mimarisini denetle. |
+| J | R05 | Aynı WASI derleyicisiyle üç ortamda Wasm ve dağıtım arşivlerini karşılaştır. |
+| K | R03, R04 | Gerçek ek Node-API modülü içeren bağımsız bir npm paketini iki mimaride ve iki işlevde çalıştır. |
+| L | D11 | Yerel köprü araçları olmadan sabitlenmiş npm paketinin SWIG’ini temiz FreeBSD konuğunda kullan. |
+
+### Devir ve doğrulama
+
+- A ile J aynı yükleyici düzenini, B ile H ve I aynı sayfa sözleşmesini kullanır. C, G01L çıktısını D’ye, G ise tampon sahipliği örneğini motor ve saat işlerine iletir. K ve L, ana ajanla birlikte K1'in aynı hedefe ait seçim, arşiv ve önbellek testlerini çalıştırır.
+- İnceleme çiftleri A–J, B–H, C–D, E–F, G–I ve K–L. İlk teslimden sonra eşler hatalı girdi, eksik bağımlılık ve yeniden çalıştırma senaryolarını denetler. Bir iş cihaz, imza veya SDK bekliyorsa ajan ilk hazır işe geçer. Devralınan yol ve yeni sahibi iş kaydına yazılır.
+- Ana ajan tabloda devredilmeyen `core/crossbind/src/` ve ortak testleri, kök manifestleri, `pnpm-lock.yaml`, `ownExtensionsImports.test.js`, araç imajları, CI, site, yayın araçları ve üretilen içeriği yönetir. Yeni paket gerekiyorsa manifest ve kilit dosyası birlikte güncellenir. Kurulum sırasında diğer ajanlar `node_modules` kullanan komutları bekletir.
+- Aynı çıktı yolunu bir süreç kullanır. Her örneğin çalışma dizini, `outDir` ve gerekirse bağlantı noktası ayrıdır. İlk ağır derleme A'nın Darwin örneği. Ana ajan disk, bellek ve çalışan işleri kontrol ederek sonraki ağır derlemeyi başlatır. Hafif derleyici denemeleri ve birim testleri paralel ilerler.
+- Tüm kaynak düzenlemelerinde `apply_patch` kullanılır. Entegrasyon testi boyunca ilgili dosyalar sabit tutulur. Ana ajan Git farkını ve yeni dosyaları birlikte inceler. Başarısız denemede değişen dosyalar ve hata kaydedilir.
+- API, CLI, başsız test ve yetkili entegrasyon kullanılabilir. Kullanıcı GitHub Actions için gerektiğinde 500 eşzamanlı işe kadar izin verdi. İlk matris iki profili paralel derler, iki Windows işi bu paketleri ayrı ayrı çalıştırır. Test edilen Git referansı, çalışma bağlantısı ve sonuç kaydedilir. Yerel değişiklikler o referansta yoksa koşu bu işin kanıtı sayılamaz. Godot masaüstü testi için `test/godot/desktop-exports`, dördüncü turda Bun, Deno ve Unreal Win64 testleri için `test/platforms/windows-runtimes` dallarına yalnız ilgili testlerin gerektirdiği dosyalar commit edilip origin’e gönderilebilir. Yedinci turda Godot Android x64 kurulum deneyi için ayrıca `test/godot/android-x64` dalına yalnız testin gerektirdiği dosyalar gönderilebilir. Bu sınırlar ilk yedi turun test dalları için geçerliydi. Yedi turun ardından değişiklikler `feat/platforms/expand-platform-support` dalında tek taslak PR için birleştirilir. Ana dala birleştirme, yayın, mağazaya yükleme, imza bilgilerini paylaşma ve başka servislere gönderim kapsam dışında.
+
+## Ortak teknik kararlar
+
+1. **Sözleşme 13 ile başla.** [Hedef seçimi](../../core/crossbind/src/config/targets.js) projenin listelediği platformları ekleyebiliyor. Farklı makine, SDK veya ABI gerekiyorsa `platform` kullan. Yeni ürün için `outputs`, dosya dönüşümü için `packager`, mağaza için `publisher` kullan. Bun ve Deno'da önce var olan çıktıları çalıştır. İhtiyaç ortaya çıkarsa adaptör ekle.
+2. **Yeni hedefleri açık seçimle etkinleştir.** Varsayılan sekiz platform, mevcut tüm üçüncü taraf platformlar ve eski paket adları korunmalı. Dahil edilmeyen SDK'nın yokluğu normal kurulumu etkilememeli. Özel bir hedefin bütün yerleşik C++ kütüphanelerini desteklediğini ancak her biri derlenip doğrulandığında söyle.
+3. **Ürün dizinini güvenle üret.** [Çıktı sözleşmesi](../../core/crossbind/src/config/outputs.js) gereği `into` için `product` veya `page` gerekir. Salt eklentide önce `build/assemble` ile `outDir` kullan. Düzenlenen kullanıcı dosyasını koru. Paket içinde eksik dosya, yanlış mimari, yol dışına yazma ve ikinci derlemede yinelenen kayıt testleri zorunlu kabul ölçütleri.
+4. **Arayüz ve dil desteğini ayrı kanıtla.** Mevcut [ABI seçimi](../../core/crossbind/src/utils/embindAbi.js) web ve JSI yollarını ayırıyor. Yeni bir motorda C fonksiyonu çağırabilmek C++ başlığı ve Rust dosyasından otomatik JavaScript bağlama desteğini tek başına kanıtlamaz. Gerekirse üçüncü adaptör için küçük bir tasarım ve iki çalışan örnek göster.
+5. **Sürüm ve kaynak izlenebilirliği.** Dağıtılan SDK bileşenleri, derleyiciler ve kütüphaneler için izin verilen kaynak, sabit sürüm, bütünlük, lisans ve paket içeriğini kaydet. Ticari SDK'lar için yerel yol ve anlaşılır `doctor` uyarısı kullan. İmaj değişikliği yayınlama yetkisi vermez.
+6. **Kaynak kullanımını kanıta yönelt.** İkinci ajanla bozuk paket, yanlış ABI ve eksik izin senaryolarını incele. İlk temiz derleme, değişikliksiz tekrar ve tek kaynak değişikliğinden sonraki derlemeyi ölç. Süre, çıktı boyutu ve başarısızlık kaydı topla. Destek kararı için cihaz veya çalışma ortamı kanıtını esas al.
+
+## Makine ve ön kontrol
+
+Bu Mac arm64. Varsayılan kabuk Node 20.12.2 seçiyor. Yerelde projenin `.nvmrc` sürümü 26.15.1 ve pnpm 11.23.0 doğrulandı. Başlangıç ölçümü bu worktree içinde aşağıdaki komutlarla alındı. Başka makinede sürüm dosyalarına göre eşdeğer ortam seçilir.
+
+```sh
+export PATH="$HOME/.vite-plus/js_runtime/node/$(cat .nvmrc)/bin:$PATH"
+node --version
+pnpm --version
+pnpm install --frozen-lockfile
+pnpm --filter crossbind exec vitest run test/platformContract.test.js test/outputContract.test.js test/pageContract.test.js test/godotOutput.test.js test/addonPlatform.test.js
+```
+
+- Bun 1.4.5, Xcode iOS/tvOS/visionOS/watchOS SDK'ları, Rust, adb, Docker CLI ve CMake bulundu. Apple simülatörlerinde yalnız iOS çalışma ortamı kurulu. X0 ve A0 için eksik Rust standart kütüphaneleri iş listesinde. Bağlı cihaz ve imza profili ayrıca denetlenecek.
+- Godot 4.6.1 ve Unity editörleri bulundu. [Godot 4.6.1 şablonları](https://github.com/godotengine/godot-builds/releases/tag/4.6.1-stable) SHA-512 doğrulamasından sonra yalnız worktree’deki ayrı editör kopyasına çıkarıldı. Unity lisansı ve ek platform modülleri teyit edilecek. Fastly CLI, Viceroy, Deno, webOS CLI, web-ext, vsce ve QuickJS yalnız bu çalışmanın yerel araçlar dizininde. Tizen, SteamCMD ve Huawei araçları varsayılan PATH üzerinde görünmedi. Önce mevcut özel yolları kontrol et.
+- İnceleme anında yaklaşık 40 GiB boş alan vardı. Başlangıçta bir ağır yerel derleme çalıştır. Hafif testler ve kod yazma devam etsin. Disk ve bellek ölçümleri uygunsa ikinci ağır derlemeyi aç. Windows, FreeBSD ve diğer cihaz işlerini uygun mevcut yetkili ortamda çalıştır. Kullanıcı verisi veya başka işlerin çıktılarını temizleme.
+
+## Teslim ve kontrol
+
+Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve çıkış kodu · üretilen dosya · izin/SDK engeli · sıradaki test` bulunur. Durumlar **sırada → geliştiriliyor → paket üretildi → hedefte doğrulandı → tamamlandı**. Bir adım bekliyorsa eksik koşulu ve son başarılı adımı yaz. Cihaz yoksa emülatör sonucunu ayrıca belirt. Mağaza uygunluğu ve canlı yayın ayrı kayıtlardır.
+
+- Her görevde en dar birim testi, temiz kurulumda paket testi, başarılı ve hatalı gerçek çağrı, okunabilir eksik SDK hatası ve ilgili örnek. C++ ve Rust sonuçlarını ayrı kaydet. Yeni entegrasyonda geliştirme ve üretim akışlarını doğrula.
+- Core veya derleme akışı değiştiğinde `pnpm --filter crossbind test` ve ilgili platformda temsili derleme. Etkilenen kütüphane varyantlarının tümü derlenir. WASI, binary veya lisans değişikliğinde ilgili paket E2E'si ve `node scripts/check-publish-hygiene.js`.
+- Kullanıcıya yönelik açıklamaları yalnızca rehber ve referans sayfalarında yaz. Sayfalar değişince siteyi hazırla, `pnpm --filter @crossbind/landing test`, `pnpm build:agents`, `pnpm check:agents` çalıştır. Site arayüzü değişirse landing derlemesini de çalıştır. Üretilen çıktıları elle düzenleme. `app/` altındaki crossbind uygulamasına dokunulursa paket testini, `CROSSBIND_APP_E2E=1` test derlemesini ve `node app/e2e/run.mjs` komutunu bir platformda çalıştır.
+- Her biten grupta hedeflerin mevcut tarayıcı, Node, React Native, masaüstü, mobil ve WASI akışlarından hangilerine dokunduğunu belirle. Etkilenen akışları yeniden çalıştır. Kapsamlı matris yalnız değişiklik gerektiriyorsa açılır. Son tabloda işletim sistemi, mimari, minimum sürüm, C++, Rust, JS, paketleme, cihaz ve dağıtım kanıtı ayrı sütunlardır.
+
+## Hedeflerin doğrulama durumu
+
+28 Aralık 2026 itibarıyla her satır, [iş kaydında](platform-work.md) ayrıntıları bulunan en ileri denemeyi gösterir. Minimum sütunu örneğin yapılandırmasından alınır. Çalışan sürümler ve yeniden deneme komutları iş kaydındadır. Çizgi, ilgili özelliğin o denemede sınanmadığını veya bir alt sınır belirtilmediğini gösterir. Dağıtım sütununda yerel işlemler ve bekleyen dış kontroller yer alır. Hiçbir paket yayımlanmadı.
+
+### Çalışma ortamları
+
+| İş ve ortam | İşletim sistemi | Mimari | Minimum | C++ | Rust | JS | Paket | Çalıştırma | Dağıtım |
+|---|---|---|---|---|---|---|---|---|---|
+| R01 Bun | macOS, Linux GNU ve musl, Windows | ARM64, Linux ve Windows’ta ayrıca x64 | — | Node-API ve Wasm | Node-API | 1.4.5 | Cargo tipleri, ESM ve Wasm | Native ve Wasm | Yerel ve CI |
+| R02 Deno | macOS, Linux GNU, Windows | ARM64, Linux ve Windows’ta ayrıca x64 | — | Node-API ve Wasm | Node-API | 2.9.10 | Cargo tipleri, ESM ve Wasm | FFI reddi ve tek dosyaya izin | Yerel ve CI |
+| R03 Lambda | Linux GNU | ARM64, x64 | — | cppEcho | rustDouble | Node 24 ve dinamik npm paketleri | ZIP | Lambda emülatörü | AWS bekliyor |
+| R04 Vercel | Linux GNU | ARM64, x64 | — | cppEcho | rustDouble | Node 24 ve dinamik npm paketleri | Build Output v3 | 16 paralel istek | Canlı servis bekliyor |
+| R05 Fastly | macOS ve Linux | wasm32 | — | WASI | WASI | — | Compute arşivi | 3 ortamda aynı arşivler, Viceroy | Canlı servis bekliyor |
+| R06 QuickJS | macOS ve Linux GNU | ARM64 | — | Clang AST | İmza çözümleme | İki bağlam | CLI | Diziler, C++ kalıtımı, Rust sahipliği ve GC | Örnek |
+
+### Eklentiler
+
+| İş ve ortam | İşletim sistemi | Mimari | Minimum | C++ | Rust | JS | Paket | Çalıştırma | Dağıtım |
+|---|---|---|---|---|---|---|---|---|---|
+| P01 Chrome | macOS | wasm32 | — | Wasm | Wasm | MV3 | ZIP | Yeniden başlatma ve Wasm onarımı | Yerel |
+| P02 Firefox | macOS | wasm32 | — | Wasm | Wasm | Gecko | Eklenti ve kaynak ZIP’leri | Temiz derlemede aynı JS ve Wasm | Geçici kurulum |
+| P03 Safari | macOS, iOS | wasm32 | — | Wasm | — | JavaScriptCore | İki uygulama | macOS’ta betik testi | İmza bekliyor |
+| P04 VS Code | Linux, macOS ve web | ARM64, wasm32 | 1.85.0 | Web | Native | Node | İki VSIX | Linux’ta gerçek Node ve web çalışanı | Yerel |
+| P05 Figma | macOS | wasm32 | — | Wasm | — | Node VM | Manifest ve iframe | API taklidi | Figma bekliyor |
+| P06 Obsidian | macOS | wasm32 | 1.0.0 | Wasm | — | Node VM | Manifest ve betik | Kasa taklidi | Obsidian bekliyor |
+| P07 UXP | macOS | ARM64 | — | Node-API | Node-API | Node | Yerel eklenti | Photoshop dışında | Adobe SDK ve CCX bekliyor |
+
+### Cihazlar ve sistemler
+
+| İş ve ortam | İşletim sistemi | Mimari | Minimum | C++ | Rust | JS | Paket | Çalıştırma | Dağıtım |
+|---|---|---|---|---|---|---|---|---|---|
+| D01 Samsung TV | Tizen | wasm32 | — | Wasm | Wasm | Node VM | İmzasız WGT | Arşivdeki sayfa | TV ve imza bekliyor |
+| D02 LG TV | webOS | wasm32 | — | Wasm | Wasm | Node VM | IPK | Arşivdeki sayfa | TV bekliyor |
+| D03 TV | Android | ARMv7, ARM64 | API 31 | JNI | — | WebView mesajı | APK ve AAB | Android TV API 36 ARM64 emülatörü | Test anahtarı |
+| D04 Vision Pro | visionOS | ARM64 | 27.3 | C ABI | C ABI | WKWebView | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
+| D05 Apple TV | tvOS | ARM64 | 27.3 | C ABI | C ABI | QuickJS | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
+| D06 HarmonyOS NEXT | OHOS | ARM64 | — | Mac’te Node-API | OHOS arşivi | ArkTS alt kümesi | CMake projesi | Mac’te Node | Huawei SDK ve HAP bekliyor |
+| D07 Saat | Wear OS | ARM64, x64 | API 33 | JNI | — | Hermes | APK ve AAB | Wear OS 4 ARM64 emülatörü | Test anahtarı |
+| D08 Apple Watch | watchOS | ARM64, ayrıca arm64_32 arşivi | 27.3 | C ABI | C ABI | QuickJS | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
+| D09 Raspberry Pi | Linux GNU | ARM64 | — | — | — | Yerel sayfa | DEB | Debian 13, Weston, labwc ve WebKitGTK | Pi bekliyor |
+| D10 Steam Deck | Linux | x64 | — | Godot | — | — | Başlatıcı | Debian konteyneri | Deck bekliyor |
+| D11 FreeBSD | FreeBSD 14.4 | x64 | — | Yerel Clang ve sabit sürümlü SWIG | Yerel rustc | Node 26.15.1 | CLI ve `-O3` ile .node | Ağsız QEMU konuğu | Yerel |
+
+### Oyunlar
+
+| İş ve ortam | İşletim sistemi | Mimari | Minimum | C++ | Rust | JS veya çağıran dil | Paket | Çalıştırma | Dağıtım |
+|---|---|---|---|---|---|---|---|---|---|
+| G01W Godot | Windows | x64, ARM64 | — | DLL | — | GDScript | EXE ve PCK | Windows editöründe debug ve release dışa aktarma ve çalıştırma | GitHub Actions |
+| G01L Godot | Linux | x64, ARM64 | — | SO | — | GDScript | Oyun ve PCK | Linux’ta debug ve release | GitHub Actions ve yerel Steam önizlemesi |
+| G01A Godot | Android | ARM64, x64 | API 24 | SO | — | GDScript | APK ve AAB’den dört parça | Android 15 emülatörleri, ARM64 (16 KB) ve x64 (KVM) | Test anahtarı |
+| G01I Godot | iOS | ARM64, x64 | 15.1 | XCFramework | — | GDScript | XCArchive ve uygulama | iOS 18.5 x64 simülatörü | İmzasız yerel paket |
+| G02 Unity | macOS | ARM64 | — | C ABI | C ABI | C# | UPM | Taşınan pakette Mono | Player bekliyor |
+| G03 Unreal | Windows | x64 | — | DLL | DLL | C++ | Eklenti ZIP’i | Bağımsız program | UBT ve UAT bekliyor |
+| G04 Defold | macOS | ARM64 | — | C ABI | C ABI | Lua | İki uzantı | Başsız oyun | Extender bekliyor |
+| G05 Cocos | macOS | ARM64 | — | JSB | JSB | TypeScript | Taşınan JSB arşivi | Node ve V8 | Creator bekliyor |
+| G06 SteamPipe | Linux | x64 | — | Godot | — | — | Depot ve VDF | Arşivden oyun ve resmî SteamCMD | Yetkili oturum bekliyor |

@@ -1,5 +1,15 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Polish, keyed by its English.
 export default {
+    "Lambda and Vercel functions":
+        "Funkcje Lambda i Vercel",
+    "Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.":
+        "Zbuduj funkcję Node.js 24 dla systemu Linux z glibc. Dla każdej architektury polecenie `crossbind build -b release` tworzy archiwum ZIP dla Lambda i katalog dla Vercel. Wybierz pliki odpowiednie dla procesora, na którym działa funkcja.",
+    "Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.":
+        "Dla Lambda wyeksportuj `handler` z pliku `index.mjs`, a dla Vercel domyślną funkcję obsługi żądań HTTP z pliku `serve.mjs`. Zaimportuj lokalne nagłówki i pliki Rust jak zwykle. Podczas budowania do pakietu trafiają też pakiety JavaScript zadeklarowane jako zależności środowiska wykonawczego.",
+    "For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.":
+        "Jeśli pakiet wczytuje pliki w czasie działania, zadeklaruj go jako zależność i podaj ścieżkę do każdego wymaganego pliku względem katalogu instalacyjnego pakietu. Podczas budowania dołączany jest plik `package.json` pakietu, a w miejsce `{arch}` wstawiane jest `arm64` lub `x64`. Dla każdego procesora przygotuj plik binarny Node-API dla systemu Linux z glibc. W funkcji obsługi `import(name)` przyjmuje tylko nazwy pakietów z listy.",
+    "The build creates the files locally. It does not deploy them.":
+        "Polecenie tworzy pliki lokalnie i ich nie wdraża.",
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'Uruchamiaj kod C++ w środowisku Node.js jako WebAssembly albo jako natywny addon Node-API i importuj pliki nagłówkowe bezpośrednio.',

@@ -1,5 +1,15 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Japanese, keyed by its English.
 export default {
+    'Lambda and Vercel functions':
+        'Lambda と Vercel の関数',
+    'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':
+        'glibc を使う Linux 向けに Node.js 24 の関数をビルドします。`crossbind build -b release` を実行すると、アーキテクチャごとに Lambda 用の ZIP ファイルと Vercel 用のディレクトリが作成されます。関数を実行する CPU に合ったファイルを選んでください。',
+    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.':
+        'Lambda 用には `index.mjs` から `handler` をエクスポートし、Vercel 用には `serve.mjs` から HTTP ハンドラーをデフォルトエクスポートします。ローカルのヘッダーファイルと Rust ファイルは通常どおりインポートします。ビルド時に、実行時の依存関係として宣言した JavaScript パッケージがバンドルされます。',
+    'For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.':
+        '実行時にファイルを読み込むパッケージは依存関係として宣言し、必要なファイルをパッケージのインストール先ディレクトリからの相対パスで列挙してください。ビルド時にパッケージの `package.json` が出力に含まれ、`{arch}` は `arm64` または `x64` に置き換えられます。CPU ごとに、glibc を使う Linux 向けの Node-API バイナリを用意してください。ハンドラー内の `import(name)` に指定できるのは、一覧にあるパッケージ名だけです。',
+    'The build creates the files locally. It does not deploy them.':
+        'ビルドではファイルをローカルに作成します。デプロイは行いません。',
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'Node.js で C++ を WebAssembly として、またはネイティブの Node-API アドオンとして実行し、ヘッダーファイルを直接インポートします。',

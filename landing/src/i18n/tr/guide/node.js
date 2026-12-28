@@ -1,5 +1,15 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Turkish, keyed by its English.
 export default {
+    "Lambda and Vercel functions":
+        "Lambda ve Vercel işlevleri",
+    "Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.":
+        "glibc kullanan Linux için bir Node.js 24 işlevi derleyin. `crossbind build -b release` her mimari için bir Lambda ZIP dosyası ve bir Vercel dizini oluşturur. İşlevi çalıştıracak işlemciye uygun dosyaları seçin.",
+    "Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.":
+        "Lambda için `index.mjs` dosyasından `handler` işlevini, Vercel için `serve.mjs` dosyasından varsayılan HTTP işleyicisini dışa aktarın. Yerel başlıkları ve Rust dosyalarını her zamanki gibi içe aktarın. Derleme, çalışma zamanı bağımlılığı olarak tanımladığınız JavaScript paketlerini de içerir.",
+    "For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.":
+        "Çalışma zamanında dosya yükleyen bir paketi bağımlılık olarak tanımlayın. Gereken her dosyanın yolunu paketin kurulu olduğu dizine göre belirtin. Derleme, paketin `package.json` dosyasını içerir ve `{arch}` yerine `arm64` veya `x64` yazar. Her işlemci mimarisi için glibc kullanan Linux’a uygun bir Node-API ikili dosyası sağlayın. İşleyicideki `import(name)` çağrısı yalnızca listedeki paket adlarını kabul eder.",
+    "The build creates the files locally. It does not deploy them.":
+        "Derleme dosyaları yerel olarak oluşturur. Bunları sunucuya yüklemez.",
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         "C++ kodunu Node.js'te WebAssembly ya da native bir Node-API eklentisi olarak çalıştırın ve başlık dosyalarını doğrudan içe aktarın.",

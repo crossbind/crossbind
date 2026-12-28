@@ -1,5 +1,15 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Arabic, keyed by its English.
 export default {
+    "Lambda and Vercel functions":
+        "دوال Lambda وVercel",
+    "Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.":
+        "يمكنك بناء دالة Node.js 24 لنظام Linux مع glibc. ينشئ الأمر `crossbind build -b release` ملف ZIP لـ Lambda ومجلدًا لـ Vercel لكل معمارية. يُحدّد المعالج الذي يشغّل الدالة الملفات المناسبة.",
+    "Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.":
+        "تُصدَّر الدالة `handler` من `index.mjs` لـ Lambda، ويُصدَّر معالج HTTP الافتراضي من `serve.mjs` لـ Vercel. يمكن استيراد ملفات الترويسات المحلية وملفات Rust كالمعتاد. تشمل الحزمة مكتبات JavaScript المعلنة ضمن اعتماديات وقت التشغيل.",
+    "For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.":
+        "إذا كانت الحزمة تحمّل ملفات وقت التشغيل، فأعلن عنها ضمن الاعتماديات وأدرج مسار كل ملف مطلوب نسبةً إلى مجلد تثبيت الحزمة. يضمّن البناء ملف `package.json` الخاص بالحزمة ويضع مكان `{arch}` القيمة `arm64` أو `x64`. وفّر لكل معالج ملفًا ثنائيًا لـ Node-API مبنيًا لنظام Linux مع glibc. لا تقبل `import(name)` داخل المعالج إلا أسماء الحزم المدرجة في القائمة.",
+    "The build creates the files locally. It does not deploy them.":
+        "ينشئ البناء الملفات محليًا من دون نشرها.",
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'تشغيل C++\u200e في Node.js بتقنية WebAssembly أو كإضافة Node-API أصلية، واستيراد ملفات الرأس مباشرةً.',

@@ -1,5 +1,15 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Vietnamese, keyed by its English.
 export default {
+    'Lambda and Vercel functions':
+        'Hàm Lambda và Vercel',
+    'Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.':
+        'Build hàm Node.js 24 cho Linux dùng glibc. Với mỗi kiến trúc, `crossbind build -b release` tạo một file ZIP cho Lambda và một thư mục cho Vercel. Chọn các file phù hợp với CPU sẽ chạy hàm.',
+    'Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.':
+        'Với Lambda, export `handler` từ `index.mjs`. Với Vercel, dùng trình xử lý HTTP làm export mặc định của `serve.mjs`. Import các file header và file Rust cục bộ như bình thường. Khi build, crossbind đóng gói cả các package JavaScript bạn khai báo là dependency lúc chạy.',
+    'For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.':
+        'Nếu một package tải file lúc chạy, hãy khai báo package đó là dependency và liệt kê đường dẫn của từng file cần thiết tính từ thư mục cài đặt package. Khi build, crossbind đóng gói cả file `package.json` của package và thay `{arch}` bằng `arm64` hoặc `x64`. Với mỗi kiến trúc CPU, hãy cung cấp một file nhị phân Node-API cho Linux dùng glibc. Trong trình xử lý, `import(name)` chỉ chấp nhận tên package có trong danh sách.',
+    'The build creates the files locally. It does not deploy them.':
+        'Quá trình build tạo các file trên máy của bạn và không triển khai chúng.',
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'Chạy C++ trong Node.js dưới dạng WebAssembly hoặc addon Node-API native, và import file header trực tiếp.',

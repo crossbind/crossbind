@@ -1,5 +1,15 @@
 // The guide's "Node.js" page (src/guide/pages/node.js) in Russian, keyed by its English.
 export default {
+    "Lambda and Vercel functions":
+        "Функции Lambda и Vercel",
+    "Build a Node.js 24 function for Linux with glibc. For each architecture, `crossbind build -b release` writes a Lambda ZIP and a Vercel directory. Choose the files for the CPU that runs the function.":
+        "Соберите функцию Node.js 24 для Linux с glibc. Для каждой архитектуры команда `crossbind build -b release` создаёт ZIP-архив для Lambda и каталог для Vercel. Выберите файлы для процессора, на котором будет выполняться функция.",
+    "Export `handler` from `index.mjs` for Lambda and a default HTTP handler from `serve.mjs` for Vercel. Import local headers and Rust files as usual. The build bundles JavaScript packages declared as runtime dependencies.":
+        "Для Lambda экспортируйте `handler` из `index.mjs`, а для Vercel укажите обработчик HTTP как экспорт по умолчанию в `serve.mjs`. Импортируйте локальные заголовочные файлы и файлы Rust как обычно. В сборку входят пакеты JavaScript, объявленные как зависимости времени выполнения.",
+    "For a package that loads files at runtime, declare it as a dependency and list each required file relative to its installed directory. The build includes its `package.json` and replaces `{arch}` with `arm64` or `x64`. Supply a Linux glibc Node-API binary for each CPU. `import(name)` in the handler accepts only listed package names.":
+        "Если пакет загружает файлы во время выполнения, объявите его как зависимость и укажите путь к каждому нужному файлу относительно каталога установки пакета. В сборку входит файл `package.json` этого пакета. Вместо `{arch}` crossbind подставляет `arm64` или `x64`. Для каждой архитектуры процессора подготовьте двоичный файл модуля Node-API для Linux с glibc. В обработчике вызов `import(name)` принимает только имена пакетов из списка.",
+    "The build creates the files locally. It does not deploy them.":
+        "Сборка создаёт файлы локально без развёртывания.",
     'Node.js': 'Node.js',
     'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
         'Запускайте C++ в Node.js как WebAssembly или как нативный аддон Node-API и импортируйте заголовочные файлы напрямую.',
