@@ -15,18 +15,15 @@ function dropStream() {
     cameraView.hidden = true;
 }
 
-export async function cameraOn() {
-    if (stream) {
-        say('camera', 'the camera is on already');
-        return;
-    }
+async function openCamera(video) {
+    if (stream) cameraOff();
     if (!navigator.mediaDevices?.getUserMedia) {
         say('camera', 'this page has no navigator.mediaDevices');
         return;
     }
     say('camera', 'asked for the camera');
     try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        stream = await navigator.mediaDevices.getUserMedia({ video });
     } catch (error) {
         say('camera', `not allowed: ${error.name}`);
         return;
@@ -41,8 +38,13 @@ export async function cameraOn() {
     cameraView.srcObject = stream;
     cameraView.hidden = false;
     await cameraView.play().catch(() => {});
-    say('camera', 'allowed: the stream shows above');
+    const { width, height, facingMode = 'unnamed' } = stream.getVideoTracks()[0].getSettings();
+    say('camera', `allowed: the stream shows above, ${width} × ${height}, facing ${facingMode}`);
 }
+
+export const cameraOn = () => openCamera(true);
+// On a headset the camera a page gets unasked is its user's avatar, and the rear one the room.
+export const rearCameraOn = () => openCamera({ facingMode: 'environment' });
 
 export function cameraOff() {
     if (!stream) {

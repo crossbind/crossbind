@@ -90,7 +90,8 @@ pnpm exec crossbind app preview --cloud                   # a snapshot of device
    its native code's answer. The Preview label at the top of the screen stays above everything in the steps below.
 2. Storage: press Save a note, then Read: localStorage, IndexedDB and OPFS each hold the note.
 3. Camera: press Camera on: the app asks "Allow “device-check” to use the camera?" with Don't Allow and Allow. Allow it,
-   and the phone's own question the first time: the camera shows small. Camera off stops it.
+   and the phone's own question the first time: the camera shows small. Camera off stops it. Rear camera on shows the
+   rear one: on a headset the room, where Camera on shows its user's avatar.
 4. Location: press Where am I: the app asks "Allow “device-check” to use your location?", then the phone's own question
    the first time, and the line reads "a position came, accurate to" a number of metres.
 5. Over the page: press Cover the screen: the page turns blue and the Preview label stays above it. Tap the label: its
