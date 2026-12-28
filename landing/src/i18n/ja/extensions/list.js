@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Japanese, keyed by its English: its rows and what search reads.
 export default {
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Unity Package Manager 向けに C# スクリプトと macOS ネイティブプラグインをパッケージ化します",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Unreal Engine のランタイムプラグインと Windows x64 用のビルド済み DLL をまとめてパッケージ化します",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "C++ と Rust の静的ライブラリを macOS arm64 向けの Defold ネイティブ拡張機能としてパッケージ化します",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Cocos Creator のネイティブプラグインをパッケージ化し、macOS 向けにエクスポートしたプロジェクトにインストールします",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Linux x64 用ゲームにポータブルランチャーと Steam Deck 向けデポのオフラインプレビューを同梱します",
     "Build Android TV APKs and app bundles with native C++ libraries":
         "ネイティブ C++ ライブラリを含む Android TV 向け APK とアプリバンドルをビルドします",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":

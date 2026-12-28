@@ -7,6 +7,9 @@ on:
             - .github/workflows/test-godot-desktop.yml
             - e2e/platform-steam/**
             - extensions/godot/**
+            - extensions/steam-deck/**
+            - core/crossbind/src/kit/elf.js
+            - core/crossbind/src/kit/index.js
             - core/crossbind/test/godotOutput.test.js
     push:
         branches: [test/godot/desktop-exports]
@@ -14,6 +17,7 @@ on:
             - .github/workflows/test-godot-desktop.yml
             - e2e/platform-steam/**
             - extensions/godot/**
+            - extensions/steam-deck/**
             - core/crossbind/**
 
 permissions:

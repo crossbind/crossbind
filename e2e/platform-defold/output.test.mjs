@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import config from './game/crossbind.config.mjs';
 
 const root = import.meta.dirname;
@@ -24,6 +25,26 @@ test('a missing JDK stops before invoking Bob or downloading an SDK', { skip: !h
     });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /JAVA_HOME/);
+});
+
+test('switching producers retires the old extension files from the same project', { skip: !host }, t => {
+    const cwd = fs.mkdtempSync(join(root, 'switch-test-'));
+    t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+    fs.copyFileSync(join(root, 'game/package.json'), join(cwd, 'package.json'));
+    const pkg = new URL(import.meta.resolve('crossbind/package.json'));
+    const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg, 'utf8')).bin.crossbind, pkg));
+    for (const [active, removed] of [['cpp', 'rust'], ['rust', 'cpp']]) {
+        const options = { ...config.extensions[0].options, [removed]: undefined };
+        fs.writeFileSync(join(cwd, 'crossbind.config.mjs'), [
+            "import defold from '@crossbind/extension-defold';",
+            "export default { platforms: ['macos'], arch: 'arm64', extensions: [defold(" + JSON.stringify(options) + ')] };',
+        ].join('\n'));
+        execFileSync(process.execPath, [cli, 'build', '-o', 'defold'], { cwd, timeout: 60000 });
+        for (const member of ['ext.manifest', 'include/probe.h', 'src/crossbind.cpp', 'lib/arm64-osx/libprobe.a']) {
+            assert.ok(fs.existsSync(join(cwd, 'dist', active, 'crossbind', member)));
+            assert.ok(!fs.existsSync(join(cwd, 'dist', removed, 'crossbind', member)));
+        }
+    }
 });
 
 // Exercise the actual static libraries without Bob, Extender or the engine. Link the same checks

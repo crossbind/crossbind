@@ -13,6 +13,7 @@ const pkg = new URL(import.meta.resolve('crossbind/package.json'));
 const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg, 'utf8')).bin.crossbind, pkg));
 execFileSync(process.execPath, [cli, 'build'], { cwd, stdio: 'inherit' });
 const archive = join(cwd, 'dist/godot-probe-linux-x64.steam.tar.gz');
+const game = join(cwd, 'dist/godot-probe.linux-x64');
 const original = join(cwd, '../../../extensions/godot/test/desktop/dist/godot-probe.linux-x64');
 
 // Build a separate inventory from the exported game and compare the entire unpacked depot.
@@ -23,14 +24,22 @@ const original = join(cwd, '../../../extensions/godot/test/desktop/dist/godot-pr
     const moved = join(work.path, 'Steam Library');
     fs.mkdirSync(moved);
     execFileSync('tar', ['-xzf', archive, '-C', moved]);
+    assert.deepEqual(fs.readdirSync(moved).sort(), ['app_build_1000.vdf', 'content', 'output']);
+    assert.ok(fs.lstatSync(join(moved, 'output')).isDirectory());
+    assert.deepEqual(fs.readdirSync(join(moved, 'output')), []);
     const verified = await verifyDepots(join(moved, 'app_build_1000.vdf'), { report });
     const read = file => fs.readFileSync(join(moved, file));
     const vdf = read('app_build_1000.vdf').toString();
     assert.match(vdf, /"Preview" "1"/);
     assert.match(vdf, /"1001"\s*\{\s*"FileMapping"\s*\{\s*"LocalPath" "linux-x64\/\*"/);
     assert.doesNotMatch(vdf, /SetLive/);
-    for (const file of fs.readdirSync(original)) {
-        assert.ok(read('content/linux-x64/' + file).equals(fs.readFileSync(join(original, file))), 'Different depot bytes for ' + file);
+    const files = fs.readdirSync(original).sort();
+    assert.deepEqual(fs.readdirSync(game).sort(), files);
+    assert.deepEqual(fs.readdirSync(join(moved, 'content/linux-x64')).sort(), [...files, 'launch.sh'].sort());
+    for (const file of files) {
+        const source = fs.readFileSync(join(original, file));
+        assert.ok(fs.readFileSync(join(game, file)).equals(source), 'Different game bytes for ' + file);
+        assert.ok(read('content/linux-x64/' + file).equals(source), 'Different depot bytes for ' + file);
     }
     assert.match(read('content/linux-x64/launch.sh').toString(), /exec '\.\/godot-probe\.x86_64' "\$@"/);
     console.log('PASS Steam Deck preview', archive, verified);

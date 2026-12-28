@@ -23,11 +23,48 @@ function checkImage(bytes, dll) {
     const sections = bytes.readUInt16LE(offset + 6);
     const size = bytes.readUInt16LE(offset + 20);
     const table = offset + 24 + size;
-    if (!sections || size < 112 || table + sections * 40 > bytes.length) invalid();
+    const end = table + sections * 40;
+    if (!sections || size < 112 || end > bytes.length) invalid();
+    const ranges = [];
     for (let i = 0; i < sections; i++) {
         const header = table + i * 40;
-        if (bytes.readUInt32LE(header + 20) + bytes.readUInt32LE(header + 16) > bytes.length) invalid();
+        const start = bytes.readUInt32LE(header + 20);
+        const length = bytes.readUInt32LE(header + 16);
+        if (!length) continue;
+        if (start < end || start + length > bytes.length) invalid();
+        const executable = Boolean(bytes.readUInt32LE(header + 36) & 0x20000000);
+        ranges.push({ start, length, rva: bytes.readUInt32LE(header + 12), executable });
     }
+    if (!ranges.some(range => range.executable)) invalid();
+    if (!dll) return;
+
+    // PE32+ uses relative virtual addresses. Resolve them only within the raw section data.
+    const missing = () => { throw new Error('Unexpected probe exports in ' + dll); };
+    function read(rva, length, code = false) {
+        const range = ranges.find(section => rva >= section.rva && rva + length <= section.rva + section.length);
+        if (!range || (code && !range.executable)) missing();
+        const start = range.start + rva - range.rva;
+        return bytes.subarray(start, start + length);
+    }
+    const directory = offset + 24 + 112;
+    if (size < 120 || !bytes.readUInt32LE(directory - 4) || bytes.readUInt32LE(directory + 4) < 40) missing();
+    const entry = read(bytes.readUInt32LE(directory), 40);
+    const expected = ['probe_add', 'probe_copy', 'probe_free'];
+    if (!read(entry.readUInt32LE(12), dll.length + 1).equals(Buffer.from(dll + '\0'))
+        || entry.readUInt32LE(20) !== expected.length || entry.readUInt32LE(24) !== expected.length) missing();
+    const addresses = read(entry.readUInt32LE(28), expected.length * 4);
+    const pointers = read(entry.readUInt32LE(32), expected.length * 4);
+    const ordinals = read(entry.readUInt32LE(36), expected.length * 2);
+    const targets = new Set();
+    for (const [index, name] of expected.entries()) {
+        const ordinal = ordinals.readUInt16LE(index * 2);
+        const symbol = read(pointers.readUInt32LE(index * 4), name.length + 1);
+        if (ordinal >= expected.length || !symbol.equals(Buffer.from(name + '\0'))) missing();
+        const target = addresses.readUInt32LE(ordinal * 4);
+        read(target, 1, true);
+        targets.add(target);
+    }
+    if (targets.size !== expected.length) missing();
 }
 
 export function verifyPlugin(file) {
@@ -52,15 +89,16 @@ export function verifyPlugin(file) {
     const [module] = plugin.Modules ?? [];
     const win64 = platforms => Array.isArray(platforms) && platforms.length === 1 && platforms[0] === 'Win64';
     if (plugin.FileVersion !== 3 || !win64(plugin.SupportedTargetPlatforms) || plugin.Modules?.length !== 1
-        || module?.Name !== 'CrossbindProbe' || module.Type !== 'Runtime' || !win64(module.PlatformAllowList)) {
+        || module?.Name !== 'CrossbindProbe' || module.Type !== 'Runtime' || !win64(module.PlatformAllowList)
+        || module.PlatformDenyList?.includes('Win64')) {
         throw new Error('Expected a Win64 CrossbindProbe runtime module.');
     }
     for (const source of sources) {
         if (!read(source).toString().trim()) throw new Error('Empty Unreal source ' + source);
     }
-    return libraries.map(name => {
+    return libraries.map((name, index) => {
         const bytes = read(name);
-        checkImage(bytes, true);
+        checkImage(bytes, names[index]);
         return bytes;
     });
 }
@@ -68,7 +106,7 @@ export function verifyPlugin(file) {
 function verifyHost(binaries) {
     const host = join(dist, 'CrossbindProbeHost.exe');
     if (!fs.lstatSync(host, { throwIfNoEntry: false })?.isFile()) throw new Error('Missing Unreal probe host ' + host);
-    checkImage(fs.readFileSync(host), false);
+    checkImage(fs.readFileSync(host));
     if (process.platform !== 'win32' || process.arch !== 'x64') {
         console.log('Windows x64 is required to execute the packaged DLLs.');
         return;

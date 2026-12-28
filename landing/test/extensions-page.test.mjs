@@ -81,16 +81,28 @@ test('each optional output, platform and device packager links to its own config
     }
 });
 
-test('device targets are optional build integrations with searchable platform or output keywords', () => {
-    for (const id of ['android-tv', 'wear-os', 'tvos', 'visionos', 'watchos']) {
+test('device and game engine targets are optional build integrations with searchable platform or output keywords', () => {
+    const platforms = ['tvos', 'visionos', 'watchos'];
+    const outputs = ['android-tv', 'wear-os', 'unity', 'unreal', 'defold', 'cocos'];
+    for (const id of [...platforms, ...outputs]) {
         const row = ROWS.find((entry) => entry.id === id);
         assert.equal(row.category, 'integrations', id);
         assert.equal(row.role, 'integration', id);
         assert.equal(row.platforms, null, id);
         assert.equal(row.isAdded, true, id);
         assert.ok(row.keywords.includes(id), id);
-        assert.ok(row.keywords.includes(id === 'android-tv' || id === 'wear-os' ? 'output' : 'platform'), id);
+        assert.ok(row.keywords.includes(outputs.includes(id) ? 'output' : 'platform'), id);
     }
+});
+
+test('the Steam Deck integration appears as an optional Linux installer', () => {
+    const row = ROWS.find(({ id }) => id === 'steam-deck');
+    assert.equal(row.category, 'integrations');
+    assert.equal(row.role, 'installer');
+    assert.deepEqual(row.platforms, ['linux']);
+    assert.equal(row.isAdded, true);
+    assert.ok(row.keywords.includes('steam-deck'));
+    assert.ok(row.keywords.includes('installer'));
 });
 
 test('a row is one line of what the extension is, as a library\'s is', () => {

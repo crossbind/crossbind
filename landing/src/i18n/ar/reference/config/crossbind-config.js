@@ -141,6 +141,33 @@ export default {
         'على جهاز Mac مزوّد بـ Xcode، اضبط `application/export_project_only=true` و`application/bundle_identifier` في إعداد التصدير المسبق لنظام iOS. ينتج عن البناء للجهاز أرشيف `.xcarchive` غير موقّع، وعن البناء للمحاكي تطبيق `.app` غير موقّع.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'يتضمّن قالب محاكي iOS في Godot 4.6.1 معمارية `x86_64` فقط. يحتاج محاكي `arm64` إلى قالب وملحق GDExtension متوافقين معه.',
+    Unity: 'Unity',
+    'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
+        'على macOS تجمع [إضافة Unity](/extensions/unity/) نصوص C#\u200e البرمجية والمكتبات الأصلية في حزمة مخصصة لإصدار Unity 6000.3. يحدد كل مفتاح في `libraries` اسم مكتبة. يمكنك تحديد ملف مصدر بلغة C++\u200e أو ملف Rust مستقل أو مكتبة `.dylib` تناسب معمارية الجهاز المضيف.',
+    'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
+        'يمكنك إدراج ملفات الترويسة الإضافية للغة C++\u200e في `headers` واختبارات C#\u200e في `tests`. ينشئ الأمر `npx crossbind build` الأرشيف `dist/org.example.counter-1.0.0.tgz` ويوقع المكتبة `libcounter.dylib` بتوقيع مخصص مؤقت. لا يتطلب التحزيم محرر Unity.',
+    'Unreal Engine': 'Unreal Engine',
+    'The [Unreal Engine extension](/extensions/unreal/) uses `zip` to package plugin sources and prebuilt Win64 DLLs in `Counter-Win64.zip`. Declare the DLLs in `RuntimeDependencies` in the build rules. Packaging skips UnrealBuildTool.':
+        'تستخدم [إضافة Unreal Engine](/extensions/unreal/) الأداة `zip` لجمع ملفات مصدر الملحق ومكتبات DLL المترجمة مسبقًا لمنصة Win64 في `Counter-Win64.zip`. يلزم التصريح بمكتبات DLL في `RuntimeDependencies` ضمن قواعد البناء. لا يجري تشغيل UnrealBuildTool أثناء التحزيم.',
+    'In `Counter.uplugin`, set `FileVersion` to `3` and `SupportedTargetPlatforms` to `["Win64"]`. Declare one `Runtime` module named `Counter` with `PlatformAllowList` set to `["Win64"]`.':
+        'في الملف `Counter.uplugin`، تكون قيمة `FileVersion` هي `3` وقيمة `SupportedTargetPlatforms` هي `["Win64"]`. يلزم التصريح بوحدة واحدة من النوع `Runtime` باسم `Counter` مع ضبط `PlatformAllowList` على `["Win64"]`.',
+    Defold: 'Defold',
+    'On a Mac with Apple silicon, the [Defold extension](/extensions/defold/) builds `libcounter.a` for `arm64-osx` without calling Extender. Match the name in `ext.manifest` to `DM_DECLARE_EXTENSION` in the C++ bridge.':
+        'على جهاز Mac مزود بشريحة Apple، تبني [إضافة Defold](/extensions/defold/) المكتبة `libcounter.a` لمنصة `arm64-osx` من دون استدعاء Extender. يجب أن يطابق الاسم في `ext.manifest` الاسم المعلن في `DM_DECLARE_EXTENSION` في جسر C++\u200e.',
+    'Supply `cpp`, a standalone `rust` source or both. The `library` option defaults to `name`. Copy either `dist/cpp/counter/` or `dist/rust/counter/` into the game.':
+        'يمكنك تحديد ملف مصدر بلغة C++\u200e في `cpp` أو ملف Rust مستقل في `rust` أو كليهما. يأخذ الخيار `library` قيمة `name` افتراضيًا. يُنسخ إلى اللعبة مجلد واحد فقط من المجلدين `dist/cpp/counter/` و `dist/rust/counter/`.',
+    'Cocos Creator': 'Cocos Creator',
+    'On macOS, the [Cocos Creator extension](/extensions/cocos/) maps each destination in `files` to a source under `root`. It packages the TypeScript, CMake and native sources in `Counter-Creator-3.8.7.zip` without compiling them.':
+        'على macOS تربط [إضافة Cocos Creator](/extensions/cocos/) كل وجهة في `files` بملف مصدر ضمن `root`. تجمع ملفات TypeScript و CMake وملفات مصدر الشيفرة الأصلية في `Counter-Creator-3.8.7.zip` من دون ترجمتها.',
+    'Each source must be nonempty and at most 1 MiB, with a total limit of 32 MiB. First export the macOS project so that `native/engine/mac/CMakeLists.txt` exists.':
+        'يجب أن يحتوي كل ملف مصدر على بيانات وألا يتجاوز حجمه 1 MiB، بحد إجمالي 32 MiB. يلزم أولًا تصدير مشروع macOS لإنشاء الملف `native/engine/mac/CMakeLists.txt`.',
+    'Install `zip` and `unzip`. To add a trusted archive to an exported Creator 3.8.7 project, call the named export `install(project, archive, { name: "Counter", files: Object.keys(files) })`. It preserves local edits.':
+        'يلزم تثبيت `zip` و `unzip`. لإضافة أرشيف موثوق إلى مشروع مُصدَّر من Creator 3.8.7، يمكنك استدعاء الدالة المُصدَّرة باسمها `install(project, archive, { name: "Counter", files: Object.keys(files) })`. تبقى التعديلات المحلية محفوظة.',
+    'Steam Deck': 'Steam Deck',
+    'The [Steam Deck extension](/extensions/steam-deck/) uses `tar` on macOS or Linux to package the entire `export/` directory. Supply a Linux x64 executable linked statically or against glibc. Exclude symlinks and reserve `launch.sh` for the launcher.':
+        'تستخدم [إضافة Steam Deck](/extensions/steam-deck/) الأداة `tar` على macOS أو Linux لتحزيم مجلد `export/` بالكامل. يلزم ملف تنفيذي لمنصة Linux x64 مرتبط ربطًا ساكنًا أو مرتبط بمكتبة glibc. تُستبعد الروابط الرمزية ويُحجز اسم `launch.sh` لبرنامج التشغيل.',
+    'Replace the sample IDs. The `.steam.tar.gz` archive includes a local SteamPipe preview. The build runs without signing in or uploading files. If your Linux x64 app already declares its executable, use its existing `output` with `steamDeck({ appId, depotId })` and omit `deckGame()`.':
+        'يمكنك استبدال المعرّفات الواردة في المثال بمعرّفاتك. يتضمن الأرشيف `.steam.tar.gz` معاينة محلية لخدمة SteamPipe. يجري البناء من دون تسجيل الدخول أو رفع الملفات. إذا كان تطبيق Linux x64 يصرّح بملفه التنفيذي مسبقًا، فيكفي الإبقاء على القيمة الحالية للخيار `output` وعلى استدعاء `steamDeck({ appId, depotId })` وحذف `deckGame()`.',
     'Type declarations': 'تعريفات الأنواع',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         'يُستخدم `sync` أو `promise` لأسلوب التعريفات المولَّدة. ومع `-sJSPI` في `linkFlags` يصبح `promise` تلقائيًا.',

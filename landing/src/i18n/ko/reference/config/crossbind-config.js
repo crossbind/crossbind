@@ -139,6 +139,33 @@ export default {
         'Xcode가 설치된 Mac에서 iOS 프리셋에 `application/export_project_only=true`와 `application/bundle_identifier`를 설정합니다. 기기용 빌드는 서명되지 않은 `.xcarchive`를, 시뮬레이터용 빌드는 서명되지 않은 `.app`을 생성합니다.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'Godot 4.6.1의 iOS 시뮬레이터 템플릿에는 `x86_64`만 포함됩니다. `arm64` 시뮬레이터에는 호환되는 템플릿과 GDExtension이 필요합니다.',
+    Unity: 'Unity',
+    'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
+        'macOS에서 [Unity 확장 기능](/extensions/unity/)은 Unity 6000.3용 C# 스크립트와 네이티브 라이브러리를 패키징합니다. `libraries`의 각 키는 라이브러리 이름입니다. C++ 소스 파일, 독립 실행형 Rust 소스 파일 또는 호스트 아키텍처에 맞는 `.dylib` 파일을 지정하세요.',
+    'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
+        '추가 C++ 헤더는 `headers`에, C# 테스트는 `tests`에 나열하세요. `npx crossbind build`를 실행하면 임시 서명을 적용한 `libcounter.dylib` 파일이 포함된 `dist/org.example.counter-1.0.0.tgz` 아카이브가 생성됩니다. 패키징에 Unity Editor가 필요하지 않습니다.',
+    'Unreal Engine': 'Unreal Engine',
+    'The [Unreal Engine extension](/extensions/unreal/) uses `zip` to package plugin sources and prebuilt Win64 DLLs in `Counter-Win64.zip`. Declare the DLLs in `RuntimeDependencies` in the build rules. Packaging skips UnrealBuildTool.':
+        '[Unreal Engine 확장 기능](/extensions/unreal/)은 `zip`을 사용하여 플러그인 소스와 미리 빌드한 Win64 DLL을 `Counter-Win64.zip`에 패키징합니다. 빌드 규칙의 `RuntimeDependencies`에 DLL을 선언하세요. 패키징 시 UnrealBuildTool은 실행되지 않습니다.',
+    'In `Counter.uplugin`, set `FileVersion` to `3` and `SupportedTargetPlatforms` to `["Win64"]`. Declare one `Runtime` module named `Counter` with `PlatformAllowList` set to `["Win64"]`.':
+        '`Counter.uplugin`에서 `FileVersion`을 `3`으로, `SupportedTargetPlatforms`를 `["Win64"]`로 설정하세요. 이름이 `Counter`인 `Runtime` 모듈 하나만 선언하고 `PlatformAllowList`를 `["Win64"]`로 설정하세요.',
+    Defold: 'Defold',
+    'On a Mac with Apple silicon, the [Defold extension](/extensions/defold/) builds `libcounter.a` for `arm64-osx` without calling Extender. Match the name in `ext.manifest` to `DM_DECLARE_EXTENSION` in the C++ bridge.':
+        'Apple Silicon이 탑재된 Mac에서 [Defold 확장 기능](/extensions/defold/)은 Extender를 호출하지 않고 `arm64-osx`용 `libcounter.a`를 빌드합니다. `ext.manifest`의 이름을 C++ 브리지에서 `DM_DECLARE_EXTENSION`로 선언한 이름과 일치시키세요.',
+    'Supply `cpp`, a standalone `rust` source or both. The `library` option defaults to `name`. Copy either `dist/cpp/counter/` or `dist/rust/counter/` into the game.':
+        '`cpp`에 C++ 소스를, `rust`에 독립적인 Rust 소스를 지정하세요. 둘 중 하나만 지정해도 됩니다. `library` 옵션의 기본값은 `name`입니다. 게임에 `dist/cpp/counter/` 또는 `dist/rust/counter/` 중 한 폴더만 복사하세요.',
+    'Cocos Creator': 'Cocos Creator',
+    'On macOS, the [Cocos Creator extension](/extensions/cocos/) maps each destination in `files` to a source under `root`. It packages the TypeScript, CMake and native sources in `Counter-Creator-3.8.7.zip` without compiling them.':
+        'macOS에서 [Cocos Creator 확장 기능](/extensions/cocos/)은 `files`의 각 대상 경로에 `root` 아래의 소스 파일을 연결합니다. TypeScript, CMake 및 네이티브 소스를 컴파일하지 않고 `Counter-Creator-3.8.7.zip`에 패키징합니다.',
+    'Each source must be nonempty and at most 1 MiB, with a total limit of 32 MiB. First export the macOS project so that `native/engine/mac/CMakeLists.txt` exists.':
+        '빈 소스 파일은 사용할 수 없습니다. 크기 제한은 파일당 1 MiB, 전체 32 MiB입니다. 먼저 macOS 프로젝트를 내보내 `native/engine/mac/CMakeLists.txt` 파일을 생성하세요.',
+    'Install `zip` and `unzip`. To add a trusted archive to an exported Creator 3.8.7 project, call the named export `install(project, archive, { name: "Counter", files: Object.keys(files) })`. It preserves local edits.':
+        '`zip`과 `unzip`을 설치하세요. Creator 3.8.7에서 내보낸 프로젝트에 신뢰할 수 있는 아카이브를 추가하려면 이름을 지정해 내보낸 함수 `install(project, archive, { name: "Counter", files: Object.keys(files) })`를 호출하세요. 로컬 변경 사항은 유지됩니다.',
+    'Steam Deck': 'Steam Deck',
+    'The [Steam Deck extension](/extensions/steam-deck/) uses `tar` on macOS or Linux to package the entire `export/` directory. Supply a Linux x64 executable linked statically or against glibc. Exclude symlinks and reserve `launch.sh` for the launcher.':
+        '[Steam Deck 확장 기능](/extensions/steam-deck/)은 macOS 또는 Linux에서 `tar`를 사용해 `export/` 디렉터리 전체를 패키징합니다. 정적으로 링크했거나 glibc와 링크한 Linux x64 실행 파일을 지정하세요. 심볼릭 링크를 제외하고 `launch.sh` 이름은 런처용으로 남겨 두세요.',
+    'Replace the sample IDs. The `.steam.tar.gz` archive includes a local SteamPipe preview. The build runs without signing in or uploading files. If your Linux x64 app already declares its executable, use its existing `output` with `steamDeck({ appId, depotId })` and omit `deckGame()`.':
+        '예제의 ID를 바꾸세요. `.steam.tar.gz` 아카이브에는 로컬 SteamPipe 미리 보기가 포함됩니다. 빌드 시 로그인하거나 파일을 업로드하지 않습니다. Linux x64 앱에 실행 파일이 이미 선언되어 있으면 기존 `output`과 `steamDeck({ appId, depotId })`는 유지하고 `deckGame()`은 생략하세요.',
     'Type declarations': '타입 선언',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         '생성되는 선언 스타일에는 `sync`나 `promise`를 쓰세요. `linkFlags`에 `-sJSPI`가 있으면 저절로 `promise`가 됩니다.',

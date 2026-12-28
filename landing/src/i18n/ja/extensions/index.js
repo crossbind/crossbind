@@ -8,9 +8,11 @@ import back from './back.js';
 import cargo from './cargo.js';
 import clipboard from './clipboard.js';
 import nativeUI from './native-ui.js';
+import cocos from './cocos.js';
 import conan from './conan.js';
 import cpp from './cpp.js';
 import deb from './deb.js';
+import defold from './defold.js';
 import dialog from './dialog.js';
 import dmg from './dmg.js';
 import esbuild from './esbuild.js';
@@ -52,9 +54,12 @@ import shell from './shell.js';
 import shortcuts from './shortcuts.js';
 import snap from './snap.js';
 import snapStore from './snap-store.js';
+import steamDeck from './steam-deck.js';
 import tarGz from './tar-gz.js';
 import tv from './tv.js';
 import tvos from './tvos.js';
+import unity from './unity.js';
+import unreal from './unreal.js';
 import updater from './updater.js';
 import vercel from './vercel.js';
 import visionos from './visionos.js';
@@ -122,9 +127,11 @@ export default {
     '/extensions/cargo/': cargo,
     '/extensions/clipboard/': clipboard,
     '/extensions/native-ui/': nativeUI,
+    '/extensions/cocos/': cocos,
     '/extensions/conan/': conan,
     '/extensions/cpp/': cpp,
     '/extensions/deb/': deb,
+    '/extensions/defold/': defold,
     '/extensions/dialog/': dialog,
     '/extensions/dmg/': dmg,
     '/extensions/esbuild/': esbuild,
@@ -166,9 +173,12 @@ export default {
     '/extensions/shortcuts/': shortcuts,
     '/extensions/snap/': snap,
     '/extensions/snap-store/': snapStore,
+    '/extensions/steam-deck/': steamDeck,
     '/extensions/tar-gz/': tarGz,
     '/extensions/tv/': tv,
     '/extensions/tvos/': tvos,
+    '/extensions/unity/': unity,
+    '/extensions/unreal/': unreal,
     '/extensions/updater/': updater,
     '/extensions/vercel/': vercel,
     '/extensions/visionos/': visionos,

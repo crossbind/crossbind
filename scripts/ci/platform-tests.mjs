@@ -5,6 +5,8 @@ import { spec } from 'node:test/reporters';
 // Run package tests alongside the fixtures that set up their compilers and packaging tools.
 const extensionGroups = {
     'android-tv': 'portable',
+    cocos: 'darwin',
+    defold: 'darwin',
     fastly: 'portable',
     figma: 'web',
     freebsd: 'portable',
@@ -12,8 +14,11 @@ const extensionGroups = {
     obsidian: 'web',
     quickjs: 'darwin',
     'raspberry-pi': 'portable',
+    'steam-deck': 'portable',
     tv: 'web',
     tvos: 'darwin',
+    unity: 'darwin',
+    unreal: 'native',
     vercel: 'native',
     visionos: 'darwin',
     vscode: 'native',

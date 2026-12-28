@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Arabic, keyed by its English: its rows and what search reads.
 export default {
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "يحزّم نصوص C#\u200e البرمجية والإضافات الأصلية لنظام macOS لاستخدامها في Unity Package Manager",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "يحزّم إضافة وقت تشغيل لمحرك Unreal Engine مع ملفات DLL مُجمّعة مسبقًا لنظام Windows x64",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "يحزّم مكتبات C++\u200e و Rust الثابتة كامتدادات أصلية لمحرك Defold على نظام macOS بمعمارية arm64",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "يحزّم إضافة أصلية لبرنامج Cocos Creator ويثبّتها في المشروع المُصدّر لنظام macOS",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "يحزّم لعبة لنظام Linux x64 مع مشغّل محمول ومعاينة لمستودع Steam Deck دون اتصال",
     "Build Android TV APKs and app bundles with native C++ libraries":
         "ينشئ ملفات APK وحزم تطبيقات لنظام Android TV مع مكتبات أصلية بلغة C++",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":

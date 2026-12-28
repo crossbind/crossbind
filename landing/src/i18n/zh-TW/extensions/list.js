@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (Taiwan), keyed by its English: its rows and what search reads.
 export default {
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "為 Unity Package Manager 打包 C# 指令碼和 macOS 原生外掛程式",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "將 Unreal Engine 執行階段外掛程式與預先編譯的 Windows x64 DLL 一起打包",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "將 C++ 和 Rust 靜態函式庫打包成適用於 macOS arm64 的 Defold 原生擴充功能",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "打包 Cocos Creator 原生外掛程式並安裝到為 macOS 匯出的專案中",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "將 Linux x64 遊戲、可攜式啟動器和 Steam Deck 內容倉庫的離線預覽一起打包",
     "Build Android TV APKs and app bundles with native C++ libraries": "為 Android TV 建置包含原生 C++ 函式庫的 APK 和應用程式套件",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":
         "為 Wear OS 建置包含原生 C++ 函式庫和 Hermes 的 APK 和應用程式套件",

@@ -139,6 +139,33 @@ export default {
         'Xcode をインストールした Mac で、iOS プリセットに `application/export_project_only=true` と `application/bundle_identifier` を設定します。実機向けビルドでは未署名の `.xcarchive` が、シミュレータ向けビルドでは未署名の `.app` が生成されます。',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'Godot 4.6.1 の iOS シミュレータ用テンプレートには `x86_64` のみが含まれます。`arm64` シミュレータには対応するテンプレートと GDExtension が必要です。',
+    Unity: 'Unity',
+    'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
+        'macOS では、[Unity 拡張機能](/extensions/unity/)が Unity 6000.3 向けに C# スクリプトとネイティブライブラリをパッケージ化します。`libraries` の各キーがライブラリ名になります。C++ のソースファイル、単体の Rust ファイル、またはホストのアーキテクチャに合う `.dylib` を指定してください。',
+    'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
+        '追加の C++ ヘッダーファイルは `headers` に、C# のテストは `tests` に列挙します。`npx crossbind build` を実行すると、アドホック署名を付けた `libcounter.dylib` を含む `dist/org.example.counter-1.0.0.tgz` が作成されます。パッケージ化に Unity Editor は不要です。',
+    'Unreal Engine': 'Unreal Engine',
+    'The [Unreal Engine extension](/extensions/unreal/) uses `zip` to package plugin sources and prebuilt Win64 DLLs in `Counter-Win64.zip`. Declare the DLLs in `RuntimeDependencies` in the build rules. Packaging skips UnrealBuildTool.':
+        '[Unreal Engine 拡張機能](/extensions/unreal/)は `zip` を使い、プラグインのソースとビルド済みの Win64 DLL を `Counter-Win64.zip` にまとめます。ビルドルールの `RuntimeDependencies` に DLL を宣言してください。パッケージ化の際に UnrealBuildTool は実行されません。',
+    'In `Counter.uplugin`, set `FileVersion` to `3` and `SupportedTargetPlatforms` to `["Win64"]`. Declare one `Runtime` module named `Counter` with `PlatformAllowList` set to `["Win64"]`.':
+        '`Counter.uplugin` で `FileVersion` を `3` に、`SupportedTargetPlatforms` を `["Win64"]` に設定します。`Counter` という名前の `Runtime` モジュールを 1 つだけ宣言し、`PlatformAllowList` を `["Win64"]` に設定してください。',
+    Defold: 'Defold',
+    'On a Mac with Apple silicon, the [Defold extension](/extensions/defold/) builds `libcounter.a` for `arm64-osx` without calling Extender. Match the name in `ext.manifest` to `DM_DECLARE_EXTENSION` in the C++ bridge.':
+        'Apple シリコン搭載の Mac では、[Defold 拡張機能](/extensions/defold/)が Extender を呼び出さずに `arm64-osx` 向けの `libcounter.a` をビルドします。`ext.manifest` の名前を C++ ブリッジの `DM_DECLARE_EXTENSION` で宣言した名前に合わせてください。',
+    'Supply `cpp`, a standalone `rust` source or both. The `library` option defaults to `name`. Copy either `dist/cpp/counter/` or `dist/rust/counter/` into the game.':
+        '`cpp` に C++ ソース、`rust` に単体の Rust ソースのいずれか、または両方を指定します。`library` のデフォルトは `name` の値です。ゲームには `dist/cpp/counter/` と `dist/rust/counter/` のどちらか一方だけをコピーしてください。',
+    'Cocos Creator': 'Cocos Creator',
+    'On macOS, the [Cocos Creator extension](/extensions/cocos/) maps each destination in `files` to a source under `root`. It packages the TypeScript, CMake and native sources in `Counter-Creator-3.8.7.zip` without compiling them.':
+        'macOS では、[Cocos Creator 拡張機能](/extensions/cocos/)が `files` の各コピー先を `root` 以下のソースファイルに対応付けます。TypeScript、CMake、ネイティブコードのソースをコンパイルせずに `Counter-Creator-3.8.7.zip` にまとめます。',
+    'Each source must be nonempty and at most 1 MiB, with a total limit of 32 MiB. First export the macOS project so that `native/engine/mac/CMakeLists.txt` exists.':
+        '空のソースファイルは使えません。サイズの上限は 1 ファイルあたり 1 MiB、合計 32 MiB です。先に macOS プロジェクトをエクスポートして `native/engine/mac/CMakeLists.txt` を生成してください。',
+    'Install `zip` and `unzip`. To add a trusted archive to an exported Creator 3.8.7 project, call the named export `install(project, archive, { name: "Counter", files: Object.keys(files) })`. It preserves local edits.':
+        '`zip` と `unzip` をインストールしてください。Creator 3.8.7 からエクスポートしたプロジェクトに信頼できるアーカイブを追加するには、名前付きエクスポート `install(project, archive, { name: "Counter", files: Object.keys(files) })` を呼び出します。ローカルの変更は保持されます。',
+    'Steam Deck': 'Steam Deck',
+    'The [Steam Deck extension](/extensions/steam-deck/) uses `tar` on macOS or Linux to package the entire `export/` directory. Supply a Linux x64 executable linked statically or against glibc. Exclude symlinks and reserve `launch.sh` for the launcher.':
+        '[Steam Deck 拡張機能](/extensions/steam-deck/)は macOS または Linux で `tar` を使い、`export/` ディレクトリ全体をパッケージ化します。静的にリンクした実行ファイルか、glibc にリンクした Linux x64 用の実行ファイルを指定してください。シンボリックリンクは除外し、`launch.sh` はランチャー用に空けておいてください。',
+    'Replace the sample IDs. The `.steam.tar.gz` archive includes a local SteamPipe preview. The build runs without signing in or uploading files. If your Linux x64 app already declares its executable, use its existing `output` with `steamDeck({ appId, depotId })` and omit `deckGame()`.':
+        '例の ID は自分のものに置き換えてください。`.steam.tar.gz` アーカイブには SteamPipe のローカルプレビューが含まれます。ビルド時にログインやファイルのアップロードは行われません。Linux x64 アプリで実行ファイルをすでに宣言している場合は、現在の `output` と `steamDeck({ appId, depotId })` を残して `deckGame()` を省きます。',
     'Type declarations': '型宣言',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         '生成する宣言のスタイルに `sync` か `promise` を使います。`linkFlags` に `-sJSPI` があると、自動的に `promise` になります。',

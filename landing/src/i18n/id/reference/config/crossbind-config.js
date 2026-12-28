@@ -141,6 +141,33 @@ export default {
         'Di Mac dengan Xcode, atur `application/export_project_only=true` dan `application/bundle_identifier` di preset iOS. Build untuk perangkat menghasilkan `.xcarchive` tanpa tanda tangan dan build untuk simulator menghasilkan `.app` tanpa tanda tangan.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'Templat simulator iOS di Godot 4.6.1 hanya berisi `x86_64`. Simulator `arm64` memerlukan templat dan GDExtension yang kompatibel.',
+    Unity: 'Unity',
+    'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
+        'Di macOS, [ekstensi Unity](/extensions/unity/) mengemas skrip C# dan pustaka native untuk Unity 6000.3. Setiap kunci dalam `libraries` menentukan nama pustaka. Sertakan file sumber C++, file Rust mandiri, atau file `.dylib` yang sesuai dengan arsitektur komputer Anda.',
+    'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
+        'Cantumkan header C++ tambahan dalam `headers` dan pengujian C# dalam `tests`. Jalankan `npx crossbind build` untuk membuat `dist/org.example.counter-1.0.0.tgz` yang berisi `libcounter.dylib` dengan tanda tangan ad hoc. Pengemasan tidak memerlukan Unity Editor.',
+    'Unreal Engine': 'Unreal Engine',
+    'The [Unreal Engine extension](/extensions/unreal/) uses `zip` to package plugin sources and prebuilt Win64 DLLs in `Counter-Win64.zip`. Declare the DLLs in `RuntimeDependencies` in the build rules. Packaging skips UnrealBuildTool.':
+        '[Ekstensi Unreal Engine](/extensions/unreal/) menggunakan `zip` untuk mengemas kode sumber plugin dan DLL Win64 yang sudah dikompilasi ke dalam `Counter-Win64.zip`. Deklarasikan DLL dalam `RuntimeDependencies` di aturan build. Proses pengemasan tidak menjalankan UnrealBuildTool.',
+    'In `Counter.uplugin`, set `FileVersion` to `3` and `SupportedTargetPlatforms` to `["Win64"]`. Declare one `Runtime` module named `Counter` with `PlatformAllowList` set to `["Win64"]`.':
+        'Dalam `Counter.uplugin`, tetapkan `FileVersion` ke `3` dan `SupportedTargetPlatforms` ke `["Win64"]`. Deklarasikan satu modul `Runtime` bernama `Counter` dan tetapkan `PlatformAllowList` ke `["Win64"]`.',
+    Defold: 'Defold',
+    'On a Mac with Apple silicon, the [Defold extension](/extensions/defold/) builds `libcounter.a` for `arm64-osx` without calling Extender. Match the name in `ext.manifest` to `DM_DECLARE_EXTENSION` in the C++ bridge.':
+        'Di Mac dengan Apple silicon, [ekstensi Defold](/extensions/defold/) membangun `libcounter.a` untuk `arm64-osx` tanpa memanggil Extender. Samakan nama dalam `ext.manifest` dengan nama yang dideklarasikan melalui `DM_DECLARE_EXTENSION` pada penghubung C++.',
+    'Supply `cpp`, a standalone `rust` source or both. The `library` option defaults to `name`. Copy either `dist/cpp/counter/` or `dist/rust/counter/` into the game.':
+        'Tentukan file sumber C++ dalam `cpp`, file sumber Rust mandiri dalam `rust`, atau keduanya. Secara default, opsi `library` menggunakan nilai `name`. Salin salah satu folder saja ke dalam game, yaitu `dist/cpp/counter/` atau `dist/rust/counter/`.',
+    'Cocos Creator': 'Cocos Creator',
+    'On macOS, the [Cocos Creator extension](/extensions/cocos/) maps each destination in `files` to a source under `root`. It packages the TypeScript, CMake and native sources in `Counter-Creator-3.8.7.zip` without compiling them.':
+        'Di macOS, [ekstensi Cocos Creator](/extensions/cocos/) memetakan setiap tujuan dalam `files` ke file sumber di bawah `root`. Ekstensi ini mengemas file TypeScript, CMake, dan kode sumber native ke dalam `Counter-Creator-3.8.7.zip` tanpa mengompilasinya.',
+    'Each source must be nonempty and at most 1 MiB, with a total limit of 32 MiB. First export the macOS project so that `native/engine/mac/CMakeLists.txt` exists.':
+        'Setiap file sumber harus berisi data dan berukuran maksimal 1 MiB, dengan batas total 32 MiB. Ekspor proyek macOS terlebih dahulu agar `native/engine/mac/CMakeLists.txt` tersedia.',
+    'Install `zip` and `unzip`. To add a trusted archive to an exported Creator 3.8.7 project, call the named export `install(project, archive, { name: "Counter", files: Object.keys(files) })`. It preserves local edits.':
+        'Instal `zip` dan `unzip`. Untuk menambahkan arsip tepercaya ke proyek yang diekspor dari Creator 3.8.7, panggil ekspor bernama `install(project, archive, { name: "Counter", files: Object.keys(files) })`. Perubahan lokal Anda tetap dipertahankan.',
+    'Steam Deck': 'Steam Deck',
+    'The [Steam Deck extension](/extensions/steam-deck/) uses `tar` on macOS or Linux to package the entire `export/` directory. Supply a Linux x64 executable linked statically or against glibc. Exclude symlinks and reserve `launch.sh` for the launcher.':
+        '[Ekstensi Steam Deck](/extensions/steam-deck/) menggunakan `tar` di macOS atau Linux untuk mengemas seluruh direktori `export/`. Sediakan file eksekusi Linux x64 yang ditautkan secara statis atau ke glibc. Jangan sertakan tautan simbolis dan sisihkan nama `launch.sh` untuk peluncur.',
+    'Replace the sample IDs. The `.steam.tar.gz` archive includes a local SteamPipe preview. The build runs without signing in or uploading files. If your Linux x64 app already declares its executable, use its existing `output` with `steamDeck({ appId, depotId })` and omit `deckGame()`.':
+        'Ganti ID contoh dengan ID Anda. Arsip `.steam.tar.gz` menyertakan pratinjau lokal SteamPipe. Build berjalan tanpa login atau pengunggahan file. Jika aplikasi Linux x64 Anda sudah mendeklarasikan file eksekusi, pertahankan nilai `output` saat ini dan panggilan `steamDeck({ appId, depotId })` dan hapus `deckGame()`.',
     'Type declarations': 'Deklarasi tipe',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         'Gunakan `sync` atau `promise` untuk gaya deklarasi yang dihasilkan. Dengan `-sJSPI` di `linkFlags`, nilainya otomatis `promise`.',

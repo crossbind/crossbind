@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Korean, keyed by its English: its rows and what search reads.
 export default {
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Unity Package Manager용으로 C# 스크립트와 macOS 네이티브 플러그인을 패키징합니다",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Unreal Engine 런타임 플러그인을 미리 컴파일된 Windows x64용 DLL과 함께 패키징합니다",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "C++ 및 Rust 정적 라이브러리를 macOS arm64용 Defold 네이티브 확장으로 패키징합니다",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Cocos Creator 네이티브 플러그인을 패키징하고 macOS용으로 내보낸 프로젝트에 설치합니다",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Linux x64용 게임을 휴대용 실행기 및 Steam Deck용 디포의 오프라인 미리보기와 함께 패키징합니다",
     "Build Android TV APKs and app bundles with native C++ libraries":
         "네이티브 C++ 라이브러리를 포함한 Android TV용 APK와 앱 번들을 빌드합니다",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":

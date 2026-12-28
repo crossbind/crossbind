@@ -8,6 +8,17 @@ import { groupFor, platformFiles } from '../platform-tests.mjs';
 const root = path.resolve(import.meta.dirname, '../../..');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/test-platforms.yml'), 'utf8');
 const windows = fs.readFileSync(path.join(root, '.github/workflows/test-platform-windows.yml'), 'utf8');
+const godot = fs.readFileSync(path.join(root, '.github/workflows/test-godot-desktop.yml'), 'utf8');
+
+function checkTriggers(file, inputs) {
+    const lists = [...file.matchAll(/^ +paths:\n((?: +- .+\n)+)/gm)];
+    assert.equal(lists.length, 2, 'pull requests and pushes need separate path filters');
+    for (const [, paths] of lists) {
+        const globs = [...paths.matchAll(/^ +- (.+)$/gm)].map(([, glob]) => glob);
+        const missing = inputs.filter((input) => !globs.some((glob) => path.posix.matchesGlob(input, glob)));
+        assert.deepEqual(missing, [], 'paths missing from a workflow trigger');
+    }
+}
 
 test('the platform matrix runs every discovered group once with its prerequisites', () => {
     const jobs = [...workflow.matchAll(/- group: (\w+)\s+runner: (\S+)/g)].map(([, group, runner]) => [group, runner]);
@@ -21,14 +32,19 @@ test('the platform matrix runs every discovered group once with its prerequisite
         ['core/mobile/test/swiftui.test.js', 'darwin'],
         ['extensions/android-tv/test/package.test.js', 'portable'],
         ['extensions/app/test/devices.test.js', 'portable'],
+        ['extensions/cocos/test/package.test.js', 'darwin'],
+        ['extensions/defold/test/package.test.js', 'darwin'],
         ['extensions/figma/test/package.test.js', 'web'],
         ['extensions/freebsd/test/package.test.js', 'portable'],
         ['extensions/lambda/test/package.test.js', 'native'],
         ['extensions/obsidian/test/package.test.js', 'web'],
         ['extensions/quickjs/test/source.test.mjs', 'darwin'],
         ['extensions/raspberry-pi/test/package.test.js', 'portable'],
+        ['extensions/steam-deck/test/package.test.js', 'portable'],
         ['extensions/tv/test/package.test.js', 'web'],
         ['extensions/tvos/test/package.test.js', 'darwin'],
+        ['extensions/unity/test/package.test.js', 'darwin'],
+        ['extensions/unreal/test/package.test.js', 'native'],
         ['extensions/vercel/test/package.test.js', 'native'],
         ['extensions/visionos/test/package.test.js', 'darwin'],
         ['extensions/vscode/test/package.test.js', 'native'],
@@ -53,9 +69,7 @@ test('the platform matrix runs every discovered group once with its prerequisite
 });
 
 test('kit and package changes trigger platform tests with the required packaging tools on PATH', () => {
-    for (const input of ['core/**', 'extensions/**', 'e2e/platform-*/**']) {
-        assert.equal(workflow.split(' - ' + input + '\n').length, 3, input);
-    }
+    checkTriggers(workflow, ['core/crossbind/src/kit/index.js', ...platformFiles()]);
     const archives = workflow.split('- name:').find((step) => /apt-get install .*\bzip unzip\b/.test(step));
     assert.ok(archives?.includes("matrix.group == 'native'"), 'native function packages need zip and unzip');
     for (const [tool, group] of [
@@ -75,17 +89,20 @@ test('Darwin selects a watchOS 26+ SDK before running the arm64 device probe', (
     assert.match(setup, /echo "DEVELOPER_DIR=\$DEVELOPER_DIR" >> "\$GITHUB_ENV"/);
 });
 
+test('game extension changes trigger their native artifact checks on pull requests and pushes', () => {
+    checkTriggers(windows, ['extensions/unreal/index.js', 'e2e/platform-unreal/run.mjs', 'core/crossbind/src/kit/page.js']);
+    checkTriggers(godot, ['extensions/steam-deck/index.js', 'e2e/platform-steam/run.mjs', 'core/crossbind/src/kit/elf.js']);
+    assert.match(godot, /node e2e\/platform-steam\/run\.mjs\s+sh e2e\/platform-steam\/deck-session\.sh/);
+});
+
 test('the Windows workflow verifies the already built Unreal ZIP before upload', () => {
     assert.equal(groupFor('e2e/platform-unreal/verify.test.mjs'), 'win64');
     assert.match(windows, /build -p windows -o unreal[\s\S]*node scripts\/ci\/platform-tests\.mjs win64[\s\S]*actions\/upload-artifact@/);
+    for (const name of ['CrossbindProbe-Win64.zip', 'CrossbindProbeHost.exe']) {
+        assert.ok(windows.includes(`e2e/platform-unreal/dist/${name}\n`), name);
+    }
     for (const file of [workflow, windows]) {
-        for (const input of [
-            '.github/workflows/test-platforms.yml',
-            '.github/workflows/test-platform-windows.yml',
-            'scripts/ci/platform-tests.mjs',
-        ]) {
-            assert.equal(file.split(' - ' + input + '\n').length, 3);
-        }
+        checkTriggers(file, ['.github/workflows/test-platforms.yml', '.github/workflows/test-platform-windows.yml', 'scripts/ci/platform-tests.mjs']);
     }
 });
 

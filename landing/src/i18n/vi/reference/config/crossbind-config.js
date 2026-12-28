@@ -141,6 +141,33 @@ export default {
         'Trên máy Mac có Xcode, đặt `application/export_project_only=true` và `application/bundle_identifier` trong cấu hình xuất iOS. Bản dựng cho thiết bị tạo ra `.xcarchive` chưa ký và bản dựng cho trình mô phỏng tạo ra `.app` chưa ký.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'Mẫu trình mô phỏng iOS trong Godot 4.6.1 chỉ có `x86_64`. Trình mô phỏng `arm64` cần mẫu và GDExtension tương thích.',
+    Unity: 'Unity',
+    'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
+        'Trên macOS, [tiện ích mở rộng Unity](/extensions/unity/) đóng gói các script C# và thư viện native cho Unity 6000.3. Mỗi khóa trong `libraries` đặt tên cho một thư viện. Hãy cung cấp một file mã nguồn C++, một file Rust độc lập hoặc một file `.dylib` phù hợp với kiến trúc máy của bạn.',
+    'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
+        'Liệt kê các file header C++ bổ sung trong `headers` và các bài kiểm thử C# trong `tests`. Chạy `npx crossbind build` để tạo `dist/org.example.counter-1.0.0.tgz` chứa `libcounter.dylib` có chữ ký ad hoc. Quá trình đóng gói không cần Unity Editor.',
+    'Unreal Engine': 'Unreal Engine',
+    'The [Unreal Engine extension](/extensions/unreal/) uses `zip` to package plugin sources and prebuilt Win64 DLLs in `Counter-Win64.zip`. Declare the DLLs in `RuntimeDependencies` in the build rules. Packaging skips UnrealBuildTool.':
+        '[Tiện ích mở rộng Unreal Engine](/extensions/unreal/) dùng `zip` để đóng gói mã nguồn plugin và các DLL Win64 đã biên dịch sẵn vào `Counter-Win64.zip`. Khai báo các DLL trong `RuntimeDependencies` ở phần quy tắc build. Quá trình đóng gói không chạy UnrealBuildTool.',
+    'In `Counter.uplugin`, set `FileVersion` to `3` and `SupportedTargetPlatforms` to `["Win64"]`. Declare one `Runtime` module named `Counter` with `PlatformAllowList` set to `["Win64"]`.':
+        'Trong `Counter.uplugin`, đặt `FileVersion` thành `3` và `SupportedTargetPlatforms` thành `["Win64"]`. Khai báo đúng một mô-đun `Runtime` tên là `Counter` và đặt `PlatformAllowList` thành `["Win64"]`.',
+    Defold: 'Defold',
+    'On a Mac with Apple silicon, the [Defold extension](/extensions/defold/) builds `libcounter.a` for `arm64-osx` without calling Extender. Match the name in `ext.manifest` to `DM_DECLARE_EXTENSION` in the C++ bridge.':
+        'Trên máy Mac dùng chip Apple, [tiện ích mở rộng Defold](/extensions/defold/) build `libcounter.a` cho `arm64-osx` mà không gọi Extender. Tên trong `ext.manifest` phải khớp với tên khai báo bằng `DM_DECLARE_EXTENSION` trong mã cầu nối C++.',
+    'Supply `cpp`, a standalone `rust` source or both. The `library` option defaults to `name`. Copy either `dist/cpp/counter/` or `dist/rust/counter/` into the game.':
+        'Chỉ định file mã nguồn C++ trong `cpp`, file mã nguồn Rust độc lập trong `rust` hoặc cả hai. Theo mặc định, tùy chọn `library` lấy giá trị của `name`. Chỉ sao chép một trong hai thư mục `dist/cpp/counter/` và `dist/rust/counter/` vào trò chơi.',
+    'Cocos Creator': 'Cocos Creator',
+    'On macOS, the [Cocos Creator extension](/extensions/cocos/) maps each destination in `files` to a source under `root`. It packages the TypeScript, CMake and native sources in `Counter-Creator-3.8.7.zip` without compiling them.':
+        'Trên macOS, [tiện ích mở rộng Cocos Creator](/extensions/cocos/) ánh xạ từng đường dẫn đích trong `files` tới một file nguồn trong `root`. Tiện ích đóng gói các file TypeScript, CMake và mã nguồn native vào `Counter-Creator-3.8.7.zip` mà không biên dịch.',
+    'Each source must be nonempty and at most 1 MiB, with a total limit of 32 MiB. First export the macOS project so that `native/engine/mac/CMakeLists.txt` exists.':
+        'Mỗi file nguồn phải có nội dung và có kích thước tối đa 1 MiB, với tổng dung lượng tối đa 32 MiB. Hãy xuất dự án macOS trước để tạo `native/engine/mac/CMakeLists.txt`.',
+    'Install `zip` and `unzip`. To add a trusted archive to an exported Creator 3.8.7 project, call the named export `install(project, archive, { name: "Counter", files: Object.keys(files) })`. It preserves local edits.':
+        'Cài đặt `zip` và `unzip`. Để thêm một file nén đáng tin cậy vào dự án đã xuất từ Creator 3.8.7, hãy gọi hàm được xuất theo tên `install(project, archive, { name: "Counter", files: Object.keys(files) })`. Các thay đổi cục bộ vẫn được giữ nguyên.',
+    'Steam Deck': 'Steam Deck',
+    'The [Steam Deck extension](/extensions/steam-deck/) uses `tar` on macOS or Linux to package the entire `export/` directory. Supply a Linux x64 executable linked statically or against glibc. Exclude symlinks and reserve `launch.sh` for the launcher.':
+        '[Tiện ích mở rộng Steam Deck](/extensions/steam-deck/) dùng `tar` trên macOS hoặc Linux để đóng gói toàn bộ thư mục `export/`. Cung cấp một file thực thi Linux x64 được liên kết tĩnh hoặc liên kết với glibc. Loại các liên kết tượng trưng khỏi gói và dành tên `launch.sh` cho trình khởi chạy.',
+    'Replace the sample IDs. The `.steam.tar.gz` archive includes a local SteamPipe preview. The build runs without signing in or uploading files. If your Linux x64 app already declares its executable, use its existing `output` with `steamDeck({ appId, depotId })` and omit `deckGame()`.':
+        'Thay các ID mẫu bằng ID của bạn. File `.steam.tar.gz` có bản xem trước SteamPipe cục bộ. Quá trình build không đăng nhập hay tải file lên. Nếu ứng dụng Linux x64 của bạn đã khai báo file thực thi, hãy giữ giá trị `output` hiện tại và lệnh gọi `steamDeck({ appId, depotId })` và bỏ `deckGame()`.',
     'Type declarations': 'Khai báo kiểu',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         'Dùng `sync` hoặc `promise` cho kiểu khai báo được tạo. Khi có `-sJSPI` trong `linkFlags`, giá trị này tự là `promise`.',

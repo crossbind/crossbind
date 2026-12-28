@@ -602,6 +602,154 @@ export default {
             type: 'p',
             text: 'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.',
         },
+        { type: 'h2', id: 'unity', text: 'Unity' },
+        {
+            type: 'p',
+            text: 'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import unity from '@crossbind/extension-unity';
+
+export default {
+    platforms: ['macos'],
+    arch: process.arch,
+    output: 'unity',
+    extensions: [
+        unity({
+            root: import.meta.dirname,
+            name: 'org.example.counter',
+            version: '1.0.0',
+            assembly: 'Example.Counter',
+            scripts: ['Counter.cs'],
+            libraries: { counter: 'counter.cpp' },
+        }),
+    ],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.',
+        },
+        { type: 'h2', id: 'unreal', text: 'Unreal Engine' },
+        {
+            type: 'p',
+            text: 'The [Unreal Engine extension](/extensions/unreal/) uses `zip` to package plugin sources and prebuilt Win64 DLLs in `Counter-Win64.zip`. Declare the DLLs in `RuntimeDependencies` in the build rules. Packaging skips UnrealBuildTool.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import unreal from '@crossbind/extension-unreal';
+
+export default {
+    platforms: ['windows'],
+    arch: 'x64',
+    output: 'unreal',
+    extensions: [
+        unreal({
+            root: import.meta.dirname,
+            name: 'Counter',
+            files: [
+                'Counter/Counter.uplugin',
+                'Counter/Source/Counter/Counter.Build.cs',
+                'Counter/Source/Counter/Private/Counter.cpp',
+                'Counter/Binaries/Win64/Counter.dll',
+            ],
+        }),
+    ],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'In `Counter.uplugin`, set `FileVersion` to `3` and `SupportedTargetPlatforms` to `["Win64"]`. Declare one `Runtime` module named `Counter` with `PlatformAllowList` set to `["Win64"]`.',
+        },
+        { type: 'h2', id: 'defold', text: 'Defold' },
+        {
+            type: 'p',
+            text: 'On a Mac with Apple silicon, the [Defold extension](/extensions/defold/) builds `libcounter.a` for `arm64-osx` without calling Extender. Match the name in `ext.manifest` to `DM_DECLARE_EXTENSION` in the C++ bridge.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import defold from '@crossbind/extension-defold';
+
+export default {
+    platforms: ['macos'],
+    arch: 'arm64',
+    output: 'defold',
+    extensions: [
+        defold({
+            root: import.meta.dirname,
+            name: 'counter',
+            manifest: 'ext.manifest',
+            sources: ['src/extension.cpp'],
+            headers: ['include/counter.h'],
+            cpp: 'counter.cpp',
+            rust: 'counter.rs',
+        }),
+    ],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'Supply `cpp`, a standalone `rust` source or both. The `library` option defaults to `name`. Copy either `dist/cpp/counter/` or `dist/rust/counter/` into the game.',
+        },
+        { type: 'h2', id: 'cocos', text: 'Cocos Creator' },
+        {
+            type: 'p',
+            text: 'On macOS, the [Cocos Creator extension](/extensions/cocos/) maps each destination in `files` to a source under `root`. It packages the TypeScript, CMake and native sources in `Counter-Creator-3.8.7.zip` without compiling them.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import cocos from '@crossbind/extension-cocos';
+
+const files = {
+    'assets/Counter.ts': 'Counter.ts',
+    'native/engine/mac/PreCounter.cmake': 'PreCounter.cmake',
+    'native/engine/mac/counter/Counter.cpp': 'Counter.cpp',
+};
+
+export default {
+    platforms: ['macos'],
+    arch: process.arch,
+    output: 'cocos',
+    extensions: [cocos({ root: import.meta.dirname, name: 'Counter', files })],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'Each source must be nonempty and at most 1 MiB, with a total limit of 32 MiB. First export the macOS project so that `native/engine/mac/CMakeLists.txt` exists.',
+        },
+        {
+            type: 'p',
+            text: 'Install `zip` and `unzip`. To add a trusted archive to an exported Creator 3.8.7 project, call the named export `install(project, archive, { name: "Counter", files: Object.keys(files) })`. It preserves local edits.',
+        },
+        { type: 'h2', id: 'steam-deck', text: 'Steam Deck' },
+        {
+            type: 'p',
+            text: 'The [Steam Deck extension](/extensions/steam-deck/) uses `tar` on macOS or Linux to package the entire `export/` directory. Supply a Linux x64 executable linked statically or against glibc. Exclude symlinks and reserve `launch.sh` for the launcher.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.mjs',
+            code: `import steamDeck, { deckGame } from '@crossbind/extension-steam-deck';
+
+export default {
+    platforms: ['linux'],
+    arch: 'x64',
+    output: 'game',
+    extensions: [
+        deckGame({ root: import.meta.dirname, source: 'export', executable: 'game.x86_64' }),
+        steamDeck({ appId: 1000, depotId: 1001 }),
+    ],
+};`,
+        },
+        {
+            type: 'p',
+            text: 'Replace the sample IDs. The `.steam.tar.gz` archive includes a local SteamPipe preview. The build runs without signing in or uploading files. If your Linux x64 app already declares its executable, use its existing `output` with `steamDeck({ appId, depotId })` and omit `deckGame()`.',
+        },
         { type: 'h2', id: 'types', text: 'Type declarations' },
         {
             type: 'entries',

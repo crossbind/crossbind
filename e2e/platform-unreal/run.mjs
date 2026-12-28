@@ -3,6 +3,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import unreal from '@crossbind/extension-unreal';
 import { buildProducers } from '../platform-abi/producers.mjs';
 
 const root = import.meta.dirname;
@@ -79,8 +80,9 @@ export function buildUnreal(dist, { hostOnly = false, checkHost = true } = {}) {
     if (hostOnly) return;
     windows(work, run);
     const files = [...sources, header, ...libraries];
-    const archive = 'CrossbindProbe-Win64.zip';
-    run('zip', ['-qX', archive, ...files], { env: { ...process.env, ZIPOPT: '' } });
+    const plugin = unreal({ root: work, name: 'CrossbindProbe', files });
+    const [archive] = Object.keys(plugin.outputs.unreal.build({ work, arch: 'x64' }));
+    if (archive !== 'CrossbindProbe-Win64.zip') throw new Error('Unexpected Unreal plugin archive name.');
     const entries = run('unzip', ['-Z1', archive], { stdio: 'pipe', encoding: 'utf8' }).trim().split(/\r?\n/);
     if (entries.join('\n') !== files.join('\n')) throw new Error('Unexpected Unreal plugin archive contents.');
     run('unzip', ['-q', archive, '-d', 'extracted']);

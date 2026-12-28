@@ -142,6 +142,33 @@ export default {
         'Su un Mac con Xcode, imposta `application/export_project_only=true` e `application/bundle_identifier` nel preset iOS. La build per il dispositivo genera un archivio `.xcarchive` non firmato e quella per il simulatore un’app `.app` non firmata.',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'Il modello per il simulatore iOS in Godot 4.6.1 contiene solo `x86_64`. Un simulatore `arm64` richiede un modello e una GDExtension compatibili.',
+    Unity: 'Unity',
+    'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
+        'Su macOS, l’[estensione Unity](/extensions/unity/) crea un pacchetto di script C# e librerie native per Unity 6000.3. Ogni chiave di `libraries` dà il nome a una libreria. Indica un sorgente C++, un file Rust autonomo o una libreria `.dylib` per l’architettura del tuo Mac.',
+    'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
+        'Elenca i file di intestazione C++ aggiuntivi in `headers` e i test C# in `tests`. Esegui `npx crossbind build` per creare `dist/org.example.counter-1.0.0.tgz` con una firma ad hoc su `libcounter.dylib`. Per creare il pacchetto non serve Unity Editor.',
+    'Unreal Engine': 'Unreal Engine',
+    'The [Unreal Engine extension](/extensions/unreal/) uses `zip` to package plugin sources and prebuilt Win64 DLLs in `Counter-Win64.zip`. Declare the DLLs in `RuntimeDependencies` in the build rules. Packaging skips UnrealBuildTool.':
+        'L’[estensione Unreal Engine](/extensions/unreal/) usa `zip` per raccogliere i sorgenti del plugin e le DLL Win64 precompilate in `Counter-Win64.zip`. Dichiara le DLL in `RuntimeDependencies` nelle regole di compilazione. La creazione del pacchetto non avvia UnrealBuildTool.',
+    'In `Counter.uplugin`, set `FileVersion` to `3` and `SupportedTargetPlatforms` to `["Win64"]`. Declare one `Runtime` module named `Counter` with `PlatformAllowList` set to `["Win64"]`.':
+        'In `Counter.uplugin` imposta `FileVersion` su `3` e `SupportedTargetPlatforms` su `["Win64"]`. Dichiara un solo modulo `Runtime` di nome `Counter` e imposta `PlatformAllowList` su `["Win64"]`.',
+    Defold: 'Defold',
+    'On a Mac with Apple silicon, the [Defold extension](/extensions/defold/) builds `libcounter.a` for `arm64-osx` without calling Extender. Match the name in `ext.manifest` to `DM_DECLARE_EXTENSION` in the C++ bridge.':
+        'Su un Mac con chip Apple, l’[estensione Defold](/extensions/defold/) compila `libcounter.a` per `arm64-osx` senza invocare Extender. Il nome in `ext.manifest` deve coincidere con quello indicato in `DM_DECLARE_EXTENSION` nel bridge C++.',
+    'Supply `cpp`, a standalone `rust` source or both. The `library` option defaults to `name`. Copy either `dist/cpp/counter/` or `dist/rust/counter/` into the game.':
+        'Indica un sorgente C++ in `cpp`, un file Rust autonomo in `rust` o entrambi. Per impostazione predefinita `library` prende il valore di `name`. Copia nel gioco solo una delle cartelle `dist/cpp/counter/` e `dist/rust/counter/`.',
+    'Cocos Creator': 'Cocos Creator',
+    'On macOS, the [Cocos Creator extension](/extensions/cocos/) maps each destination in `files` to a source under `root`. It packages the TypeScript, CMake and native sources in `Counter-Creator-3.8.7.zip` without compiling them.':
+        'Su macOS, l’[estensione Cocos Creator](/extensions/cocos/) associa ogni destinazione in `files` a un sorgente in `root`. Raccoglie i file TypeScript, CMake e i sorgenti nativi in `Counter-Creator-3.8.7.zip` senza compilarli.',
+    'Each source must be nonempty and at most 1 MiB, with a total limit of 32 MiB. First export the macOS project so that `native/engine/mac/CMakeLists.txt` exists.':
+        'Ogni file sorgente deve contenere dati e occupare al massimo 1 MiB, con un limite complessivo di 32 MiB. Esporta prima il progetto macOS per creare `native/engine/mac/CMakeLists.txt`.',
+    'Install `zip` and `unzip`. To add a trusted archive to an exported Creator 3.8.7 project, call the named export `install(project, archive, { name: "Counter", files: Object.keys(files) })`. It preserves local edits.':
+        'Installa `zip` e `unzip`. Per aggiungere un archivio attendibile a un progetto esportato da Creator 3.8.7, chiama l’esportazione con nome `install(project, archive, { name: "Counter", files: Object.keys(files) })`. Le modifiche locali vengono preservate.',
+    'Steam Deck': 'Steam Deck',
+    'The [Steam Deck extension](/extensions/steam-deck/) uses `tar` on macOS or Linux to package the entire `export/` directory. Supply a Linux x64 executable linked statically or against glibc. Exclude symlinks and reserve `launch.sh` for the launcher.':
+        'L’[estensione Steam Deck](/extensions/steam-deck/) usa `tar` su macOS o Linux per archiviare tutta la cartella `export/`. Fornisci un eseguibile Linux x64 collegato staticamente o con glibc. Escludi i collegamenti simbolici e riserva `launch.sh` allo script di avvio.',
+    'Replace the sample IDs. The `.steam.tar.gz` archive includes a local SteamPipe preview. The build runs without signing in or uploading files. If your Linux x64 app already declares its executable, use its existing `output` with `steamDeck({ appId, depotId })` and omit `deckGame()`.':
+        'Sostituisci gli ID di esempio. L’archivio `.steam.tar.gz` include un’anteprima locale di SteamPipe. La build avviene senza accedere all’account né caricare file. Se l’app Linux x64 dichiara già il proprio eseguibile, mantieni il valore attuale di `output` e la chiamata a `steamDeck({ appId, depotId })` e ometti `deckGame()`.',
     'Type declarations': 'Dichiarazioni di tipo',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         'Usa `sync` o `promise` come stile delle dichiarazioni generate. Con `-sJSPI` in `linkFlags` è `promise` da solo.',

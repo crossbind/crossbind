@@ -138,6 +138,33 @@ export default {
         '在安装了 Xcode 的 Mac 上，在 iOS 预设中设置 `application/export_project_only=true` 和 `application/bundle_identifier`。真机构建会生成未签名的 `.xcarchive`，模拟器构建会生成未签名的 `.app`。',
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         'Godot 4.6.1 的 iOS 模拟器模板仅包含 `x86_64`。`arm64` 模拟器需要兼容的模板和 GDExtension。',
+    Unity: 'Unity',
+    'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
+        '在 macOS 上，[Unity 扩展](/extensions/unity/)将 C# 脚本和原生库打包供 Unity 6000.3 使用。`libraries` 中的每个键代表一个库名。请提供 C++ 源文件、独立的 Rust 文件或与主机架构匹配的 `.dylib` 文件。',
+    'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
+        '在 `headers` 中列出额外的 C++ 头文件，在 `tests` 中列出 C# 测试。运行 `npx crossbind build` 即可生成 `dist/org.example.counter-1.0.0.tgz`，其中的 `libcounter.dylib` 带有临时签名。打包时无需 Unity Editor。',
+    'Unreal Engine': 'Unreal Engine',
+    'The [Unreal Engine extension](/extensions/unreal/) uses `zip` to package plugin sources and prebuilt Win64 DLLs in `Counter-Win64.zip`. Declare the DLLs in `RuntimeDependencies` in the build rules. Packaging skips UnrealBuildTool.':
+        '[Unreal Engine 扩展](/extensions/unreal/)使用 `zip` 将插件源代码和预编译的 Win64 DLL 打包到 `Counter-Win64.zip`。在构建规则的 `RuntimeDependencies` 中声明这些 DLL。打包过程不会运行 UnrealBuildTool。',
+    'In `Counter.uplugin`, set `FileVersion` to `3` and `SupportedTargetPlatforms` to `["Win64"]`. Declare one `Runtime` module named `Counter` with `PlatformAllowList` set to `["Win64"]`.':
+        '在 `Counter.uplugin` 中，将 `FileVersion` 设为 `3`，将 `SupportedTargetPlatforms` 设为 `["Win64"]`。只声明一个名为 `Counter` 的 `Runtime` 模块，并将 `PlatformAllowList` 设为 `["Win64"]`。',
+    Defold: 'Defold',
+    'On a Mac with Apple silicon, the [Defold extension](/extensions/defold/) builds `libcounter.a` for `arm64-osx` without calling Extender. Match the name in `ext.manifest` to `DM_DECLARE_EXTENSION` in the C++ bridge.':
+        '在搭载 Apple 芯片的 Mac 上，[Defold 扩展](/extensions/defold/)无需调用 Extender 即可为 `arm64-osx` 构建 `libcounter.a`。`ext.manifest` 中的名称应与 C++ 桥接代码中用 `DM_DECLARE_EXTENSION` 声明的名称一致。',
+    'Supply `cpp`, a standalone `rust` source or both. The `library` option defaults to `name`. Copy either `dist/cpp/counter/` or `dist/rust/counter/` into the game.':
+        '在 `cpp` 中指定 C++ 源文件，在 `rust` 中指定独立的 Rust 源文件。可以只提供其中一个，也可以同时提供两个。`library` 选项默认使用 `name` 的值。只将 `dist/cpp/counter/` 和 `dist/rust/counter/` 中的一个目录复制到游戏中。',
+    'Cocos Creator': 'Cocos Creator',
+    'On macOS, the [Cocos Creator extension](/extensions/cocos/) maps each destination in `files` to a source under `root`. It packages the TypeScript, CMake and native sources in `Counter-Creator-3.8.7.zip` without compiling them.':
+        '在 macOS 上，[Cocos Creator 扩展](/extensions/cocos/)将 `files` 中的每个目标路径映射到 `root` 下的源文件。它会将 TypeScript、CMake 和原生源文件直接打包到 `Counter-Creator-3.8.7.zip`，跳过编译。',
+    'Each source must be nonempty and at most 1 MiB, with a total limit of 32 MiB. First export the macOS project so that `native/engine/mac/CMakeLists.txt` exists.':
+        '每个源文件必须非空且不超过 1 MiB，总大小不得超过 32 MiB。请先导出 macOS 项目以生成 `native/engine/mac/CMakeLists.txt`。',
+    'Install `zip` and `unzip`. To add a trusted archive to an exported Creator 3.8.7 project, call the named export `install(project, archive, { name: "Counter", files: Object.keys(files) })`. It preserves local edits.':
+        '请安装 `zip` 和 `unzip`。要将可信的压缩包添加到从 Creator 3.8.7 导出的项目，请调用具名导出的函数 `install(project, archive, { name: "Counter", files: Object.keys(files) })`。本地修改会保留。',
+    'Steam Deck': 'Steam Deck',
+    'The [Steam Deck extension](/extensions/steam-deck/) uses `tar` on macOS or Linux to package the entire `export/` directory. Supply a Linux x64 executable linked statically or against glibc. Exclude symlinks and reserve `launch.sh` for the launcher.':
+        '[Steam Deck 扩展](/extensions/steam-deck/)在 macOS 或 Linux 上使用 `tar` 打包整个 `export/` 目录。请提供静态链接或链接到 glibc 的 Linux x64 可执行文件。排除符号链接，并为启动器保留 `launch.sh` 文件名。',
+    'Replace the sample IDs. The `.steam.tar.gz` archive includes a local SteamPipe preview. The build runs without signing in or uploading files. If your Linux x64 app already declares its executable, use its existing `output` with `steamDeck({ appId, depotId })` and omit `deckGame()`.':
+        '请替换示例中的 ID。`.steam.tar.gz` 压缩包包含 SteamPipe 本地预览。构建过程不会登录或上传文件。如果 Linux x64 应用已声明可执行文件，请保留原有的 `output` 和 `steamDeck({ appId, depotId })` 并省略 `deckGame()`。',
     'Type declarations': '类型声明',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         '用 `sync` 或 `promise` 指定生成的声明风格。如果 `linkFlags` 中有 `-sJSPI`，它会自动成为 `promise`。',

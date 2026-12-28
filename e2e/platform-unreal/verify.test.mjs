@@ -25,6 +25,25 @@ test('inspect a transported plugin without a checkout, SDK or executable host', 
     assert.deepEqual(fs.readdirSync(cwd).sort(), ['moved plugin.zip', 'verify.mjs']);
 });
 
+test('the transported C++ and Rust DLLs must each expose the probe ABI under their own name', {
+    skip: process.platform === 'win32' || !fs.existsSync(built),
+}, t => {
+    const cwd = folder(t);
+    const [cpp, rust] = verifyPlugin(built);
+    fs.mkdirSync(dirname(join(cwd, dlls[1])), { recursive: true });
+    const repack = (file, bytes) => {
+        fs.copyFileSync(built, join(cwd, file));
+        fs.writeFileSync(join(cwd, dlls[1]), bytes);
+        execFileSync('zip', ['-qX', file, dlls[1]], { cwd, env: { ...process.env, ZIPOPT: '' } });
+        return join(cwd, file);
+    };
+    assert.throws(() => verifyPlugin(repack('duplicate.zip', cpp)), /exports.*CrossbindProbeRust/);
+    const offset = rust.indexOf('probe_add\0');
+    assert.notEqual(offset, -1);
+    rust.write('wrong_add', offset);
+    assert.throws(() => verifyPlugin(repack('missing.zip', rust)), /exports.*CrossbindProbeRust/);
+});
+
 test('reject DLL-only, mismatched, linked and truncated Unreal packages', { skip: process.platform === 'win32' }, t => {
     const cwd = folder(t);
     const root = join(cwd, 'CrossbindProbe');
@@ -52,6 +71,10 @@ test('reject DLL-only, mismatched, linked and truncated Unreal packages', { skip
     const file = join(cwd, descriptor);
     const plugin = JSON.parse(fs.readFileSync(file));
     plugin.Modules[0].Type = 'Editor';
+    fs.writeFileSync(file, JSON.stringify(plugin));
+    assert.throws(check, /runtime module/);
+    plugin.Modules[0].Type = 'Runtime';
+    plugin.Modules[0].PlatformDenyList = ['Win64'];
     fs.writeFileSync(file, JSON.stringify(plugin));
     assert.throws(check, /runtime module/);
     fs.copyFileSync(join(import.meta.dirname, descriptor), file);

@@ -141,6 +141,33 @@ export default {
         "Xcode kurulu bir Mac'te iOS ön ayarında `application/export_project_only=true` değerini ve `application/bundle_identifier` alanını ayarlayın. Cihaz derlemesi imzasız bir `.xcarchive`, simülatör derlemesi imzasız bir `.app` üretir.",
     'The iOS simulator template in Godot 4.6.1 contains only `x86_64`. An `arm64` simulator needs a compatible template and GDExtension.':
         "Godot 4.6.1'in iOS simülatör şablonu yalnızca `x86_64` içerir. `arm64` simülatörü için uyumlu bir şablon ve GDExtension gerekir.",
+    Unity: 'Unity',
+    'On macOS, the [Unity extension](/extensions/unity/) packages C# scripts and native libraries for Unity 6000.3. Each key in `libraries` names a library. Supply a C++ source, a standalone Rust file or a `.dylib` for the host architecture.':
+        "macOS'ta [Unity uzantısı](/extensions/unity/), Unity 6000.3 için C# betiklerini ve yerel kütüphaneleri paketler. `libraries` içindeki her anahtar bir kütüphanenin adıdır. Bir C++ kaynak dosyası, bağımsız bir Rust dosyası veya bilgisayarınızın mimarisine uygun bir `.dylib` belirtin.",
+    'List extra C++ headers in `headers` and C# tests in `tests`. Run `npx crossbind build` to create `dist/org.example.counter-1.0.0.tgz` with an ad hoc signature on `libcounter.dylib`. Packaging works without Unity Editor.':
+        'Ek C++ başlık dosyalarını `headers`, C# testlerini `tests` altında listeleyin. `npx crossbind build` komutu, geçici imzalı `libcounter.dylib` dosyasını içeren `dist/org.example.counter-1.0.0.tgz` arşivini oluşturur. Paketleme için Unity Editor gerekmez.',
+    'Unreal Engine': 'Unreal Engine',
+    'The [Unreal Engine extension](/extensions/unreal/) uses `zip` to package plugin sources and prebuilt Win64 DLLs in `Counter-Win64.zip`. Declare the DLLs in `RuntimeDependencies` in the build rules. Packaging skips UnrealBuildTool.':
+        '[Unreal Engine uzantısı](/extensions/unreal/) `zip` ile eklentinin kaynaklarını ve önceden derlenmiş Win64 DLL dosyalarını `Counter-Win64.zip` arşivine ekler. DLL dosyalarını derleme kurallarındaki `RuntimeDependencies` alanında bildirin. Paketleme sırasında UnrealBuildTool çalışmaz.',
+    'In `Counter.uplugin`, set `FileVersion` to `3` and `SupportedTargetPlatforms` to `["Win64"]`. Declare one `Runtime` module named `Counter` with `PlatformAllowList` set to `["Win64"]`.':
+        '`Counter.uplugin` dosyasında `FileVersion` değerini `3`, `SupportedTargetPlatforms` değerini `["Win64"]` olarak ayarlayın. `Counter` adlı tek bir `Runtime` modülü tanımlayın ve `PlatformAllowList` için `["Win64"]` belirtin.',
+    Defold: 'Defold',
+    'On a Mac with Apple silicon, the [Defold extension](/extensions/defold/) builds `libcounter.a` for `arm64-osx` without calling Extender. Match the name in `ext.manifest` to `DM_DECLARE_EXTENSION` in the C++ bridge.':
+        "Apple çipli Mac'te [Defold uzantısı](/extensions/defold/), Extender'ı çağırmadan `arm64-osx` için `libcounter.a` derler. `ext.manifest` dosyasındaki ad, C++ köprüsünde `DM_DECLARE_EXTENSION` ile bildirdiğiniz adla eşleşmelidir.",
+    'Supply `cpp`, a standalone `rust` source or both. The `library` option defaults to `name`. Copy either `dist/cpp/counter/` or `dist/rust/counter/` into the game.':
+        '`cpp` ile C++ kaynağını, `rust` ile bağımsız bir Rust kaynağını veya ikisini birden belirtin. `library` seçeneği varsayılan olarak `name` değerini alır. Oyuna `dist/cpp/counter/` ve `dist/rust/counter/` klasörlerinden yalnızca birini kopyalayın.',
+    'Cocos Creator': 'Cocos Creator',
+    'On macOS, the [Cocos Creator extension](/extensions/cocos/) maps each destination in `files` to a source under `root`. It packages the TypeScript, CMake and native sources in `Counter-Creator-3.8.7.zip` without compiling them.':
+        "macOS'ta [Cocos Creator uzantısı](/extensions/cocos/) `files` içindeki her hedefi `root` altındaki bir kaynakla eşleştirir. TypeScript, CMake ve yerel kodun kaynak dosyalarını derlemeden `Counter-Creator-3.8.7.zip` arşivine ekler.",
+    'Each source must be nonempty and at most 1 MiB, with a total limit of 32 MiB. First export the macOS project so that `native/engine/mac/CMakeLists.txt` exists.':
+        "Boş kaynak dosyalarına izin verilmez. Boyut sınırı dosya başına 1 MiB, toplamda 32 MiB'dir. `native/engine/mac/CMakeLists.txt` dosyasını oluşturmak için önce macOS projesini dışa aktarın.",
+    'Install `zip` and `unzip`. To add a trusted archive to an exported Creator 3.8.7 project, call the named export `install(project, archive, { name: "Counter", files: Object.keys(files) })`. It preserves local edits.':
+        '`zip` ve `unzip` araçlarını kurun. Dışa aktarılmış bir Creator 3.8.7 projesine güvendiğiniz bir arşivi eklemek için adıyla dışa aktarılan `install(project, archive, { name: "Counter", files: Object.keys(files) })` fonksiyonunu çağırın. Yerel değişiklikleriniz korunur.',
+    'Steam Deck': 'Steam Deck',
+    'The [Steam Deck extension](/extensions/steam-deck/) uses `tar` on macOS or Linux to package the entire `export/` directory. Supply a Linux x64 executable linked statically or against glibc. Exclude symlinks and reserve `launch.sh` for the launcher.':
+        "[Steam Deck uzantısı](/extensions/steam-deck/) macOS veya Linux'ta `tar` ile `export/` dizininin tamamını paketler. Statik olarak ya da glibc ile bağlanmış bir Linux x64 çalıştırılabilir dosyası sağlayın. Sembolik bağlantıları dışarıda bırakın ve `launch.sh` adını başlatıcıya ayırın.",
+    'Replace the sample IDs. The `.steam.tar.gz` archive includes a local SteamPipe preview. The build runs without signing in or uploading files. If your Linux x64 app already declares its executable, use its existing `output` with `steamDeck({ appId, depotId })` and omit `deckGame()`.':
+        'Örnekteki kimlikleri değiştirin. `.steam.tar.gz` arşivinde yerel bir SteamPipe önizlemesi bulunur. Derleme sırasında oturum açılmaz veya dosya yüklenmez. Linux x64 uygulamanız çalıştırılabilir dosyasını zaten bildiriyorsa mevcut `output` değerini ve `steamDeck({ appId, depotId })` çağrısını koruyup `deckGame()` çağrısını kaldırın.',
     'Type declarations': 'Tür bildirimleri',
     'Use `sync` or `promise` for the generated declaration style. With `-sJSPI` in `linkFlags` it is `promise` by itself.':
         'Üretilen bildirimlerin biçimi için `sync` ya da `promise` kullanın. `linkFlags` içinde `-sJSPI` varsa kendiliğinden `promise` olur.',

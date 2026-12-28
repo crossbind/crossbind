@@ -7,10 +7,9 @@ import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { Worker } from 'node:worker_threads';
-import { creator, files, install } from './install.mjs';
+import { buildPackage, creator, files, install } from './install.mjs';
 
 if (process.platform !== 'darwin') throw new Error('This Creator host check runs on macOS.');
 const { values, positionals } = parseArgs({ options: { package: { type: 'string' } }, allowPositionals: true });
@@ -46,12 +45,6 @@ const rust = requireTool('rustc', '-vV', 1, 85); // producer.rs uses edition 202
 const host = { arm64: 'aarch64', x64: 'x86_64' }[process.arch] + '-apple-darwin';
 if (!rust.split('\n').includes('host: ' + host)) throw new Error('Expected a rustc host matching Node ' + host);
 const dist = path.join(import.meta.dirname, 'dist');
-function buildPackage() {
-    const pkg = new URL(import.meta.resolve('crossbind/package.json'));
-    const cli = fileURLToPath(new URL(JSON.parse(fs.readFileSync(pkg, 'utf8')).bin.crossbind, pkg));
-    execFileSync(process.execPath, [cli, 'build', '-o', 'cocos'], { cwd: import.meta.dirname, stdio: 'inherit', timeout: 20000 });
-    return path.join(dist, 'CrossbindProbe-Creator-' + creator + '.zip');
-}
 const archive = values.package === undefined ? buildPackage() : path.resolve(values.package);
 fs.mkdirSync(dist, { recursive: true });
 const project = fs.mkdtempSync(path.join(dist, 'project-'));
@@ -59,7 +52,7 @@ const mac = path.join(project, 'native/engine/mac');
 fs.mkdirSync(mac, { recursive: true });
 fs.copyFileSync(path.join(engine, 'templates/mac/CMakeLists.txt'), path.join(mac, 'CMakeLists.txt'));
 fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({ type: 'module', creator: { version } }));
-assert.equal(install(project, archive), files.length);
+assert.equal(install(project, archive), Object.keys(files).length);
 const cmake = (...args) => execFileSync('cmake', args, { timeout: 60000, stdio: 'inherit' });
 for (const provider of ['cpp', 'rust']) {
     const build = path.join(project, provider);

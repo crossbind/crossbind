@@ -71,6 +71,12 @@ importers:
       '@crossbind/extension-android-tv':
         specifier: workspace:^
         version: link:extensions/android-tv
+      '@crossbind/extension-cocos':
+        specifier: workspace:^
+        version: link:extensions/cocos
+      '@crossbind/extension-defold':
+        specifier: workspace:^
+        version: link:extensions/defold
       '@crossbind/extension-fastly':
         specifier: workspace:^
         version: link:extensions/fastly
@@ -92,12 +98,21 @@ importers:
       '@crossbind/extension-raspberry-pi':
         specifier: workspace:^
         version: link:extensions/raspberry-pi
+      '@crossbind/extension-steam-deck':
+        specifier: workspace:^
+        version: link:extensions/steam-deck
       '@crossbind/extension-tv':
         specifier: workspace:^
         version: link:extensions/tv
       '@crossbind/extension-tvos':
         specifier: workspace:^
         version: link:extensions/tvos
+      '@crossbind/extension-unity':
+        specifier: workspace:^
+        version: link:extensions/unity
+      '@crossbind/extension-unreal':
+        specifier: workspace:^
+        version: link:extensions/unreal
       '@crossbind/extension-vercel':
         specifier: workspace:^
         version: link:extensions/vercel
@@ -3287,6 +3302,12 @@ importers:
         specifier: workspace:*
         version: link:../remote
 
+  extensions/cocos:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/conan:
     dependencies:
       '@crossbind/extension-cpp':
@@ -3631,6 +3652,12 @@ importers:
 
   extensions/deb:
     devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/defold:
+    dependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -8310,6 +8337,12 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/steam-deck:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/stripe:
     dependencies:
       '@crossbind/core-mobile':
@@ -8771,6 +8804,18 @@ importers:
       '@crossbind/core-mobile':
         specifier: workspace:^
         version: link:../../core/mobile
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/unity:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/unreal:
+    dependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind

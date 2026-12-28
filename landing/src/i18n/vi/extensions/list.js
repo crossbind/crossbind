@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Đóng gói các script C# và plugin gốc của macOS cho Unity Package Manager",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Đóng gói plugin runtime của Unreal Engine cùng các DLL đã biên dịch sẵn cho Windows x64",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "Đóng gói các thư viện tĩnh C++ và Rust thành phần mở rộng gốc của Defold cho macOS arm64",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Đóng gói plugin gốc của Cocos Creator và cài vào dự án đã xuất cho macOS",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Đóng gói trò chơi Linux x64 cùng trình khởi chạy di động và bản xem trước ngoại tuyến của depot cho Steam Deck",
     "Build Android TV APKs and app bundles with native C++ libraries":
         "Tạo tệp APK và gói ứng dụng cho Android TV với thư viện C++ gốc",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":

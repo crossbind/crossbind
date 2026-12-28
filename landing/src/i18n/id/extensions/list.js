@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
 export default {
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Mengemas skrip C# dan plugin native macOS untuk Unity Package Manager",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Mengemas plugin runtime Unreal Engine beserta DLL yang telah dikompilasi untuk Windows x64",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "Mengemas pustaka statis C++ dan Rust sebagai ekstensi native Defold untuk macOS arm64",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Mengemas plugin native Cocos Creator dan memasangnya di proyek yang diekspor untuk macOS",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Mengemas game Linux x64 bersama peluncur portabel dan pratinjau depot Steam Deck yang dapat dilihat secara offline",
     "Build Android TV APKs and app bundles with native C++ libraries":
         "Membuat APK dan app bundle Android TV dengan pustaka native C++",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":

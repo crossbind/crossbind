@@ -14,6 +14,8 @@ on:
             - pnpm-workspace.yaml
             - core/crossbind/src/actions/writeRuntimeEntry.js
             - core/crossbind/src/assets/node-import-hooks.mjs
+            - core/crossbind/src/kit/index.js
+            - core/crossbind/src/kit/page.js
             - core/crossbind/src/utils/moduleDts.js
             - core/crossbind/src/utils/runtimeEntries.js
             - core/embind-napi/js/**
@@ -21,6 +23,7 @@ on:
             - e2e/platform-abi/**
             - e2e/platform-unreal/**
             - examples/backend-nodejs-wasm/**
+            - extensions/unreal/**
             - extensions/windows/**
             - extensions/rust/src/rustBridgeGen.js
             - extensions/rust/src/toolchain-digests.json
@@ -38,6 +41,8 @@ on:
             - pnpm-workspace.yaml
             - core/crossbind/src/actions/writeRuntimeEntry.js
             - core/crossbind/src/assets/node-import-hooks.mjs
+            - core/crossbind/src/kit/index.js
+            - core/crossbind/src/kit/page.js
             - core/crossbind/src/utils/moduleDts.js
             - core/crossbind/src/utils/runtimeEntries.js
             - core/embind-napi/js/**
@@ -45,6 +50,7 @@ on:
             - e2e/platform-abi/**
             - e2e/platform-unreal/**
             - examples/backend-nodejs-wasm/**
+            - extensions/unreal/**
             - extensions/windows/**
             - extensions/rust/src/rustBridgeGen.js
             - extensions/rust/src/toolchain-digests.json

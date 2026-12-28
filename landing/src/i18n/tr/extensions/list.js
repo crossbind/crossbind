@@ -1,5 +1,15 @@
 // The /extensions/ page (src/pages/extensions.js) in Turkish, keyed by its English: its rows and what search reads.
 export default {
+    "Package C# scripts and macOS native plug-ins for Unity Package Manager":
+        "Unity Package Manager için C# betiklerini ve macOS’a özgü eklentileri paketler",
+    "Package an Unreal Engine runtime plugin with prebuilt Windows x64 DLLs":
+        "Unreal Engine çalışma zamanı eklentisini Windows x64 için önceden derlenmiş DLL dosyalarıyla paketler",
+    "Package C++ and Rust static libraries as Defold native extensions for macOS arm64":
+        "C++ ve Rust statik kütüphanelerini macOS arm64 için yerel Defold uzantıları olarak paketler",
+    "Package a native Cocos Creator plugin and install it in a macOS export":
+        "Yerel Cocos Creator eklentisini paketler ve macOS için dışa aktarılan projeye kurar",
+    "Package a Linux x64 game with a portable launcher and an offline Steam Deck depot preview":
+        "Linux x64 oyununu taşınabilir bir başlatıcı ve Steam Deck deposunun çevrimdışı önizlemesiyle paketler",
     "Build Android TV APKs and app bundles with native C++ libraries":
         "Android TV için native C++ kütüphaneleri içeren APK ve AAB dosyaları oluşturur",
     "Build Wear OS APKs and app bundles with native C++ libraries and Hermes":

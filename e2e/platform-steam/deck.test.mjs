@@ -3,7 +3,9 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { deck, steamDeck } from './deck.mjs';
+import steamDeck from '@crossbind/extension-steam-deck';
+import { executable } from '../../extensions/steam-deck/test/elf.js';
+import { deck } from './deck.mjs';
 
 function game(t, machine = 62) {
     const root = fs.mkdtempSync(path.join(import.meta.dirname, 'test-'));
@@ -14,22 +16,7 @@ function game(t, machine = 62) {
     fs.mkdirSync(work);
     const name = "Pilot's Game.x86_64";
     const file = path.join(source, name);
-    const elf = Buffer.alloc(288);
-    elf.write('\x7fELF\x02\x01\x01');
-    elf.writeUInt16LE(3, 16);
-    elf.writeUInt16LE(machine, 18);
-    elf.writeUInt32LE(1, 20);
-    elf.writeBigUInt64LE(0x1100n, 24);
-    elf.writeBigUInt64LE(64n, 32);
-    elf.writeUInt16LE(64, 52);
-    elf.writeUInt16LE(56, 54);
-    elf.writeUInt16LE(1, 56);
-    elf.writeUInt32LE(1, 64); // PT_LOAD, readable and executable
-    elf.writeUInt32LE(5, 68);
-    elf.writeBigUInt64LE(0x1000n, 80);
-    elf.writeBigUInt64LE(BigInt(elf.length), 96);
-    elf.writeBigUInt64LE(BigInt(elf.length), 104);
-    fs.writeFileSync(file, elf, { mode: 0o644 });
+    fs.writeFileSync(file, executable(machine), { mode: 0o644 });
     fs.writeFileSync(path.join(source, 'game.pck'), 'levels');
     return { root, source, work, file, name };
 }
@@ -84,7 +71,7 @@ test('a truncated or non-executable load segment and a foreign interpreter fail 
 
 test('the offline packager rejects unsafe product facts and removes staging after a tar failure', t => {
     const { root, source, work, name } = game(t);
-    const { packager } = steamDeck({ root, appId: 1234, depotId: 4321 });
+    const { packager } = steamDeck({ appId: 1234, depotId: 4321 });
     const make = changes => packager.make({
         project: { root }, file: source, work, platform: 'linux', arch: 'x64', name: 'demo', product: { executable: name },
         run(argv, { image }) {
@@ -116,7 +103,7 @@ test('the offline packager rejects unsafe product facts and removes staging afte
 
 test('the local tar contains the game, data, preview and launcher without staging artifacts', t => {
     const { root, source, work, name } = game(t);
-    const { packager } = steamDeck({ root, appId: 1234, depotId: 4321 });
+    const { packager } = steamDeck({ appId: 1234, depotId: 4321 });
     const [archive] = packager.make({
         project: { root }, file: source, work, platform: 'linux', arch: 'x64', name: 'demo', product: { executable: name },
         run([command, ...args], { env }) { execFileSync(command, args, { env: { ...process.env, ...env } }); },
