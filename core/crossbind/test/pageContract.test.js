@@ -196,6 +196,33 @@ test('each local page uses its own source unless the project chooses one for all
     expect(read('second')).toBe('updated');
 });
 
+test('a static output does not claim the page of a project with a bundler', () => {
+    const kit = pathToFileURL(upath.resolve(import.meta.dirname, '../src/kit/page.js')).href;
+    writeFiles(root, {
+        'static/index.html': 'offline',
+        'crossbind.config.js': `import { localPage } from '${kit}';
+            export default { extensions: [
+                localPage({ name: 'offline', source: import.meta.dirname + '/static', files: ['index.html'] }),
+                localPage({ name: 'viewer', root: import.meta.dirname, files: ['index.html'] }),
+            ] };`,
+    });
+    const project = { root };
+    // The only page tool can still supply a sibling that has no source of its own.
+    expect(toolOf(project, undefined, 'viewer').name).toBe('offline');
+    writeFiles(root, { 'vite.config.js': '' });
+    expect(toolOf(project, undefined, 'offline').name).toBe('offline');
+    const viewer = toolOf(project, undefined, 'viewer');
+    expect(viewer.name).toBe('vite');
+    // Preview asks for the project's page without choosing an output.
+    expect(toolOf(project).name).toBe('vite');
+    expect(viewer.serve({ project, port: 1234, host: 'localhost' })).toContain('--strictPort');
+    expect(toolOf(project, 'offline', 'viewer').name).toBe('offline');
+    expect(toolOf(project, 'vite', 'offline').name).toBe('vite');
+    writeFiles(root, { 'next.config.mjs': '' });
+    expect(() => toolOf(project, undefined, 'viewer')).toThrow(/configs of (vite and next|next and vite),/);
+    expect(toolOf(project, undefined, 'offline').name).toBe('offline');
+});
+
 test('an output tells its page and license collector which target is being built', async () => {
     const output = { name: 'kiosk', page: true, extension: { root } };
     const plan = { output, platform: 'macos', jobs: [{ target: { platform: 'darwin', arch: 'arm64', runtime: 'mt' } }] };
