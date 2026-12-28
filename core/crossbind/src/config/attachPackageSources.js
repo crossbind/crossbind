@@ -5,11 +5,16 @@ import { declaredSources, dependenciesKey, dependenciesOf } from '../utils/packa
 import { readSourceManifest, sourceTargetName } from '../utils/packageSourceStage.js';
 import { targetPathOf } from '../utils/targets.js';
 
-// Staged packages supply their release flags to debug builds as well.
+// Packages are staged for release targets alone, and a debug build links those.
+const stagedFor = (targets, target) => targets[targetPathOf(target)] ?? targets[targetPathOf({ ...target, buildType: 'release' })];
+
+// Whether a debug build has to define NDEBUG, for a release package whose headers change with it.
+export const needsNdebug = (targets, target) => target.buildType === 'debug' && stagedFor(targets, target)?.hasNdebugHeaders === true;
+
 function packageSettings(targets, target) {
-    const pkg = targets[targetPathOf(target)] ?? targets[targetPathOf({ ...target, buildType: 'release' })];
+    const pkg = stagedFor(targets, target);
     if (!pkg) return {};
-    const compileFlags = pkg.defines.map(define => `-D${define}`);
+    const compileFlags = [...pkg.defines, ...(needsNdebug(targets, target) ? ['NDEBUG'] : [])].map(define => `-D${define}`);
     // CMake would collapse a repeated -framework.
     const linkFlags = [...pkg.frameworks.map(name => `-Wl,-framework,${name}`), ...pkg.systemLibs.map(name => `-l${name}`)];
     return {

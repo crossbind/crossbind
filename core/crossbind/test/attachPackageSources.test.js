@@ -127,6 +127,18 @@ describe('attaching the staged packages of package sources', () => {
         });
     });
 
+    test('a debug build defines NDEBUG for a release package whose headers change with it, and for no other', () => {
+        const curl = stageCurl({
+            'linux-x64-mt-release': { defines: ['CURL_STATICLIB=1'], hasNdebugHeaders: true },
+            'linux-arm64-mt-release': { defines: ['CURL_STATICLIB=1'], hasNdebugHeaders: false },
+        });
+
+        const flagsFor = (arch, buildType) => curl.forTarget({ platform: 'linux', arch, runtime: 'mt', buildType }).compileFlags;
+        expect(flagsFor('x64', 'debug')).toEqual(['-DCURL_STATICLIB=1', '-DNDEBUG']);
+        expect(flagsFor('x64', 'release')).toEqual(['-DCURL_STATICLIB=1']);
+        expect(flagsFor('arm64', 'debug')).toEqual(['-DCURL_STATICLIB=1']);
+    });
+
     test('packages staged for what conan({ … }) declared before are left out', () => {
         stage({ libpng: '1.6.57' });
         const config = appConfig({ libpng: '1.6.58' });
