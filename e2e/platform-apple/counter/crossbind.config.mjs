@@ -15,6 +15,7 @@ export default {
             swift: ['Counter.swift'],
             cpp: 'counter.cpp',
             header: 'counter.h',
+            headers: ['types/count.h'],
             rust: 'rust',
             resources: ['assets/title.txt'],
         }),

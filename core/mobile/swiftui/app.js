@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, join, relative } from 'node:path';
+import { basename, join, posix, relative } from 'node:path';
 import { copyPage } from 'crossbind/kit';
 import { buildArchive, outputDir, verifyMachine } from './archive.js';
 
@@ -11,12 +11,15 @@ const schemes = {
     xros: ['visionOS', 'XROS', 'XRSimulator'],
 };
 
-export function project({ name, id, swift, resources, header }, target, platform) {
+export function project({ name, id, swift, resources, header, headers = [] }, target, platform) {
+    // Swift's importer needs the same quoted include paths as the C++ archive.
+    const includes = new Set([header, ...headers].map(file => posix.dirname('$(SRCROOT)/inputs/' + file)));
     const settings = {
         PRODUCT_BUNDLE_IDENTIFIER: id, GENERATE_INFOPLIST_FILE: 'YES',
         MARKETING_VERSION: '1.0', CURRENT_PROJECT_VERSION: '1',
         CODE_SIGNING_ALLOWED: 'NO', CODE_SIGNING_REQUIRED: 'NO',
         SWIFT_VERSION: '5.0', SWIFT_OBJC_BRIDGING_HEADER: '$(SRCROOT)/inputs/' + header,
+        USER_HEADER_SEARCH_PATHS: ['$(inherited)', ...includes],
         OTHER_LDFLAGS: '$(inherited) "$(SRCROOT)/' + basename(target.archive) + '" -lc++ -Xlinker -no_adhoc_codesign',
     };
     if (platform === 'watchOS') settings.INFOPLIST_KEY_WKWatchOnly = 'YES';

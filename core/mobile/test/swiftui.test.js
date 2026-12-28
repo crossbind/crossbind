@@ -36,6 +36,16 @@ test('one SwiftUI output can serve all three Apple platform packages', () => {
     }
 });
 
+test('Swift can import a bridging header that includes declared headers in sibling directories', () => {
+    const options = swiftui({
+        ...app, header: 'api/clock.h', headers: ['config/points.h', 'config/units.h', 'types.h'],
+    }).options;
+    const { settings } = project(options, { archive: '/local/libtime.a' }, 'tvOS').targets.Clock;
+    assert.deepEqual(settings.USER_HEADER_SEARCH_PATHS, [
+        '$(inherited)', '$(SRCROOT)/inputs/api', '$(SRCROOT)/inputs/config', '$(SRCROOT)/inputs',
+    ]);
+});
+
 test('invalid identifiers, ambiguous resource names and malformed options fail without invoking Xcode', () => {
     for (const invalid of [
         { id: 'org.$(other)' }, { name: '../Clock' }, { root: 'relative' }, { cpp: 'main.swift' },

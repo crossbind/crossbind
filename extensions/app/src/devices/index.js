@@ -9,7 +9,7 @@ function safePath(file) {
         && !/[\\:\p{Cc}]/u.test(part) && !/[. ]$/.test(part) && part.toLowerCase() !== 'node_modules');
 }
 
-function settings(target, { root = process.cwd(), id, main = 'app/src/main', cpp, headers = [], library = 'screen' } = {}) {
+function settings(target, { root = process.cwd(), id, main = 'app/src/main', cpp, headers = [], library = 'screen' }) {
     if (typeof root !== 'string' || !isAbsolute(root)) throw new Error('Supply an absolute Android project root.');
     if (typeof id !== 'string' || !/^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/i.test(id)) {
         throw new Error('Expected an Android application id such as org.example.counter.');
@@ -30,7 +30,9 @@ function settings(target, { root = process.cwd(), id, main = 'app/src/main', cpp
 }
 
 // Check each path component before walking the app tree or hashing any contents.
-function sources({ root, main, cpp, headers }) {
+function sources(app) {
+    if (!app) throw new Error('Supply id and cpp to build an Android TV or Wear OS app.');
+    const { root, main, cpp, headers } = app;
     if (!fs.lstatSync(root, { throwIfNoEntry: false })?.isDirectory()) {
         throw new Error('Missing or unsafe Android project root: ' + root);
     }
@@ -59,7 +61,8 @@ function sources({ root, main, cpp, headers }) {
 export function device(target, options, root) {
     if (target !== 'tv' && target !== 'wear') throw new Error('Choose tv or wear.');
     const name = target === 'tv' ? 'android-tv' : 'wear-os';
-    const app = settings(target, options);
+    // Package discovery calls the factory before the project provides its settings.
+    const app = options === undefined ? undefined : settings(target, options);
     return {
         name, root, contract: 13, options: app,
         doctor({ config = {} }) {

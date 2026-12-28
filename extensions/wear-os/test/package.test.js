@@ -6,6 +6,15 @@ import wearOS from '@crossbind/extension-wear-os';
 
 const options = { id: 'org.example.timer', main: 'watch/src/main', cpp: ['timer.cpp'], library: 'timer' };
 
+test('Wear OS discovery defers required settings until the output is selected', () => {
+    const extension = wearOS();
+    assert.equal(extension.name, 'wear-os');
+    assert.deepEqual(extension.doctor({ config: { output: 'android-tv' } }), []);
+    assert.match(extension.doctor({ config: { output: 'wear-os' } })[0].fail, /id and cpp/);
+    assert.throws(() => extension.outputs['wear-os'].build({}), /id and cpp/);
+    assert.throws(() => wearOS({}), /application id/);
+});
+
 test('Wear OS discovery leaves Hermes and the host toolchain unloaded', async () => {
     const extension = wearOS(options);
     assert.equal(extension.root, dirname(import.meta.dirname));

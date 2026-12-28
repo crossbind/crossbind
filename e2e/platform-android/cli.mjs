@@ -30,7 +30,9 @@ for (const target of targets.length ? targets : ['tv', 'wear']) {
         mkdirSync(dirname(destination), { recursive: true });
         copyFileSync(join(root, '..', file), destination);
     }
-    writeFileSync(join(project, 'package.json'), JSON.stringify({ name: 'screen', version: '1.0.0', private: true }));
+    writeFileSync(join(project, 'package.json'), JSON.stringify({
+        name: 'screen', version: '1.0.0', private: true, dependencies: { ['@crossbind/extension-' + output]: '*' },
+    }));
     const options = { id: 'dev.crossbind.' + target, cpp, headers: [header] };
     writeFileSync(join(project, 'crossbind.config.mjs'), `
 import device from '@crossbind/extension-${output}';

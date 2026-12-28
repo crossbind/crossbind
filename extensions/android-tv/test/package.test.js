@@ -8,6 +8,15 @@ import androidTV from '@crossbind/extension-android-tv';
 
 const options = { id: 'org.example.cinema', cpp: ['native/screen.cpp'] };
 
+test('Android TV can be discovered before a project supplies options', () => {
+    const extension = androidTV();
+    assert.equal(extension.name, 'android-tv');
+    assert.deepEqual(extension.doctor({ config: { output: 'wear-os' } }), []);
+    assert.match(extension.doctor({ config: { output: 'android-tv' } })[0].fail, /id and cpp/);
+    assert.throws(() => extension.outputs['android-tv'].inputs({}), /id and cpp/);
+    assert.throws(() => androidTV({}), /application id/);
+});
+
 test('Android TV discovery needs no SDK, host addon or Java runtime', async () => {
     const extension = androidTV(options);
     assert.equal(extension.root, dirname(import.meta.dirname));
@@ -26,7 +35,9 @@ test('Android TV discovery needs no SDK, host addon or Java runtime', async () =
 test('the CLI rejects an x64-only Android TV build before running Gradle', t => {
     const cwd = fs.mkdtempSync(join(import.meta.dirname, '.test-'));
     t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
-    fs.writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'cinema', version: '1.0.0', private: true }));
+    fs.writeFileSync(join(cwd, 'package.json'), JSON.stringify({
+        name: 'cinema', version: '1.0.0', private: true, dependencies: { '@crossbind/extension-android-tv': '*' },
+    }));
     fs.writeFileSync(join(cwd, 'crossbind.config.mjs'), `import androidTV from '@crossbind/extension-android-tv';
         export default {
             platforms: ['android'], output: 'android-tv',
