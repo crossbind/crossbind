@@ -1,5 +1,13 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Vietnamese, keyed by its English.
 export default {
+    'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
+        'Thêm tùy chọn này vào `app preview --web --snapshot <id>` để lấy liên kết riêng tư. Người nhận cần có khóa dự án riêng với quyền `snapshots:read`. Trình duyệt hiển thị bản dựng web ngoại tuyến trong môi trường biệt lập. Để dùng trình mô phỏng cục bộ, hãy bỏ qua `--link`.',
+    'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':
+        'Dùng `crossbind app preview --web` hoặc `crossbind app dev --web` để mô phỏng các điều khiển gốc trong trình duyệt mà không cần đăng nhập. Lệnh này phục vụ bản dựng web tại 127.0.0.1 và không hỗ trợ `--cloud` hay `--remove`. Kiểm tra giao diện và tính năng hệ thống bằng `app dev`.',
+    'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.':
+        'Dùng `app preview --web` để mở một bản dựng đáng tin cậy trong danh sách của `crossbind cloud previews`. Bạn cần quyền `snapshots:read`. Bản dựng phải chạy được khi ngoại tuyến và có `index.html` ở thư mục gốc. CLI phục vụ bản dựng từ bộ nhớ qua một cổng cục bộ mới. Bỏ qua `--host` và `--port`.',
+    'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.':
+        'Với `--snapshot`, hãy cung cấp cả hai ID hoặc đặt `CROSSBIND_WORKSPACE` và `CROSSBIND_PROJECT`.',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         'Tải thư mục đã lưu bằng `--stage-package` lên mà không cần dựng lại. Chỉ định một cửa hàng và một nền tảng.',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':

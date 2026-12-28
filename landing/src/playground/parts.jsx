@@ -43,7 +43,7 @@ export function Account({
     if (session.user) {
         return (
             <span style={style}>
-                {t('Signed in as {name}', { name: session.user.name })}
+                <span className="playground-account-name" title={session.user.name}>{t('Signed in as {name}', { name: session.user.name })}</span>
                 <button type="button" onClick={onSignOut} className="tap-target" style={linkButtonStyle(tokens)}>{t('Sign out')}</button>
                 <a href={ACCOUNT_URL} className="tap-target" style={{ ...linkButtonStyle(tokens, tokens.textDim), textDecoration: 'none' }}>{t('Delete account')}</a>
             </span>

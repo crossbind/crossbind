@@ -1,7 +1,6 @@
 // The playground's samples in picker order, their files in samples/<id>/: the tutorial's, in its order, then the
 // ones other pages open. A sample with no native file and no package runs the compiler template's C++, on which the
-// image warms its build. A title is 21 characters at most: the Samples menu opens leftwards from its button and a
-// longer one would run off the screen. Plain data, so the demo build reads it too.
+// image warms its build. Plain data, so the demo build reads it too.
 export const SAMPLE_LIST = Object.freeze([
     { id: 'function', title: 'A function', packages: [] },
     { id: 'class', title: 'A class', packages: [] },

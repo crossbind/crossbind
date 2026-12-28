@@ -67,6 +67,7 @@ export default async function open(context) {
     if (arch && platform === 'android') throw new Error('crossbind: an Android app opens on the attached device, and is built for it: leave -a out.');
     const isPhone = platform === 'ios' && (arch === 'device' || device);
     const way = ({ ios: isPhone ? iphone : simulator, android }[platform] ?? desktop)(context);
+    console.log('To preview in a browser, switch to crossbind app dev --web.');
     return dev({
         output: 'app', platform, arch: way.arch === 'device' ? 'device' : arch ?? way.arch, form: way.form, port, host: way.host ?? host,
         ...(way.prepare ? { prepare: way.prepare } : {}),

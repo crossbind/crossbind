@@ -1,0 +1,35 @@
+:root {
+    color-scheme: light dark;
+    --line: light-dark(#dfe2e7, #363b43);
+    --secondary: light-dark(#545a63, #b8bec9);
+    --surface: light-dark(#fff, #1d2025);
+    color: light-dark(#16181b, #f5f6f8);
+    background: light-dark(#f7f8fa, #111316);
+    font: 16px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0 }
+main { min-height: 100dvh; display: grid; place-items: center; padding: 1rem }
+section { width: min(100%, 30rem); min-width: 0; padding: clamp(1.3rem, 5vw, 2.25rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--surface) }
+.brand { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; color: inherit; text-decoration: none; letter-spacing: -.04em }
+svg { width: 1.4em }
+h1 { margin: 1.2rem 0 .6rem; font-size: 1.65rem; letter-spacing: -.04em }
+p { margin: .45rem 0; color: var(--secondary) }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35rem 1rem; padding-block: 1rem; border-block: 1px solid var(--line); font-size: .875rem }
+dt { color: var(--secondary) }
+dd { margin: 0; overflow-wrap: anywhere }
+dd, input, code { font-family: ui-monospace, monospace }
+code { font-size: .94em; overflow-wrap: anywhere }
+label, button { font-size: .9rem; font-weight: 600 }
+button, input { border-radius: .5rem; border: 1px solid var(--line); padding: .75rem; width: 100%; font-size: 1rem; margin-top: .5rem }
+button { font-family: inherit; color: var(--surface); background: light-dark(#16181b, #f5f6f8); cursor: pointer }
+button:disabled { opacity: .6; cursor: wait }
+button:hover { opacity: .83 }
+button:focus-visible, input:focus-visible { outline: 3px solid #548df7; outline-offset: 2px }
+#fallback, #help { font-size: .82rem }
+#fallback { margin-top: 1rem }
+aside { display: flex; height: 100dvh; flex-direction: column }
+header { display: flex; padding: .35rem .75rem; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--secondary); border-bottom: 1px solid var(--line) }
+header button { width: auto; margin: 0; font-size: inherit; padding: .35rem .7rem; background: var(--surface); color: inherit }
+iframe { flex: 1; width: 100%; min-height: 0; border: 0 }

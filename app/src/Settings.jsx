@@ -5,10 +5,11 @@ import { preview } from '@crossbind/extension-preview/page';
 import { msg, rich, t } from './i18n/index.js';
 import { APP_NAME } from './name.js';
 import { usePages } from './pages.js';
+import { IN_APP } from './phone.js';
 import Sheet from './Sheet.jsx';
 import { cloudHostOf } from './projects.js';
 import {
-    ABOUT, PROTOCOLS, protocolLine, siteUrl,
+    ABOUT, PROTOCOLS, SITE_DEMO, protocolLine, siteUrl,
 } from './parts.js';
 
 // Settings: the account, signed in or not, with its sign-out and its deletion; the language, the system's choice or one of
@@ -225,8 +226,8 @@ export default function Settings({
     return (
         <div ref={pages.root} class="page">
             <div class="head"><h1>{t('Settings')}</h1></div>
-            <div class="label">{t('Account')}</div>
-            <div class="rows">
+            {IN_APP && !SITE_DEMO && <div class="label">{t('Account')}</div>}
+            {IN_APP && !SITE_DEMO && <div class="rows">
                 {state && !account && (
                     <>
                         <div class="row">
@@ -244,7 +245,7 @@ export default function Settings({
                     </>
                 )}
                 {said && <p class="note line">{said}</p>}
-            </div>
+            </div>}
             {language && (
                 <>
                     <div class="label">{t('Language')}</div>
@@ -275,9 +276,9 @@ export default function Settings({
                 <div class="about">
                     {`${APP_NAME} ${__APP_VERSION__}`}
                     <p class="line">{t(ABOUT)}</p>
-                    <div class="sub">{t('Built with crossbind {version}', { version: __CROSSBIND_VERSION__ })}{__APP_PROJECTS__ && <><br />{protocolLine(PROTOCOLS)}</>}</div>
+                    <div class="sub">{t('Built with crossbind {version}', { version: __CROSSBIND_VERSION__ })}{IN_APP && __APP_PROJECTS__ && <><br />{protocolLine(PROTOCOLS)}</>}</div>
                 </div>
-                <button type="button" class="row" onClick={() => open('licenses')}><span class="main">{t('Licenses')}</span></button>
+                {!SITE_DEMO && <button type="button" class="row" onClick={() => open('licenses')}><span class="main">{t('Licenses')}</span></button>}
                 <a class="row" href={siteUrl('/privacy/')} target="_blank" rel="noreferrer"><span class="main">{t('Privacy')}</span></a>
             </div>
             <DeleteAccount

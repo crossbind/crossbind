@@ -7,10 +7,12 @@ import PromptShowcase, {
 import { useI18n } from '../i18n/context.jsx';
 import { msg } from '../i18n/index.js';
 import { systemWordsOf } from '../components/systemWords.js';
+import LivePreview from '../components/LivePreview.jsx';
 
 // The SQLite demo's page as an app, two ways: what to ask an agent, and what it writes. Every key, command and file
 // name is as the reference's App settings give it: app({ name }) titles the window and the menu bar, name names what a build writes.
 const APP_NAME = 'Catalog';
+const DEMO = { name: APP_NAME, href: '/preview/catalog/' };
 
 const CONFIG = `import app from '@crossbind/extension-app';
 
@@ -84,11 +86,17 @@ export default function Apps({ tokens }) {
         <ResultRow
             shouldHideWideOnPhone
             wide={(
-                <DesktopSlice tokens={tokens} appName={APP_NAME} menu={opened} heading={heading}>
-                    <CatalogTable tokens={tokens} />
-                </DesktopSlice>
+                <LivePreview demo={DEMO} platform="macos" menu={opened}>
+                    <DesktopSlice tokens={tokens} appName={APP_NAME} menu={opened} heading={heading}>
+                        <CatalogTable tokens={tokens} />
+                    </DesktopSlice>
+                </LivePreview>
             )}
-            narrow={<PhoneMock tokens={tokens} heading={heading} button={opened} />}
+            narrow={(
+                <LivePreview demo={DEMO} menu={opened}>
+                    <PhoneMock tokens={tokens} heading={heading} button={opened} />
+                </LivePreview>
+            )}
         />
     );
 

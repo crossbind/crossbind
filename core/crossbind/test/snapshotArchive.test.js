@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import {
-    archiveLength, archiveStream, isSnapshotPath, webBuildFiles,
+    archiveLength, archiveStream, isSnapshotPath, readSnapshot, ustarHeader, webBuildFiles,
 } from '../../account/snapshotArchive.js';
 
 let dir;
@@ -33,6 +33,8 @@ describe("a snapshot's archive", () => {
 
         const files = webBuildFiles(build());
         const bytes = Buffer.from(await new Response(archiveStream(files)).arrayBuffer());
+        const downloaded = await readSnapshot(new Response(bytes));
+        expect(Object.fromEntries([...downloaded].map(([name, body]) => [name, new TextDecoder().decode(body)]))).toEqual(contents);
         fs.writeFileSync(upath.join(dir, 'snapshot.tar'), bytes);
         fs.mkdirSync(upath.join(dir, 'out'));
         const tar = spawnSync('tar', ['-xf', 'snapshot.tar', '-C', 'out'], { cwd: dir, encoding: 'utf8' });
@@ -42,6 +44,20 @@ describe("a snapshot's archive", () => {
         expect(files.map(({ path }) => path)).toEqual(Object.keys(contents).sort());
         expect(bytes.length).toBe(archiveLength(files));
         expect(Object.keys(contents).map((path) => fs.readFileSync(upath.join(dir, 'out', path), 'utf8'))).toEqual(Object.values(contents));
+    });
+
+    test('a download rejects non-files, unsafe or duplicate paths, excessive counts, broken headers, padding and truncation', async () => {
+        const end = Buffer.alloc(1024);
+        const empty = ustarHeader('index.html', 0);
+        const link = Buffer.from(empty);
+        link[156] = 50;
+        for (const parts of [
+            [link, end], [ustarHeader('../escape', 0), end], [ustarHeader('__crossbind/web/config.json', 0), end],
+            [empty, empty, end], [empty, end.subarray(0, 512)], [empty, end, Buffer.from('trailing')],
+            [ustarHeader('a', 1), Buffer.alloc(512, 1), end], [ustarHeader('a', 1), end],
+            [ustarHeader('a', 51 * 1024 * 1024), end], [...Array.from({ length: 501 }, (_, i) => ustarHeader('f' + i, 0)), end],
+        ]) await expect(readSnapshot(new Response(Buffer.concat(parts)))).rejects.toThrow('archive');
+        await expect(readSnapshot(new Response(empty, { headers: { 'Content-Length': 60 * 1024 * 1024 } }))).rejects.toThrow('archive');
     });
 
     test('takes plain names between slashes alone, nothing under __crossbind/, and what a header holds', () => {

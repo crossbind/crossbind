@@ -1,0 +1,217 @@
+/* UIKit counterparts live in extensions/native-ui/native/ios.mm. This sheet
+   is scoped to controls in the preview shadow roots, never the app page. */
+:host { color-scheme: inherit }
+:host > .ios {
+    --accent: light-dark(#007aff, #0a84ff);
+    --paper: light-dark(#fff, #000);
+    --field: var(--paper);
+    --ink: light-dark(#000, #fff);
+    --muted: light-dark(#64646b, #aaaab1);
+    --edge: light-dark(#3c3c4340, #545458a6);
+    --wash: light-dark(#7878801f, #78788040);
+    --frost: light-dark(#fffffff0, #262629dc);
+    --rim: inset 0 1px 1px #ffffff91, inset 0 -1px 1px #ffffff32, 0 0 0 .5px #8882, 0 3px 18px #00000018;
+    --radius: 12px;
+    font: 400 17px/1.294 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    letter-spacing: -.35px;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+}
+.ios button { font-weight: 400; letter-spacing: inherit; user-select: none; -webkit-user-select: none }
+.ios button:active { filter: none; opacity: .68 }
+.ios :is(nav, header button, dialog.message, .actions .choices, .actions .close) {
+    background: var(--frost);
+    -webkit-backdrop-filter: blur(22px) saturate(1.75);
+    backdrop-filter: blur(22px) saturate(1.75);
+    box-shadow: var(--rim);
+}
+
+/* Standalone UINavigationBar and UITabBar. Preserve the app's dynamic tint. */
+.ios header {
+    position: relative; height: var(--bar-height, 54px); justify-content: end;
+    gap: 6px; padding: 0 16px; background: transparent; border: 0;
+}
+.ios header b, .ios dialog header b {
+    position: absolute; left: 50%; transform: translateX(-50%); max-width: 54%;
+    padding: 0; text-align: center; font-weight: 600;
+}
+.ios header button { border-radius: 25px; padding: 0 16px; min-height: 40px; font-weight: 500 }
+.ios .bars header {
+    position: absolute; top: var(--safe-top); padding-bottom: 10px;
+    inset-inline: min(var(--safe-side), 22px);
+}
+.ios .bars header button { color: var(--ink); min-height: 44px; font-weight: 400 }
+.ios .bars, .ios .screen { container-type: inline-size }
+.ios .bars :is(header button, nav) {
+    background: light-dark(#fafafafc, #212121ed);
+    box-shadow: var(--bar-rim);
+}
+.ios .bars {
+    --bar-rim: inset 0 1px 2px #ffffff32, 0 0 0 .5px #8886, 0 5px 14px #00000008;
+}
+/* Only native screens use flex layout. Page tabs keep .bars' absolute positioning. */
+.ios .screen > nav { position: relative }
+.ios nav {
+    height: var(--tab-height, 62px); margin: 0 auto; width: calc(100% - 40px);
+    --item-width: calc((100% - 2 * var(--inset)) / var(--tabs));
+    --inset: 12px;
+    border-radius: 50px; padding: 4px var(--inset); gap: 0; border: none; isolation: isolate;
+    --active: var(--drag, var(--selection)); touch-action: none;
+}
+.ios .bars nav { bottom: var(--safe-bottom); visibility: var(--tab-visibility, visible) }
+.ios nav::before {
+    content: ""; position: absolute; inset-block: 4px;
+    inset-inline-start: calc(4px + var(--active) * var(--item-width));
+    width: calc(var(--item-width) + 2 * var(--inset) - 8px); border-radius: inherit;
+    background: light-dark(#00000011, #000000b0);
+    transition: inset-inline-start .32s cubic-bezier(.22, .82, .24, 1.13);
+}
+.ios nav:active::before { background: light-dark(#dbdbe06e, #b3b3c455); box-shadow: var(--rim); scale: 1.025 1.07 }
+.ios nav button, .ios nav button:has(svg), .ios nav button[aria-pressed] {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100%; min-height: 0; border: none; border-radius: inherit; gap: 2px; padding: 1px 2px 3px;
+    color: var(--ink); font-size: 10px; line-height: 12px; letter-spacing: .1px; font-weight: 500;
+    transition: color .16s, transform .15s;
+}
+.ios nav button[aria-pressed=true] { color: var(--accent); font-weight: 600 }
+.ios nav button:active { transform: scale(.93) }
+.ios nav span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.ios nav svg { flex: none; width: 26px; height: 26px; margin: 0; stroke-width: 1.55 }
+.ios nav svg[data-symbol=book] { transform: scale(1.06, 1.15) }
+.ios nav svg[data-symbol^=chevron] { transform: scaleX(1.35); stroke-width: 1.85 }
+/* Regular-width UITabBar uses compact inline labels, including on a
+   landscape phone. The container is the device, not the studio window. */
+@container (min-width: 600px) {
+    .ios nav {
+        --inset: 4px;
+        height: 44px; width: max-content; min-width: min(calc(100% - 40px), calc(var(--tabs) * 100px + 8px));
+        max-width: calc(100% - 40px); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    }
+    .ios nav button[aria-pressed] { flex-direction: row; gap: 8px; font-size: 12px; line-height: 15px; padding: 2px }
+    .ios nav svg { width: 19px; height: 19px }
+}
+
+/* Native views and fields */
+.ios :is(.tree, .text, .field) input:not([type=checkbox],[type=range]) {
+    min-height: 34px; padding: 5px 7px; border: 1px solid light-dark(#ededed,#171717); border-radius: 5px;
+    background: transparent; caret-color: var(--accent);
+}
+.ios input::placeholder { color: light-dark(#3c3c4366, #ebebf56b) }
+.ios input:focus { outline: none }
+.ios input[type=checkbox] {
+    width: 63px; height: 28px; min-height: 28px; margin: 0; padding: 2px; border: 0;
+    background: light-dark(#c5c5c7, #454548); transition: background .25s;
+}
+.ios input[type=checkbox]:checked { background: light-dark(#65c466,#65ce67) }
+.ios input[type=checkbox]::before {
+    width: 36px; height: 24px; border-radius: 20px; box-shadow: none;
+    transition: transform .23s cubic-bezier(.25, .9, .35, 1.12);
+}
+.ios input[type=checkbox]:checked::before { transform: translateX(23px) }
+.ios input[type=checkbox]:dir(rtl):checked::before { transform: translateX(-23px) }
+.ios input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.ios .tree button.primary {
+    font-weight: 400; min-height: 34px; padding: 6px 12px; border: none; border-radius: 24px;
+    background: color-mix(in srgb, var(--accent) 16%, var(--field)); color: var(--accent);
+}
+.ios .tree .slider input {
+    --line: 6px; --track: light-dark(#3b82ff,#4092ed); --rest: light-dark(#e6e6e6,#191919); min-height: 34px;
+}
+.ios .tree .slider input::-webkit-slider-thumb {
+    appearance: none; margin-top: -9px; width: 36px; height: 24px; border-radius: 12px; background: white;
+    box-shadow: 0 1px 10px #0002;
+}
+.ios .tree select { appearance: auto; border: none; color: var(--accent) }
+.ios .segments { padding: 2px; border-radius: 32px; background: var(--wash) }
+.ios .segments button { min-height: 28px; border-radius: 20px; padding: 4px 6px; font-size: 13px; font-weight: 400 }
+.ios .segments button[aria-pressed=true] { font-weight: 600; background: light-dark(white, #59595f); box-shadow: none }
+.ios .entry, .ios .choices .choice { position: relative; border: none; min-height: 46px; background: transparent }
+.ios .entry:not(:last-child)::after, .ios .choices .choice:not(:last-child)::after {
+    content: ""; position: absolute; inset-inline: 20px 0; bottom: 0;
+    height: 1px; background: var(--edge); transform: scaleY(.5);
+}
+.ios .choice { padding: 9px 20px; border-radius: 0 }
+.ios .choice:active { opacity: 1; background: var(--wash) }
+.ios .column small { font-size: 13px; line-height: 17px; letter-spacing: -.1px }
+.ios .choices { display: block; border-radius: 0; background: transparent; overflow: visible }
+
+/* A picker occupies the screen. Sheets have draggable detents, and only
+   larger sheets meet the bottom edge. */
+.ios dialog::backdrop { background: #0005 }
+.ios dialog { border: 0; box-shadow: none; color: var(--ink); background: var(--paper) }
+.ios dialog.list {
+    width: 100%; max-height: none; height: calc(100% - var(--keyboard));
+    padding: 0; border-radius: 0; margin: 0;
+}
+.ios dialog.list::backdrop { background: var(--paper) }
+.ios dialog.sheet {
+    --sheet: light-dark(#fafafbee, #232325ed);
+    max-height: calc(100% - 8px - var(--keyboard)); width: calc(100% - 20px);
+    margin: auto auto calc(4px + var(--keyboard)); border-radius: 36px;
+    background: var(--sheet); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px);
+    box-shadow: var(--rim); transition: height .32s cubic-bezier(.2,.8,.25,1), width .25s, border-radius .25s;
+}
+.ios dialog.sheet[data-size=medium] { height: min(52dvh, 100%) }
+.ios.typing dialog.sheet[data-size] { height: calc(100% - 8px) }
+.ios dialog.sheet[data-size=large] { height: 100%; width: 100%; border-radius: 30px 30px 0 0; margin-bottom: var(--keyboard); background: light-dark(white, #1c1c1e) }
+.ios .handle { width: 100%; flex: none; padding: 6px 0; touch-action: none; cursor: grab }
+.ios .handle::after { margin: auto; background: light-dark(#3c3c434c, #ebebf55c) }
+.ios dialog header { justify-content: start; height: 52px; padding: 0 16px; touch-action: none }
+.ios dialog header .close {
+    width: 40px; min-height: 40px; padding: 0; line-height: 1;
+    color: var(--ink); font-size: 26px; font-weight: 350;
+}
+.ios .form { gap: 0; padding: 6px 0 22px; overscroll-behavior: contain }
+.ios .form > :not(.choices) { margin-inline: 20px }
+.ios .form > .field { border-radius: 0; min-height: 48px; padding: 6px 0; background: transparent }
+.ios .form > .field input:not([type=checkbox]) { width: 100%; max-width: none; min-height: 44px; padding: 8px 12px }
+.ios .form > :is(span,b) { padding: 10px 0 }
+.ios .form > button { min-height: 44px; border: none; color: var(--accent); border-radius: 26px; margin-block: 6px; background: none; font-weight: 500 }
+.ios .form > .primary { color: white; background: var(--accent); font-weight: 600 }
+.ios .form > input[type=search] { margin-block: 6px; background: var(--wash); padding-inline: 16px; border: 0; border-radius: 28px; min-height: 42px }
+.ios .error { padding-top: 8px; font-size: 14px; color: light-dark(#cb2720,#ff6961) }
+.ios.tablet dialog.sheet, .ios.tablet dialog.sheet[data-size] { width: min(540px,90%); margin: auto; border-radius: 32px; max-height: min(700px, 88dvh) }
+
+/* UIAlertController has a different hierarchy from a picker or form. */
+.ios dialog.actions { width: calc(100% - 24px); margin: auto auto 0; padding: 0; background: transparent; gap: 8px; overflow: visible }
+.ios dialog.actions .form { display: contents }
+.ios .actions .choices { border-radius: 32px; overflow: auto; padding: 6px 0; min-height: 0; flex-shrink: 1 }
+.ios .actions .choices > b { display: block; padding: 14px 20px 10px; text-align: center; font-size: 13px; font-weight: 500; color: var(--muted) }
+.ios .actions .choice { color: var(--ink); min-height: 52px; font-size: 17px; text-align: center }
+.ios .actions .choice::after { inset-inline: 20px }
+.ios .actions .close { min-height: 56px; color: var(--ink); border: 0; font-size: 17px; font-weight: 600; flex: none; border-radius: 32px }
+.ios.tablet dialog.actions { width: 320px; margin: auto }
+.ios dialog.message { width: min(300px, 90vw); border-radius: 32px; padding: 20px 14px 14px }
+.ios .message header { justify-content: center; height: auto; padding: 0 4px }
+.ios .message header b { position: static; transform: none; max-width: 100%; white-space: normal; overflow: visible }
+.ios .message .form { padding: 0; margin-top: 10px; display: grid; gap: 8px }
+.ios .message .form > * { margin: 0; text-align: center }
+.ios .message .form > span { grid-column: 1/-1; padding: 0 0 8px; font-size: 14px }
+.ios .message .form > button { background: var(--wash); color: var(--ink) }
+.ios .message .form > .primary { background: var(--accent); color: white }
+.ios .message .form.pair { grid-template-columns: 1fr 1fr }
+.ios .message .pair .primary { order: 1 }
+
+.ios .keys {
+    background: light-dark(#d8dbe1, #303034);
+    color: var(--ink); border-radius: 14px 14px 0 0;
+}
+.ios .keys:not(.numpad) div:nth-child(2) { margin-inline: 5% }
+.ios .keys button {
+    font: 400 23px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    border-radius: 9px; padding: 0; border: none; max-width: none;
+    background: light-dark(white, #606166); box-shadow: 0 1px 1px #0002;
+}
+.ios .keys button[data-key] { font-size: 16px; flex: 1.35; background: light-dark(#b4bac4, #494a4e) }
+.ios .keys button:is([data-key=Shift],[data-key=Delete]) { font-size: 23px }
+.ios .keys button[data-key=Shift][aria-pressed=true] { background: var(--ink); color: var(--paper) }
+.ios .keys button[data-key=Space] { flex: 3.8; background: light-dark(white, #606166) }
+.ios .keys button:active { transform: scale(1.08); opacity: 1; filter: brightness(.88) }
+@media (prefers-reduced-motion: no-preference) {
+    .ios dialog[open]:not(.message) { animation: ios-rise .3s cubic-bezier(.18,.83,.32,1) }
+    .ios dialog.message[open] { animation: ios-alert .18s ease-out }
+    .ios dialog[open]::backdrop { animation: ios-fade .18s ease-out }
+}
+@keyframes ios-rise { from { transform: translateY(100%) } }
+@keyframes ios-alert { from { transform: scale(.94); opacity: .1 } }
+@keyframes ios-fade { from { opacity: 0 } }

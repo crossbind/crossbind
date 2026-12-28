@@ -5,7 +5,7 @@ import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
 import { setLanguage } from '../src/i18n/index.js';
 import { APP_NAME } from '../src/name.js';
 import {
-    ABOUT, COMPILE_OFF, CONFIG, PROTOCOLS, appPrebuilt, areasOf, createCommandOf, filesOf, followTheme, protocolLine, sectionsOf, siteUrl, stepsOf,
+    ABOUT, COMPILE_OFF, CONFIG, PROTOCOLS, appPrebuilt, areasOf, browserLanguage, createCommandOf, filesOf, followTheme, protocolLine, sectionsOf, siteUrl, stepsOf,
 } from '../src/parts.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -18,6 +18,16 @@ test('the window title matches the app display name', () => {
 test('the page has Learn first, then the Playground, Projects and Settings, and a build without Projects the three others', () => {
     assert.deepEqual(areasOf(true), ['Learn', 'Playground', 'Projects', 'Settings']);
     assert.deepEqual(areasOf(false), ['Learn', 'Playground', 'Settings']);
+});
+
+test('the browser follows supported languages and offers the lessons that run without an app host', () => {
+    assert.equal(browserLanguage(['xx', 'tr-TR']).current, 'tr');
+    assert.equal(browserLanguage(['zh-Hant']).current, 'zh-TW');
+    assert.equal(browserLanguage(['tr-TR'], 'de').current, 'de');
+    assert.equal(browserLanguage(['xx']).current, 'en');
+    const steps = stepsOf('1.0.0', false);
+    assert.deepEqual(sectionsOf(steps).map(({ label }) => label), ['Start', 'C++', 'Rust', 'Libraries', 'Runtime']);
+    assert.ok(steps.every(({ sample }) => appPrebuilt(sample)));
 });
 
 test("every sample's prebuilt module comes from the app's own files, and nothing else does", () => {

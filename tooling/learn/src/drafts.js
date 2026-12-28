@@ -1,6 +1,6 @@
 import { FILE_NAME } from '../../playground/compiler/validate.js';
 import {
-    MAIN, packageOf, samePackages, sameProject,
+    APP_FILE, isAppProject, packageOf, requiredFile, samePackages, sameProject,
 } from './project.js';
 
 // Edits kept per sample in this browser, one storage key per page. A draft holds only what differs from its sample:
@@ -40,10 +40,12 @@ export function projectOf(sample, draft) {
 // The part of a stored draft the page can use: text files under names the compiler takes, and packages it knows.
 function parseDraft(value, sample) {
     if (!isObject(value)) return null;
+    const app = isAppProject(sample.project);
+    const valid = app ? APP_FILE : FILE_NAME;
     const files = Object.fromEntries(Object.entries(isObject(value.files) ? value.files : {})
-        .filter(([name, text]) => FILE_NAME.test(name) && typeof text === 'string'));
-    const removed = Array.isArray(value.removed) ? value.removed.filter((name) => name !== MAIN && Object.hasOwn(sample.project.files, name)) : [];
-    const packages = Array.isArray(value.packages) ? [...new Set(value.packages.filter((id) => typeof id === 'string' && packageOf(id)))] : null;
+        .filter(([name, text]) => valid.test(name) && typeof text === 'string'));
+    const removed = Array.isArray(value.removed) ? value.removed.filter((name) => !requiredFile(name) && Object.hasOwn(sample.project.files, name)) : [];
+    const packages = !app && Array.isArray(value.packages) ? [...new Set(value.packages.filter((id) => typeof id === 'string' && packageOf(id)))] : null;
     return draftOf(projectOf(sample, { files, removed, ...(packages ? { packages } : {}) }), sample);
 }
 

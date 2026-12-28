@@ -1,0 +1,177 @@
+/* A page toolbar reserves space outside the web view. Native screens,
+   dialogs and anchored controls stay inside their own page. */
+.desktop .bars {
+    top: var(--safe-top, 34px); display: flex; align-items: center; padding: 4px; gap: 4px;
+    background: var(--paper); color: var(--ink); pointer-events: auto;
+}
+.desktop .bars header { display: contents }
+.desktop .bars nav { position: static; order: 0; height: auto; gap: inherit; padding: 0; border: none; background: none }
+.desktop .bars button { min-height: 28px; font: inherit; color: inherit; background: var(--field); border: 1px solid var(--edge); padding: 3px 12px }
+.desktop .bars header button { order: 1 }
+.desktop .bars header b { font-weight: 600; margin: 4px; text-align: start; padding: 0 }
+.desktop .bars nav button { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap }
+.desktop .bars nav button[aria-pressed=true] { color: var(--accent); background: var(--tint) }
+.desktop .bars nav svg { flex: none; margin: 0; width: 17px }
+.desktop .bars.rail {
+    width: var(--rail); flex-direction: column; align-items: stretch; padding: 14px 12px;
+    gap: 8px; border-right: 1px solid var(--edge);
+}
+.desktop .rail header b { flex: none }
+.desktop .rail nav { flex-direction: column; align-items: stretch }
+.desktop .rail nav button { justify-content: start; flex: none }
+.desktop .rail nav span { overflow: hidden; text-overflow: ellipsis }
+.desktop .bars.toolbar { bottom: auto; height: var(--toolbar); border-bottom: 1px solid var(--edge) }
+.desktop .toolbar nav { flex: 0 1 auto }
+.desktop .toolbar button { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.desktop dialog { max-height: calc(100dvh - 32px); width: min(440px, 94vw); border-radius: 12px; box-shadow: 0 18px 60px #0004, 0 1px 4px #0003 }
+.desktop dialog::backdrop { background: #0002 }
+.desktop dialog header { font-size: 14px; height: 40px; padding-inline: 12px }
+.desktop dialog:not(.message):has(.choices) { height: 450px }
+.desktop .form { padding: 14px; gap: 10px }
+.desktop .form:has(.choices) { flex: 1; min-height: 0 }
+.desktop .form > .field { border-radius: 0; background: transparent; padding: 0; min-height: 28px }
+.desktop .form .field input:not([type=checkbox]) { max-width: 100%; width: 100% }
+.desktop .form .field:has(input[type=checkbox]) { justify-content: end; flex-direction: row-reverse; gap: 7px }
+.desktop input[type=checkbox] { appearance: auto; width: 16px; height: 16px; margin: 0; padding: 0 }
+.desktop input[type=checkbox]::before { content: none }
+.desktop .form .choices { flex: 1; min-height: 0; overflow: auto; display: block; background: var(--field); border: 1px solid var(--edge); border-radius: var(--radius); padding: 3px }
+.desktop .choices .choice { display: block; border-radius: 4px; padding: 6px 10px; font-weight: 400 }
+.desktop .choices button[aria-selected=true] { color: white; background: var(--accent) }
+.desktop .choices button[aria-selected=true] small { color: inherit }
+.desktop .choices .more { width: 100% }
+.desktop dialog footer { display: flex; flex: none; justify-content: end; gap: 8px; padding: 0 14px 14px }
+.desktop dialog footer button { min-width: 88px }
+.desktop .message .form { display: flex; flex-flow: row-reverse wrap; gap: 8px }
+.desktop .message .form span { flex: 1 0 100%; margin-bottom: 12px }
+.desktop .message .form button { min-width: 78px }
+.desktop button.primary { background: var(--accent); color: white }
+.desktop .form button.secondary { color: var(--accent) }
+.desktop input:focus-visible, .desktop .choices:focus-visible { outline-offset: 0 }
+
+:host > .macos {
+    --paper: light-dark(#f1f1f2,#303031);
+    --ink: light-dark(#181818,#f4f4f4);
+    --field: light-dark(white,#202021);
+    --accent: light-dark(#007aff,#0a84ff);
+    font: 13px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+.macos .bars.rail {
+    padding: 18px 12px; background: light-dark(#e4e4e4, #3b3b3b); border: 0; backdrop-filter: blur(22px);
+}
+.macos .rail header b { font-size: 14px; font-weight: 700; line-height: 17px; margin: 0 }
+.macos .rail button {
+    background: light-dark(#d2d2d2, #494949); border: 0; border-radius: 6px; box-shadow: none;
+    min-height: 24px; font-weight: 400; line-height: 18px; padding: 3px 12px;
+}
+.macos .rail nav button { justify-content: center; gap: 4px }
+.macos .rail nav span { flex: 1 }
+.macos .rail nav svg { width: 17px; height: 17px }
+.macos .rail nav button[aria-pressed=true] { background: light-dark(#c8c8c8,#535353); color: inherit }
+.macos dialog { margin: 0 auto; border-top: 0; border-radius: 0 0 15px 15px }
+.macos dialog.message { margin: auto; border-radius: 16px }
+.macos dialog header { background: transparent; border: 0; font-size: 13px }
+.macos dialog header .close { min-height: 13px }
+.macos dialog input:not([type=checkbox]) { padding: 5px 9px; border-radius: 6px }
+.macos .form .choices { border-radius: 7px }
+.macos .form .choices .choice { padding-block: 4px }
+.macos .choices button[aria-selected=true] { background: #0968d5 }
+.macos input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent) }
+.macos dialog footer button { min-width: 76px; padding-block: 3px }
+:host > .windows {
+    --toolbar: 36px; --paper: light-dark(#f0f0f0,#202020);
+    --field: light-dark(#fff,#2c2c2c); --ink: light-dark(#000,#fff);
+    font: 14px/1.45 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+/* The Win32 host uses DEFAULT_GUI_FONT (8.25 pt at 96 DPI) for its
+   toolbar and sheets. Only the window caption uses Segoe UI. */
+.windows .bars, .windows dialog:not(.message) {
+    font: 400 11px/14px "Microsoft Sans Serif", Tahoma, Arial, sans-serif;
+}
+.windows .bars button, .windows dialog:not(.message) :is(footer button,.form > button) {
+    background: light-dark(#fdfdfd,#333); border: 1px solid var(--field); border-radius: 4px;
+    box-shadow: inset 0 0 0 1px light-dark(#d0d0d0,#555), inset 0 -2px light-dark(#bababa,#202020);
+    font: inherit; padding: 1px 2px; color: var(--ink);
+}
+/* Win32 subtracts one 4px pad from the client width, then another from
+   each button. The last button therefore ends 8px before the window edge. */
+.windows .bars.toolbar {
+    container-type: inline-size; direction: ltr; justify-content: end; border-bottom: none; padding-inline-end: 8px;
+}
+.windows .toolbar nav { display: contents }
+.windows .toolbar button {
+    width: 108px; width: calc(min(112px, round(down, (100cqi + 8px) / var(--columns), 1px)) - 4px);
+    white-space: nowrap;
+}
+.windows .toolbar nav span { flex: none }
+.windows .toolbar header button { display: flex; align-items: center; justify-content: center; text-overflow: clip }
+.windows .toolbar header b { font-weight: 400; margin: 0 }
+.windows .toolbar nav button[aria-pressed=true] {
+    color: var(--ink); background: light-dark(#cce4f7,#184463);
+    box-shadow: inset 0 0 0 1px light-dark(#005499,#60cdff);
+}
+.windows dialog { border-radius: 2px; width: min(470px, 100vw) }
+.windows dialog:not(.message), .windows dialog:not(.message):has(.choices) { height: min(420px, 100dvh) }
+.windows dialog.sheet[data-size=large] { height: min(600px, 100dvh) }
+.windows dialog header { padding: 0 0 0 8px; height: 30px; align-items: center; background: light-dark(#f3f3f3,#202020) }
+.windows dialog header b { font: 400 12px "Segoe UI", system-ui, sans-serif }
+.windows dialog header .close { border-radius: 0; width: 46px; min-height: 30px }
+/* win-sheet.h positions controls in 40px steps with a one-third caption column. */
+.windows dialog:not(.message) .form { padding: 12px 12px 10px; gap: 10px }
+.windows dialog:not(.message) .form > :is(.field,button,.row,b,span) { min-height: 30px }
+.windows .form .field:has(.caption) { display: grid; grid-template-columns: 1fr 2fr; gap: 0 }
+.windows .form .caption { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.windows .form .field input:not([type=checkbox]), .windows .form input[type=search] {
+    height: 30px; border: 1px solid light-dark(#646464,#aaa); border-radius: 0; padding: 1px 2px 13px;
+}
+.windows .form .field:has(input[type=checkbox]) { justify-content: flex-end; gap: 3px; background: var(--field) }
+.windows .form input[type=checkbox] {
+    appearance: none; width: 13px; height: 13px; border: 1px solid light-dark(#868686,#aaa);
+    background: var(--field); border-radius: 3px;
+}
+.windows .form input[type=checkbox]:checked { background: #005fb8; border-color: #005fb8 }
+.windows .form input[type=checkbox]:checked::before {
+    content: ""; width: 7px; height: 3px; background: none; border: solid white; border-width: 0 0 1px 1px;
+    border-radius: 0; box-shadow: none; transform: translate(2px, 3px) rotate(-45deg);
+}
+@media (forced-colors: active) {
+    .windows .form input[type=checkbox] { appearance: auto }
+    .windows .form input[type=checkbox]:checked::before { content: none }
+}
+.windows .form .choices { padding: 0 }
+.windows .choices .choice { padding: 5px 9px; border-radius: 0 }
+.windows .choices .column { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.windows .choices small::before { content: "  —  " }
+.windows .choices button[aria-selected=true] { color: light-dark(#fff,#101010) }
+.windows input:not([type=checkbox]):focus-visible { outline: none; box-shadow: inset 0 -2px var(--accent) }
+.windows dialog footer { justify-content: space-between; padding: 0 12px 12px }
+.windows dialog footer button { min-height: 30px; width: 100px }
+.windows dialog footer button:only-child { width: 92px }
+:host > .linux {
+    --toolbar: 46px;
+    font: 13.333px/1.275 Cantarell, Ubuntu, "DejaVu Sans", system-ui, sans-serif;
+    --accent: light-dark(#245fa6,#2871c5);
+}
+.linux .bars.rail, .linux .bars.toolbar {
+    gap: 8px; padding: 6px; border: 0; background: light-dark(#f6f5f4,#353535);
+    color: light-dark(#2e3436, #eee);
+}
+.linux .bars header b { font-weight: 400; margin: 0 4px }
+.linux .rail header b { margin: 4px 0 }
+.linux .bars button {
+    min-height: 34px; padding: 4px 16px; font-weight: 400; border-radius: 5px;
+    background: linear-gradient(light-dark(#fdfdfc,#373737), light-dark(#edebe9,#303030));
+    border: 1px solid light-dark(#c5bfb8,#151515); box-shadow: 0 1px 2px #0001;
+}
+.linux .bars nav button { justify-content: center }
+.linux .bars nav button[aria-pressed=true] { background: light-dark(#d6d1cd,#1e1e1e); box-shadow: none; color: inherit }
+.linux dialog { width: min(420px, 94vw); border-radius: 10px }
+.linux dialog:not(.message):has(.choices) { height: 480px }
+.linux dialog header { height: 46px }
+.linux dialog header .close { min-height: 26px; width: 26px; font-size: 18px }
+.linux .form .choices { padding: 0; border-radius: 0 }
+.linux .choices .choice { border-radius: 0; padding: 5px 10px; background: var(--field); font-weight: 400 }
+.linux dialog footer button { min-width: 88px; min-height: 34px; font-weight: 600 }
+@media (prefers-reduced-motion: no-preference) {
+    .macos dialog[open]:not(.message) { animation: drop .22s ease-out }
+}
+@keyframes drop { from { transform: translateY(-100%) } }

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catalog</title>
+    <link rel="stylesheet" href="./style.css">
+    <header hidden>
+        <b>Catalog</b>
+        <details>
+            <summary>File</summary>
+            <button type="button" disabled><span>Open…</span><kbd>⌘O</kbd></button>
+        </details>
+    </header>
+    <main>
+        <div class="title">
+            <h1>Library catalog</h1>
+            <button type="button" id="open" hidden disabled>Open…</button>
+        </div>
+        <input id="file" type="file" accept=".sqlite,.sqlite3,.db,.db3,application/vnd.sqlite3" hidden>
+        <div class="filters">
+            <select hidden></select>
+            <input type="search" placeholder="Search" aria-label="Search">
+        </div>
+        <p role="status"></p>
+        <div class="results" tabindex="0">
+            <table>
+                <thead></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <button id="reset" hidden>Library catalog</button>
+    </main>
+    <script type="module" src="./main.js"></script>
+</html>

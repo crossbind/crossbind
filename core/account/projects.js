@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { cloudCredentials, cloudUrl, issuerFor, DEFAULT_CLOUD_URL } from './credentials.js';
-import { archiveLength, archiveStream, webBuildFiles } from './snapshotArchive.js';
+import { archiveLength, archiveStream, readSnapshot, webBuildFiles } from './snapshotArchive.js';
 
 const part = (value, label) => {
     if (typeof value !== 'string' || !/^[\w-]{1,128}$/.test(value)) throw new Error(`crossbind: supply a valid ${label}.`);
@@ -54,9 +54,10 @@ export async function cloudClient({ system, env = process.env, fetcher = fetch, 
     if (key && !/^cbk_[\w-]{43}$/.test(key)) throw new Error('crossbind: invalid project API key.');
     const token = env.CROSSBIND_OIDC_GRANT ? await exchange(url, env, fetcher) : key || cloudCredentials(url, file)?.token;
     if (!token) throw new Error('crossbind: sign in with crossbind login or configure a CI identity.');
-    const send = (path, { headers, ...init } = {}) => fetcher(url + '/v1/workspaces' + path, {
+    const request = (path, { headers, ...init } = {}) => fetcher(url + '/v1/workspaces' + path, {
         ...init, redirect: 'error', headers: { ...headers, authorization: 'Bearer ' + token },
-    }).then(resultOf);
+    });
+    const send = (path, init) => request(path, init).then(resultOf);
     const workspace = (id) => '/' + part(id ?? env.CROSSBIND_WORKSPACE, 'workspace ID');
     const project = (id, pid) => workspace(id) + '/projects/' + part(pid ?? env.CROSSBIND_PROJECT, 'project ID');
     const post = (body, headers) => ({ method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
@@ -70,6 +71,35 @@ export async function cloudClient({ system, env = process.env, fetcher = fetch, 
         logs: (id, pid, build) => send(project(id, pid) + '/builds/' + part(build, 'build ID') + '/logs'),
         artifact: (id, pid, build) => send(project(id, pid) + '/builds/' + part(build, 'build ID') + '/artifact'),
         previews: (id, pid) => send(project(id, pid) + '/snapshots'),
+        async previewLink(id, pid, session) {
+            if (url !== DEFAULT_CLOUD_URL) throw new Error('crossbind: --link needs the production Cloud API. Omit --link for a local preview.');
+            const ids = {
+                workspace: part(id ?? env.CROSSBIND_WORKSPACE, 'workspace ID'),
+                project: part(pid ?? env.CROSSBIND_PROJECT, 'project ID'),
+                snapshot: part(session, 'snapshot ID'),
+            };
+            if (Object.values(ids).some(value => /^cb[akto]_[\w-]{43}$/.test(value)))
+                throw new Error('crossbind: use IDs only in a shared preview link.');
+            const { snapshots } = await send(project(ids.workspace, ids.project) + '/snapshots');
+            if (!Array.isArray(snapshots) || !snapshots.some(item => item.id === session))
+                throw new Error('crossbind: no such shared snapshot. Check crossbind cloud previews.');
+            // Check the web receiver separately. Never forward a Cloud credential or
+            // project identifier to the site when generating a link.
+            const site = 'https://crossbind.dev/share/';
+            const ready = await fetcher(site + 'archive', {
+                method: 'HEAD', credentials: 'omit', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(10_000),
+            }).catch(() => null);
+            if (ready?.status !== 204 || ready.headers.get('Crossbind-Share') !== '1')
+                throw new Error('crossbind: the shared preview page is unavailable. Omit --link for a local preview.');
+            return site + '#' + new URLSearchParams(ids);
+        },
+        async download(id, pid, session) {
+            const response = await request(project(id, pid) + '/snapshots/' + part(session, 'snapshot ID'), {
+                signal: AbortSignal.timeout(60_000),
+            });
+            if (!response.ok) return resultOf(response);
+            return readSnapshot(response);
+        },
         async upload(id, pid, directory) {
             const files = await webBuildFiles(directory);
             return send(project(id, pid) + '/snapshots', {

@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     PLAYGROUND_DRAFT_KEY, editDraft, projectOf, readDrafts, updateDrafts, without,
 } from '../../../tooling/learn/src/drafts.js';
 import { visuallyHidden } from '../components/ui.jsx';
+import { TURBO, turboTokens } from '../components/turbo.jsx';
 import ModernWorkspace from './ModernWorkspace.jsx';
+import AppPreview from './AppPreview.jsx';
+import { findApp, UI_SAMPLES } from './apps.js';
 import PackageDialog from './PackageDialog.jsx';
 import { CONFIG } from './ProjectPanel.jsx';
 import TurboBar from './TurboBar.jsx';
@@ -30,6 +33,8 @@ import { shortName } from './workspace.jsx';
 // Only the Turbo look is offered; the modern one stays in the code, but nothing leads to it.
 const SKIN = 'turbo';
 const SAMPLE_PARAM = 'sample';
+const APP_PARAM = 'app';
+const APP_DRAFT_KEY = 'crossbind.playground.apps';
 const RESET_QUESTION = msg('Discard your changes to this sample?');
 // A sign-in started here comes back signed in; any other outcome stays on crossbind cloud's account page, which says it.
 const LOGIN_NOTICES = Object.freeze({
@@ -41,6 +46,7 @@ const linkedSample = () => findSample(new URLSearchParams(location.search).get(S
 
 function setParam(name, value) {
     const url = new URL(location.href);
+    url.searchParams.delete(name === APP_PARAM ? SAMPLE_PARAM : APP_PARAM);
     url.searchParams.set(name, value);
     history.replaceState(null, '', url);
 }
@@ -97,22 +103,28 @@ export default function PlaygroundPage({ tokens, page }) {
     const [restored, setRestored] = useState(false);
     const [active, setActive] = useState(MAIN);
     const [view, setView] = useState('code');
+    // A phone can show the editor or console without tearing down the running device.
+    const [preview, setPreview] = useState(false);
+    const [appLines, setAppLines] = useState([]);
+    const [runId, setRunId] = useState(0);
     // 0 while closed; each request for a new file counts up, so the form takes focus again when asked again.
     const [creating, setCreating] = useState(0);
     const [adding, setAdding] = useState(false);
     const creatingRequests = useRef(0);
     const returnFocus = useRef(null);
-    const service = useSession();
+    const service = useSession({ lazy: true });
     const runner = useRunner({
         compile: service.compile, canCompile: service.canCompile, prebuilt: samplePrebuilt, i18n,
     });
-    const sample = findSample(sampleId);
-    const project = projectOf(sample, drafts[sampleId]);
-    const prebuilt = canRunPrebuilt(samplePrebuilt(sampleId), project, sample.project);
+    const app = findApp(sampleId);
+    const sample = app ?? findSample(sampleId);
+    const save = (edit) => updateDrafts(app ? APP_DRAFT_KEY : PLAYGROUND_DRAFT_KEY, app ? UI_SAMPLES : SAMPLES, edit);
+    const project = useMemo(() => projectOf(sample, drafts[sampleId]), [sample, drafts]);
+    const prebuilt = !app && canRunPrebuilt(samplePrebuilt(sampleId), project, sample.project);
     const shown = active === CONFIG || active in project.files ? active : MAIN;
     const busy = runner.phase !== 'idle';
     const edited = Boolean(drafts[sampleId]);
-    const ready = restored && !busy && (prebuilt || service.canCompile);
+    const ready = restored && !busy && (Boolean(app) || prebuilt || service.canCompile);
     // Only an idle Run that cannot run has a reason; a busy one says what it is doing on its face.
     const runOff = restored && !busy && !ready
         ? runOffReason({
@@ -122,34 +134,57 @@ export default function PlaygroundPage({ tokens, page }) {
 
     useEffect(() => {
         const stored = readDrafts(PLAYGROUND_DRAFT_KEY, SAMPLES);
+        const apps = readDrafts(APP_DRAFT_KEY, UI_SAMPLES);
+        const linkedApp = findApp(new URLSearchParams(location.search).get(APP_PARAM));
         const linked = linkedSample();
-        const id = linked ?? stored.sample ?? DEFAULT_SAMPLE.id;
-        setDrafts(stored.drafts);
+        const id = linkedApp?.id ?? linked ?? stored.sample ?? DEFAULT_SAMPLE.id;
+        setDrafts({ ...stored.drafts, ...apps.drafts });
         setSampleId(id);
+        // An edited draft runs only once its owner opens the preview or presses Run.
+        if (linkedApp && !apps.drafts[id]) {
+            setPreview(true);
+            setView('preview');
+        }
         setRestored(true);
         // A sample restored from an earlier visit goes into the address too, so a copied link keeps it.
-        if (!linked && id !== DEFAULT_SAMPLE.id) setParam(SAMPLE_PARAM, id);
+        if (!linked && !linkedApp && id !== DEFAULT_SAMPLE.id) setParam(SAMPLE_PARAM, id);
         const loginNotice = takeLoginResult();
         if (loginNotice) runner.setNotice({ text: t(loginNotice) });
     }, []);
 
+    useEffect(() => {
+        if (restored && !app) service.connect();
+    }, [restored, app]);
+
     // Applied to the project as each copy holds it, so a second tab's edits to the same sample survive.
     const change = (edit) => {
         setDrafts((current) => editDraft(current, sample, edit));
-        updateDrafts(PLAYGROUND_DRAFT_KEY, SAMPLES, (store) => ({ ...store, drafts: editDraft(store.drafts, sample, edit) }));
+        save((store) => ({ ...store, drafts: editDraft(store.drafts, sample, edit) }));
     };
 
     const run = () => {
+        if (app) {
+            setPreview(true);
+            setView('preview');
+            setRunId((current) => current + 1);
+            return;
+        }
         setView('console');
         runner.run({ sampleId, project, original: sample.project });
     };
 
     function selectSample(id) {
+        if (sampleId === id) return;
+        const selectedApp = findApp(id);
+        const showPreview = Boolean(selectedApp && !drafts[id]);
         setSampleId(id);
         setActive(MAIN);
         setCreating(0);
-        setParam(SAMPLE_PARAM, id);
-        updateDrafts(PLAYGROUND_DRAFT_KEY, SAMPLES, (store) => ({ ...store, sample: id }));
+        setView(showPreview ? 'preview' : 'code');
+        setPreview(showPreview);
+        setAppLines([]);
+        setParam(selectedApp ? APP_PARAM : SAMPLE_PARAM, id);
+        if (!selectedApp) updateDrafts(PLAYGROUND_DRAFT_KEY, SAMPLES, (store) => ({ ...store, sample: id }));
         runner.clear();
     }
 
@@ -157,7 +192,8 @@ export default function PlaygroundPage({ tokens, page }) {
     function resetSample() {
         if (!window.confirm(t(RESET_QUESTION))) return;
         setDrafts((current) => without(current, sampleId));
-        updateDrafts(PLAYGROUND_DRAFT_KEY, SAMPLES, (store) => ({ ...store, drafts: without(store.drafts, sampleId) }));
+        save((store) => ({ ...store, drafts: without(store.drafts, sampleId) }));
+        setAppLines([]);
         setActive(MAIN);
         if (SKIN === 'modern') document.getElementById('playground-sample')?.focus();
     }
@@ -180,13 +216,17 @@ export default function PlaygroundPage({ tokens, page }) {
         sampleId,
         shown,
         view,
+        preview: app && preview && <AppPreview id={app.id} files={project.files} runId={runId} setLines={setAppLines} />,
         busy,
         creating,
-        lines: runner.lines,
+        lines: app ? appLines : runner.lines,
         buildLog: runner.buildLog,
         lastRun: runner.lastRun,
-        intro: page.intro,
-        onView: setView,
+        intro: app ? null : page.intro,
+        onView: (next) => {
+            if (next === 'preview') setPreview(true);
+            setView(next);
+        },
         onOpen: open,
         onSelectFile: setActive,
         // Focus goes back to whatever asked for the form once it closes.
@@ -205,7 +245,7 @@ export default function PlaygroundPage({ tokens, page }) {
         },
         onCreateFile: (name) => {
             change((current) => addFile(current, name));
-            open(`native/${name}`);
+            open(app ? name : `native/${name}`);
         },
         onRemoveFile: (name) => {
             if (window.confirm(t('Delete {name}?', { name: shortName(name) }))) change((current) => removeFile(current, name));
@@ -227,8 +267,15 @@ export default function PlaygroundPage({ tokens, page }) {
                         runOff={runOff}
                         prebuilt={prebuilt}
                         samples={SAMPLES}
-                        sampleId={sampleId}
+                        apps={UI_SAMPLES}
+                        app={app}
+                        sample={sample}
                         edited={edited}
+                        preview={preview}
+                        onPreview={() => {
+                            setPreview(!preview);
+                            setView(preview ? 'code' : 'preview');
+                        }}
                         onRun={run}
                         onStop={runner.stop}
                         onSelectSample={selectSample}
@@ -257,7 +304,14 @@ export default function PlaygroundPage({ tokens, page }) {
                 )}
                 <div ref={service.check} />
                 {runner.notice && (
-                    <Notice tokens={tokens} notice={runner.notice} canSignIn={Boolean(service.session?.canSignIn)} style={{ margin: '10px var(--playground-x)' }} />
+                    <Notice
+                        tokens={SKIN === 'turbo' ? turboTokens(tokens) : tokens}
+                        notice={runner.notice}
+                        canSignIn={Boolean(service.session?.canSignIn)}
+                        style={SKIN === 'turbo' ? {
+                            margin: 0, padding: '6px 12px', border: 0, borderRadius: 0, background: TURBO.blue, fontFamily: tokens.mono, fontSize: 13,
+                        } : { margin: '10px var(--playground-x)' }}
+                    />
                 )}
                 {SKIN === 'turbo' ? <TurboWorkspace {...workspace} /> : <ModernWorkspace {...workspace} />}
             </section>

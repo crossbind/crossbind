@@ -224,7 +224,7 @@ export default function Article({ tokens, blocks }) {
             case 'ol':
                 return <List key={key} tokens={tokens} ordered={block.type === 'ol'} items={block.items} />;
             case 'code':
-                return <DocCode key={key} tokens={tokens} file={block.file} code={block.code} />;
+                return <DocCode key={key} tokens={tokens} file={block.file} code={block.code} demo={block.demo} />;
             case 'callout':
                 return <Callout key={key} tokens={tokens} tone={block.tone} title={block.title} text={block.text} hreflang={block.hreflang} />;
             case 'table':

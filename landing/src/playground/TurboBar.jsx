@@ -1,167 +1,240 @@
-import {
-    useEffect, useLayoutEffect, useRef, useState,
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TURBO } from '../components/turbo.jsx';
 import { visuallyHidden } from '../components/ui.jsx';
 import { useI18n } from '../i18n/context.jsx';
 import { Account, statusText } from './parts.jsx';
+import { exampleGroups } from './exampleGroups.js';
+import './turboBar.css';
 
-// The Turbo look's menu bar in place of the modern toolbar, with the same actions: Run, the samples, packages and a
-// new file; ≡ is only drawn, as in the hero. A menu is a button that shows a list of buttons; the background is left
-// to styles.css, so hovering an item lights it.
-
-// The room a menu that opens towards the line's start keeps from the screen's edge there, as the bar does.
-const EDGE = 4;
-
-const item = (mono) => ({
-    border: 'none', padding: '0 8px', font: 'inherit', fontFamily: mono, color: TURBO.black, cursor: 'pointer', whiteSpace: 'pre',
-});
-
-// Turbo C++ drew each menu's first letter in red. The letter's own span splits the name a screen reader computes, so
-// each of these buttons carries its word as aria-label. The word is one element, so a right-to-left page's button,
-// a flex row, keeps its letters in order.
+// Turbo C++ drew each menu's first letter in red. Keep the full name on the button.
 const Hotkey = ({ children }) => (
     <span>
-        <span style={{ color: TURBO.red }}>{children[0]}</span>
+        <span className="turbo-initial">{children[0]}</span>
         {children.slice(1)}
     </span>
 );
 
-// Picking an item gives focus back to the menu's button before the item acts, so an item that moves focus itself
-// (New file…) still can. The list closes once focus leaves it.
-function Menu({
-    id, mono, label, title, items, alignEnd = false,
-}) {
+// Both disclosures have the same dismissal and keyboard behaviour. Their positioning
+// is entirely CSS so an open list follows resizing, font loading and RTL layout.
+function Menu({ id, title, children }) {
     const [open, setOpen] = useState(false);
-    // How far a menu that opens towards the line's start moves back to stay on the screen: a word shorter than the
-    // English one leaves its button nearer that edge, the left one or, on a right-to-left page, the right one.
-    const [nudge, setNudge] = useState(0);
     const ref = useRef(null);
     const trigger = useRef(null);
-    const list = useRef(null);
-    useLayoutEffect(() => {
-        if (!open || !alignEnd) return;
-        const button = ref.current.getBoundingClientRect();
-        const room = getComputedStyle(ref.current).direction === 'rtl' ? document.documentElement.clientWidth - button.left : button.right;
-        setNudge(Math.max(0, EDGE - (room - list.current.offsetWidth)));
-    }, [open]);
+    const panel = useRef(null);
+
+    function choose(action) {
+        setOpen(false);
+        trigger.current?.focus({ preventScroll: true });
+        action?.();
+    }
+
     useEffect(() => {
         if (!open) return undefined;
-        const close = (event) => {
-            if (!ref.current?.contains(event.target)) setOpen(false);
+        const close = () => setOpen(false);
+        const outside = (event) => {
+            if (!ref.current?.contains(event.target)) close();
         };
-        addEventListener('pointerdown', close);
-        return () => removeEventListener('pointerdown', close);
+        addEventListener('pointerdown', outside);
+        // A click inside the preview's iframe never bubbles to this document.
+        addEventListener('blur', close);
+        return () => {
+            removeEventListener('pointerdown', outside);
+            removeEventListener('blur', close);
+        };
     }, [open]);
+
+    function move(step) {
+        const buttons = [...panel.current.querySelectorAll('button:not(:disabled), a[href]')];
+        const current = buttons.indexOf(document.activeElement);
+        const next = current < 0 ? (step > 0 ? 0 : buttons.length - 1) : current + step;
+        const target = buttons[next] ?? panel.current.querySelector('input') ?? buttons.at(step > 0 ? 0 : -1);
+        target?.focus();
+    }
+
+    function keyDown(event) {
+        if (event.isComposing) return;
+        if (event.key === 'Escape' && open) {
+            event.preventDefault();
+            choose();
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            if (open) move(step);
+            else {
+                setOpen(true);
+                requestAnimationFrame(() => { if (panel.current) move(step); });
+            }
+        }
+    }
+
     return (
-        <span
+        <div
             ref={ref}
-            style={{ position: 'relative' }}
-            onKeyDown={(event) => {
-                if (event.key !== 'Escape' || !open) return;
-                setOpen(false);
-                trigger.current?.focus();
-            }}
-            // Only a move to somewhere else on the page: a click in Safari blurs to nothing, and outside clicks close it above.
+            className="turbo-disclosure"
+            onKeyDown={keyDown}
             onFocusOut={(event) => {
                 if (event.relatedTarget && !ref.current?.contains(event.relatedTarget)) setOpen(false);
             }}
         >
-            <button ref={trigger} id={id} type="button" aria-expanded={open} aria-label={title} onClick={() => setOpen(!open)} className="tap-target" style={{ ...item(mono), ...(open ? { background: TURBO.green } : {}) }}>
-                {label}
+            <button
+                id={id}
+                ref={trigger}
+                type="button"
+                className="turbo-command tap-target"
+                aria-label={title}
+                aria-expanded={open}
+                aria-controls={open ? id + '-panel' : undefined}
+                onClick={() => setOpen(!open)}
+            >
+                <Hotkey>{title}</Hotkey>
+                <span className="turbo-caret" aria-hidden="true" />
             </button>
             {open && (
-                <ul ref={list} style={{
-                    position: 'absolute', top: '100%', ...(alignEnd ? { insetInlineEnd: -nudge } : { insetInlineStart: 0 }), zIndex: 30, minWidth: 220, margin: 0, padding: '4px 0', listStyle: 'none', background: TURBO.gray, border: `1px solid ${TURBO.black}`, boxShadow: `6px 6px 0 ${TURBO.black}`,
-                }}
-                >
-                    {items.map((entry) => (
-                        <li key={entry.label}>
-                            <button
-                                type="button"
-                                disabled={entry.disabled}
-                                aria-current={entry.current ? 'true' : undefined}
-                                onClick={() => {
-                                    setOpen(false);
-                                    trigger.current?.focus();
-                                    entry.onSelect();
-                                }}
-                                style={{
-                                    ...item(mono), display: 'block', width: '100%', textAlign: 'start', padding: '0 12px', opacity: entry.disabled ? 0.55 : 1, cursor: entry.disabled ? 'default' : 'pointer',
-                                }}
-                            >
-                                {`${entry.current ? '√' : ' '} ${entry.label}`}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
+                <div ref={panel} id={id + '-panel'} className="turbo-dropdown">
+                    {children(choose)}
+                </div>
             )}
-        </span>
+        </div>
+    );
+}
+
+function ExamplePicker({ apps, samples, current, busy, onSelect }) {
+    const i18n = useI18n();
+    const { t } = i18n;
+    const [query, setQuery] = useState('');
+    const groups = exampleGroups(apps, samples, query, i18n);
+    const list = useRef(null);
+    const search = useRef(null);
+    useEffect(() => {
+        // Keep a touch keyboard from covering the list on opening.
+        if (matchMedia('(pointer: fine)').matches && !list.current?.contains(document.activeElement)) {
+            search.current?.focus({ preventScroll: true });
+        }
+    }, []);
+
+    return (
+        <>
+            <input
+                ref={search}
+                type="search"
+                value={query}
+                className="turbo-search"
+                aria-label={t('Search')}
+                placeholder={t('Search')}
+                autoComplete="off"
+                spellCheck={false}
+                onInput={(event) => {
+                    setQuery(event.currentTarget.value);
+                    list.current.scrollTop = 0;
+                }}
+                onKeyDown={(event) => {
+                    if (event.key !== 'Enter' || event.isComposing) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    list.current.querySelector('button:not(:disabled)')?.click();
+                }}
+            />
+            <div className="turbo-options" ref={list}>
+                {groups.map(({ id, title, entries }) => (
+                    <section key={id} aria-label={title}>
+                        <div className="turbo-category" aria-hidden="true">
+                            <strong>{title}</strong><span>{entries.length}</span>
+                        </div>
+                        {entries.map((entry) => (
+                            <button
+                                key={entry.id}
+                                className="turbo-option"
+                                type="button"
+                                disabled={busy}
+                                aria-current={entry.id === current ? 'true' : undefined}
+                                onClick={() => onSelect(entry.id)}
+                            >
+                                <span aria-hidden="true">{entry.id === current ? '✓' : ''}</span>
+                                {entry.label}
+                            </button>
+                        ))}
+                    </section>
+                ))}
+                {!groups.length && <div className="turbo-category" role="status">{t('Results')} · 0</div>}
+            </div>
+        </>
     );
 }
 
 export default function TurboBar({
-    tokens, phase, session, ready, runOff, prebuilt, samples, sampleId, edited,
-    onRun, onStop, onSelectSample, onNewFile, onReset, onAddPackage, onSignOut,
+    tokens, phase, session, ready, runOff, prebuilt, samples, apps, app, sample, edited,
+    preview, onPreview, onRun, onStop, onSelectSample, onNewFile, onReset, onAddPackage, onSignOut,
 }) {
     const i18n = useI18n();
     const { t } = i18n;
-    const { mono } = tokens;
     const busy = phase !== 'idle';
-    const runLabel = { loading: t('Loading…'), compiling: t('Compiling…'), running: t('Stop') }[phase];
-    const bar = {
-        ...tokens, text: TURBO.black, textDim: TURBO.black, accentText: TURBO.black,
-    };
+    const running = phase === 'running';
+    const runLabel = running ? t('Stop') : t('Run');
+    const name = t(sample.title);
+    const status = app ? '' : statusText(phase, session, prebuilt, i18n);
+    const bar = { ...tokens, text: TURBO.black, textDim: TURBO.black, accentText: TURBO.black };
+    const account = !app && <Account tokens={bar} session={session} onSignOut={onSignOut} />;
     return (
-        <div className="turbo-bar" style={{
-            display: 'flex', flexWrap: 'wrap', alignItems: 'center', background: TURBO.gray, color: TURBO.black, fontFamily: mono, fontSize: 13, lineHeight: '22px', padding: '0 4px',
-        }}
-        >
+        <div className="turbo-bar" style={{ fontFamily: tokens.mono }}>
             <h1 style={visuallyHidden}>{t('Playground')}</h1>
-            <span aria-hidden="true" className="tap-target" style={{ padding: '0 8px' }}>≡</span>
-            <Menu
-                id="turbo-file-menu"
-                mono={mono}
-                label={<Hotkey>{t('File')}</Hotkey>}
-                title={t('File')}
-                items={[
-                    { label: t('New file…'), onSelect: onNewFile, disabled: busy },
-                    { label: t('Reset sample'), onSelect: onReset, disabled: busy || !edited },
-                ]}
-            />
-            <button type="button" onClick={onAddPackage} disabled={busy} aria-label={t('Packages')} className="tap-target" style={item(mono)}>
-                <Hotkey>{t('Packages')}</Hotkey>
-            </button>
-            <Menu
-                mono={mono}
-                label={<Hotkey>{t('Samples')}</Hotkey>}
-                title={t('Samples')}
-                alignEnd
-                items={samples.map((sample) => ({
-                    label: t(sample.title), current: sample.id === sampleId, disabled: busy, onSelect: () => onSelectSample(sample.id),
-                }))}
-            />
-            {/* Some browsers give a disabled button no pointer, so the reason sits on a wrapper the pointer reaches. */}
-            <span title={runOff ?? undefined} style={{ display: 'inline-flex' }}>
+            <Menu id="turbo-file-menu" title={t('File')}>
+                {(choose) => (
+                    <div className="turbo-options">
+                        <div className="turbo-category"><strong>{name}</strong></div>
+                        <button type="button" disabled={busy} onClick={() => choose(onNewFile)}>{t('New file…')}</button>
+                        {!app && <button type="button" disabled={busy} onClick={() => choose(onAddPackage)}>{t('Add package')}</button>}
+                        <button type="button" disabled={busy || !edited} onClick={() => choose(onReset)}>{t('Reset sample')}</button>
+                        {!app && (
+                            <div className="turbo-details">
+                                <div>{status}</div>
+                                <div className="turbo-account-small">{account}</div>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </Menu>
+            <Menu id="turbo-examples-menu" title={t('Examples')}>
+                {(choose) => (
+                    <ExamplePicker
+                        apps={apps}
+                        samples={samples}
+                        current={sample.id}
+                        busy={busy}
+                        onSelect={(id) => choose(() => onSelectSample(id))}
+                    />
+                )}
+            </Menu>
+            <span className="turbo-run" title={runOff || (busy ? status : undefined)}>
                 <button
                     type="button"
-                    onClick={phase === 'running' ? onStop : onRun}
-                    disabled={phase !== 'running' && !ready}
-                    aria-label={runLabel ?? t('Run')}
+                    onClick={running ? onStop : onRun}
+                    disabled={!running && !ready}
+                    aria-label={runLabel}
                     aria-keyshortcuts="Control+Enter Meta+Enter"
-                    className="tap-target"
-                    style={{
-                        ...item(mono), opacity: phase === 'running' || ready ? 1 : 0.55, cursor: phase === 'running' || ready ? 'pointer' : 'default', pointerEvents: runOff ? 'none' : undefined,
-                    }}
+                    className="turbo-command tap-target"
                 >
-                    {runLabel ?? <Hotkey>{t('Run')}</Hotkey>}
+                    <span className="turbo-run-icon" data-running={running} aria-hidden="true" />
+                    {/* Both labels occupy the same track, keeping Run and Stop the same width. */}
+                    <span className="turbo-run-label" aria-hidden="true">
+                        <span data-active={!running}><Hotkey>{t('Run')}</Hotkey></span>
+                        <span data-active={running}><Hotkey>{t('Stop')}</Hotkey></span>
+                    </span>
                 </button>
             </span>
-            <span style={{ flex: 1 }} />
-            <span aria-live="polite" style={{ padding: '0 8px' }}>{statusText(phase, session, prebuilt, i18n)}</span>
-            <span style={{ padding: '0 8px' }}>
-                <Account tokens={bar} session={session} onSignOut={onSignOut} />
-            </span>
+            {app && (
+                <button
+                    type="button"
+                    className="turbo-command turbo-preview-command"
+                    onClick={onPreview}
+                    aria-pressed={preview}
+                    aria-label={t('Preview')}
+                >
+                    <Hotkey>{t('Preview')}</Hotkey>
+                </button>
+            )}
+            <span className="turbo-current" title={name}><bdi>{name}</bdi></span>
+            <span className="turbo-status" aria-live="polite" title={status}>{status}</span>
+            {!app && <div className="turbo-account-wide">{account}</div>}
         </div>
     );
 }

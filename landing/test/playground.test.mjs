@@ -4,6 +4,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { SITE_ROUTES } from '../src/site-pages.js';
 import { ACCOUNT_URL, API_URL, loginUrl } from '../src/playground/client.js';
+import { fromFrame, previewLine } from '../src/playground/preview.js';
+import { exampleGroups } from '../src/playground/exampleGroups.js';
+import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
+import { connectGuest } from '../src/playground/bridge.js';
 import PLAYGROUND_PAGE from '../src/pages/playground.js';
 import { LIMITS } from '../../tooling/playground/compiler/sandbox.js';
 import { sampleProject } from '../../scripts/site/build-example-demos.mjs';
@@ -60,11 +64,77 @@ test('the playground always opens in the Turbo look and nothing leads to the mod
     assert.ok(!source('../index.html').includes('data-playground-skin'));
 });
 
-test('Run closes the Turbo menu bar, after File, Packages and Samples', () => {
+test('one picker keeps the same commands in place for console and app projects', () => {
     const bar = source('../src/playground/TurboBar.jsx');
-    const at = (label) => bar.indexOf(`<Hotkey>{t('${label}')}</Hotkey>`);
-    const labels = ['Run', 'Samples', 'Packages', 'File'].filter((label) => at(label) >= 0);
-    assert.deepEqual(labels.toSorted((a, b) => at(a) - at(b)), ['File', 'Packages', 'Samples', 'Run']);
+    assert.deepEqual([...bar.matchAll(/<Menu id="([^"]+)"/g)].map(([, id]) => id), ['turbo-file-menu', 'turbo-examples-menu']);
+    assert.ok(bar.indexOf('onClick={running ? onStop : onRun}') < bar.indexOf('onClick={onPreview}'));
+    assert.match(bar, /!app && <button[^>]+disabled=\{busy\} onClick=\{\(\) => choose\(onAddPackage\)\}/);
+    assert.match(bar, /\{app && \(\s*<button[^>]*onClick=\{onPreview\}/);
+});
+
+test('the picker searches both groups by localized title, English name, package and linked id', () => {
+    const lang = { t: (word) => ({ Apps: 'Uygulamalar', Console: 'Konsol', 'To-do list': 'Yapılacaklar' })[word] ?? word };
+    const apps = [
+        { id: 'todo', title: 'To-do list', project: { packages: [] } },
+        { id: 'counter', title: 'Counter', project: { packages: [] } },
+    ];
+    const samples = SAMPLE_LIST.map(({ id, title, packages }) => ({ id, title, project: { packages } }));
+    const groups = (query) => exampleGroups(apps, samples, query, lang);
+    const ids = (query) => groups(query).flatMap(group => group.entries.map(entry => entry.id));
+    assert.deepEqual(groups('').map(group => group.title), ['Uygulamalar', 'Konsol']);
+    assert.deepEqual(ids(' '), [...apps, ...samples].map(sample => sample.id));
+    assert.deepEqual(ids('yapılacak'), ['todo']);
+    assert.deepEqual(ids('YAPILACAKLAR'), ['todo']);
+    assert.deepEqual(ids('to-do'), ['todo']);
+    assert.deepEqual(ids('todo'), ['todo']);
+    assert.deepEqual(ids('uygulamalar'), ['todo', 'counter']);
+    assert.deepEqual(ids('Konsol SQLite3'), ['library', 'capi', 'wrapper', 'sqlite']);
+    assert.equal(ids('SQLite')[0], 'sqlite');
+    assert.deepEqual(ids('C++ Rust'), ['hero']);
+    assert.deepEqual(groups('unknown example'), []);
+});
+
+test('device code executes in an opaque frame without network, forms or same-origin permission', () => {
+    const page = source('../src/playground/DeviceOutput.js');
+    assert.ok(page.includes("frame.setAttribute('sandbox', 'allow-scripts')"));
+    assert.ok(page.includes('frame.srcdoc = documentSource;'));
+    const guest = source('../src/playground/guest.html');
+    assert.match(guest, /default-src 'none';/);
+    assert.match(guest, /form-action 'none'/);
+    assert.doesNotMatch(guest, /https?:|'unsafe-eval'/);
+});
+
+test('only the embedded studio can log current device output, old revisions are ignored', () => {
+    const studio = {};
+    const origin = 'https://crossbind.dev';
+    const event = { source: studio, origin, data: { type: 'crossbind:playground-log', platform: 'ios', revision: 2, stream: 'log', text: '<b>hello</b>' } };
+    assert.equal(fromFrame(event, studio, origin), event.data.type);
+    assert.equal(fromFrame({ ...event, origin: 'null' }, studio, origin), null);
+    assert.equal(fromFrame({ ...event, source: {} }, studio, origin), null);
+    assert.equal(fromFrame({ ...event, source: null }, null, origin), null);
+    assert.deepEqual(previewLine(event.data, 2), { text: '[ios] <b>hello</b>', stream: 'log' });
+    assert.equal(previewLine(event.data, 3), null);
+});
+
+test('the guest can present a sheet and receive replies but cannot call account, network or clipboard APIs', async () => {
+    const calls = [];
+    const replies = [];
+    const port = { postMessage: (data) => replies.push(data), close() {} };
+    const dispose = connectGuest(port, async (name, options, { onMessage }) => {
+        calls.push({ name, options });
+        onMessage('ready');
+        return 'save';
+    });
+    const request = (name, options = {}) => port.onmessage({ data: { type: 'call', id: 1, name, options } });
+    await request('native-ui.sheet', { title: 'Memo' });
+    assert.deepEqual(replies.splice(0), [{ id: 1, type: 'event', message: 'ready' }, { id: 1, type: 'result', value: 'save' }]);
+    for (const name of ['preview.account', 'preview.compile', 'clipboard.readText', 'native-ui.mount', 'native-ui.update']) await request(name);
+    await request('native-ui.list', { items: [{ parts: [{ type: 'image', src: 'private' }] }] });
+    await request('native-ui.controls', { accent: { color: 'url(example)' } });
+    assert.equal(calls.length, 1);
+    assert.equal(replies.length, 7);
+    assert.ok(replies.every((reply) => reply.type === 'error'));
+    dispose();
 });
 
 test('the project lists crossbind.config.js with no note beside it', () => {

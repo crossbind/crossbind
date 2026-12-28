@@ -111,12 +111,26 @@ async function removedPreview({ name, root }, settings) {
 }
 
 // A preview uses the same page tool as a build. Only the proxy and the account know the session key.
-export async function previewPage({ options: { host, port, cloud: asSnapshot, remove: isRemoval }, page, work, project, settings }, app) {
+export async function previewPage({ options, page, work, project, settings, log }, app) {
+    const { host, port, cloud: asSnapshot, remove: isRemoval, web, snapshot } = options;
     const { name, root } = project;
+    if (web && (asSnapshot || isRemoval)) throw new Error('crossbind: --web opens a local preview. Leave out --cloud and --remove.');
+    if (options.link && snapshot === undefined) throw new Error('crossbind: --link needs --web --snapshot <id>.');
+    if (snapshot !== undefined) {
+        if (!web) throw new Error('crossbind: open a workspace snapshot with --web --snapshot <id>.');
+        if (host !== undefined || port !== undefined) throw new Error('crossbind: --snapshot uses a fresh local port. Leave out --host and --port.');
+        const { snapshotPreview } = await import('../web/snapshot.js');
+        return snapshotPreview(options, settings, log);
+    }
+    if (options.workspace !== undefined || options.project !== undefined) throw new Error('crossbind: --workspace and --project need --web --snapshot <id>.');
     if (isRemoval && !asSnapshot) throw new Error('crossbind: --remove removes this project\'s snapshot from crossbind cloud, with --cloud: crossbind app preview --cloud --remove.');
     if (isRemoval) return removedPreview(project, settings);
     // The web build's native code compiles without CROSSBIND_APP here, and its dev server is no app's.
     for (const variable of APP_BUILD_ENV) delete process.env[variable];
+    if (web) {
+        const { webPreview } = await import('../web/server.js');
+        return webPreview({ page, project, host, port, app, buildNative });
+    }
     const api = await projectPageApi();
     const file = upath.join(work, 'preview.mjs');
     fs.writeFileSync(file, previewModuleSource(api, { isLoadedAtRun: true }));

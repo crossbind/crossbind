@@ -1,0 +1,70 @@
+/* Keep the running device at the same scale while the controls are open. */
+body.docked {
+    --bar-height: 46px;
+    position: relative;
+    height: 100dvh;
+    grid-template-rows: var(--bar-height) auto auto minmax(0, 1fr);
+    background: var(--canvas);
+}
+#preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    border-bottom: 1px solid var(--edge);
+    background: var(--panel);
+    z-index: 2;
+}
+#preview-bar button { width: auto; min-height: 38px; white-space: nowrap; }
+#device-menu { gap: 9px; }
+#device-menu strong { font-weight: 600; color: var(--text); }
+#device-menu span { font: 12px var(--mono); }
+#device-menu span:empty { display: none; }
+#device-menu[aria-expanded=true] { background: var(--hover); }
+#device-menu[aria-expanded=true] svg { transform: rotate(180deg); }
+#preview-bar svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#preview-bar #fullscreen { font-size: 12px; }
+
+.docked main:not(.compare), .docked main:not(.compare) section { display: contents; }
+.docked main:not(.compare) .stage, .docked main.compare {
+    position: absolute;
+    inset: var(--bar-height) 0 0;
+    z-index: 0;
+    min-height: 0;
+}
+.docked main:not(.compare) .stage { margin: 12px; overflow: clip; }
+.docked main.compare { overflow: auto; }
+.docked main.compare .caption > :not(.name),
+.docked header[hidden] ~ main:not(.compare) .caption,
+.docked main:not(.compare) section:not(.mobile) .caption { display: none; }
+
+.docked #toolbar, .docked main:not(.compare) .caption {
+    z-index: 2;
+    background: var(--panel);
+    box-shadow: 0 8px 16px #0001;
+}
+.docked #toolbar {
+    max-height: calc(100dvh - var(--bar-height) - 68px);
+    overflow: auto;
+    padding: 8px;
+    border-bottom: none;
+}
+.docked #toolbar nav { order: 0; }
+.docked #toolbar .tools { order: 1; }
+.docked main:not(.compare) .caption { padding: 0 8px 8px; }
+.docked #settings { top: 56px; max-height: calc(100dvh - 68px); }
+@media (max-width: 380px) {
+    .docked #toolbar nav button { padding-inline: 5px; }
+    #preview-bar button { padding-inline: 7px; }
+}
+@media (max-width: 309px) {
+    #device-menu span { display: none; }
+}

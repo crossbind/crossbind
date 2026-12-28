@@ -1,5 +1,13 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in German, keyed by its English.
 export default {
+    'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
+        'Ergänze `app preview --web --snapshot <id>` um diese Option, um einen privaten Browserlink auszugeben. Wer den Link öffnet, braucht einen eigenen Projektschlüssel mit der Berechtigung `snapshots:read`. Der Browser zeigt den Offline-Web-Build in einer Sandbox an. Für den lokalen Simulator lässt du `--link` weg.',
+    'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':
+        'Mit `crossbind app preview --web` oder `crossbind app dev --web` kannst du native Bedienelemente ohne Anmeldung im Browser simulieren. Der Befehl stellt den Web-Build unter 127.0.0.1 bereit und lässt sich nicht mit `--cloud` oder `--remove` kombinieren. Prüfe das Aussehen und die Systemfunktionen mit `app dev`.',
+    'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.':
+        'Öffne mit `app preview --web` einen vertrauenswürdigen Build aus der Liste von `crossbind cloud previews`. Du brauchst die Berechtigung `snapshots:read`. Der Build muss offline funktionieren und `index.html` im Stammverzeichnis enthalten. Die CLI stellt ihn aus dem Arbeitsspeicher an einem neuen lokalen Port bereit. Lass `--host` und `--port` weg.',
+    'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.':
+        'Gib für `--snapshot` beide IDs an oder setze `CROSSBIND_WORKSPACE` und `CROSSBIND_PROJECT`.',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         'Lade das mit `--stage-package` gespeicherte Verzeichnis ohne erneuten Build hoch. Gib genau einen Store und eine Plattform an.',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':

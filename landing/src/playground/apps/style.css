@@ -1,0 +1,25 @@
+body {
+    margin: 0;
+    color: light-dark(#172d2b, #edf4ef);
+    background: light-dark(#f6f8f6, #161d1c);
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+main { max-width: 32rem; margin: auto; padding: clamp(1rem, 6vw, 3rem); }
+main, section, dialog[open] { display: grid; gap: 1rem; }
+[hidden] { display: none; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.04em; }
+p { font-size: .9rem; font-weight: 600; opacity: .8; }
+button, input { box-sizing: border-box; min-height: 44px; border-radius: .7rem; font: inherit; }
+button { padding: .6rem 1.2rem; border: 0; color: white; background: #136352; cursor: pointer; }
+button:disabled { opacity: .5; }
+button:active { background: #16443b; }
+.secondary { background: none; color: inherit; border: 1px solid; }
+input { padding: .6rem; border: 1px solid #8b9896; min-width: 0; accent-color: #136352; }
+input[type=checkbox] { width: 1.3rem; }
+div, nav, li, label { display: flex; gap: .7rem; align-items: center; }
+div button, nav button, input:not([type=checkbox]), label { flex: 1; }
+li { padding: .65rem 0; justify-content: space-between; border-bottom: 1px solid #88949066; }
+dialog { background: inherit; color: inherit; border-radius: 1rem; border: 0; padding: 1.25rem; }
+dialog::backdrop { background: #0007; }
+label, h1, output { overflow-wrap: anywhere; }

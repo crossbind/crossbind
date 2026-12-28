@@ -13,7 +13,8 @@
         "index.js",
         "credentials.js",
         "projects.js",
-        "snapshotArchive.js"
+        "snapshotArchive.js",
+        "snapshotFiles.js"
     ],
     "keywords": [
         "crossbind",

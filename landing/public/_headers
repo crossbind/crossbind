@@ -20,6 +20,19 @@
 /search-index/*
   X-Robots-Tag: noindex
 
+/preview/*
+  X-Robots-Tag: noindex
+  Content-Security-Policy: frame-ancestors 'self'
+  Referrer-Policy: no-referrer
+
+/share/*
+  X-Robots-Tag: noindex
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Cross-Origin-Opener-Policy: same-origin
+
 # Vite fingerprints everything under /assets, so those URLs can never go stale.
 # The fonts alone are 225 kB; without this they would be revalidated on every visit.
 # index.html and favicon.svg are left out on purpose - they keep their names across deploys.

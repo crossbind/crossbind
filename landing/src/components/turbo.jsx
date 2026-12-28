@@ -130,7 +130,7 @@ export function TurboWindow({
         <section aria-label={label ?? title} className={className} style={{ position: 'relative', border: `3px double ${frame}`, background, ...style }} {...rest}>
             <span aria-hidden="true" style={FRAME_LINE}>
                 <span style={{ ...part, gridColumn: 1, justifySelf: 'start' }}>[<span style={{ color: closeBox }}>■</span>]</span>
-                {title && <span style={{ ...part, gridColumn: 2 }}>{title}</span>}
+                {title && <span className="turbo-window-title" style={{ ...part, gridColumn: 2 }}>{title}</span>}
                 {number && <span style={{ ...part, gridColumn: 3, justifySelf: 'end' }}>{number}</span>}
             </span>
             {children}

@@ -4,7 +4,8 @@ import { t } from './i18n/index.js';
 
 // What a phone's system does for the page: the areas' tabs under a narrow one and its haptics. A desktop has neither, and
 // a wide page has a sidebar of its own (main.jsx).
-export const IS_PHONE = ['ios', 'android'].includes(device.platform);
+export const IN_APP = Boolean(process.env.CROSSBIND_PLATFORM);
+export const IS_PHONE = IN_APP && ['ios', 'android'].includes(device.platform);
 
 const SYMBOLS = Object.freeze({
     Learn: 'book', Playground: 'chevron.left.forwardslash.chevron.right', Projects: 'square.stack.3d.up', Settings: 'gearshape',
@@ -41,7 +42,7 @@ export function coverTabs(isUp) {
 }
 
 // Nothing on a tablet, which taps nobody.
-export const impact = device.formFactor === 'phone' ? haptics.impact : null;
+export const impact = IS_PHONE && device.formFactor === 'phone' ? haptics.impact : null;
 
 // How a run ended (useRunner.js), felt: done or gone wrong, and nothing where its user stopped it.
 const FELT = Object.freeze({ done: 'success', error: 'error', timeout: 'error', failed: 'error' });

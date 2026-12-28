@@ -1,5 +1,13 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Brazilian Portuguese, keyed by its English.
 export default {
+    'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
+        'Adicione esta opção a `app preview --web --snapshot <id>` para exibir um link privado. Quem abrir o link precisará de uma chave de projeto própria com a permissão `snapshots:read`. O navegador mostra a versão web offline em um ambiente isolado. Para usar o simulador local, omita `--link`.',
+    'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':
+        'Use `crossbind app preview --web` ou `crossbind app dev --web` para simular controles nativos no navegador sem fazer login. O comando serve a versão web em 127.0.0.1 e não aceita `--cloud` nem `--remove`. Confira a aparência e os recursos do sistema com `app dev`.',
+    'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.':
+        'Com `app preview --web`, abra uma versão confiável da lista de `crossbind cloud previews`. Você precisa da permissão `snapshots:read`. A versão deve funcionar offline e ter `index.html` na raiz. A CLI a serve a partir da memória em uma nova porta local. Omita `--host` e `--port`.',
+    'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.':
+        'Para `--snapshot`, informe os dois IDs ou defina `CROSSBIND_WORKSPACE` e `CROSSBIND_PROJECT`.',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         'Envie o diretório salvo com `--stage-package` sem recompilar. Indique uma única loja e uma única plataforma.',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':

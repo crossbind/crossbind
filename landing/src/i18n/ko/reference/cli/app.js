@@ -1,5 +1,13 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Korean, keyed by its English.
 export default {
+    'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
+        '`app preview --web --snapshot <id>` 명령에 이 옵션을 추가하면 비공개 링크가 표시됩니다. 받는 사람은 `snapshots:read` 권한이 있는 본인의 프로젝트 키가 필요합니다. 브라우저는 오프라인 웹 빌드를 격리된 환경에서 표시합니다. 로컬 시뮬레이터를 사용하려면 `--link` 옵션을 생략하세요.',
+    'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':
+        '`crossbind app preview --web` 또는 `crossbind app dev --web`으로 로그인 없이 브라우저에서 네이티브 컨트롤을 시뮬레이션하세요. 이 명령은 127.0.0.1에서 웹 빌드를 제공하며 `--cloud` 및 `--remove`와 함께 사용할 수 없습니다. `app dev`로 화면과 시스템 기능을 확인하세요.',
+    'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.':
+        '`app preview --web` 명령으로 `crossbind cloud previews` 목록에서 신뢰할 수 있는 빌드를 여세요. `snapshots:read` 권한이 필요합니다. 빌드는 오프라인에서 작동해야 하며 루트에 `index.html` 파일이 있어야 합니다. CLI는 메모리의 빌드를 새 로컬 포트에서 제공합니다. `--host` 및 `--port` 옵션은 생략하세요.',
+    'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.':
+        '`--snapshot` 옵션에는 두 ID를 모두 지정하거나 `CROSSBIND_WORKSPACE` 및 `CROSSBIND_PROJECT` 변수를 설정하세요.',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         '`--stage-package`로 저장한 디렉터리를 다시 빌드하지 않고 업로드합니다. 스토어와 플랫폼을 하나씩 지정하세요.',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':

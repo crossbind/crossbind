@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="referrer" content="no-referrer">
+        <meta name="robots" content="noindex,nofollow">
+        <title>Shared preview · crossbind</title>
+        <link rel="stylesheet" href="./share.css">
+        <script type="module" src="./share.js"></script>
+    </head>
+    <body>
+        <main>
+            <section>
+                <a class="brand" href="/">
+                    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                        <path d="M3 8h6l14 16h6M3 24h6l14-16h6"/>
+                    </svg>
+                    crossbind
+                </a>
+                <h1>Shared web preview</h1>
+                <p id="status" role="status">Checking the link…</p>
+                <dl hidden>
+                    <dt>Workspace</dt><dd id="workspace"></dd>
+                    <dt>Project</dt><dd id="project"></dd>
+                    <dt>Snapshot</dt><dd id="snapshot"></dd>
+                </dl>
+                <form hidden autocomplete="off">
+                    <label for="key">Read-only project key</label>
+                    <input id="key" type="password" autocomplete="off" required maxlength="47" placeholder="cbk_…" aria-describedby="help" spellcheck="false">
+                    <p id="help">Use your own project key with only <code>snapshots:read</code> permission. crossbind forwards it to the Cloud API for this request and does not save it.</p>
+                    <button type="submit">Open preview</button>
+                </form>
+                <p id="fallback">You can also use <code>crossbind app preview --web --snapshot</code> with the snapshot ID, workspace and project in your terminal.</p>
+            </section>
+        </main>
+        <aside hidden>
+            <header><span>Shared web build</span><button type="button">Close preview</button></header>
+        </aside>
+    </body>
+</html>

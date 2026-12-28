@@ -1,43 +1,13 @@
 import fs from 'node:fs';
 import paths from 'node:path';
+import {
+    BLOCK, NAME_LENGTH, OWN_PATHS, PREFIX_LENGTH, isSnapshotPath, padding, ustarHeader,
+} from './snapshotFiles.js';
+export { isSnapshotPath, readSnapshot, ustarHeader } from './snapshotFiles.js';
 
 // A web build as one ustar archive, which crossbind app preview --cloud streams to crossbind cloud
 // with a header for each regular file, its bytes and padding, then the archive's end.
 // Each file is read as the archive is sent, never the build whole.
-
-const BLOCK = 512;
-// The paths crossbind cloud keeps a snapshot's files at: plain names between slashes, none of them . or .., and none
-// under __crossbind/, whose paths the crossbind app answers itself.
-const PLAIN_PATH = /^([A-Za-z0-9_@.+-]+\/)*[A-Za-z0-9_@.+-]+$/;
-const OWN_PATHS = '__crossbind/';
-// A header holds a path of 100 characters, or one cut at a slash into a prefix of 155 and a name of 100.
-const NAME_LENGTH = 100;
-const PREFIX_LENGTH = 155;
-
-const padding = (size) => (BLOCK - (size % BLOCK)) % BLOCK;
-
-// [prefix, name] of a path as a header holds it, or null for a path no header holds.
-function headerParts(path) {
-    if (path.length <= NAME_LENGTH) return ['', path];
-    for (let at = path.indexOf('/'); at !== -1 && at <= PREFIX_LENGTH; at = path.indexOf('/', at + 1)) {
-        if (path.length - at - 1 <= NAME_LENGTH) return [path.slice(0, at), path.slice(at + 1)];
-    }
-    return null;
-}
-
-export const isSnapshotPath = (path) => PLAIN_PATH.test(path) && !path.startsWith(OWN_PATHS)
-    && path.split('/').every((name) => name !== '.' && name !== '..') && headerParts(path) !== null;
-
-// The header of a regular file of `size` bytes at `path`, as ustar writes it.
-export function ustarHeader(path, size) {
-    const [prefix, name] = headerParts(path);
-    const block = Buffer.alloc(BLOCK);
-    [[0, name], [100, '0000644\0'], [108, '0000000\0'], [116, '0000000\0'], [124, `${size.toString(8).padStart(11, '0')}\0`], [136, '00000000000\0'],
-        [148, '        '], [156, '0'], [257, 'ustar\0'], [263, '00'], [345, prefix]].forEach(([at, text]) => block.write(text, at, 'ascii'));
-    const sum = block.reduce((total, byte) => total + byte, 0);
-    block.write(`${sum.toString(8).padStart(6, '0')}\0 `, 148, 'ascii');
-    return block;
-}
 
 // The files of the web build in `dir`, by their paths in it, sorted: each a regular file at a path crossbind cloud takes,
 // or the words that stop the upload before anything is sent.

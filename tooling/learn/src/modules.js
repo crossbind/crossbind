@@ -22,6 +22,12 @@ export class ImportError extends Error {}
 
 export const importSpecifiers = (code) => [...new Set([...code.matchAll(IMPORT)].map((match) => match[3]))];
 
+// A UI project resolves its own scripts inside the device's isolated document.
+export const linkImports = (code, resolve) => code.replace(IMPORT, (match, before, quote, specifier) => {
+    const target = resolve(specifier);
+    return target ? before + quote + target + quote : match;
+});
+
 const isRelative = (specifier) => specifier.startsWith('./') || specifier.startsWith('../');
 
 function resolveFromMain(specifier) {

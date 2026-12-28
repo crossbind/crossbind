@@ -47,9 +47,12 @@ test('every sample, as a compile sends it, is a project the compiler accepts', (
     SAMPLE_LIST.forEach(({ id }) => assert.doesNotThrow(() => validateRequest(compileRequest(sampleProject(id))), id));
 });
 
-// The Turbo bar's Samples menu is 220px wide and opens leftwards from its button, some 220px from the screen's edge.
-test("a sample's title fits the playground's Samples menu", () => {
-    SAMPLE_LIST.forEach(({ id, title }) => assert.ok(title.length <= 21, `${id}: "${title}" is ${title.length} characters`));
+test('each sample has a unique title and id for the example picker and its links', () => {
+    for (const key of ['title', 'id']) {
+        const names = SAMPLE_LIST.map((sample) => sample[key].trim());
+        assert.ok(names.every(Boolean));
+        assert.equal(new Set(names).size, names.length);
+    }
 });
 
 test('a compile sends main.js and the native files; the project\'s other scripts stay in the page', () => {

@@ -84,6 +84,7 @@ describe("the page's script", () => {
     test('goes first in the head, else first of all', () => {
         expect(withPreviewScript(PAGE)).toBe(PAGE.replace('<head lang="en">', `<head lang="en">${SCRIPT_TAG}`));
         expect(withPreviewScript('<p>no head</p>')).toBe(`${SCRIPT_TAG}<p>no head</p>`);
+        expect(withPreviewScript('<!doctype html><html lang="en"><main>')).toBe(`<!doctype html><html lang="en">${SCRIPT_TAG}<main>`);
         expect(withPreviewScript('<header></header><head>')).toBe(`<header></header><head>${SCRIPT_TAG}`);
     });
 

@@ -1,5 +1,13 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Indonesian, keyed by its English.
 export default {
+    'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
+        'Tambahkan opsi ini ke `app preview --web --snapshot <id>` untuk menampilkan tautan privat. Penerima memerlukan kunci proyek sendiri dengan izin `snapshots:read`. Peramban menampilkan build web luring di lingkungan terisolasi. Untuk simulator lokal, hilangkan `--link`.',
+    'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':
+        'Gunakan `crossbind app preview --web` atau `crossbind app dev --web` untuk menyimulasikan kontrol native di peramban tanpa masuk. Perintah ini menyajikan build web di 127.0.0.1 dan tidak menerima `--cloud` atau `--remove`. Periksa tampilan dan fitur sistem dengan `app dev`.',
+    'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.':
+        'Gunakan `app preview --web` untuk membuka build tepercaya dari daftar `crossbind cloud previews`. Anda memerlukan izin `snapshots:read`. Build harus bisa berjalan secara luring dan memiliki `index.html` di direktori utama. CLI menyajikannya dari memori melalui port lokal baru. Jangan sertakan `--host` dan `--port`.',
+    'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.':
+        'Untuk `--snapshot`, berikan kedua ID atau tetapkan `CROSSBIND_WORKSPACE` dan `CROSSBIND_PROJECT`.',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         'Unggah direktori yang disimpan dengan `--stage-package` tanpa membangun ulang. Tentukan satu toko dan satu platform.',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':
