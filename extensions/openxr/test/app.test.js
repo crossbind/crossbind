@@ -31,7 +31,11 @@ test('Android advertises hand tracking on both Pico and Quest only when enabled'
     assert.doesNotMatch(base, /handtracking/);
     assert.match(hands, /android:name="handtracking" android:value="1"/);
     assert.match(hands, /android:name="oculus.software.handtracking" android:required="false"/);
-    assert.equal(hands.replace(/^.*handtracking.*\n/gm, ''), base);
+    assert.match(base, /<manifest [^>]*android:installLocation="auto"/);
+    // Its controllers are sold apart: without hands an app listing it would ask for ones its user may not have.
+    assert.match(base, /android:value="quest2\|questpro\|quest3\|quest3s"/);
+    assert.match(hands, /android:value="quest2\|questpro\|quest3\|quest3s\|vrglasses"/);
+    assert.equal(hands.replace(/^.*handtracking.*\n/gm, '').replace('|vrglasses', ''), base);
 });
 
 test('Android verifies both artifacts for its loader and never carries the Windows DLL', () => {

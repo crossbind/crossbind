@@ -42,7 +42,7 @@ test.each([['quest', 'meta'], ['pico', 'pico'], ['androidxr', 'androidxr']])('Pu
             'xr_features/xr_mode': 1,
             [`xr_features/enable_${vendor}_plugin`]: true,
             ...(vendor === 'androidxr' ? { 'gradle_build/min_sdk': '34' } : { [`${vendor}_xr_features/hand_tracking`]: 1 }),
-            ...(vendor === 'meta' && { 'meta_xr_features/passthrough': 1 }),
+            ...(vendor === 'meta' && { 'gradle_build/target_sdk': '34', 'meta_xr_features/passthrough': 1 }),
         });
     } finally {
         fs.rmSync(project.root, { recursive: true, force: true });

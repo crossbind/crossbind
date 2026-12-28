@@ -10,6 +10,8 @@ import { mergedVerification } from './mavenVerification.js';
 export const ANDROID_ABIS = ['arm64-v8a', 'x86_64'];
 // The Android release the app is compiled against and declares it was tested on.
 const TARGET_SDK = 36;
+// The one Meta's store takes for a VR app, and the least Google Play takes for Android XR.
+const IMMERSIVE_TARGET_SDK = 34;
 export const ANDROIDX_WEBKIT = '1.17.1';
 
 const groovyString = (text) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
@@ -104,6 +106,8 @@ const windowLayout = ({ width, height, minWidth, minHeight }) => {
 
 // What an extension's own manifest adds to the app's: the elements of its manifest, and those of its application, which
 // go inside the app's, whose attributes are the app's alone. The app's manifest declares the android and tools prefixes.
+// Of its <manifest>'s attributes it may give the one that lets the app sit on external storage, as Meta's store asks.
+const INSTALL_LOCATION = 'android:installLocation';
 const APPLICATION_END = '    </application>';
 const PREFIXES = ['android', 'tools'];
 
@@ -124,7 +128,11 @@ function manifestParts(name, file) {
     if (!root) throw new Error(`crossbind: the extension ${name}'s manifest ${file} is no <manifest> of elements, as an AndroidManifest.xml is.`);
     const other = [...root[1].matchAll(/xmlns:([\w-]+)/g)].map(([, prefix]) => prefix).find((prefix) => !PREFIXES.includes(prefix));
     if (other) throw new Error(`crossbind: the extension ${name}'s manifest ${file} declares the prefix ${other}, which the app's has not: it takes android and tools.`);
-    const attribute = [...root[1].matchAll(/([\w:.-]+)\s*=/g)].map(([, key]) => key).find((key) => !key.startsWith('xmlns'));
+    const location = /\bandroid:installLocation\s*=\s*["']([^"']*)["']/.exec(root[1])?.[1];
+    if (location !== undefined && location !== 'auto') {
+        throw new Error(`crossbind: the extension ${name}'s manifest ${file} gives its <manifest> ${INSTALL_LOCATION}="${location}", of which it takes auto alone.`);
+    }
+    const attribute = [...root[1].matchAll(/([\w:.-]+)\s*=/g)].map(([, key]) => key).find((key) => !key.startsWith('xmlns') && key !== INSTALL_LOCATION);
     if (attribute) throw new Error(`crossbind: the extension ${name}'s manifest ${file} gives its <manifest> ${attribute}, which is the app's own.`);
     // The permissions it asks for are those its permissions list, which the app asks for once each.
     if (/<uses-permission[\s/>]/.test(root[2])) {
@@ -136,7 +144,7 @@ function manifestParts(name, file) {
     if (application && application[1].trim() !== '') {
         throw new Error(`crossbind: the extension ${name}'s manifest ${file} gives its <application> attributes, which are the app's own: it holds what the extension adds to the app's alone.`);
     }
-    return { manifest: application ? root[2].replace(application[0], '') : root[2], application: application?.[2] ?? '' };
+    return { manifest: application ? root[2].replace(application[0], '') : root[2], application: application?.[2] ?? '', isMovable: location !== undefined };
 }
 
 // An extension's elements, as the app's manifest holds them, at the indentation of their place there.
@@ -226,7 +234,7 @@ final class Extensions {
 }
 `;
 
-const buildGradle = ({ id, label, version, abis, icon, launchMode, theme, libraries = [] }) => `// crossbind writes this project anew on every build: the module comes prebuilt in src/main/jniLibs/, and the app's
+const buildGradle = ({ id, label, version, abis, icon, launchMode, theme, targetSdk, libraries = [] }) => `// crossbind writes this project anew on every build: the module comes prebuilt in src/main/jniLibs/, and the app's
 // files are in src/main/assets/app/.
 plugins {
     id 'com.android.application'
@@ -240,7 +248,7 @@ android {
         applicationId ${groovyString(id)}
         // The module's libraries are built against this API level.
         minSdk ${host().minimum('android')}
-        targetSdk ${TARGET_SDK}
+        targetSdk ${targetSdk}
         versionCode ${version.code}
         versionName ${groovyString(version.name)}
         manifestPlaceholders = [appName: ${groovyString(label)}, appIcon: ${groovyString(icon)}, launchMode: ${groovyString(launchMode)}, appTheme: ${groovyString(theme)}]
@@ -341,13 +349,14 @@ export default function writeGradleProject(to, {
     // Both categories belong to the launcher's MAIN filter, which an extension cannot add a second time.
     if (immersive) {
         text = text.replace('<activity android:name="dev.crossbind.app.CrossbindActivity"',
-            '$& android:screenOrientation="landscape" android:resizeableActivity="false"')
+            '$& android:screenOrientation="landscape" android:resizeableActivity="false" android:excludeFromRecents="true"')
             .replace('<category android:name="android.intent.category.LAUNCHER" />', [
                 '$&',
                 '                <category android:name="org.khronos.openxr.intent.category.IMMERSIVE_HMD" />',
                 '                <category android:name="com.oculus.intent.category.VR" />',
             ].join('\n'));
     }
+    if (added.some((part) => part.isMovable)) text = text.replace('<manifest ', `$&${INSTALL_LOCATION}="auto" `);
     // Both AARs claim the same two application attributes. Preserve both sets of exclusions
     // for cloud backup and device transfer when the manifest merger cannot pick one.
     if (libraries.some((id) => id.startsWith('io.adapty:android-sdk:'))
@@ -453,7 +462,7 @@ ${exclusions}
         id, label, version, abis: parts.map(({ arch }) => arch), icon: icons ? '@mipmap/ic_launcher' : '@android:drawable/sym_def_app_icon',
         launchMode: immersive || urlSchemes.length + fileTypes.length + links.length + shortcutItems.length > 0 ? 'singleTask' : 'standard',
         theme: immersive ? '@android:style/Theme.Black.NoTitleBar.Fullscreen' : background ? '@style/CrossbindBackground' : DAY_NIGHT,
-        libraries,
+        targetSdk: immersive ? IMMERSIVE_TARGET_SDK : TARGET_SDK, libraries,
     }));
     return to;
 }

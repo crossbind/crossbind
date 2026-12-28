@@ -91,9 +91,14 @@ test('Quest hands and passthrough need the project settings and the vendor add-o
     assert.deepEqual(overrides(quest, request), {
         'xr_features/xr_mode': 1,
         'xr_features/enable_meta_plugin': true,
+        'gradle_build/target_sdk': '34',
         'meta_xr_features/hand_tracking': 1,
         'meta_xr_features/passthrough': 2,
     });
+    quest.preset.options['gradle_build/target_sdk'] = '35';
+    assert.equal('gradle_build/target_sdk' in overrides(quest, request), false);
+    quest.preset.options['gradle_build/target_sdk'] = '';
+    assert.equal(overrides(quest, request)['gradle_build/target_sdk'], '34');
     assert.throws(() => overrides(quest, { ...request, handTracking: false }), /hand_tracking=false/);
     assert.throws(() => overrides(quest, { ...request, passthrough: false }), /passthrough=false/);
 });
