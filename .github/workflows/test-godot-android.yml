@@ -19,19 +19,6 @@ on:
             - core/crossbind/src/config/targets.js
             - core/crossbind/src/kit/recipe.js
             - core/crossbind/test/godotAndroidOutput.test.js
-    push:
-        branches: [test/godot/android-x64]
-        paths:
-            - .github/workflows/test-godot-android.yml
-            - .nvmrc
-            - e2e/platform-godot-android/**
-            - extensions/android/**
-            - extensions/android-key/**
-            - extensions/godot/**
-            - extensions/google-play/**
-            - extensions/linux/**
-            - tooling/docker/retry-network.sh
-            - core/crossbind/**
 
 permissions:
     contents: read

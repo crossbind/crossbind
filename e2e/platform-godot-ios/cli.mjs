@@ -14,7 +14,7 @@ mkdirSync(base, { recursive: true });
 const game = mkdtempSync(join(base, 'cli-'));
 console.log('Godot iOS fixture', game);
 mkdirSync(join(game, 'src/native'), { recursive: true });
-for (const file of ['main.tscn', 'src/native/probe.cpp', 'probe.txt']) copyFileSync(join(desktop, file), join(game, file));
+for (const file of ['main.tscn', 'src/native/probe.cpp', 'probe.txt', 'profile.json']) copyFileSync(join(desktop, file), join(game, file));
 for (const file of ['project.godot', 'main.gd', 'export_presets.cfg']) copyFileSync(join(import.meta.dirname, file), join(game, file));
 copyFileSync(join(root, 'e2e/desktop-app/icon.png'), join(game, 'icon.png'));
 const config = new URL('./crossbind.config.js', import.meta.url).href;

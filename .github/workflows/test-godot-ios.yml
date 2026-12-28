@@ -1,0 +1,76 @@
+name: Godot iOS exports
+on:
+    workflow_dispatch:
+    pull_request:
+        branches: [main]
+        paths:
+            - .github/workflows/test-godot-ios.yml
+            - .nvmrc
+            - e2e/platform-godot-ios/**
+            - e2e/desktop-app/icon.png
+            - extensions/app/src/store.js
+            - extensions/app/src/utils/requiredReasonApis.js
+            - extensions/app-store/**
+            - extensions/godot/**
+            - extensions/ios/**
+            - extensions/macos/**
+            - core/crossbind/src/assets/cmake/**
+            - core/crossbind/src/build/link.js
+            - core/crossbind/src/build/output.js
+            - core/crossbind/src/config/platforms.js
+            - core/crossbind/src/config/targets.js
+            - core/crossbind/src/kit/recipe.js
+            - core/crossbind/src/publish/distribution.js
+            - core/crossbind/src/publish/staged.js
+            - core/crossbind/test/godotIosOutput.test.js
+
+permissions:
+    contents: read
+
+jobs:
+    export:
+        runs-on: macos-15
+        timeout-minutes: 30
+        env:
+            CROSSBIND_RUNNER: local
+            DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+            - run: pnpm install --frozen-lockfile
+            - name: Check both Apple SDKs and the Godot iOS output provider
+              shell: bash
+              run: |
+                  xcodebuild -version
+                  for sdk in iphoneos iphonesimulator; do
+                      xcrun --sdk "$sdk" --show-sdk-version
+                      test -f "$(xcrun --sdk "$sdk" --show-sdk-path)/SDKSettings.plist"
+                  done
+                  pnpm --filter crossbind exec vitest run test/godotIosOutput.test.js
+            - name: Verify the official Godot 4.6.1 editor and iOS export template
+              shell: bash
+              run: |
+                  mkdir "$RUNNER_TEMP/godot"
+                  cd "$RUNNER_TEMP/godot"
+                  url=https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable
+                  curl -fsSL --retry 3 --proto '=https' "${url}_macos.universal.zip" -o editor.zip
+                  curl -fsSL --retry 3 --proto '=https' "${url}_export_templates.tpz" -o templates.tpz
+                  echo '59c7fc792c9a7a9b3c877b43fc6bdedfa3618e90f0d7d5fa77edb8d3bd64568af19bdfa6ecc8ec3eeaa17ad9cb65f7c93760de83b485ae4a33a679e730f7ffd9  editor.zip' | shasum -a 512 -c -
+                  echo 'd80001711c07973b1fd3e88077ba99644e19db7c9e52627e16f38a2937879f809f94dbd8493936fb8204908bbc57a521d41173dce5208061fe4c99772490c541  templates.tpz' | shasum -a 512 -c -
+                  ditto -x -k editor.zip .
+                  touch _sc_
+                  templates=editor_data/export_templates/4.6.1.stable
+                  mkdir -p "$templates"
+                  unzip -qj templates.tpz templates/ios.zip templates/version.txt -d "$templates"
+                  test "$(cat "$templates/version.txt")" = 4.6.1.stable
+                  editor="$PWD/Godot.app/Contents/MacOS/Godot"
+                  test "$("$editor" --headless --version)" = 4.6.1.stable.official.14d19694e
+                  echo "CROSSBIND_GODOT=$editor" >> "$GITHUB_ENV"
+            # The stock 4.6.1 template has only x86_64 simulator code. Linking it does not require a compatible booted runtime.
+            - name: Build the unsigned archive and simulator app and verify the staged device package
+              run: node e2e/platform-godot-ios/cli.mjs

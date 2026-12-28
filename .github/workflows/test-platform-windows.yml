@@ -41,7 +41,7 @@ on:
             - extensions/wasm/**
             - extensions/windows/**
     push:
-        branches: [main, test/platforms/windows-runtimes]
+        branches: [main]
         paths:
             - .github/workflows/test-platform-windows.yml
             - .github/workflows/test-platforms.yml

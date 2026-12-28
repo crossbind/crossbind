@@ -13,7 +13,7 @@ const android = fs.readFileSync(path.join(root, '.github/workflows/test-godot-an
 
 function checkTriggers(file, inputs) {
     const lists = [...file.matchAll(/^ +paths:\n((?: +- .+\n)+)/gm)];
-    assert.equal(lists.length, 2, 'pull requests and pushes need separate path filters');
+    assert.equal(lists.length, file === godot || file === android ? 1 : 2, 'each branch event needs a path filter');
     for (const [, paths] of lists) {
         const globs = [...paths.matchAll(/^ +- (.+)$/gm)].map(([, glob]) => glob);
         const missing = inputs.filter((input) => !globs.some((glob) => path.posix.matchesGlob(input, glob)));
@@ -187,7 +187,16 @@ test('SwiftUI builds the standalone device and simulator example for all three p
     assert.match(file, /xcodegen --version[\s\S]*node e2e\/platform-apple\/packages\.mjs$/m);
 });
 
-test('game extension changes trigger their native artifact checks on pull requests and pushes', () => {
+test('game workflows keep manual and main pull request runs, with main pushes only for Windows', () => {
+    for (const file of [windows, godot, android]) {
+        assert.match(file, /^ {4}workflow_dispatch:/m);
+        assert.match(file, /^ {4}pull_request:\n {8}branches: \[main\]$/m);
+    }
+    for (const file of [godot, android]) assert.doesNotMatch(file, /^ {4}push:/m);
+    assert.match(windows, /^ {4}push:\n {8}branches: \[main\]$/m);
+});
+
+test('game extension changes trigger their native artifact checks', () => {
     checkTriggers(windows, ['extensions/unreal/index.js', 'e2e/platform-unreal/run.mjs', 'core/crossbind/src/kit/page.js']);
     checkTriggers(godot, ['extensions/steam-deck/index.js', 'e2e/platform-steam/run.mjs', 'core/crossbind/src/kit/elf.js']);
     assert.match(godot, /node e2e\/platform-steam\/run\.mjs\s+sh e2e\/platform-steam\/deck-session\.sh/);
