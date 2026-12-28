@@ -40,7 +40,12 @@ function fakeTools(args, options) {
         fs.writeFileSync(file, JSON.stringify(info));
         return '';
     }
-    if (args[0] === 'plutil' || args[1] === 'lipo') return fs.readFileSync(file, 'utf8');
+    if (args[0] === 'plutil') {
+        if (context.badPlist && upath.toUnix(file).endsWith(context.badPlist)) throw new Error('crossbind: plutil failed (1).');
+        fs.copyFileSync(file, after('-o'));
+        return '';
+    }
+    if (args[1] === 'lipo') return fs.readFileSync(file, 'utf8');
     if (args[1] === 'dwarfdump') return 'UUID: ' + (context.symbolUUID ?? '1234') + ' (arm64)';
     if (args[1] === 'otool' || args[0] === '/bin/bash') {
         if (file.endsWith('libgodot.a') && context.enginePlatform) return context.enginePlatform;
@@ -329,6 +334,19 @@ test('accepts a real arm64 simulator slice and rejects a mislabeled device objec
     context.enginePlatform = ' platform IOSSIMULATOR';
     await spec.assemble(context);
     expect(calls.find(({ args }) => args.includes('-scheme')).args).toContain('ARCHS=arm64');
+});
+
+test.each([
+    ['Probe.app/Info.plist', /Probe\.app[\\/]Info\.plist/],
+    ['Probe.xcarchive/Info.plist', /ApplicationProperties.*Probe\.xcarchive[\\/]Info\.plist/],
+])('a failed read of %s identifies the input and leaves plutil diagnostics visible', async (file, pattern) => {
+    context.badPlist = file;
+    await expect(spec.assemble(context)).rejects.toThrow(pattern);
+    const { args, options } = calls.at(-1);
+    expect(options?.isRead).toBeFalsy();
+    const output = args[args.indexOf('-o') + 1];
+    expect(output).not.toBe('-');
+    expect(fs.existsSync(upath.dirname(output))).toBe(false);
 });
 
 test('uses a separate plist to remove only empty permission prompts', async () => {

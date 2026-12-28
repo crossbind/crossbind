@@ -74,3 +74,12 @@ jobs:
             # The stock 4.6.1 template has only x86_64 simulator code. Linking it does not require a compatible booted runtime.
             - name: Build the unsigned archive and simulator app and verify the staged device package
               run: node e2e/platform-godot-ios/cli.mjs
+            - name: Inspect the test archive if export failed
+              if: failure()
+              shell: bash
+              run: |
+                  shopt -s nullglob
+                  for archive in .chatgpt/validation/godot-ios/cli-*/.crossbind/build/distribution/godot/ios/release/Probe.xcarchive; do
+                      find "$archive" -maxdepth 4 -name Info.plist -print
+                      plutil -p "$archive/Info.plist"
+                  done

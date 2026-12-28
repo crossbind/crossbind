@@ -42,27 +42,44 @@ export function iosFacts({ project, preset, number, needs = {}, settings = {} })
 }
 
 const read = (run, ...args) => String(run(args, { isRead: true })).trim();
-const plist = (run, folder, file = 'Info.plist') => JSON.parse(read(run, 'plutil', '-convert', 'json', '-o', '-', path.join(folder, file)));
+
+// plutil reports some failures on stdout. Send only its JSON to a private file
+// so the runner can show diagnostics without printing the contents of the plist.
+function plist({ run, work }, file, key) {
+    const dir = fs.mkdtempSync(path.join(work, 'plist-'));
+    const output = path.join(dir, 'value.json');
+    try {
+        const action = key ? ['-extract', key] : ['-convert'];
+        run(['plutil', ...action, 'json', '-o', output, file]);
+        return JSON.parse(fs.readFileSync(output, 'utf8'));
+    } catch (cause) {
+        const what = key ? key + ' from ' + file : file;
+        throw new Error(`crossbind: cannot read ${what}. ${cause.message}`, { cause });
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+}
 
 // The stock template writes three empty permission prompts. Keep the project's real descriptions and
 // the original export intact. Xcode builds from a separate plist when there are empty placeholders.
-function infoSettings(run, dir, name) {
+function infoSettings(context, dir, name) {
     const folder = path.join(dir, name);
     const file = name + '-Info.plist';
-    const info = plist(run, folder, file);
+    const info = plist(context, path.join(folder, file));
     const empty = ['NSCameraUsageDescription', 'NSPhotoLibraryUsageDescription', 'NSMicrophoneUsageDescription']
         .filter(key => info[key] === '');
     if (!empty.length) return [];
     const copy = path.join(dir, 'Unsigned-Info.plist');
     fs.copyFileSync(path.join(folder, file), copy, fs.constants.COPYFILE_EXCL);
-    for (const key of empty) run(['plutil', '-remove', key, copy]);
+    for (const key of empty) context.run(['plutil', '-remove', key, copy]);
     return ['INFOPLIST_FILE=' + copy];
 }
 
 // Godot 4.6.1's simulator plist lists both CPUs, but the actual engine archive contains x86_64 only.
-function sliceCPUs({ run, log }, folder, arch) {
+function sliceCPUs(context, folder, arch) {
+    const { run, log } = context;
     const variant = arch === 'simulator' ? 'simulator' : undefined;
-    const slices = plist(run, folder).AvailableLibraries?.filter(item =>
+    const slices = plist(context, path.join(folder, 'Info.plist')).AvailableLibraries?.filter(item =>
         item.SupportedPlatform === 'ios' && item.SupportedPlatformVariant === variant);
     if (slices?.length !== 1) throw new Error(`crossbind: expected one iOS ${arch} slice in ${folder}.`);
     const { LibraryIdentifier: id, LibraryPath: file, SupportedArchitectures: advertised = [] } = slices[0];
@@ -91,9 +108,9 @@ function sliceCPUs({ run, log }, folder, arch) {
     return supported;
 }
 
-function checkArchive(run, archive, name, cpu, info, commands) {
+function checkArchive(context, archive, name, cpu, info, commands) {
     // The archive's creation date is not JSON. Extract the record Xcode uses to locate the app.
-    const record = JSON.parse(read(run, 'plutil', '-extract', 'ApplicationProperties', 'json', '-o', '-', path.join(archive, 'Info.plist')));
+    const record = plist(context, path.join(archive, 'Info.plist'), 'ApplicationProperties');
     if (record.SigningIdentity || record.Team) throw new Error(`crossbind: unexpected signing identity or team in unsigned archive ${archive}.`);
     const apps = fs.readdirSync(path.join(archive, 'Products/Applications')).filter(file => file.endsWith('.app'));
     if (apps.length !== 1 || record.ApplicationPath !== `Applications/${name}.app` ||
@@ -103,7 +120,7 @@ function checkArchive(run, archive, name, cpu, info, commands) {
     }
     const symbols = path.join(archive, 'dSYMs', name + '.app.dSYM');
     const uuid = commands.match(/^\s*uuid\s+([\da-f-]+)/im)?.[1];
-    if (!uuid || !read(run, 'xcrun', 'dwarfdump', '--uuid', symbols).includes(`UUID: ${uuid} (${cpu})`)) {
+    if (!uuid || !read(context.run, 'xcrun', 'dwarfdump', '--uuid', symbols).includes(`UUID: ${uuid} (${cpu})`)) {
         throw new Error(`crossbind: missing or mismatched debug symbols for ${name}.app in ${archive}.`);
     }
 }
@@ -131,7 +148,7 @@ function buildApp(context, { arch, app, archive, derived, map }, { dir, name, fr
         ...(framework ? ['LD_GENERATE_MAP_FILE=YES', 'LD_MAP_FILE_PATH=' + map] : []),
         ...(archive ? ['DEBUG_INFORMATION_FORMAT=dwarf-with-dsym', '-archivePath', archive, 'archive'] : ['build'])]);
 
-    const info = plist(run, app);
+    const info = plist(context, path.join(app, 'Info.plist'));
     const binary = path.join(app, name);
     const commands = read(run, 'xcrun', 'otool', '-lv', binary);
     if (/\bLC_CODE_SIGNATURE\b/.test(commands) || ['embedded.mobileprovision', '_CodeSignature'].some(file => fs.existsSync(path.join(app, file)))) {
@@ -145,7 +162,7 @@ function buildApp(context, { arch, app, archive, derived, map }, { dir, name, fr
         commands.match(/^\s*platform\s+(\S+)/m)?.[1] !== platform) {
         throw new Error(`crossbind: unexpected Godot app for ${sdk} ${cpu} at ${app}.`);
     }
-    if (archive) checkArchive(run, archive, name, cpu, info, commands);
+    if (archive) checkArchive(context, archive, name, cpu, info, commands);
     if (!info.CFBundleIcons?.CFBundlePrimaryIcon?.CFBundleIconName ||
         !fs.lstatSync(path.join(app, 'Assets.car'), { throwIfNoEntry: false })?.size) {
         throw new Error(`crossbind: missing compiled AppIcon in ${app}.`);
@@ -234,7 +251,7 @@ export async function assembleIos(context, presets) {
     run([program, '--headless', '--path', root, '--export-' + buildType, preset.name, path.join(dir, name + '.ipa')],
         { env: { CROSSBIND_GODOT_OVERRIDES: JSON.stringify(overrides) } });
     const framework = native && path.join(dir, name, 'dylibs', FOLDER, 'bin', library);
-    const infoFile = infoSettings(run, dir, name);
+    const infoFile = infoSettings(context, dir, name);
     let skipped;
     for (const target of outputs) skipped = buildApp(context, target, { dir, name, framework, infoFile }) ?? skipped;
     fs.writeFileSync(record, JSON.stringify({ key: key(), stamps: stamps(skipped), skipped }));
