@@ -36,6 +36,9 @@ the one `crossbind config set GODOT /path/to/Godot.app` names, else `godot` on t
 with the platform's only export preset; `godot({ presets: { macos: 'Name' } })` names one where there are more. Where
 nothing changed, nothing is exported again.
 
+`npx crossbind godot open -p android` installs the last build on the connected phone or headset, opens it and shows its
+log until the game ends. Ctrl+C ends the game too.
+
 Before it exports, the build writes the project's `addons/crossbind`: crossbind's plugin and, for a game with C++, its
 libraries in `bin/`, which a `.gitignore` there keeps out of git. What crossbind sets over the preset, a build number and
 what a store asks of the app, the plugin gives Godot: commit its files and enable crossbind in Godot's Project > Project

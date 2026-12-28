@@ -115,6 +115,10 @@ export function importProject({ program, run, project, files }) {
     run([program, '--headless', '--path', project.root, '--import']);
 }
 
+// The name of what a build exports for a platform other than macOS, whose app has the product's.
+export const exportName = ({ project, platform, arch, buildType }) =>
+    `${project.name}.${platform === 'windows' ? 'win32' : platform}-${arch}${buildType === 'debug' ? '.debug' : ''}${platform === 'android' ? '.apk' : ''}`;
+
 export function assemble(context, presets) {
     const { platform, buildType, targets, product, project: { root }, outDir, settings, work, run, log } = context;
     // First, so that an export stopped below leaves no node_modules for the editor to scan.
@@ -131,7 +135,7 @@ export function assemble(context, presets) {
     const library = assertLibrary({ root, platform, buildType, targets: mac ? targets : targets.filter(target => target.arch === arch) });
     assertPlugin(project, overrides, library && context.data);
     const name = mac ? `${product.name.replace(/[/:]/g, '-')}.app`
-        : `${context.project.name}.${platform === 'windows' ? 'win32' : platform}-${arch}${buildType === 'debug' ? '.debug' : ''}${android ? '.apk' : ''}`;
+        : exportName({ project: context.project, platform, arch, buildType });
     const app = path.join(work, 'export', name);
     const executable = mac || android ? app : path.join(app, product.executable);
     const made = { [app]: { name, form: android ? 'apk' : 'app', ...((!mac || archs.length === 1) && { arch }) } };

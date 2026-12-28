@@ -109,7 +109,7 @@ export default function addCommands(program, config, build) {
                     support.secrets = secrets;
                 }
                 const answer = await owner.commands[name].run({
-                    ...support, ...target, root: owner.root, words,
+                    ...support, ...target, root: owner.root, outDir: selected.paths.output, words,
                     args: Object.fromEntries(args.map(([key], i) => [key, values[i]])),
                     options: Object.fromEntries(fields.map(([key, field]) => [
                         key, options[cmd.options.find(item => item.long === '--' + key).attributeName()] ?? field.default,

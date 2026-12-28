@@ -72,6 +72,33 @@ describe('the Android device an app runs on', () => {
         expect(attachedDevice().serial).toBe('R58M123');
     });
 
+    test('is reached through adb.exe on Windows, on PATH or in Android Studio\'s SDK', async () => {
+        const { adbPath } = await import('../../../extensions/android/device.js');
+        const home = upath.join(sdk, 'home');
+        const tools = upath.join(home, 'AppData/Local/Android/Sdk/platform-tools');
+        fs.mkdirSync(tools, { recursive: true });
+        fs.writeFileSync(upath.join(tools, 'adb.exe'), '');
+        vi.stubEnv('ANDROID_HOME', '');
+        vi.stubEnv('ANDROID_SDK_ROOT', '');
+        const platform = vi.spyOn(process, 'platform', 'get').mockReturnValue('win32');
+        const homedir = vi.spyOn(os, 'homedir').mockReturnValue(home);
+        try {
+            expect(upath.normalize(adbPath())).toBe(upath.join(tools, 'adb.exe'));
+            fs.writeFileSync(upath.join(sdk, 'adb.exe'), '');
+            vi.stubEnv('PATH', sdk);
+            expect(upath.normalize(adbPath())).toBe(upath.join(upath.normalize(sdk), 'adb.exe'));
+        } finally {
+            platform.mockRestore();
+            homedir.mockRestore();
+        }
+    });
+
+    test('is reached by the doctor, the phone sessions and the e2e runs through this file too', async () => {
+        const device = await import('../../../extensions/app/src/actions/androidDevice.js');
+
+        expect(device).toMatchObject({ adbPath: expect.any(Function), endOnDevice: expect.any(Function) });
+    });
+
     test('is reached through an adb the machine has, of which crossbind installs none', () => {
         devices = ['emulator-5554'];
         expect(attachedDevice().serial).toBe('emulator-5554');

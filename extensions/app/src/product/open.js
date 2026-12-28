@@ -3,11 +3,11 @@
 // ends with the app.
 import fs from 'node:fs';
 import { appOutputPath } from '../actions/buildApp.js';
+import { applicationIdOf } from '@crossbind/extension-android/device';
 import openOnDevice, { attachedDevice, removeFromDevice } from '../actions/androidDevice.js';
 import { buildApk } from '../actions/androidGradle.js';
 import openOnIosDevice, { buildForIosDevice, connectedIosDevice, removeFromIosDevice } from '../actions/iosDevice.js';
 import openInSimulator, { buildForSimulator, bundleIdOf, removeFromSimulator, simulator } from '../actions/iosSimulator.js';
-import applicationIdOf from '../utils/applicationIdOf.js';
 import { held, isOnIosDevice } from './dev.js';
 
 const env = { CROSSBIND_APP_CONSOLE: '1' };

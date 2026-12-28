@@ -7,10 +7,13 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        ".": "./index.js"
+        ".": "./index.js",
+        "./device": "./device.js"
     },
     "files": [
         "index.js",
+        "device.js",
+        "applicationIdOf.js",
         "image.json"
     ],
     "keywords": [

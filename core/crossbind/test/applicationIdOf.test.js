@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import applicationIdOf from '../../../extensions/app/src/utils/applicationIdOf.js';
+import applicationIdOf from '../../../extensions/android/applicationIdOf.js';
 
 // aapt2 made it of a manifest whose package is com.example.demo.
 const demo = upath.join(import.meta.dirname, 'demo.apk');
