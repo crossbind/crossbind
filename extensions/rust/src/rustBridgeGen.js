@@ -2197,6 +2197,9 @@ function typeMapper(model, named = (name) => name) {
         if (typed) return typed.wrapper === 'JsBytes' ? 'Uint8Array' : 'Float64Array';
         if (isCollection(ty)) return tsCollection(ty, (part) => {
             const item = part.trim();
+            // The collection's JSON codec reads and writes numbers even when
+            // the same integer on the scalar ABI uses a BigInt.
+            if (['i64', 'u64', 'isize', 'usize'].includes(item)) return 'number';
             if (isCollection(item) || isOptionalRecord(item, model) || model.valueObjects.some((v) => v.name === item)
                 || model.jsonTypes?.some((j) => j.name === item)) return typeOf(item);
             return TS_TYPES[item] ?? 'unknown';
@@ -2212,9 +2215,29 @@ function typeMapper(model, named = (name) => name) {
     };
 }
 
+// A Rust argument may be a JS keyword or a repeated wildcard. TypeScript also
+// treats a leading `this` as a receiver, silently removing a positional argument.
+const reservedParams = new Set([
+    'arguments', 'await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default',
+    'delete', 'do', 'else', 'enum', 'eval', 'export', 'extends', 'false', 'finally', 'for', 'function',
+    'if', 'implements', 'import', 'in', 'instanceof', 'interface', 'let', 'new', 'null', 'package',
+    'private', 'protected', 'public', 'return', 'static', 'super', 'switch', 'this', 'throw', 'true',
+    'try', 'typeof', 'var', 'void', 'while', 'with', 'yield',
+]);
+
+function typedArgs(fn, ts) {
+    const seen = new Set();
+    return fn.args.map(({ name, ty }, index) => {
+        // '$' cannot collide with an argument parsed from Rust.
+        const local = reservedParams.has(name) || seen.has(name) ? `$arg${index}` : name;
+        seen.add(local);
+        return { name: local, type: ts(ty) };
+    });
+}
+
 // The per-import declaration and the runtime entry describe the same class surface.
 function typedClasses(model, ts, named = (name) => name) {
-    const args = (fn) => fn.args.map(({ name, ty }) => ({ name, type: ts(ty) }));
+    const args = (fn) => typedArgs(fn, ts);
     const method = (fn, isStatic) => ({
         name: camel(fn.name), args: args(fn), ret: ts(fn.ret) + (fn.optionalRet ? ' | null' : ''), isStatic,
     });
@@ -2275,7 +2298,7 @@ export function runtimeTypes(file, names) {
         values.push({ name, type: `{ ${members} }` });
     }
     for (const fn of model.freeFns) {
-        const args = fn.args.map((p) => ({ name: p.name, type: ts(p.ty) }));
+        const args = typedArgs(fn, ts);
         values.push({ name: named(fn.jsName), args, ret: ts(fn.ret) + (fn.optionalRet ? ' | null' : '') });
     }
     return { classes, types, values };
@@ -2300,20 +2323,20 @@ export function emitDts(model, vectors, mode = 'sync', typeContext = model) {
         out.push(`export interface ${e.name} { readonly __crossbindEnum?: '${e.name}'; }`);
         out.push(`export declare let ${e.name}: { ${e.variants.map((v) => `readonly ${v.name}: ${e.name};`).join(' ')} };`);
     }
-    const params = (fn) => fn.args.map((p) => `${p.name}: ${p.type}`).join(', ');
+    const params = (args) => args.map((p) => `${p.name}: ${p.type}`).join(', ');
     for (const cls of typedClasses(model, ts)) {
         out.push(`export declare class ${cls.name} {`);
         for (const f of cls.fields) out.push(`    ${f.name}: ${f.type};`);
-        if (cls.ctor) out.push(`    constructor(${params(cls.ctor)});`);
+        if (cls.ctor) out.push(`    constructor(${params(cls.ctor.args)});`);
         else out.push('    private constructor();');
         for (const m of cls.methods) {
-            out.push(`    ${m.isStatic ? 'static ' : ''}${m.name}(${params(m)}): ${wrap(m.ret)};`);
+            out.push(`    ${m.isStatic ? 'static ' : ''}${m.name}(${params(m.args)}): ${wrap(m.ret)};`);
         }
         out.push(`    delete(): ${wrap('void')};`);
         out.push('}');
     }
     for (const f of model.freeFns ?? []) {
-        out.push(`export declare function ${f.jsName}(${f.args.map((p) => `${p.name}: ${ts(p.ty)}`).join(', ')}): ${wrap(`${ts(f.ret)}${f.optionalRet ? ' | null' : ''}`)};`);
+        out.push(`export declare function ${f.jsName}(${params(typedArgs(f, ts))}): ${wrap(`${ts(f.ret)}${f.optionalRet ? ' | null' : ''}`)};`);
     }
     for (const vec of vectors) {
         if (!VECTOR_ITEM_TYPES.has(vec.of)) continue;

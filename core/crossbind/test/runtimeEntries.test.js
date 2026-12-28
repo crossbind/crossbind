@@ -175,7 +175,7 @@ describe('writeRuntimeEntry', () => {
         expect(types).toContain('    mode(): Mode;');
         expect(types).toContain('readonly Fast: Mode; readonly Slow: Mode;');
         expect(types).toContain('    Mode: typeof Mode;');
-        expect(types).toContain('    first(): [number | bigint, number | bigint] | null;');
+        expect(types).toContain('    first(): [number, number] | null;');
         expect(types).toContain('export declare function makeId(): number[] | null;');
         expect(types).toContain('    Counter: typeof Counter;');
         expect(types).not.toContain('export declare const Counter: any;');
@@ -183,6 +183,35 @@ describe('writeRuntimeEntry', () => {
         writeRuntimeEntry(entryAt('node/wasm.mjs'), headers, ENTRY_RUNTIMES.node('demo.node.js'), 'promise');
         expect(read('node/wasm.d.mts')).toContain('    total(): Promise<number>;');
         expect(read('node/wasm.d.mts')).toContain('function makeId(): Promise<number[] | null>;');
+    });
+
+    test('keeps Rust parameter positions when names are reserved in TypeScript or repeated', () => {
+        const { file } = header('recorder.rs', `
+            pub struct Recorder;
+            impl Recorder {
+                pub fn new(function: i32) -> Self { Recorder }
+                pub fn check(&self, default: i32) -> i32 { default }
+            }
+            pub fn record(class: i32, this: bool, _: i32, _: &str, arg0: f64) -> i32 { class }
+        `);
+        writeRuntimeEntry(entryAt('node/napi.mjs'), [{ file, names: ['Recorder', 'record'] }], ENTRY_RUNTIMES.node('demo.native.cjs'));
+        const types = read('node/napi.d.mts');
+        expect(types).toContain('constructor($arg0: number);');
+        expect(types).toContain('check($arg0: number): number;');
+        expect(types).toContain('function record($arg0: number, $arg1: boolean, _: number, $arg3: string, arg0: number): number;');
+    });
+
+    test('uses numbers for wide Rust integers inside JSON collections and bigints for direct u64', () => {
+        const { file } = header('integers.rs', `
+            pub fn single(value: u64) -> u64 { value }
+            pub fn many(values: Vec<u64>) -> Vec<u64> { values }
+            pub fn tuples() -> Vec<(i64, isize)> { vec![] }
+        `);
+        writeRuntimeEntry(entryAt('node/napi.mjs'), [{ file, names: ['single', 'many', 'tuples'] }], ENTRY_RUNTIMES.node('demo.native.cjs'));
+        const types = read('node/napi.d.mts');
+        expect(types).toContain('function single(value: bigint): bigint;');
+        expect(types).toContain('function many(values: number[]): number[];');
+        expect(types).toContain('function tuples(): [number, number][];');
     });
 
     test('keeps nested Rust records typed without inventing a runtime constructor', () => {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempDisposableSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempDisposableSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import quickjs from '@crossbind/extension-quickjs';
@@ -25,6 +25,20 @@ test('public options accept only the explicit C++ and Rust source paths', () => 
         assert.throws(() => quickjs({ rust }), /Invalid QuickJS source path/);
     }
     assert.deepEqual(quickjs({ header: './include/lib.hpp', rust: './lib.rs' }).options, { header: 'include/lib.hpp', rust: 'lib.rs' });
+});
+
+test('a root QuickJS header tracks local includes without fingerprinting the entire project', () => {
+    using tmp = mkdtempDisposableSync(join(import.meta.dirname, '.inputs-'));
+    const root = tmp.path;
+    mkdirSync(join(root, 'detail'));
+    writeFileSync(join(root, 'api.hpp'), '#include "delta.h"\n#include <vector>\n');
+    writeFileSync(join(root, 'delta.h'), '#pragma once\n# include "detail/value.inc"\n');
+    writeFileSync(join(root, 'detail/value.inc'), '#include "../delta.h"\nconstexpr int value = 7;\n');
+    const output = quickjs({ header: 'api.hpp' }).outputs.quickjs;
+    const files = output.inputs({ project: { root } });
+    assert.deepEqual(files.filter(file => file.startsWith(root)), [
+        join(root, 'api.hpp'), join(root, 'delta.h'), join(root, 'detail/value.inc'),
+    ]);
 });
 
 test('the Linux Rust target tracks the installed parser and arm64 tool digest without running host rustc', () => {

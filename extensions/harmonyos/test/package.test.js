@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import harmonyos from '@crossbind/extension-harmonyos';
 
 function project(t) {
-    const root = fs.mkdtempSync(join(import.meta.dirname, 'harmony project-'));
+    // Keep transient source files out of concurrent CLI scans of this extension's code.
+    const root = fs.mkdtempSync(join(import.meta.dirname, '.test-harmony project-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     fs.mkdirSync(join(root, 'native'));
     fs.writeFileSync(join(root, 'native/bridge.cpp'), '#include "sum.h"\n');

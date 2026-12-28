@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, lstatSync, mkdirSync, mkdtempDisposableSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import docker from '@crossbind/extension-docker';
 import linux from '@crossbind/extension-linux';
@@ -45,18 +45,34 @@ function sourcePath(file, suffix) {
 }
 
 // Reject links at every level, including directories, before cache lookup and compilation.
-function input(root, file) {
+function input(root, file, optional = false) {
     if (file === undefined) return;
     const parts = file.split('/');
     let path = root;
     for (const [i, part] of parts.entries()) {
         path = join(path, part);
         const stat = lstatSync(path, { throwIfNoEntry: false });
+        if (optional && !stat) return;
         if (i === parts.length - 1 ? !stat?.isFile() : !stat?.isDirectory()) {
             throw new Error('QuickJS needs a regular project file: ' + file);
         }
     }
     return path;
+}
+
+// Inline definitions are compiled into the host, so editing an included file
+// can change the executable without changing the linked project archive.
+function headerInputs(root, header) {
+    const files = new Set([header]);
+    for (const file of files) {
+        for (const [, name] of read(file).matchAll(/^[ \t]*#[ \t]*(?:include|import)[ \t]*"([^"\r\n]+)"/gm)) {
+            const path = relative(root, resolve(dirname(file), name));
+            if (!path || isAbsolute(path) || path === '..' || path.startsWith('..' + sep)) continue;
+            const dependency = input(root, path.split(sep).join('/'), true);
+            if (dependency) files.add(dependency);
+        }
+    }
+    return files;
 }
 
 const output = (headerFile, rustFile) => ({
@@ -74,8 +90,8 @@ const output = (headerFile, rustFile) => ({
         const rust = input(project.root, rustFile);
         const files = [src];
         if (header) {
-            files.push(header);
-            // An inline definition can depend on a sibling header without altering the linked archive.
+            files.push(...headerInputs(project.root, header));
+            // Keep the existing directory fallback for macro includes, but never hash the entire project.
             if (dirname(header) !== project.root) files.push(dirname(header));
         }
         if (rust) {

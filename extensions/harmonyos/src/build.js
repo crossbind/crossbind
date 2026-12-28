@@ -1,3 +1,4 @@
+import { hash } from 'node:crypto';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { inspect } from './sdk.js';
@@ -15,9 +16,13 @@ function selected(context, options, output) {
 
 export function compilerInputs(context, options, output) {
     const tools = selected(context, options, output);
+    // CMake reads these when configuring each fresh build tree. Flags can contain private definitions.
+    const keys = ['CXXFLAGS', 'LDFLAGS', 'CPATH', 'CPLUS_INCLUDE_PATH', 'LIBRARY_PATH', 'SDKROOT',
+        'MACOSX_DEPLOYMENT_TARGET', 'CMAKE_TOOLCHAIN_FILE'];
+    const environment = hash('sha256', JSON.stringify(keys.map(key => process.env[key])));
     const stamp = join(context.work, 'compilers.json');
     fs.rmSync(stamp, { force: true });
-    fs.writeFileSync(stamp, JSON.stringify({ machine: context.machine, tools }), { flag: 'wx' });
+    fs.writeFileSync(stamp, JSON.stringify({ machine: context.machine, tools, environment }), { flag: 'wx' });
     return [stamp, ...tools.inputs];
 }
 

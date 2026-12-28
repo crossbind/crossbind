@@ -7,13 +7,14 @@ import test from 'node:test';
 import { checkTools, compile, compilerInputs } from '../src/build.js';
 import { cmake } from '../src/cmake.js';
 import { stage } from '../src/project.js';
+import { targetHeaders } from '../src/sdk.js';
 
 const host = 'harmonyos-node';
 const target = 'harmonyos-native';
 const api = { bridge: 'bridge.cpp', types: 'index.d.ts' };
 
 function project(t) {
-    const root = fs.mkdtempSync(join(import.meta.dirname, 'native build-'));
+    const root = fs.mkdtempSync(join(import.meta.dirname, '.test-native build-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     fs.writeFileSync(join(root, 'bridge.cpp'), `#include <node_api.h>
 #if !defined(CROSSBIND_HARMONY_NODE) || NAPI_VERSION != 7
@@ -60,6 +61,18 @@ test('a missing SDK and incompatible Rust std fail independently without selecti
     assert.ok(!fs.existsSync(join(options.root, 'compilers.json')));
 });
 
+test('SDK inputs include the indirect Node-API headers when present', t => {
+    const { root } = project(t);
+    fs.mkdirSync(join(root, 'napi'));
+    const entry = join(root, 'napi/native_api.h');
+    const common = join(root, 'napi/common.h');
+    const node = join(root, 'node_api.h');
+    fs.writeFileSync(entry, '#include "common.h"\n#include "node_api.h"\n');
+    fs.writeFileSync(common, '#define API_LEVEL 12\n');
+    fs.writeFileSync(node, '#define NAPI_VERSION 8\n');
+    assert.deepEqual(targetHeaders(root), [entry, common, node]);
+});
+
 test('only selected toolchains and Node headers enter the host compiler inputs', t => {
     const options = project(t);
     const work = options.root;
@@ -73,6 +86,24 @@ test('only selected toolchains and Node headers enter the host compiler inputs',
     compilerInputs({ settings, work }, options, host);
     assert.equal(tools().rust, undefined);
     assert.match(checkTools(options, host, { NODE_INCLUDE_DIR: work })[0].fail, /NODE_INCLUDE_DIR.*node_api\.h/);
+});
+
+test('changing CMake compiler flags invalidates the host cache without storing their values', t => {
+    const options = project(t);
+    delete options.modules.second;
+    const stamp = () => fs.readFileSync(compilerInputs({ work: options.root }, options, host)[0], 'utf8');
+    const before = stamp();
+    const previous = process.env.CXXFLAGS;
+    try {
+        process.env.CXXFLAGS = '-DPRIVATE_BUILD_VALUE=42';
+        const after = stamp();
+        assert.notEqual(after, before);
+        assert.ok(!after.includes('PRIVATE_BUILD_VALUE'));
+    } finally {
+        if (previous === undefined) delete process.env.CXXFLAGS;
+        else process.env.CXXFLAGS = previous;
+    }
+    assert.equal(stamp(), before);
 });
 
 test('relocated C++ and Rust modules load separately and a missing binary preserves both', t => {

@@ -7,7 +7,7 @@ import test from 'node:test';
 import { buildNative, checkNative, nativeInputs } from '../src/native.js';
 
 const mac = { skip: process.platform !== 'darwin' };
-const project = () => fs.mkdtempDisposableSync(join(import.meta.dirname, 'native test-'));
+const project = () => fs.mkdtempDisposableSync(join(import.meta.dirname, '.test-native test-'));
 const addon = 'math.uxpaddon';
 
 test('only the selected headers, SDK and compilers contribute to the build key', mac, () => {
@@ -31,6 +31,23 @@ test('only the selected headers, SDK and compilers contribute to the build key',
     assert.match(tools().rust, /rustc/);
     assert.throws(() => checkNative({ ...options, node: false }), /UXP_HYBRID_SDK/);
     assert.throws(() => checkNative({ ...options, include: root }), /NODE_INCLUDE_DIR/);
+});
+
+test('changing the compiler include search path invalidates the UXP cache', mac, () => {
+    using folder = project();
+    const root = folder.path;
+    const options = { root, cpp: ['bridge.cpp'], headers: [], node: true };
+    const stamp = () => fs.readFileSync(nativeInputs(options, { work: root }).at(-1), 'utf8');
+    const before = stamp();
+    const previous = process.env.CPATH;
+    try {
+        process.env.CPATH = root;
+        assert.notEqual(stamp(), before);
+    } finally {
+        if (previous === undefined) delete process.env.CPATH;
+        else process.env.CPATH = previous;
+    }
+    assert.equal(stamp(), before);
 });
 
 test('named files without the Hybrid registration API are not a working SDK', mac, () => {

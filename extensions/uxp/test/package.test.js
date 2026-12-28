@@ -15,7 +15,8 @@ const manifest = {
 };
 
 function fixture(t) {
-    const root = fs.mkdtempSync(join(import.meta.dirname, 'plugin test-'));
+    // Keep transient source files out of concurrent CLI scans of this extension's code.
+    const root = fs.mkdtempSync(join(import.meta.dirname, '.test-plugin test-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const work = join(root, 'work');
     fs.mkdirSync(work);

@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { hash } from 'node:crypto';
 import fs from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { nativeHeaders } from './sdk.js';
@@ -59,8 +60,12 @@ function toolchain(options, context) {
         return { paths: [file] };
     }
     const { paths } = includes(options);
+    // The compiler also inherits search paths outside its explicit command line.
+    const keys = ['CPATH', 'CPLUS_INCLUDE_PATH', 'LIBRARY_PATH', 'SDKROOT', 'DEVELOPER_DIR'];
+    if (!context.machine?.version) keys.push('MACOSX_DEPLOYMENT_TARGET');
     const tools = {
         machine: context.machine, arch, node: options.node ? process.version : undefined,
+        environment: hash('sha256', JSON.stringify(keys.map(key => process.env[key]))),
         sdk: run('xcrun', ['--sdk', 'macosx', '--show-sdk-version']),
         cpp: run('c++', ['--version']),
         rust: options.rust ? run('rustc', ['--version', '--verbose']) : undefined,
