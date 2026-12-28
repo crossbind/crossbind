@@ -1,8 +1,10 @@
 # crossbind için 30 hedefin paralel uygulama planı
 
-28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On iki tur · 12 paralel alt ajan ve ana ajan
+28 Aralık 2026 · Başlangıç kodu `0ca67714a` · On üç tur · 12 paralel alt ajan ve ana ajan
 
-**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On ikinci turda](platform-work.md#on-ikinci-tur) Figma, Obsidian, VS Code ve TV için dört isteğe bağlı paket eklendi. Aynı proje dört sayfayı ayrı kaynaklardan okuyarak beş çıktı üretti. VS Code uzantısı Linux’ta iki gerçek uzantı sürecinde çalıştı. Figma, Obsidian ve televizyonlar için gerçek uygulama veya cihaz testleri bekliyor.
+**[33 teslim kaleminde](#hedeflerin-doğrulama-durumu) kod veya çalışan örnek var.** [On üçüncü turda](platform-work.md#on-üçüncü-tur) Lambda, Vercel, Raspberry Pi ve FreeBSD için dört isteğe bağlı paket eklendi. Linux işlevleri hem kaynak kodla hem hazır modülle çalıştı. Debian ARM64 ve FreeBSD x64 testleri geçti. Fiziksel Pi, AWS ve Vercel üzerinde doğrulama bekliyor.
+
+[On ikinci turda](platform-work.md#on-ikinci-tur) Figma, Obsidian, VS Code ve TV için dört isteğe bağlı paket eklendi. Aynı proje dört sayfayı ayrı kaynaklardan okuyarak beş çıktı üretti. VS Code uzantısı Linux’ta iki gerçek uzantı sürecinde çalıştı. Figma, Obsidian ve televizyonlar için gerçek uygulama veya cihaz testleri bekliyor.
 
 [On birinci turda](platform-work.md#on-birinci-tur) QuickJS, Fastly ve tarayıcı uzantıları üç bağımsız pakete taşındı. Yerel paketler ayrı tüketici projelerinde sınandı. Bun ve Deno girişleri macOS ve Linux’ta çalıştı. Windows adımları eklendi. Paketler npm’e yayımlanmadı.
 
@@ -228,6 +230,25 @@ F, G ve L referans çevirilerini beşer dil olarak paylaşır. Üç paket projey
 | K | K0 | Sürüm planında paketlerin sınıflandırmasını ve CLI bağımlılıklarını kontrol et. |
 | L | K0 | Farklı sayfa kaynaklarını, dosya yenilemeyi ve başarısız derlemede önceki çıktının korunmasını bağımsız sına. |
 
+### On üçüncü turda görev devri
+
+[Dört paket ve kurulum testleri](platform-work.md#on-üçüncü-tur) için 12 alt ajan aynı worktree’de çalıştı. Ana ajan ELF denetimini ortak araçlara taşıdı, hazır modül testinin kaynak kod olmadan tekrarlanmasını sağladı ve tüm paketleri birlikte sınadı.
+
+| Ajan | Hedef | Görev |
+|---|---|---|
+| A | R03, R04 | Kaynaktan derlemeyi koru. Hazır modül, yükleyici ve verileri mimariye göre seç. |
+| B | R03 | Lambda paketini ayır. ZIP içeriğini, sürüm yenilemeyi ve hata halinde önceki çıktıyı denetle. |
+| C | R04 | Vercel çıktısını ayır. Her mimarinin Build Output v3 dosyalarını ve Node çalışma ortamını doğrula. |
+| D | D09 | Kiosk, DEB ve isteğe bağlı labwc başlangıç dosyasını Raspberry Pi paketine taşı. |
+| E | D11 | FreeBSD amd64 için yerel ve çapraz derlemeyi bağımsız bir paketle sun. |
+| F | R03, R04 | Linux ARM64 ve x64’te iki giriş biçimini, eşzamanlı çağrıları ve hata sonrası toparlanmayı sına. |
+| G | D11 | Ağsız FreeBSD konuğunda çapraz derlenmiş çıktıları çalıştır. Ardından konukta kaynak koddan derle. |
+| H | D09 | Debian ARM64’te Weston ve labwc oturumlarında açılışı, yükseltmeyi ve kaldırmayı sına. |
+| I | K0 | Yapılandırmaları, işleyici örneklerini ve ortak ELF denetimini 16 dilde belgele. |
+| J | K0 | Dört paketi kataloğa ekle. Sayfaları, sınıflandırmayı ve yerelleştirilmiş bağlantıları denetle. |
+| K | R03, R04, D09, D11 | Paket arşivlerini boş bir projeye çevrimdışı kur. Referanstaki örnekleri değiştirmeden çalıştır. |
+| L | K0 | Yeni testleri mevcut işlere dağıt. Paketlerin sürüm planına girdiğini doğrula. |
+
 ## Ortak teknik kararlar
 
 1. **Sözleşme 13 ile başla.** [Hedef seçimi](../../core/crossbind/src/config/targets.js) projenin listelediği platformları ekleyebiliyor. Farklı makine, SDK veya ABI gerekiyorsa `platform` kullan. Yeni ürün için `outputs`, dosya dönüşümü için `packager`, mağaza için `publisher` kullan. Bun ve Deno'da önce var olan çıktıları çalıştır. İhtiyaç ortaya çıkarsa adaptör ekle.
@@ -272,8 +293,8 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 |---|---|---|---|---|---|---|---|---|---|
 | R01 Bun | macOS, Linux GNU ve musl, Windows | ARM64, Linux ve Windows’ta ayrıca x64 | — | Node-API ve Wasm | Node-API | 1.4.5 | Cargo tipleri, ESM ve Wasm | Native ve Wasm, macOS ve Linux’ta ön yükleme | Yerel ve CI |
 | R02 Deno | macOS, Linux GNU, Windows | ARM64, Linux ve Windows’ta ayrıca x64 | — | Node-API ve Wasm | Node-API | 2.9.10 | Cargo tipleri, ESM ve Wasm | macOS ve Linux’ta ön yükleme, FFI reddi ve tek dosyaya izin | Yerel ve CI |
-| R03 Lambda | Linux GNU | ARM64, x64 | — | cppEcho | rustDouble | Node 24, npm alt yolları ve JSON | ZIP | Lambda emülatörü | AWS bekliyor |
-| R04 Vercel | Linux GNU | ARM64, x64 | — | cppEcho | rustDouble | Node 24, npm alt yolları ve JSON | Build Output v3 | 16 paralel istek | Canlı servis bekliyor |
+| R03 Lambda | Linux GNU | ARM64, x64 | — | cppEcho | rustDouble | Node 24, kaynak veya hazır modül | ZIP | Lambda emülatörü, 16 paralel çağrı | AWS bekliyor |
+| R04 Vercel | Linux GNU | ARM64, x64 | — | cppEcho | rustDouble | Node 24, kaynak veya hazır modül | Build Output v3 | Yerel HTTP, 16 paralel istek | Canlı servis bekliyor |
 | R05 Fastly | macOS ve Linux | wasm32 | — | WASI | WASI | — | `extension-fastly` ile Compute arşivi | 3 ortamda aynı arşivler, Viceroy | Canlı servis bekliyor |
 | R06 QuickJS | macOS ve Linux GNU | ARM64 | — | Clang AST | İmza çözümleme | İki bağlam | `extension-quickjs` ile çalıştırılabilir dosya | C++ ve Rust, iki ayrı bağlam, GC | Yerel paket |
 
@@ -301,9 +322,9 @@ Her iş kaydında `kimlik · sahip · değişen yollar · sürümler · komut ve
 | D06 HarmonyOS NEXT | OHOS | ARM64 | — | Mac’te Node-API | OHOS arşivi | ArkTS alt kümesi | CMake projesi | Mac’te Node | Huawei SDK ve HAP bekliyor |
 | D07 Saat | Wear OS | ARM64, x64 | API 33 | JNI | — | Hermes | APK ve AAB | Wear OS 4 ARM64 emülatörü | Test anahtarı |
 | D08 Apple Watch | watchOS | ARM64, ayrıca arm64_32 arşivi | Arşivde ARM64 26.0, arm64_32 11.5 | C ABI | C ABI | QuickJS | CLI ile iki uygulama | Ortak kod iOS’ta | İmzasız |
-| D09 Raspberry Pi | Linux GNU | ARM64 | — | — | — | Yerel sayfa | DEB | Debian 13, Weston, labwc ve WebKitGTK | Pi bekliyor |
+| D09 Raspberry Pi | Linux GNU | ARM64 | — | — | — | Yerel sayfa | DEB, isteğe bağlı labwc dosyası | Debian 13, Weston ve labwc, yükseltme ve kaldırma | Fiziksel Pi bekliyor |
 | D10 Steam Deck | Linux | x64 | — | Godot | — | — | Salt okunur oyun ve başlatıcı | Ağsız QEMU’da iki profil ve paket onarımı | Deck donanımı bekliyor |
-| D11 FreeBSD | FreeBSD 14.4 | x64 | — | Yerel Clang ve sabit sürümlü SWIG | Yerel rustc | Node 26.15.1 | CLI ve `-O3` ile .node | Ağsız QEMU konuğu | Yerel |
+| D11 FreeBSD | FreeBSD 14.4 | x64 | — | Clang ve sabit sürümlü SWIG | Yerel rustc | Node 26.15.1 | CLI ve Node-API | Ağsız QEMU konuğu | Yerel ve çapraz derleme |
 
 ### Oyunlar
 
