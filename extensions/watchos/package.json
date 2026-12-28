@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-watchos",
-    "version": "2.0.0-beta.93",
+    "version": "2.0.0-beta.94",
     "description": "Build SwiftUI apps and native archives for watchOS devices and simulators.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/watchos#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
