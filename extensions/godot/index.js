@@ -12,7 +12,7 @@ export default function godot(options = {}) {
     return {
         name: 'godot', contract: 13, root: import.meta.dirname, options,
         opens: ['godot:export'],
-        ...(options.androidBundle && { extensions: [androidKey()] }),
+        extensions: [androidKey()],
         doctor: context => checkGodot(context, options),
         settings: {
             ...APPLE_TEAM,

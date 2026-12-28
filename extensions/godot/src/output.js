@@ -1,8 +1,9 @@
 // A Godot project: its facts are what its project settings and export preset say, and its app what Godot's editor exports.
+import { askForKey } from '@crossbind/extension-android-key/signing';
 import { assembleAndroid, androidFacts, androidSetIn } from './android.js';
 import { assemble } from './export.js';
 import { assembleIos, iosFacts, iosSetIn } from './ios.js';
-import { androidFacts as apkFacts, desktopArch, desktopFacts, macosFacts, macosSetIn } from './facts.js';
+import { androidFacts as exportFacts, androidSetIn as exportSetIn, desktopArch, desktopFacts, macosFacts, macosSetIn } from './facts.js';
 import { FOLDER, folderFiles, HOST } from './folder.js';
 import { buildLibrary, CPP, profileOf } from './native.js';
 import { presetFor, projectOf } from './project.js';
@@ -11,7 +12,7 @@ const defaults = {
     macos: { facts: macosFacts, setIn: macosSetIn, assemble, forms: ['app'] },
     windows: { facts: desktopFacts, assemble, forms: ['app'], machines: ['x64', 'arm64'] },
     linux: { facts: desktopFacts, assemble, forms: ['app'], machines: ['x64', 'arm64'] },
-    android: { facts: apkFacts, assemble, forms: ['apk'], machines: ['arm64'] },
+    android: { facts: exportFacts, setIn: exportSetIn, assemble, forms: ['aab', 'apk'], machines: ['arm64'] },
     ios: { facts: iosFacts, setIn: iosSetIn, assemble: assembleIos, forms: ['xcarchive', 'app'], machines: ['device', 'simulator'] },
 };
 
@@ -56,9 +57,10 @@ export default function output({ presets, addonOnly = false, androidBundle = fal
         assemble: (context) => platforms[context.platform].assemble(context, presets),
         product: {
             setIn: ({ platform }) => platforms[platform].setIn ?? {},
-            facts: ({ project, platform, settings, needs, number, targets, buildType }) => platforms[platform].facts({
+            ask: { isSigned: (context) => context.platform === 'android' ? askForKey(context) : {} },
+            facts: ({ project, platform, settings, forms, needs, number, targets, buildType }) => platforms[platform].facts({
                 project: projectOf(project.root), preset: presetFor(project.root, platform, presets), settings, platform, name: project.name,
-                archs: [...new Set(targets.map(({ arch }) => arch))], number, needs, buildType,
+                archs: [...new Set(targets.map(({ arch }) => arch))], number, needs, forms, buildType,
             }),
         },
     };

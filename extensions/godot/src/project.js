@@ -28,7 +28,7 @@ export function presetsOf(root) {
     if (!fs.existsSync(file)) return [];
     const config = readConfig(file);
     return Object.keys(config).filter((name) => /^preset\.\d+$/.test(name))
-        .map((name) => ({ ...config[name], options: config[`${name}.options`] ?? {} }));
+        .map((name) => ({ ...config[name], section: name, options: config[`${name}.options`] ?? {} }));
 }
 
 // The platform's only preset, or the one the config names where there are more.
