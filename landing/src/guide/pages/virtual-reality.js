@@ -110,6 +110,10 @@ npx crossbind app open -p android` },
         },
         {
             type: 'p',
+            text: 'On Quest 3, Quest 3S and Meta VR Glasses, `navigator.mediaDevices.getUserMedia({ video: { facingMode: \'environment\' } })` gives the page a camera that shows the room. A request that names no direction gets the front camera, which shows the user\'s avatar.',
+        },
+        {
+            type: 'p',
             text: 'Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta\'s store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.',
         },
         { type: 'h2', id: 'godot', text: 'Godot' },

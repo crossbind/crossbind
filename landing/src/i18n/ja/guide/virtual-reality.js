@@ -19,6 +19,8 @@ export default {
         "Quest は Android アプリを、ユーザーが移動やサイズ変更をできるウィンドウに表示します。[crossbind アプリ](/guide/apps/)に拡張機能を追加します。同じ APK はスマートフォンでもそのまま動きます。",
     "The window opens at 1024 × 640 dp. `quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` sets another size and the least it shrinks to. A window is 320 to 1600 dp wide and 500 to 960 dp high. Check the page at 800 × 500 dp too, the size Meta VR Glasses open the default window at.":
         "ウィンドウは 1024 × 640 dp で開きます。`quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` で、別のサイズと縮小できる最小サイズを設定します。ウィンドウの幅は 320～1600 dp、高さは 500～960 dp です。Meta VR Glasses は既定のウィンドウを 800 × 500 dp で開くため、このサイズでもページを確認してください。",
+    "On Quest 3, Quest 3S and Meta VR Glasses, `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` gives the page a camera that shows the room. A request that names no direction gets the front camera, which shows the user's avatar.":
+        "Quest 3、Quest 3S、Meta VR Glasses では、`navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` でページは部屋を映すカメラを使えます。向きを指定しない要求では前面カメラになり、ユーザーのアバターが映ります。",
     "Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta's store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.":
         "Quest には Google のサービスがありません。`admob`, `firebase-messaging`、`in-app-review` など、それに依存する拡張機能は動作しません。Meta のストアがアプリに認めていない権限があると、ビルドがそれぞれ警告します。アプリが持つのはウィンドウか VR シーンのどちらかなので、`quest()` と `openxr()` は併用できません。",
     "Godot": "Godot",

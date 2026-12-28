@@ -19,6 +19,8 @@ export default {
         "Quest 在窗口中显示 Android 应用，用户可以移动窗口并调整大小。将该扩展添加到 [crossbind 应用](/guide/apps/)。同一个 APK 仍可在手机上运行：",
     "The window opens at 1024 × 640 dp. `quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` sets another size and the least it shrinks to. A window is 320 to 1600 dp wide and 500 to 960 dp high. Check the page at 800 × 500 dp too, the size Meta VR Glasses open the default window at.":
         "窗口以 1024 × 640 dp 打开。`quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` 可设置其他尺寸以及窗口能缩到的最小尺寸。窗口宽 320 到 1600 dp，高 500 到 960 dp。也请在 800 × 500 dp 下检查页面，Meta VR Glasses 会以该尺寸打开默认窗口。",
+    "On Quest 3, Quest 3S and Meta VR Glasses, `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` gives the page a camera that shows the room. A request that names no direction gets the front camera, which shows the user's avatar.":
+        "在 Quest 3、Quest 3S 和 Meta VR Glasses 上，`navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` 会为页面提供显示房间的摄像头。未指定方向的请求会得到前置摄像头，它显示的是用户的虚拟形象。",
     "Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta's store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.":
         "Quest 没有 Google 服务：依赖这些服务的扩展（例如 `admob`, `firebase-messaging` 和 `in-app-review`）在其上无法工作。对于 Meta 商店不接受任何应用使用的权限，构建会逐一发出警告。应用要么有窗口，要么有 VR 场景，因此 `quest()` 不能与 `openxr()` 一起使用。",
     "Godot": "Godot",
