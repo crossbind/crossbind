@@ -1,0 +1,41 @@
+import fs from 'node:fs';
+import { run } from 'node:test';
+import { spec } from 'node:test/reporters';
+
+// Each test file belongs to one job. New platforms start on Linux unless they need a toolchain.
+export function groupFor(file) {
+    const platform = file.split('/')[1];
+    if (['platform-apple', 'platform-cocos', 'platform-defold', 'platform-quickjs', 'platform-steam', 'platform-unity'].includes(platform))
+        return 'darwin';
+    // Reuse the real plugin ZIP in test-platform-windows.yml before its artifact upload.
+    if (file === 'e2e/platform-unreal/verify.test.mjs') return 'win64';
+    if (platform === 'platform-web') return 'web';
+    if (platform === 'platform-vscode' || file === 'e2e/platform-lambda/package.test.mjs') return 'native';
+    return 'portable';
+}
+
+export function platformFiles() {
+    return fs
+        .globSync(['e2e/platform-*/**/*.test.mjs', 'e2e/platform-apple/check.mjs'], { exclude: ['**/node_modules/**', '**/dist/**'] })
+        .map((file) => file.replaceAll('\\', '/'))
+        .sort();
+}
+
+if (import.meta.main) {
+    const group = process.argv[2];
+    const files = platformFiles().filter((file) => groupFor(file) === group);
+    if (!files.length) throw new Error('No platform tests for ' + group);
+    console.log(files.join('\n'));
+    // Several files invoke the CLI in the same fixture directory, particularly the TV tests.
+    const results = run({ files, concurrency: 1 });
+    results.on('test:fail', () => {
+        process.exitCode = 1;
+    });
+    results.on('test:pass', (event) => {
+        if (event.skip) {
+            console.error('Unexpected skip in ' + event.name + ' (' + event.skip + ')');
+            process.exitCode = 1;
+        }
+    });
+    results.compose(spec).pipe(process.stdout);
+}

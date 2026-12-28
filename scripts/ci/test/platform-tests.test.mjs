@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { groupFor, platformFiles } from '../platform-tests.mjs';
+
+const root = path.resolve(import.meta.dirname, '../../..');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/test-platforms.yml'), 'utf8');
+const windows = fs.readFileSync(path.join(root, '.github/workflows/test-platform-windows.yml'), 'utf8');
+
+test('the platform matrix runs every discovered group once with its prerequisites', () => {
+    const jobs = [...workflow.matchAll(/- group: (\w+)\s+runner: (\S+)/g)].map(([, group, runner]) => [group, runner]);
+    const files = platformFiles();
+    assert.deepEqual([...jobs.map(([name]) => name), 'win64'].sort(), [...new Set(files.map(groupFor))].sort());
+    const runners = Object.fromEntries(jobs);
+    assert.ok(files.includes('e2e/platform-apple/check.mjs'));
+    for (const fixture of ['apple', 'cocos', 'defold', 'quickjs', 'steam', 'unity']) {
+        assert.match(runners[groupFor('e2e/platform-' + fixture + '/probe.test.mjs')], /^macos-/);
+    }
+    assert.equal(groupFor('e2e/platform-web/tv/packages.test.mjs'), 'web');
+    assert.equal(groupFor('e2e/platform-lambda/package.test.mjs'), 'native');
+    assert.equal(groupFor('e2e/platform-vscode/extension.test.mjs'), 'native');
+    assert.match(runners.native, /^ubuntu-/);
+    assert.match(workflow, /node scripts\/ci\/platform-tests\.mjs \$\{\{ matrix\.group \}\}/);
+});
+
+test('the Windows workflow verifies the already built Unreal ZIP before upload', () => {
+    assert.equal(groupFor('e2e/platform-unreal/verify.test.mjs'), 'win64');
+    assert.match(windows, /build -p windows -o unreal[\s\S]*node scripts\/ci\/platform-tests\.mjs win64[\s\S]*actions\/upload-artifact@/);
+    for (const file of [workflow, windows]) {
+        for (const input of [
+            '.github/workflows/test-platforms.yml',
+            '.github/workflows/test-platform-windows.yml',
+            'scripts/ci/platform-tests.mjs',
+        ]) {
+            assert.equal(file.split(' - ' + input + '\n').length, 3);
+        }
+    }
+});
+
+test('a new nested platform runs automatically and a skip, failure or empty job fails CI', (t) => {
+    const cwd = fs.mkdtempSync(path.join(import.meta.dirname, 'platform-run-'));
+    t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+    const file = path.join(cwd, 'e2e/platform-new/nested/device.test.mjs');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const check = (group, body) => {
+        fs.writeFileSync(file, `import test from 'node:test';\n${body}\n`);
+        return spawnSync(process.execPath, [path.join(root, 'scripts/ci/platform-tests.mjs'), group], {
+            cwd,
+            encoding: 'utf8',
+            env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+            timeout: 10000,
+        });
+    };
+    const pass = check('portable', "test('device', () => {});");
+    assert.equal(pass.status, 0, pass.stderr);
+    assert.match(pass.stdout, /nested\/device\.test\.mjs/);
+    assert.equal(check('portable', "test.skip('device', () => {});").status, 1);
+    assert.equal(check('portable', "test('device', () => { throw Error('bad'); });").status, 1);
+    assert.equal(check('web', '').status, 1);
+});

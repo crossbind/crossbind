@@ -1,0 +1,127 @@
+name: Platform fixture tests
+on:
+    workflow_dispatch:
+    pull_request:
+        branches: [main]
+        paths:
+            - .github/workflows/test-platforms.yml
+            - .github/workflows/test-platform-windows.yml
+            - scripts/ci/platform-tests.mjs
+            - scripts/ci/test/platform-tests.test.mjs
+            - e2e/platform-*/**
+            - e2e/app-publish/icon.png
+            - e2e/backend-nodejs-native/**
+            - e2e/conformance*/**
+            - core/**
+            - extensions/**
+            - tooling/**
+            - .nvmrc
+            - LICENSE
+            - package.json
+            - pnpm-lock.yaml
+            - pnpm-workspace.yaml
+    push:
+        branches: [main]
+        paths:
+            - .github/workflows/test-platforms.yml
+            - .github/workflows/test-platform-windows.yml
+            - scripts/ci/platform-tests.mjs
+            - scripts/ci/test/platform-tests.test.mjs
+            - e2e/platform-*/**
+            - e2e/app-publish/icon.png
+            - e2e/backend-nodejs-native/**
+            - e2e/conformance*/**
+            - core/**
+            - extensions/**
+            - tooling/**
+            - .nvmrc
+            - LICENSE
+            - package.json
+            - pnpm-lock.yaml
+            - pnpm-workspace.yaml
+
+permissions:
+    contents: read
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    platform:
+        runs-on: ${{ matrix.runner }}
+        timeout-minutes: 35
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - group: portable
+                      runner: ubuntu-24.04
+                    - group: darwin
+                      runner: macos-15
+                    - group: web
+                      runner: ubuntu-24.04
+                    - group: native
+                      runner: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - name: Select the repository Rust compiler for the Unreal host bridge
+              if: matrix.group == 'portable'
+              run: |
+                  version=$(sed -n 's/^ARG RUST_VERSION=//p' tooling/docker/rust-sysroot.Dockerfile)
+                  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+                  rustup toolchain install "$version" --profile minimal --no-self-update
+                  echo "RUSTUP_TOOLCHAIN=$version" >> "$GITHUB_ENV"
+            - name: Prepare Rust for Defold and the watchOS and Swift probes
+              if: matrix.group == 'darwin'
+              run: |
+                  xcrun --sdk watchos --show-sdk-version
+                  toolchain=nightly-2026-08-13
+                  rustup toolchain install "$toolchain" --profile minimal --component rust-src --no-self-update
+                  echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+                  echo "CROSSBIND_APPLE_RUST_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+            - name: Stage both Defold libraries on Apple Silicon
+              if: matrix.group == 'darwin'
+              run: pnpm --dir e2e/platform-defold/game exec crossbind build -o defold
+            - name: Set up freestanding WebAssembly and XML tools
+              if: matrix.group == 'web' || matrix.group == 'native'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y --no-install-recommends clang-18 lld-18 libxml2-utils zip unzip
+                  echo '/usr/lib/llvm-18/bin' >> "$GITHUB_PATH"
+            - name: Configure the webOS TV packager and Firefox validator
+              if: matrix.group == 'web'
+              run: |
+                  tools="$RUNNER_TEMP/web-tools"
+                  npm install --prefix "$tools" --ignore-scripts --no-audit --no-fund --no-save @webos-tools/cli@3.2.6 web-ext@10.5.0
+                  "$tools/node_modules/.bin/ares-config" -p tv
+                  echo "$tools/node_modules/.bin" >> "$GITHUB_PATH"
+                  echo "WEB_EXT_BIN=$tools/node_modules/.bin/web-ext" >> "$GITHUB_ENV"
+            - name: Build the C++ and Rust bindings for TV and browser extensions
+              if: matrix.group == 'web'
+              env:
+                  CROSSBIND_RUNNER: docker
+              run: |
+                  node e2e/platform-web/bindings/run.mjs
+                  echo "TV_BINDINGS=1" >> "$GITHUB_ENV"
+                  echo "EXTENSION_BINDINGS=1" >> "$GITHUB_ENV"
+            - name: Build the Linux addon shared by the Lambda and desktop VSIX tests
+              if: matrix.group == 'native'
+              env:
+                  CROSSBIND_RUNNER: docker
+              run: pnpm --dir e2e/backend-nodejs-native exec crossbind build -p linux -a x64
+            - name: Package the Linux and web VSIX archives
+              if: matrix.group == 'native'
+              run: |
+                  tools="$RUNNER_TEMP/vsce"
+                  npm install --prefix "$tools" --ignore-scripts --no-audit --no-fund --no-save @vscode/vsce@4.1.1
+                  PATH="$tools/node_modules/.bin:$PATH" node e2e/platform-vscode/package.mjs
+            - name: Run the platform tests and reject skipped cases
+              run: node scripts/ci/platform-tests.mjs ${{ matrix.group }}

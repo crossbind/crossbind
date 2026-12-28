@@ -5,17 +5,36 @@ on:
         branches: [main]
         paths:
             - .github/workflows/test-platform-windows.yml
+            - .github/workflows/test-platforms.yml
+            - scripts/ci/platform-tests.mjs
+            - scripts/ci/test/platform-tests.test.mjs
+            - .nvmrc
+            - package.json
+            - pnpm-lock.yaml
+            - pnpm-workspace.yaml
             - e2e/backend-nodejs-native/**
             - e2e/platform-abi/**
             - e2e/platform-unreal/**
+            - extensions/windows/**
+            - extensions/rust/src/toolchain-digests.json
             - extensions/node/node.cpp
     push:
-        branches: [test/platforms/windows-runtimes]
+        branches: [main, test/platforms/windows-runtimes]
         paths:
             - .github/workflows/test-platform-windows.yml
+            - .github/workflows/test-platforms.yml
+            - scripts/ci/platform-tests.mjs
+            - scripts/ci/test/platform-tests.test.mjs
+            - .nvmrc
+            - package.json
+            - pnpm-lock.yaml
+            - pnpm-workspace.yaml
             - e2e/backend-nodejs-native/**
             - e2e/platform-abi/**
             - e2e/platform-unreal/**
+            - extensions/windows/**
+            - extensions/rust/src/toolchain-digests.json
+            - extensions/node/node.cpp
 
 permissions:
     contents: read
@@ -46,6 +65,11 @@ jobs:
                   docker pull "$(jq -r . ../../extensions/windows/image.json)"
                   docker pull "$(jq -r '.registry + "/rust-windows@" + .images["rust-windows"].index' ../../extensions/rust/src/toolchain-digests.json)"
                   node ../../core/crossbind/src/cli.js build -p windows -o unreal
+            - name: Verify the transported Win64 ZIP on Linux
+              run: |
+                  command -v zip
+                  command -v unzip
+                  node scripts/ci/platform-tests.mjs win64
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: windows-probes
