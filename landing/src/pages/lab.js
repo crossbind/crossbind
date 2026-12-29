@@ -2,6 +2,7 @@
 export const APP_DOWNLOADS = {
     iOS: 'https://apps.apple.com/app/id6851753642',
     Android: 'https://play.google.com/store/apps/details?id=dev.crossbind.lab',
+    'Meta Quest': 'https://www.meta.com/experiences/1532809923247703/',
     macOS: null,
     Windows: 'https://apps.microsoft.com/detail/9N1R22HC5TWN',
     Linux: 'https://snapcraft.io/crossbind-lab',

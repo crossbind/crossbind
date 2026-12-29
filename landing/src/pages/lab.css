@@ -218,5 +218,7 @@
         padding-block: 40px;
     }
     .lab-availability { font-size: 13px; margin-top: 16px; }
+    .lab-systems { column-gap: 18px; }
+    .lab-systems li + li::before { content: none; }
     .lab-systems li + li::before { margin-inline: 6px; }
 }
