@@ -14,7 +14,7 @@ import { BUILD_TOKEN } from './generated/release-snapshot.js';
 import releaseConfig from './release.config.js';
 import { SITE } from './src/data.js';
 import {
-    DEFAULT_LANGUAGE, LANGUAGES, loadLanguages, translatedRoutes,
+    DEFAULT_LANGUAGE, LANGUAGES, loadLanguages, sitemapRoutes, translatedRoutes,
 } from './src/i18n/index.js';
 import { discoveryFiles } from './src/agent-catalogs.js';
 import { llmsFiles, markdownPages } from './src/llms/index.js';
@@ -55,7 +55,8 @@ function sitemap() {
         apply: 'build',
         applyToEnvironment: onClient,
         async closeBundle() {
-            const urls = ['/', ...(await pageRoutes())].map((path) => `${SITE}${path}`);
+            await loadLanguages();
+            const urls = sitemapRoutes(SITE_ROUTES).map((path) => `${SITE}${path}`);
             const xml = [
                 '<?xml version="1.0" encoding="UTF-8"?>',
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

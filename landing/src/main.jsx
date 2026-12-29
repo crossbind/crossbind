@@ -8,8 +8,8 @@ import {
     BRAND, OG_IMAGE_ALT, ogImagePath, SITE, SITE_DESCRIPTION, SITE_TITLE,
 } from './data.js';
 import {
-    directionOf, hreflangsOf, isTranslated, LANGUAGES, loadLanguage, loadLanguages, localizePage, localizePath, splitLanguage,
-    translate,
+    directionOf, hreflangsOf, isIndexed, isTranslated, LANGUAGES, loadLanguage, loadLanguages, localizePage, localizePath,
+    splitLanguage, translate,
 } from './i18n/index.js';
 import { findSitePage } from './site-pages.js';
 import { structuredDataOf } from './structured-data.js';
@@ -62,8 +62,8 @@ function headFor(url) {
     const own = SITE + localizePath(lang, href);
     const title = titleFor(page, lang);
     const description = page ? page.description : translate(lang, SITE_DESCRIPTION);
-    // Each language the page is in, by its code and its catch-all, and x-default for a reader in none of them.
-    const languages = LANGUAGES.filter(({ code }) => isTranslated(code, href));
+    // Each language search engines list the page in, by its code and its catch-all, and x-default for a reader in none of them.
+    const languages = LANGUAGES.filter(({ code }) => isTranslated(code, href) && isIndexed(code, href));
     const alternates = languages.length < 2 ? [] : [
         ...languages.flatMap(({ code }) => hreflangsOf(code).map((hreflang) => (
             { type: 'link', props: { rel: 'alternate', hreflang, href: SITE + localizePath(code, href) } }
@@ -77,6 +77,7 @@ function headFor(url) {
         title,
         elements: new Set([
             { type: 'meta', props: { name: 'description', content: description } },
+            ...(isIndexed(lang, href) ? [] : [{ type: 'meta', props: { name: 'robots', content: 'noindex' } }]),
             { type: 'link', props: { rel: 'canonical', href: own } },
             ...alternates,
             { type: 'meta', props: { property: 'og:title', content: title } },

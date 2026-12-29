@@ -10,8 +10,8 @@ import { REFERENCE_SECTIONS } from '../src/reference/nav.js';
 import { extensionBlocks } from '../src/guide/pages/apps.js';
 import { formatPublishedAt } from '../src/changelog/format.js';
 import {
-    catalogOf, DEFAULT_LANGUAGE, directionOf, fill, fillIn, formOf, hasPluralForms, hreflangsOf, isSingular, isTranslated, LANGUAGES, loadLanguages, localeOf,
-    localizePage, localizePath, pathIn, plural, pluralCategoriesOf, separatorsOf, splitLanguage, translate, translateCount, translatedRoutes,
+    catalogOf, DEFAULT_LANGUAGE, directionOf, fill, fillIn, formOf, hasPluralForms, hreflangsOf, isIndexed, isSingular, isTranslated, LANGUAGES, loadLanguages, localeOf,
+    localizePage, localizePath, pathIn, plural, pluralCategoriesOf, separatorsOf, sitemapRoutes, splitLanguage, translate, translateCount, translatedRoutes,
 } from '../src/i18n/index.js';
 import { RELEASE } from '../src/release.js';
 import { searchGuide } from '../src/guide/search.js';
@@ -359,6 +359,22 @@ test('an entry ending in /* puts its page and every page under it in the languag
     assert.deepEqual(packages.filter((route) => !isTranslated('tr', route)), []);
     assert.equal(isTranslated('tr', '/packagesx/'), false);
     assert.ok(translatedRoutes(SITE_ROUTES).includes(`/tr${packages.at(-1)}`));
+});
+
+test('a translated package page is built but kept from search engines, and its English page is not', () => {
+    const packages = SITE_ROUTES.filter((route) => route.startsWith('/packages/'));
+    const translated = LANGUAGES.filter(({ code }) => code !== DEFAULT_LANGUAGE);
+    assert.deepEqual(packages.filter((route) => !isIndexed(DEFAULT_LANGUAGE, route)), []);
+    for (const { code } of translated) {
+        assert.deepEqual(packages.filter((route) => isIndexed(code, route)), []);
+        assert.ok(isIndexed(code, '/guide/quick-start/'));
+        assert.ok(isIndexed(code, '/packagesx/'));
+    }
+
+    const built = ['/', ...SITE_ROUTES, ...translatedRoutes(SITE_ROUTES)];
+    const listed = sitemapRoutes(SITE_ROUTES);
+    assert.deepEqual(built.filter((route) => !listed.includes(route)), translated.flatMap(({ code }) => packages.map((route) => `/${code}${route}`)));
+    assert.deepEqual(listed.filter((route) => !built.includes(route)), []);
 });
 
 test('a sentence that names the current release keeps one translation across releases, and shows the release', () => {
