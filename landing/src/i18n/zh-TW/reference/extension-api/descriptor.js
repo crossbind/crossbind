@@ -14,8 +14,13 @@ export default {
     'Options received from the project.': '從專案接收的選項。',
     'Contributions to a channel opened by another extension. An app opens `app:part`.':
         '對另一個擴充功能所開放之通道的貢獻。應用程式開放 `app:part`。',
-    'Declare `contract: 13`. Use the matching crossbind packages together. A project can select extensions by platform. Each selected descriptor must implement the expected contract.':
-        '宣告 `contract: 13`。請一起使用版本彼此相符的 crossbind 套件。專案可以依平台選擇擴充功能。每個被選中的描述元都必須實作預期的約定。',
+    '`contract` names the version of this API the extension is written for. This crossbind takes versions `13` to `14`. Name the oldest one that has everything the extension uses, so it builds with as many crossbind versions as it can.':
+        '`contract` 寫明擴充功能所針對的此 API 版本。此 crossbind 支援版本 `13` 到 `14`。請寫明包含擴充功能所用全部功能的最舊版本，這樣擴充功能就能用盡可能多的 crossbind 版本建置。',
+    'The oldest version this crossbind takes.': '此 crossbind 支援的最舊版本。',
+    'Adds `usePage()` and `nativePart()` to the [native code](/reference/extension-api/native/).':
+        '為[原生程式碼](/reference/extension-api/native/)新增 `usePage()` 和 `nativePart()`。',
+    'On any other version the build stops and says what to update: the extension or crossbind. An extension that also works with versions from before a breaking change lists them, as in `contract: [12, 13]`. To use a newer function only where the host has it, check `#if CROSSBIND_EXTENSION_CONTRACT >= 14` in C++ and `Extension.CONTRACT` in Java. [The contract](/guide/using-extensions/#contract) says which changes raise the version.':
+        '遇到其他任何版本時，建置會停止，並說明需要更新擴充功能還是 crossbind。如果擴充功能也能用於破壞性變更之前的版本，請將它們一併列出，例如 `contract: [12, 13]`。若只想在宿主具備某個較新的函式時才使用它，請在 C++ 中檢查 `#if CROSSBIND_EXTENSION_CONTRACT >= 14`，在 Java 中檢查 `Extension.CONTRACT`。哪些變更會提高版本號，請參閱[約定](/guide/using-extensions/#contract)。',
     'Parts and roles': '部分和角色',
     'Set `roles` to the roles a part implements. If a part takes `tray` only on macOS, other platforms keep the host’s tray. Set `app:part.options` to a JSON value or return one from a function of `{ platform, app, project }`. The native entry reads it through `registry.options()`. A part that updates the app provides `update`. List third-party code in `bundled` so `crossbind licenses` can include it.':
         '把 `roles` 設為該部分實作的角色。如果某個部分只在 macOS 上擔任 `tray` 角色，其他平台會保留宿主的系統匣。把 `app:part.options` 設為一個 JSON 值，或從以 `{ platform, app, project }` 為參數的函式中傳回它。原生進入點透過 `registry.options()` 讀取它。更新應用程式的部分提供 `update`。在 `bundled` 中列出第三方程式碼，讓 `crossbind licenses` 能包含它們。',

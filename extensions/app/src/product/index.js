@@ -8,6 +8,7 @@ import { readAppIcon } from '../utils/appIcon.js';
 import extensionsInApp from '../actions/extensionsInApp.js';
 import { resolveHermesDsym } from '../utils/hermes.js';
 import { archiveIosApp, addDsyms } from './iosArchive.js';
+import { nativePartId } from './nativePart.js';
 
 const CATEGORIES = { macos: 'darwin', linux: 'linux' };
 
@@ -58,11 +59,12 @@ export function facts({ platform, needs, settings }, given) {
 export async function assemble(context, options) {
     const { needs, host: { targets, bridges } } = context;
     const config = appConfig();
+    const nativePart = targets.some(({ buildType }) => buildType === 'release') ? nativePartId(context.platform) : '';
     config.app = meeting(options, needs);
     if (needs.update === false) config.extensions = config.extensions.filter(one => !one.gives?.['app:part']?.update && one.packager?.makes !== 'update');
     const selected = targets.map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
     selected.forEach(assertAppRunner);
-    for (const target of selected) await buildApp(target, { bridges });
+    for (const target of selected) await buildApp(target, { bridges, nativePart: target.buildType === 'release' ? nativePart : '' });
     const together = ['ios', 'android', 'macos'].includes(context.platform);
     const groups = together ? [selected] : selected.map(target => [target]);
     const files = {};

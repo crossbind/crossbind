@@ -72,6 +72,9 @@ void restrictNavigation(void *webView, std::function<void(const std::string &url
 // Loads url in the webview's main frame as the host's own load, which the navigation rule lets through: the app's first
 // page as an origin its page was of ends. On the main thread.
 void loadOwnPage(void *webView, const std::string &url);
+// Drops the files the webview keeps in memory, which it would show again under their URLs once others took their place,
+// then calls done, on the main thread, as this is called; done may never run once the webview has closed.
+void forgetPageFiles(void *webView, std::function<void()> done);
 // The page's downloads go to the extension page-downloads, before any of each arrives.
 void takeDownloads(void *webView);
 // The files the app's user drops on a page of the app's own origins or one served go to the extension page-drops, on

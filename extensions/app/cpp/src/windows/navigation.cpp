@@ -217,6 +217,28 @@ void restrictNavigation(void *webView, std::function<void(const std::string &)> 
     takeCertificateErrors(webView, core);
 }
 
+void forgetPageFiles(void *webView, std::function<void()> done) {
+    ICoreWebView2_13 *withProfile = nullptr;
+    ICoreWebView2Profile *profile = nullptr;
+    ICoreWebView2Profile2 *data = nullptr;
+    HRESULT asked = coreWebView(webView)->QueryInterface(IID_ICoreWebView2_13, reinterpret_cast<void **>(&withProfile));
+    if (SUCCEEDED(asked)) asked = withProfile->get_Profile(&profile);
+    if (SUCCEEDED(asked)) asked = profile->QueryInterface(IID_ICoreWebView2Profile2, reinterpret_cast<void **>(&data));
+    if (SUCCEEDED(asked)) {
+        auto *cleared = new Handler<ICoreWebView2ClearBrowsingDataCompletedHandler, HRESULT>(IID_ICoreWebView2ClearBrowsingDataCompletedHandler,
+            [done](HRESULT) -> HRESULT {
+                done();
+                return S_OK;
+            });
+        asked = data->ClearBrowsingData(COREWEBVIEW2_BROWSING_DATA_KINDS_DISK_CACHE, cleared);
+        cleared->Release();
+    }
+    if (data) data->Release();
+    if (profile) profile->Release();
+    if (withProfile) withProfile->Release();
+    if (FAILED(asked)) done();
+}
+
 void loadOwnPage(void *webView, const std::string &url) {
     const auto lock = locks.find(webView);
     if (lock == locks.end()) return;

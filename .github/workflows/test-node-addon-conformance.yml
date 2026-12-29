@@ -14,6 +14,7 @@ on:
             - e2e/backend-nodejs-native/**
             - e2e/desktop-app/**
             - e2e/app-page-requests/**
+            - e2e/app-page-replaced/**
             - e2e/app-bare/**
             - e2e/app-tools/**
             - e2e/app-preview/**
@@ -40,6 +41,7 @@ on:
             - e2e/backend-nodejs-native/**
             - e2e/desktop-app/**
             - e2e/app-page-requests/**
+            - e2e/app-page-replaced/**
             - e2e/app-bare/**
             - e2e/app-tools/**
             - e2e/app-preview/**
@@ -283,6 +285,11 @@ jobs:
             - name: Build an app with none of crossbind's own extensions
               if: matrix.suite == 'minimal'
               run: pnpm --filter=@crossbind/e2e-app-bare run build
+            - name: Put another page in the place of an app's own, and back
+              if: matrix.suite == 'minimal'
+              run: |
+                  pnpm --filter=@crossbind/e2e-app-page-replaced run build
+                  pnpm --filter=@crossbind/e2e-app-page-replaced run e2e:prod
             # One of the apps below builds with Bun.
             - name: Install Bun
               if: matrix.suite == 'bun'
@@ -363,8 +370,10 @@ jobs:
                       chmod +x "$RUNNER_TEMP/stand-ins/$tool"
                   done
                   echo "$RUNNER_TEMP/stand-ins" >> "$GITHUB_PATH"
-            - name: Build the app
-              run: pnpm --filter=@crossbind/e2e-desktop-app run build
+            - name: Build the app, and one whose page another takes the place of
+              run: |
+                  pnpm --filter=@crossbind/e2e-desktop-app run build
+                  pnpm --filter=@crossbind/e2e-app-page-replaced run build
             # Only the test needs the Simulator. Its first boot competes with pnpm and the compiler on this runner.
             - name: Boot an iPhone Simulator of the newest iOS
               uses: ./.github/actions/boot-simulator
@@ -373,6 +382,8 @@ jobs:
               run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
             - name: Run the conformance suite in the Simulator
               run: pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod
+            - name: Put another page in the place of the app's own, and back
+              run: pnpm --filter=@crossbind/e2e-app-page-replaced run e2e:prod
             - name: Keep its bridges for the bridges job
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
@@ -561,6 +572,9 @@ jobs:
             - name: Build an app with none of crossbind's own extensions
               if: matrix.suite == 'minimal'
               run: pnpm --filter=@crossbind/e2e-app-bare run build
+            - name: Build e2e/app-page-replaced
+              if: matrix.suite == 'minimal'
+              run: pnpm --filter=@crossbind/e2e-app-page-replaced run build
             - name: Build an app that opens its account's previews as the crossbind app does
               if: matrix.suite == 'projects'
               run: pnpm --filter=@crossbind/e2e-app-projects run build
@@ -598,6 +612,12 @@ jobs:
                   WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
                   WEBKIT_DISABLE_COMPOSITING_MODE: '1'
               run: xvfb-run -a pnpm --filter=@crossbind/e2e-app-page-requests run e2e:prod
+            - name: Put another page in the place of the app's own, and back
+              if: matrix.suite == 'minimal'
+              env:
+                  WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
+                  WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+              run: xvfb-run -a pnpm --filter=@crossbind/e2e-app-page-replaced run e2e:prod
     app-windows:
         needs: tested
         if: needs.tested.outputs.tested != 'true'
@@ -655,6 +675,9 @@ jobs:
             - name: Build an app with none of crossbind's own extensions
               if: matrix.suite == 'minimal'
               run: pnpm --filter=@crossbind/e2e-app-bare run build
+            - name: Build e2e/app-page-replaced
+              if: matrix.suite == 'minimal'
+              run: pnpm --filter=@crossbind/e2e-app-page-replaced run build
             - name: Build an app that opens its account's previews as the crossbind app does
               if: matrix.suite == 'projects'
               run: pnpm --filter=@crossbind/e2e-app-projects run build
@@ -692,6 +715,17 @@ jobs:
                   path: |
                       e2e/app-page-requests/release/crossbind-e2e-app-page-requests-win32-x64/
                       e2e/app-page-requests/release/crossbind-e2e-app-page-requests-win32-arm64/
+                  retention-days: 1
+            - name: Keep e2e/app-page-replaced for the runners that open it
+              if: matrix.suite == 'minimal'
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: windows-page-replaced
+                  if-no-files-found: error
+                  overwrite: true
+                  path: |
+                      e2e/app-page-replaced/release/crossbind-e2e-app-page-replaced-win32-x64/
+                      e2e/app-page-replaced/release/crossbind-e2e-app-page-replaced-win32-arm64/
                   retention-days: 1
             - name: Keep the app that opens previews for the runners that open it
               if: matrix.suite == 'projects'
@@ -741,8 +775,8 @@ jobs:
             - name: Install the conformance kit, and what previews e2e/app-preview
               # The leg's config imports the kit; nothing is built on these runners. The preview imports the app host's
               # crossbind/app in Node, which reaches crossbind through the host's own development packages.
-              # e2e/app-page-requests's config imports the host.
-              run: pnpm install --frozen-lockfile --filter "@crossbind/e2e-desktop-app..." --filter "@crossbind/e2e-app-preview..." --filter "@crossbind/e2e-app-projects..." --filter "@crossbind/e2e-app-page-requests..."
+              # The configs of e2e/app-page-requests and e2e/app-page-replaced import the host.
+              run: pnpm install --frozen-lockfile --filter "@crossbind/e2e-desktop-app..." --filter "@crossbind/e2e-app-preview..." --filter "@crossbind/e2e-app-projects..." --filter "@crossbind/e2e-app-page-requests..." --filter "@crossbind/e2e-app-page-replaced..."
             - name: Restore the app
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
@@ -781,6 +815,13 @@ jobs:
                   path: ünicode/e2e/app-page-requests/release
             - name: Answer the host's own page dialogs as the app's user would
               run: node e2e/app-page-requests/e2e/run.mjs
+            - name: Restore e2e/app-page-replaced
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: windows-page-replaced
+                  path: ünicode/e2e/app-page-replaced/release
+            - name: Put another page in the place of the app's own, and back
+              run: node e2e/app-page-replaced/e2e/run.mjs
             - name: Check that the profile moved to the app's own local folder
               run: |
                   if (-not (Test-Path "$env:LOCALAPPDATA\dev.crossbind.e2e.desktopapp\WebView2\crossbind-profile")) { throw 'the profile of a release before did not move' }
@@ -990,9 +1031,11 @@ jobs:
                   write-key-id: ${{ secrets.SCCACHE_R2_WRITE_KEY_ID }}
                   write-secret: ${{ secrets.SCCACHE_R2_WRITE_SECRET }}
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
-            - name: Build the app
+            - name: Build the app, and one whose page another takes the place of
               if: matrix.suite == 'desktop'
-              run: pnpm --filter=@crossbind/e2e-desktop-app run build
+              run: |
+                  pnpm --filter=@crossbind/e2e-desktop-app run build
+                  pnpm --filter=@crossbind/e2e-app-page-replaced run build
             - name: Build an app with none of crossbind's own extensions
               if: matrix.suite == 'bare'
               run: pnpm --filter=@crossbind/e2e-app-bare run build
@@ -1022,7 +1065,7 @@ jobs:
                   # A front camera, which a project's page reaches only where the device has one.
                   emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front emulated
                   disable-animations: true
-                  script: ${{ matrix.suite == 'desktop' && 'pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod' || 'pnpm --filter=@crossbind/e2e-app-projects run e2e' }}
+                  script: ${{ matrix.suite == 'desktop' && 'pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod && pnpm --filter=@crossbind/e2e-app-page-replaced run e2e:prod' || 'pnpm --filter=@crossbind/e2e-app-projects run e2e' }}
             # The project's page painted whole under the preview's pill, which the run's check reads.
             - name: Keep the screenshot of the preview's pill
               if: always() && matrix.group == 'indicator'

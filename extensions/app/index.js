@@ -29,7 +29,7 @@ export default function app(options = {}) {
         key, async context => (await import('./src/product/asks.js'))[key](context, options),
     ]));
     return {
-        name: 'app', contract: 13, root: import.meta.dirname, options,
+        name: 'app', contract: 14, root: import.meta.dirname, options,
         host: async () => (await import('./src/host.js')).default(options),
         doctor: context => during(context, options, async () => (await import('./src/actions/appDoctor.js')).default()),
         opens: ['app:part'],

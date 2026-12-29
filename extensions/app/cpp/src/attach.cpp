@@ -47,9 +47,11 @@ std::string deviceScript() {
            device.json() + ") });";
 }
 
-// The core whose windows attach() readied, and the page each shows first; on the main thread.
+// The core whose windows attach() readied, the app's first page, and the one each window opened with, by the window's id;
+// on the main thread.
 Core *attached = nullptr;
 std::string firstUrl;
+std::map<uint64_t, std::string> openedWith;
 // The served origins whose script each window's top frames run, by the window's id; on the main thread.
 std::map<uint64_t, std::set<std::string>> scripted;
 
@@ -72,7 +74,7 @@ void addOriginScript(void *webView, uint64_t window, const std::string &name) {
 
 }  // namespace
 
-std::string attach(Core &core, void *webView, const char *devUrl, uint64_t window) {
+std::string attach(Core &core, void *webView, const char *devUrl, uint64_t window, const std::string &path) {
     attached = &core;
     std::vector<std::string> origins{APP_ORIGIN};
     if (devUrl) origins.push_back(originOf(devUrl));
@@ -107,13 +109,25 @@ std::string attach(Core &core, void *webView, const char *devUrl, uint64_t windo
     });
     takeDownloads(webView);
     takeDrops(webView);
-    return firstUrl;
+    return openedWith[window] = path == "/" ? firstUrl : originOf(firstUrl) + path;
 }
 
 void originServed(const std::string &name) {
     onMainThread([name] {
         if (!attached) return;
         for (const Window &window : openWindows()) addOriginScript(window.webView(), window.id(), name);
+    });
+}
+
+void pageReplaced() {
+    onMainThread([] {
+        for (const Window &window : openWindows()) {
+            forgetPageFiles(window.webView(), [id = window.id()] {
+                const std::optional<Window> open = windowOf(id);
+                const auto page = openedWith.find(id);
+                if (open && page != openedWith.end() && originOfPage(open->webView()) == "app") loadOwnPage(open->webView(), page->second);
+            });
+        }
     });
 }
 

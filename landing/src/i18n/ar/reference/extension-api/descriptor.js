@@ -15,8 +15,13 @@ export default {
     'Options received from the project.': 'الخيارات الواردة من المشروع.',
     'Contributions to a channel opened by another extension. An app opens `app:part`.':
         'المساهمات في قناة يفتحها ملحق آخر. ويفتح التطبيق القناة `app:part`.',
-    'Declare `contract: 13`. Use the matching crossbind packages together. A project can select extensions by platform. Each selected descriptor must implement the expected contract.':
-        'يُعلَن عن `contract: 13`. وتُستخدم حزم crossbind المتطابقة معًا. ويمكن للمشروع اختيار الملحقات حسب المنصة. ويجب أن يطبّق كل واصف مختار العقد المتوقع.',
+    '`contract` names the version of this API the extension is written for. This crossbind takes versions `13` to `14`. Name the oldest one that has everything the extension uses, so it builds with as many crossbind versions as it can.':
+        'يحدّد `contract` إصدار هذه الواجهة الذي كُتب له الملحق. ويقبل crossbind هذا الإصدارات من `13` إلى `14`. ويُذكر أقدم إصدار يضم كل ما يستخدمه الملحق، ليُبنى مع أكبر عدد ممكن من إصدارات crossbind.',
+    'The oldest version this crossbind takes.': 'أقدم إصدار يقبله crossbind هذا.',
+    'Adds `usePage()` and `nativePart()` to the [native code](/reference/extension-api/native/).':
+        'يضيف `usePage()` و `nativePart()` إلى [الشيفرة الأصلية](/reference/extension-api/native/).',
+    'On any other version the build stops and says what to update: the extension or crossbind. An extension that also works with versions from before a breaking change lists them, as in `contract: [12, 13]`. To use a newer function only where the host has it, check `#if CROSSBIND_EXTENSION_CONTRACT >= 14` in C++ and `Extension.CONTRACT` in Java. [The contract](/guide/using-extensions/#contract) says which changes raise the version.':
+        'عند أي إصدار آخر يتوقف البناء ويوضح ما ينبغي تحديثه: الملحق أو crossbind. والملحق الذي يعمل أيضًا مع إصدارات سابقة لتغيير كاسر يسردها، مثل `contract: [12, 13]`. ولاستخدام دالة أحدث فقط حيث يوفرها المضيف، يُفحص `#if CROSSBIND_EXTENSION_CONTRACT >= 14` في C++ و `Extension.CONTRACT` في Java. ويوضح قسم [العقد](/guide/using-extensions/#contract) التغييرات التي ترفع الإصدار.',
     'Parts and roles': 'الأجزاء والأدوار',
     'Set `roles` to the roles a part implements. If a part takes `tray` only on macOS, other platforms keep the host’s tray. Set `app:part.options` to a JSON value or return one from a function of `{ platform, app, project }`. The native entry reads it through `registry.options()`. A part that updates the app provides `update`. List third-party code in `bundled` so `crossbind licenses` can include it.':
         'يُعيَّن `roles` إلى الأدوار التي يطبّقها الجزء. وإذا أخذ الجزء الدور `tray` على macOS وحده، تحتفظ المنصات الأخرى بعلبة النظام الخاصة بالمضيف. ويُعيَّن `app:part.options` إلى قيمة JSON، أو تُعاد قيمة كهذه من دالة تأخذ `{ platform, app, project }`. وتقرؤها نقطة الدخول الأصلية عبر `registry.options()`. والجزء الذي يحدّث التطبيق يقدّم `update`. ويُدرج الكود من أطراف ثالثة في `bundled` كي يتمكن `crossbind licenses` من تضمينه.',

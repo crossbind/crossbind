@@ -106,6 +106,11 @@ std::string documentOriginOf(const std::string &url);
 // The origin the navigation rule takes a page of this URL to be of: "app" for the app's own, the name of a served
 // origin's form, served now or not, or "" for another.
 std::string pageNameOf(const std::string &page);
+// The folder usePage() named, empty for the app's own page; from any thread.
+std::string usedPage();
+// Each window that shows a page of the app's loads the one it opened with anew, as the page's folder changed. From any
+// thread.
+void pageReplaced();
 // Whether the app's extensions have all started, which serveOrigin() and invoke() wait for.
 bool hasStarted();
 // Answers a request of a served origin's with its handler, as a route answers its own, but /__crossbind/app.js, which the

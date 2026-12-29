@@ -1,0 +1,49 @@
+import path from 'node:path';
+import { appConfig, appFiles, getContentHash, host } from '../crossbind.js';
+import extensionsInApp from '../actions/extensionsInApp.js';
+import { HERMES } from '../utils/hermes.js';
+import resolveAppHostRoot, { resolveAppEmbindJsiRoot } from '../utils/resolveAppHost.js';
+
+const ID_LENGTH = 16;
+const PLATFORMS = ['macos', 'ios', 'linux', 'windows', 'android'];
+const API_PLATFORMS = { darwin: 'macos', win32: 'windows' };
+// What the app is called and shown with, which its page does not depend on.
+const LOOKS = ['name', 'icon'];
+
+// The files and folders a part names that are no source of its own: what the app carries, and what Gradle and Xcode take.
+const carriedBy = (part, platform) => [part, part[platform] ?? {}].flatMap(({ files, java, resources, manifest, verification, targets }) => [
+    files, java, resources, manifest, verification, targets?.map((target) => target.resources),
+].flat(2)).filter(Boolean);
+
+const without = (value, keys) => Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key)));
+
+// The id of the app's native part on one platform: all that a page of it may count on, which an update of the page alone
+// leaves as it is in the installed app. Two builds have one id when their native sources, their packages and what the config
+// compiles in are the same; the app's version, its name, its icon and its page may differ. Work it out before a store's
+// requirements change the config: one page then fits the app from each of them.
+export function nativePartId(target) {
+    const platform = API_PLATFORMS[target] ?? target;
+    const { app, paths } = appConfig();
+    const { native } = host();
+    const others = PLATFORMS.filter((name) => name !== platform);
+    const skipped = [paths.build, paths.output];
+    const code = (root) => native.extensionCode(root, { project: paths.project, skipped });
+    const parts = extensionsInApp(platform).map(({ name, root, app: part, roles, given, options, update }) => ({
+        name,
+        code: code(root),
+        carried: carriedBy(part, platform).map((file) => [file, native.contentOf(path.join(root, file))]),
+        // Android's strings hold the ids of services alone, as one of Crashlytics' that is new with each build.
+        part: { ...without(part, [...others, 'licenses']), [platform]: without(part[platform] ?? {}, ['strings']) },
+        roles,
+        given,
+        // Where updates come from is nothing a page counts on.
+        options: update ? null : options ?? null,
+    }));
+    const facts = {
+        host: [code(resolveAppHostRoot()), code(resolveAppEmbindJsiRoot()), HERMES.version],
+        app: without(app, [...LOOKS, ...others]),
+        files: appFiles(appConfig()).map((file) => [file, native.contentOf(path.resolve(paths.project, file))]),
+        parts,
+    };
+    return getContentHash(`${native.inputs(platform)}\n${native.canonical(facts, [paths.project, paths.base])}`).slice(0, ID_LENGTH);
+}

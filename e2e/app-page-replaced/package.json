@@ -1,0 +1,17 @@
+{
+    "name": "@crossbind/e2e-app-page-replaced",
+    "version": "0.0.0",
+    "private": true,
+    "description": "crossbind - an app whose extension puts another page in place of its own, with usePage()",
+    "license": "MIT",
+    "type": "module",
+    "scripts": {
+        "build": "crossbind build",
+        "e2e:prod": "node e2e/run.mjs"
+    },
+    "devDependencies": {
+        "@crossbind/extension-app": "workspace:^",
+        "crossbind": "workspace:^",
+        "vite": "^8.2.1"
+    }
+}

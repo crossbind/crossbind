@@ -11,6 +11,7 @@ import { getDockerImage, imageRoleFor } from '../utils/pullDockerImage.js';
 import { DOCKER_BASE, isUnderBase } from '../utils/replaceBasePathForDocker.js';
 import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
 import { linkInputs } from './hostLink.js';
+import { canonical, contentOf, extensionCode, nativeInputs } from './nativeInputs.js';
 
 // Only a native host builds a second archive against its own runtime. It owns
 // the host project while the compiler owns the flags, sources and cache stamps.
@@ -25,6 +26,7 @@ export function nativeHost(config) {
         stamp: name => writeNativeSourceStamp(`${build}/${name}`, nativeSourceDirs(config)),
         resetCache: resetCMakeCacheForSource.bind(null, config),
         adapters: `${cli}/runtime/adapters`,
+        native: { inputs: nativeInputs.bind(null, config), canonical, contentOf, extensionCode },
         compile(target, archive, { bridges, headerDirs, inputs }) {
             createLib(config, target, archive, {
                 buildSource: false, nativeGlob: [`${cli}/assets/cpp-runtime/commonBridges.cpp`, ...bridges],

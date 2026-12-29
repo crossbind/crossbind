@@ -14,8 +14,13 @@ export default {
     'Options received from the project.': '프로젝트에서 받은 옵션.',
     'Contributions to a channel opened by another extension. An app opens `app:part`.':
         '다른 확장이 연 채널에 대한 기여. 앱은 `app:part`를 엽니다.',
-    'Declare `contract: 13`. Use the matching crossbind packages together. A project can select extensions by platform. Each selected descriptor must implement the expected contract.':
-        '`contract: 13`을 선언하세요. 짝이 맞는 crossbind 패키지를 함께 쓰세요. 프로젝트는 플랫폼별로 확장을 고를 수 있습니다. 선택된 각 설명자는 기대하는 계약을 구현해야 합니다.',
+    '`contract` names the version of this API the extension is written for. This crossbind takes versions `13` to `14`. Name the oldest one that has everything the extension uses, so it builds with as many crossbind versions as it can.':
+        '`contract`는 확장이 대상으로 하는 이 API의 버전을 밝힙니다. 이 crossbind는 버전 `13`부터 `14`까지 받아들입니다. 확장이 쓰는 모든 것을 갖춘 가장 오래된 버전을 적으세요. 그러면 되도록 많은 crossbind 버전에서 빌드됩니다.',
+    'The oldest version this crossbind takes.': '이 crossbind가 받아들이는 가장 오래된 버전입니다.',
+    'Adds `usePage()` and `nativePart()` to the [native code](/reference/extension-api/native/).':
+        '[네이티브 코드](/reference/extension-api/native/)에 `usePage()`와 `nativePart()`를 추가합니다.',
+    'On any other version the build stops and says what to update: the extension or crossbind. An extension that also works with versions from before a breaking change lists them, as in `contract: [12, 13]`. To use a newer function only where the host has it, check `#if CROSSBIND_EXTENSION_CONTRACT >= 14` in C++ and `Extension.CONTRACT` in Java. [The contract](/guide/using-extensions/#contract) says which changes raise the version.':
+        '그 밖의 버전에서는 빌드가 멈추고 확장과 crossbind 중 무엇을 업데이트할지 알려 줍니다. 호환성이 깨지는 변경 이전의 버전에서도 동작하는 확장은 `contract: [12, 13]`처럼 나열합니다. 더 새로운 함수를 호스트에 있을 때만 쓰려면 C++에서는 `#if CROSSBIND_EXTENSION_CONTRACT >= 14`를, Java에서는 `Extension.CONTRACT`를 확인하세요. 어떤 변경이 버전을 올리는지는 [계약](/guide/using-extensions/#contract)에 있습니다.',
     'Parts and roles': '부분과 역할',
     'Set `roles` to the roles a part implements. If a part takes `tray` only on macOS, other platforms keep the host’s tray. Set `app:part.options` to a JSON value or return one from a function of `{ platform, app, project }`. The native entry reads it through `registry.options()`. A part that updates the app provides `update`. List third-party code in `bundled` so `crossbind licenses` can include it.':
         '`roles`에는 부분이 구현하는 역할을 설정하세요. 어떤 부분이 macOS에서만 `tray`를 맡으면 다른 플랫폼은 호스트의 트레이를 유지합니다. `app:part.options`는 JSON 값으로 설정하거나 `{ platform, app, project }`의 함수에서 반환하세요. 네이티브 진입점은 `registry.options()`로 이를 읽습니다. 앱을 업데이트하는 부분은 `update`를 제공합니다. `crossbind licenses`가 포함할 수 있도록 서드파티 코드를 `bundled`에 나열하세요.',
