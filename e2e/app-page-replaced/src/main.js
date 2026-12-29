@@ -41,6 +41,8 @@ const MAIN_STEPS = [
         console.log('OPEN AGAIN');
     },
 ];
+// The side window moves within its page, which its next load takes back to the URL it opened with.
+if (isSide) location.hash = '#/moved';
 // The app opened again shows the second page from its start on, and no step follows.
 const isOpenedAgain = step === 0 && document.title === 'second';
 if (!isSide && !isOpenedAgain) await MAIN_STEPS[step]?.();

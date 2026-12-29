@@ -170,6 +170,14 @@ void addTopFrameScript(void *webView, const std::string &source) {
     webkit_user_script_unref(script);
 }
 
+void runScript(void *webView, const std::string &source) {
+#if WEBKIT_CHECK_VERSION(2, 40, 0)
+    webkit_web_view_evaluate_javascript(WEBKIT_WEB_VIEW(webView), source.c_str(), -1, nullptr, nullptr, nullptr, nullptr, nullptr);
+#else
+    webkit_web_view_run_javascript(WEBKIT_WEB_VIEW(webView), source.c_str(), nullptr, nullptr, nullptr);
+#endif
+}
+
 // The page's requests are secure-context requests, and CORS applies to them as it does to https. Every window's webview
 // shares one context, which takes the scheme once, and each request names its webview.
 void registerSchemeHandler(void *target, const char *scheme, SchemeHandler handler) {
