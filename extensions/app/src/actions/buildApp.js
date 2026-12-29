@@ -39,7 +39,7 @@ const LINUX_MULTIARCH = { x64: 'x86_64-linux-gnu', arm64: 'aarch64-linux-gnu' };
 const IMAGE_HERMES = `/opt/crossbind/hermes/${HERMES.version}`;
 
 // What the app's extensions add to an app of this platform.
-const extensionsOf = (platform) => extensionPart(extensionsInApp(platform, (message) => console.warn(`crossbind: ${message}.`)), platform);
+const extensionsOf = (platform) => extensionPart(extensionsInApp(platform), platform);
 
 // The App Group an iOS app shares with the targets of its extensions' that ask for one, or none; app({ ios: { appGroup } }) is
 // checked all the same.

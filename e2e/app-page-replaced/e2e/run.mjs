@@ -76,8 +76,7 @@ if (JSON.stringify(sorted(shown)) !== JSON.stringify(sorted(expected))) fail(`th
 const [refused] = linesOf(out, 'REFUSED');
 if (!refused?.every((reason) => reason?.includes('usePage() takes the absolute path of a folder with an index.html'))) fail(`usePage() took a folder it must refuse: ${JSON.stringify(refused)}`, out);
 
-const again = await outputUntil((line) => line.includes('SHOWN '));
-const [first] = linesOf(again, 'SHOWN');
-if (JSON.stringify(first) !== JSON.stringify(page('main', 0, 'second', nativePart))) fail(`the app opened again shows ${JSON.stringify(first)} first, not the second page`, again);
+const again = await outputUntil((line) => line.includes('SETTLED'));
+if (JSON.stringify(linesOf(again, 'SHOWN')) !== JSON.stringify([page('main', 0, 'second', nativePart)])) fail('the app opened again does not show the second page alone, once', again);
 console.log(`ok: ${platform ?? process.platform} app: usePage() put another page in the place of ${windows.length === 1 ? 'the app\'s own' : 'both windows\' own'} and back, and from the start on; native part ${nativePart}`);
 process.exit(0);

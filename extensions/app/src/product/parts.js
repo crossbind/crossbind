@@ -44,6 +44,17 @@ function checkPartName(name, root) {
     throw new Error(`crossbind: the app reserves ${name} for its page. Name the part after its package, for example acme-${name}.`);
 }
 
+// The extensions of an app whose store updates it. One whose part updates the app is left out, or has the part it gives for
+// a store instead.
+export function extensionsInStore(extensions) {
+    return extensions.flatMap(({ packager, ...one }) => {
+        const { update, inStore } = one.gives?.['app:part'] ?? {};
+        const makesUpdate = packager?.makes === 'update';
+        if (!update && !makesUpdate) return [{ ...one, ...(packager && { packager }) }];
+        return inStore ? [{ ...one, gives: { ...one.gives, 'app:part': inStore } }] : [];
+    });
+}
+
 export function partsOf(extensions) {
     const parts = extensions.map(withPart).filter(item => item.gives?.['app:part']).map(({ name, root, by, app, gives }) => {
         checkPartName(name, root);

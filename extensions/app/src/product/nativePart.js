@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { appConfig, appFiles, getContentHash, host } from '../crossbind.js';
+import appContext from '../actions/appContext.js';
 import extensionsInApp from '../actions/extensionsInApp.js';
 import { HERMES } from '../utils/hermes.js';
 import resolveAppHostRoot, { resolveAppEmbindJsiRoot } from '../utils/resolveAppHost.js';
@@ -9,11 +10,21 @@ const PLATFORMS = ['macos', 'ios', 'linux', 'windows', 'android'];
 const API_PLATFORMS = { darwin: 'macos', win32: 'windows' };
 // What the app is called and shown with, which its page does not depend on.
 const LOOKS = ['name', 'icon'];
+// What an extension's options are given in place of what changes from one version of the app to the next.
+const ANY_VERSION = { name: 'app', version: '0.0.0', appleVersion: '0.0.0', versionCode: 1, buildNumber: '1' };
 
 // The files and folders a part names that are no source of its own: what the app carries, and what Gradle and Xcode take.
 const carriedBy = (part, platform) => [part, part[platform] ?? {}].flatMap(({ files, java, resources, manifest, hybridManifests, verification, targets }) => [
     files, java, resources, manifest, hybridManifests, verification, targets?.map((target) => target.resources),
 ].flat(2)).filter(Boolean);
+
+const replaced = (object, values) => Object.defineProperties({}, {
+    ...Object.getOwnPropertyDescriptors(object), ...Object.getOwnPropertyDescriptors(values),
+});
+function contextOfAnyVersion(platform) {
+    const { project, app } = appContext(platform);
+    return { app: replaced(app, ANY_VERSION), project: replaced(project, { package: { ...project.package, version: ANY_VERSION.version } }) };
+}
 
 const without = (value, keys) => Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key)));
 
@@ -28,7 +39,7 @@ export function nativePartId(target) {
     const others = PLATFORMS.filter((name) => name !== platform);
     const skipped = [paths.build, paths.output];
     const code = (root) => native.extensionCode(root, { project: paths.project, skipped });
-    const parts = extensionsInApp(platform).map(({ name, root, app: part, roles, given, options, update }) => ({
+    const parts = extensionsInApp(platform, contextOfAnyVersion(platform)).map(({ name, root, app: part, roles, given, options, update }) => ({
         name,
         code: code(root),
         carried: carriedBy(part, platform).map((file) => [file, native.contentOf(path.join(root, file))]),

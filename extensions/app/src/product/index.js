@@ -9,6 +9,7 @@ import extensionsInApp from '../actions/extensionsInApp.js';
 import { resolveHermesDsym } from '../utils/hermes.js';
 import { archiveIosApp, addDsyms } from './iosArchive.js';
 import { nativePartId } from './nativePart.js';
+import { extensionsInStore } from './parts.js';
 
 const CATEGORIES = { macos: 'darwin', linux: 'linux' };
 
@@ -21,7 +22,7 @@ function meeting(options, needs) {
     return { ...options, macos };
 }
 
-export function facts({ platform, needs, settings }, given) {
+export function facts({ platform, needs, settings, buildType }, given) {
     const options = meeting(given, needs);
     const parts = extensionsInApp(platform);
     const updaters = parts.filter(part => part.update);
@@ -52,19 +53,19 @@ export function facts({ platform, needs, settings }, given) {
         isSandboxed: isMac ? options.macos?.sandbox : undefined,
         minimumSystem: isMac ? options.macos?.minimumVersion : undefined,
         isSigned: signed[platform]?.(),
+        nativePart: buildType === 'release' ? nativePartId(platform) : undefined,
     };
 }
 
 // A store's requirements apply only to the host that goes to that store.
 export async function assemble(context, options) {
-    const { needs, host: { targets, bridges } } = context;
+    const { needs, product, host: { targets, bridges } } = context;
     const config = appConfig();
-    const nativePart = targets.some(({ buildType }) => buildType === 'release') ? nativePartId(context.platform) : '';
     config.app = meeting(options, needs);
-    if (needs.update === false) config.extensions = config.extensions.filter(one => !one.gives?.['app:part']?.update && one.packager?.makes !== 'update');
+    if (needs.update === false) config.extensions = extensionsInStore(config.extensions);
     const selected = targets.map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
     selected.forEach(assertAppRunner);
-    for (const target of selected) await buildApp(target, { bridges, nativePart: target.buildType === 'release' ? nativePart : '' });
+    for (const target of selected) await buildApp(target, { bridges, nativePart: product.nativePart });
     const together = ['ios', 'android', 'macos'].includes(context.platform);
     const groups = together ? [selected] : selected.map(target => [target]);
     const files = {};

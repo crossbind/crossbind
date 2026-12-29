@@ -37,9 +37,9 @@ and `crossbind store app-store --send` sends the listing in `store/app-store` al
 
 - **iOS:** the upload builds the app with the next build number, archives it and uploads it to App Store Connect,
   whose TestFlight hands it to testers.
-- **macOS:** the upload builds the app in the App Sandbox, without its updater and for macOS 13 or later, and Xcode
-  exports it into the iOS app's record, as a universal purchase. Xcode's account or an Admin key signs the app and its
-  installer package in the cloud, so you make no certificate by hand.
+- **macOS:** the upload builds the app in the App Sandbox, with an updater for the page alone and for macOS 13 or later,
+  and Xcode exports it into the iOS app's record, as a universal purchase. Xcode's account or an Admin key signs the app
+  and its installer package in the cloud, so you make no certificate by hand.
 
 A release hands the version to App Review, with no build, with the newest build of it TestFlight's testers have and the
 listing in `store/app-store`: its `APP_DESKTOP` screenshots go with the macOS version, the others with the iOS one.

@@ -360,7 +360,7 @@ export function withPart(extension) {
     if (!fields.has(extension)) {
         const part = gives['app:part'];
         if (!isObject(part)) throw new Error(`crossbind: ${name}'s app:part must be an object.`);
-        const { roles, options, update, bundled, ...app } = part;
+        const { roles, options, update, inStore, bundled, ...app } = part;
         if (bundled !== undefined) app.licenses = bundled;
         fields.set(extension, checkedPart(app, root, name));
     }

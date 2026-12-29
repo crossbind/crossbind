@@ -6,13 +6,14 @@ import { resolvePlatform, buildPlatform } from '../config/targets.js';
 import { platforms, imageFor } from '../config/platforms.js';
 import { imageRoleFor } from '../utils/pullDockerImage.js';
 import { buildTools } from '../utils/buildTools.js';
-import { linePlatforms, splitNames } from '../config/commands.js';
+import { linePlatforms, prepare, splitNames } from '../config/commands.js';
 import { available } from '../publish/commands.js';
+import { groupsOf, measure } from '../publish/distribution.js';
 import { keep, services, workAt } from '../publish/services.js';
 import { machine } from '../publish/settings.js';
 import { stop } from '../publish/terminal.js';
 import { dev, page } from '../page/dev.js';
-import { buildPage, start } from '../page/build.js';
+import { buildPage, pagesFor, start } from '../page/build.js';
 import { endsWithCommand } from '../page/session.js';
 
 const OPTION = ['help', 'default', 'isFlag', 'isList'];
@@ -67,6 +68,20 @@ function optionValue(value, before) {
     return value;
 }
 
+// A release of an output as a command reads it: what its product is, and its page, built once the command asks for it.
+async function releaseOf(name, { config, target: { platform, arch }, system, words }) {
+    const [group] = groupsOf(await prepare(config, { output: [name], platform: [platform], arch: arch && [arch], buildType: ['release'] }));
+    const plan = { ...group, packagers: [], forms: [] };
+    await measure(plan, system);
+    return {
+        product: plan.product,
+        async page() {
+            await pagesFor(words)([plan]);
+            return plan.page;
+        },
+    };
+}
+
 export default function addCommands(program, config, build) {
     const extensions = available([config]).filter(one => one.commands && !Array.isArray(one.commands));
     checkCommands(program.commands.map(cmd => cmd.name()), extensions);
@@ -115,6 +130,7 @@ export default function addCommands(program, config, build) {
                         key, options[cmd.options.find(item => item.long === '--' + key).attributeName()] ?? field.default,
                     ])),
                     start: (argv, settings) => start(project, argv, settings),
+                    output: given => releaseOf(given, { config: selected, target, system, words }),
                     dev: given => dev(context, { ...given, work, words }),
                     page: {
                         native: async () => (await import('../page/native.js')).pageNative(selected),

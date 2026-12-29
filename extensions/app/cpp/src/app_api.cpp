@@ -369,7 +369,7 @@ void usePage(const std::string &folder) {
         std::lock_guard<std::mutex> lock(app::pageMutex);
         app::pageFolder = folder;
     }
-    if (app::hasStarted()) app::pageReplaced();
+    if (app::mayShowPage()) app::pageReplaced();
 }
 
 // A path that is not absolute, as an empty one, would reach every file the shell's functions take.

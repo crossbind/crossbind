@@ -9,6 +9,7 @@ import { nativeHost } from '../src/build/host.js';
 import { hostProject } from '../src/utils/appProject.js';
 import { during } from '../../../extensions/app/src/utils/session.js';
 import { nativePartId } from '../../../extensions/app/src/product/nativePart.js';
+import { facts } from '../../../extensions/app/src/product/index.js';
 
 const CPP = upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'cpp');
 const roots = [];
@@ -49,7 +50,7 @@ const FILES = {
 };
 
 // The id of a project of these files, in a folder of its own.
-async function idOf(changes = {}, { platform = 'ios', change = () => {} } = {}) {
+async function idOf(changes = {}, { platform = 'ios', change = () => {}, idIn = nativePartId } = {}) {
     const root = makeRoot();
     roots.push(root);
     writeFiles(root, { ...FILES, ...changes });
@@ -58,10 +59,18 @@ async function idOf(changes = {}, { platform = 'ios', change = () => {} } = {}) 
     const config = await loadConfig(root, undefined, { platform, isFresh: true });
     useConfig(config);
     change(config);
-    return during({ host: { ...hostProject(config), ...nativeHost(config) } }, config.app, () => nativePartId(platform));
+    return during({ host: { ...hostProject(config), ...nativeHost(config) } }, config.app, () => idIn(platform));
 }
 
 describe("the id of an app's native part", () => {
+    test("is the same in a store's app, which updates another way, as in the update made for it", async () => {
+        const idFor = (needs, buildType = 'release') => idOf({ 'crossbind.config.mjs': configOf({ app: "id: 'org.example.notes'" }) }, { idIn: (platform) => facts({ platform, needs, settings: {}, buildType }, { id: 'org.example.notes' }).nativePart });
+
+        expect(await idFor({})).toBe(await idOf());
+        expect(await idFor({ update: false })).toBe(await idFor({}));
+        expect(await idFor({}, 'debug')).toBeUndefined();
+    });
+
     test('is one for two checkouts of one commit, with either line end and with what a system leaves behind', async () => {
         const id = await idOf();
 
@@ -134,6 +143,17 @@ describe("the id of an app's native part", () => {
         const config = { 'crossbind.config.mjs': configOf().replace("permissions: ['android.permission.CAMERA']", "strings: { build_id: 'b' + Math.random().toString(36).slice(2) }") };
 
         expect(await idOf(config, { platform: 'android' })).toBe(await idOf(config, { platform: 'android' }));
+    });
+
+    test("is one with another version and name of the app, which an extension's options may hold", async () => {
+        const told = `acme(({ app, project }) => ({
+            id: app.id, name: app.name, version: app.version, apple: app.appleVersion, code: app.versionCode, build: app.buildNumber, package: project.package.version,
+        }))`;
+        const config = (more, name = 'Notes') => ({ 'crossbind.config.mjs': configOf({ more, app: `id: 'org.example.notes', name: '${name}', icon: 'icon.png'` }) });
+        const next = { ...config(told, 'Memos'), 'package.json': { ...FILES['package.json'], version: '1.3.0' } };
+
+        for (const platform of ['ios', 'android']) expect(await idOf(next, { platform })).toBe(await idOf(config(told), { platform }));
+        expect(await idOf(config("acme(({ app }) => ({ id: app.id, more: true }))"))).not.toBe(await idOf(config("acme(({ app }) => ({ id: app.id }))")));
     });
 
     test("is one with a change of the page where an extension's folder is the project's own", async () => {
