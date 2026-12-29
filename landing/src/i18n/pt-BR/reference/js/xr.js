@@ -9,8 +9,8 @@ export default {
     "OpenXR": "OpenXR",
     "In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.":
         "Em apps nativos, ative os recursos opcionais durante o build e solicite-os de novo na inicialização. Ambos vêm desativados. O suporte depende do dispositivo e do runtime. O WebXR só pode solicitar o rastreamento das mãos.",
-    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume.":
-        "Em apps nativos, `startSimulation()` segue o relógio da página enquanto o headset renderiza de forma independente. `XR.start()` pode falhar mesmo após uma verificação bem-sucedida. No Android, pausar o app encerra a sessão. Ao retomar, inicie outra.",
+    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume. A hybrid app keeps its session through a pause. Returning to the window ends it.":
+        "Em apps nativos, `startSimulation()` segue o relógio da página enquanto o headset renderiza de forma independente. `XR.start()` pode falhar mesmo após uma verificação bem-sucedida. No Android, pausar o app encerra a sessão. Ao retomar, inicie outra. Um app híbrido mantém a sessão durante a pausa. Voltar à janela a encerra.",
     "Scene": "Scene",
     "Use metres and XYZ rotations in radians. Replace a vector to update it. A scene takes one sky and up to 1,024 objects with unique IDs. Keep labels on one line, up to 256 characters each. Native text takes up to 4,096 printable ASCII characters per scene.":
         "Use metros e rotações XYZ em radianos. Substitua um vetor para atualizá-lo. Uma cena comporta um céu e até 1.024 objetos com IDs exclusivos. Limite cada rótulo a uma linha de até 256 caracteres. O texto nativo aceita até 4.096 caracteres ASCII imprimíveis por cena.",

@@ -9,8 +9,8 @@ export default {
     "OpenXR": "OpenXR",
     "In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.":
         "在原生应用中，构建时启用可选功能，启动时再次请求。两项功能默认均关闭。支持情况取决于设备和运行时。WebXR 只能请求手部跟踪。",
-    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume.":
-        "在原生应用中，`startSimulation()` 使用页面时钟，头显独立渲染。即使检测通过，`XR.start()` 也可能失败。在 Android 上，暂停应用会结束会话。恢复时请启动新会话。",
+    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume. A hybrid app keeps its session through a pause. Returning to the window ends it.":
+        "在原生应用中，`startSimulation()` 使用页面时钟，头显独立渲染。即使检测通过，`XR.start()` 也可能失败。在 Android 上，暂停应用会结束会话。恢复时请启动新会话。混合应用在暂停期间会保留会话，返回窗口时会话结束。",
     "Scene": "Scene",
     "Use metres and XYZ rotations in radians. Replace a vector to update it. A scene takes one sky and up to 1,024 objects with unique IDs. Keep labels on one line, up to 256 characters each. Native text takes up to 4,096 printable ASCII characters per scene.":
         "长度以米为单位，XYZ 旋转角以弧度为单位。要更新向量，请替换整个向量。场景可容纳一片天空和最多 1,024 个具有唯一 ID 的对象。每个标签限一行，最多 256 个字符。原生场景的文本总计不得超过 4,096 个可打印的 ASCII 字符。",

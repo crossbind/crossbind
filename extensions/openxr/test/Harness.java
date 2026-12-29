@@ -63,6 +63,13 @@ public final class Harness extends Activity implements ExtensionHost {
         assert ui.isEmpty() && !isFinishing();
     }
 
+    // A stopped session answers within a few milliseconds.
+    private static void quiet() throws Exception {
+        Thread.sleep(50);
+        String answer = poll();
+        assert answer == null : "expected a running session, got " + answer;
+    }
+
     private void run() throws Exception {
         packages.hybrid = true;
         extension.onResume(this);
@@ -100,9 +107,26 @@ public final class Harness extends Activity implements ExtensionHost {
         send("load", 2); send("load", -1);
         send("start", 2); expect("reopen this preview from Lab");
         send("load", 0);
+        // The headset sleeps, or the system covers VR: the same session goes on after it.
         enter(2, "started");
+        surface.onPause(); quiet();
+        surface.onResume(); quiet();
+        assert !surface.isFinishing() && ui.isEmpty();
         surface.onPause();
+        extension.onResume(this);
+        expect("done"); pump();
+        assert surface.removed && !surface.returnedHome && ui.isEmpty();
+        surface.onDestroy();
+        send("start", 2); expect("reopen this preview from Lab");
+        send("load", 0);
+        enter(2, "started");
+        surface.onPause(); send("exit", 2);
         expect("done"); returned(false);
+        send("load", 0);
+        enter(2, "started");
+        surface.onPause(); surface.onDestroy();
+        expect("done"); pump();
+        extension.onResume(this);
         send("start", 2); expect("reopen this preview from Lab");
         send("load", 0);
         enter(3, "started");
