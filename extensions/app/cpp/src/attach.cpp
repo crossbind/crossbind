@@ -72,6 +72,14 @@ void addOriginScript(void *webView, uint64_t window, const std::string &name) {
                                    "/__crossbind/b' }); " + deviceScript() + " }");
 }
 
+// Loads the page a window opened with anew. To a URL that differs in its fragment alone a webview only moves within the
+// page it shows, so that page goes there and loads itself again.
+void loadAnew(void *webView, const std::string &url) {
+    if (url.find('#') == std::string::npos) return loadOwnPage(webView, url);
+    runScript(webView, "((url) => { const isShown = location.href.split('#')[0] === url.split('#')[0]; location.replace(url); "
+                       "if (isShown) location.reload(); })(" + Value(url).json() + ")");
+}
+
 }  // namespace
 
 std::string attach(Core &core, void *webView, const char *devUrl, uint64_t window, const std::string &path) {
@@ -125,7 +133,7 @@ void pageReplaced() {
             forgetPageFiles(window.webView(), [id = window.id()] {
                 const std::optional<Window> open = windowOf(id);
                 const auto page = openedWith.find(id);
-                if (open && page != openedWith.end() && originOfPage(open->webView()) == "app") loadOwnPage(open->webView(), page->second);
+                if (open && page != openedWith.end() && originOfPage(open->webView()) == "app") loadAnew(open->webView(), page->second);
             });
         }
     });

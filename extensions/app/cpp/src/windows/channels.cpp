@@ -393,6 +393,8 @@ void forwardConsole(void *webView) {
 
 void addTopFrameScript(void *webView, const std::string &source) { addScript(coreWebView(webView), source); }
 
+void runScript(void *webView, const std::string &source) { coreWebView(webView)->ExecuteScript(wide(source).c_str(), nullptr); }
+
 // The scheme itself is registered with the environment (schemeEnvironmentOptions); this serves its requests.
 void registerSchemeHandler(void *target, const char *scheme, SchemeHandler handler) {
     ICoreWebView2 *core = coreWebView(target);

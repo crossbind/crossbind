@@ -248,6 +248,10 @@ void addTopFrameScript(void *webView, const std::string &source) {
                                                   forMainFrameOnly:YES]];
 }
 
+void runScript(void *webView, const std::string &source) {
+    [(__bridge WKWebView *)webView evaluateJavaScript:[NSString stringWithUTF8String:source.c_str()] completionHandler:nil];
+}
+
 void registerSchemeHandler(void *target, const char *scheme, SchemeHandler handler) {
     WKWebViewConfiguration *config = (__bridge WKWebViewConfiguration *)target;
     CBSchemeHandler *schemeHandler = [[CBSchemeHandler alloc] initWithHandler:std::move(handler)];

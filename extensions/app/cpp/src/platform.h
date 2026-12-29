@@ -50,6 +50,8 @@ void installReplyChannel(void *webView, const char *name, MessageHandler handler
 void forwardConsole(void *webView);
 // Runs a script in the top frame of every page, before the page's own.
 void addTopFrameScript(void *webView, const std::string &source);
+// Runs a script in the top frame of the page the webview shows, on the main thread.
+void runScript(void *webView, const std::string &source);
 
 // What crossbind/app's device tells the page beside the platform and arch the host is built for: what the device is to
 // its user, phone, tablet or desktop; its system's name and version; and whether a simulator or emulator runs the app.
