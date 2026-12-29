@@ -13,3 +13,9 @@ export const WAYS = Object.freeze({
     http: 27855, stun: 27856, stunPage: 27857, turn: 27856, turnPage: 27857, preconnect: 27858, preconnectPage: 27859,
 });
 export const TEST_CLOUD = Object.freeze({ cloud: `http://127.0.0.1:${CLOUD_PORT}`, snapshots: `http://127.0.0.1:${SNAPSHOTS_PORT}` });
+// The run answers for the updates of the page as well. Anyone can make this key's private half, the SHA-256 of
+// "crossbind Lab e2e updates" in base64: it signs updates of a test build alone.
+export const TEST_UPDATES = Object.freeze({
+    pageUrl: `http://127.0.0.1:${RUN_PORT}/updates/{platform}-{native}.page-update`,
+    publicKey: 'T6P/1lLsBwWt//mU/Qs1J66gXRbktN0M9zN084wtYrQ=',
+});

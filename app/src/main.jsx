@@ -14,6 +14,7 @@ import Settings from './Settings.jsx';
 import SignIn from './SignIn.jsx';
 import { SITE_DEMO, areasOf, browserLanguage, followTheme } from './parts.js';
 import { IN_APP, IS_PHONE, mountTabs, selectTab } from './phone.js';
+import { takeUpdate } from './updates.js';
 import { useWide } from './wide.js';
 import './styles.css';
 
@@ -206,6 +207,7 @@ async function start() {
         globalThis.reportError(error);
     }
     render(<App started={language} />, document.getElementById('root'));
+    if (IN_APP && !SITE_DEMO && language) takeUpdate().catch(globalThis.reportError);
     if (IN_APP && __APP_HYBRID_E2E__) await import('../e2e/hybrid-probe.mjs');
 }
 

@@ -124,6 +124,27 @@ pnpm --filter @crossbind/app declared dist/crossbind.app   # what a built Apple 
 executable, where Xcode keeps them. It installs and opens nothing, and its answer is whether the app is one without Projects, whatever it was
 built as.
 
+## Page updates
+
+Between two versions in the stores the app takes a new page of its own (`@crossbind/extension-updater`'s `pageUrl`): a
+fix of a lesson, a translation, the page's look or its JavaScript. At each start, once the page shows and the app's
+functions answer it, `src/updates.js` says so with `updater.ready()`, asks for an update and takes one for the next
+start. Offline, or with no update out, the app goes on as it is. A page that does not say it works is taken back.
+
+An update fits the installed apps with the same native part alone, so it is made from the commit of the version in the
+stores, never from `main`, whose native code has moved on:
+
+1. Branch from that commit, bring the fixes of the page, and raise the version in `package.json`: 1.2.1 on 1.2.0. The
+   stores' next version takes a number above every update's.
+2. `CROSSBIND_PLATFORM=ios pnpm --filter @crossbind/app exec crossbind updater build`, and so for each platform, with the
+   key in `CROSSBIND_UPDATER_PRIVATE_KEY` or this machine's keychain. It writes `release/updates/`, and warns where no
+   app with that native part is out.
+3. Upload what it wrote to `updates.crossbind.dev/lab/`, each `.page-update` last. The files there stay, as the lists of
+   other versions name them.
+
+A new feature goes through the stores, as Apple's guideline 2.5.2 has it, and so does a text the system shows: a
+permission's is in the native part.
+
 ## The app's own run
 
 ```bash
@@ -132,13 +153,13 @@ node app/e2e/run.mjs [--installed | --msix] [--shots <folder> | --persistence]
 ```
 
 A test build is an app of its own beside the one a user installs: its id is `dev.crossbind.lab.e2e`, so its Android
-package, its data folder, its token's item in the system's store and its MSIX package are its own, and it asks the
-run's stand-in for crossbind cloud on the device's loopback (`e2e/test-build.mjs`). Every other build asks crossbind
-cloud's production service. The run installs, opens and removes the test build's id alone, and refuses a build of
-another id before it touches the device. Its links keep the scheme `dev.crossbind.lab`, the extension's, which the test
-build declares as the app does, as each fixture with the extension does: on macOS, LaunchServices keeps each such
-bundle it has seen as one more owner of the scheme while it is on the disk, and a link opens the one it picks. On a
-desktop the test build keeps its data from run to run; a phone's run installs it anew.
+package, its data folder, its token's item in the system's store and its MSIX package are its own, and it asks the run's
+stand-in for crossbind cloud, and for updates of its page, on the device's loopback (`e2e/test-build.mjs`). Every other
+build asks crossbind cloud's production service. The run installs, opens and removes the test build's id alone, and
+refuses a build of another id before it touches the device. Its links keep the scheme `dev.crossbind.lab`, the
+extension's, which the test build declares as the app does, as each fixture with the extension does: on macOS,
+LaunchServices keeps each such bundle it has seen as one more owner of the scheme while it is on the disk, and a link
+opens the one it picks. On a desktop the test build keeps its data from run to run; a phone's run installs it anew.
 
 A test build carries `e2e/flow.js`, which presses the page's own controls by their role and their words and reads
 what the page shows: every step of Learn and every sample, each from the app's own files and checked against what the

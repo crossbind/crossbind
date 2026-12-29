@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { TEST_CLOUD, TEST_ID } from '../e2e/test-build.mjs';
+import { RUN_PORT, TEST_CLOUD, TEST_ID, TEST_UPDATES } from '../e2e/test-build.mjs';
 import config from '../crossbind.config.js';
 
 const APP = new URL('..', import.meta.url);
@@ -28,6 +28,7 @@ const extensions = config.extensions({ platform: process.env.CROSSBIND_APP_PLATF
 const part = name => extensions.find(extension => extension.name === name);
 console.log(JSON.stringify({ app: part('app').options, extensions: extensions.map(({ name }) => name),
     xrPreview: !!part('openxr')?.options.preview,
+    updates: part('updater')?.gives['app:part'].update,
     cloud: part('preview').gives['app:part'].options({ app: { version: '1.0.0' } }) }));`;
     const {
         CROSSBIND_APP_E2E, CROSSBIND_APP_PLATFORM, CROSSBIND_APP_PROJECTS, ...inherited
@@ -119,17 +120,32 @@ test("a phone's tabs take the page's own accent in each theme", () => {
     assert.deepEqual({ light, dark }, { light: accentOf('light'), dark: accentOf('dark') });
 });
 
-test('the app is dev.crossbind.lab, sandboxed on macOS, with no updater, and private for good', () => {
+test('the app is dev.crossbind.lab, sandboxed on macOS, and private for good', () => {
     const { app } = configIn({});
     assert.equal(app.id, 'dev.crossbind.lab');
     assert.equal(configIn({ CROSSBIND_APP_PLATFORM: 'android' }).app.id, 'dev.crossbind.lab');
     assert.equal(app.macos.sandbox, true);
-    // The updater, Handoff's activities and a phone's shortcuts come to an app that lists them alone.
+    // Handoff's activities and a phone's shortcuts come to an app that lists them alone.
     const { extensions } = configIn({});
-    assert.deepEqual(extensions.filter((name) => ['updater', 'activities', 'shortcuts'].includes(name)), []);
+    assert.deepEqual(extensions.filter((name) => ['activities', 'shortcuts'].includes(name)), []);
     const manifest = JSON.parse(readFileSync(new URL('package.json', APP), 'utf8'));
     assert.equal(manifest.private, true);
     assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+});
+
+test("the stores update the app itself, and crossbind its page: each platform's from crossbind's own address, by a key of its own", () => {
+    for (const CROSSBIND_APP_PLATFORM of ['android', 'ios', 'macos', 'windows', 'linux']) {
+        const { updates } = configIn({ CROSSBIND_APP_PLATFORM });
+        assert.deepEqual(Object.keys(updates), ['pageUrl', 'publicKey'], CROSSBIND_APP_PLATFORM);
+        assert.match(updates.pageUrl, /^https:\/\/[a-z]+\.crossbind\.dev\/lab\/\{platform\}-\{native\}\.page-update$/);
+        assert.equal(Buffer.from(updates.publicKey, 'base64').length, 32, `the key is ${JSON.stringify(updates.publicKey)}: crossbind key create updater makes the pair`);
+        assert.notEqual(updates.publicKey, TEST_UPDATES.publicKey);
+    }
+});
+
+test("a test build takes its updates from the run alone, by a key that signs nothing else", () => {
+    assert.deepEqual(configIn({ CROSSBIND_APP_E2E: '1' }).updates, TEST_UPDATES);
+    assert.match(TEST_UPDATES.pageUrl, new RegExp(`^http://127\\.0\\.0\\.1:${RUN_PORT}/updates/`));
 });
 
 test("the app tells App Store Connect it uses the system's encryption alone, so that no upload asks again", () => {

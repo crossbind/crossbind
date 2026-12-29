@@ -11,7 +11,8 @@ import preview from '@crossbind/extension-preview';
 import quest from '@crossbind/extension-quest';
 import snap from '@crossbind/extension-snap';
 import snapStore from '@crossbind/extension-snap-store';
-import { TEST_CLOUD, TEST_ID } from './e2e/test-build.mjs';
+import updater from '@crossbind/extension-updater';
+import { TEST_CLOUD, TEST_ID, TEST_UPDATES } from './e2e/test-build.mjs';
 import { HAS_PROJECTS } from './projects-switch.mjs';
 import { APP_NAME } from './src/name.js';
 import { CODES, systemText } from './system-texts.mjs';
@@ -23,6 +24,8 @@ import { CODES, systemText } from './system-texts.mjs';
 // the camera alone.
 // A test build, for the app's own run, is an app of its own with the run's stand-in for the cloud (e2e/test-build.mjs).
 const isTestBuild = process.env.CROSSBIND_APP_E2E === '1';
+// Where the app finds a new page of its own between two versions in the stores (README's Page updates).
+const UPDATES = { pageUrl: 'https://updates.crossbind.dev/lab/{platform}-{native}.page-update', publicKey: 'Q+eovk7Y4fvdubk6+kkQ3ba7rgdFUbbFTG0mfSW7wOE=' };
 const PERMISSIONS = Object.fromEntries((HAS_PROJECTS ? ['camera', 'microphone', 'location'] : ['camera']).map((name) => [name, systemText(name)]));
 
 export default {
@@ -62,6 +65,7 @@ export default {
             // The stores update the app, the Snap Store a Linux one; its Debian package and tarball are for GitHub's releases.
         }),
         preview({ ...(isTestBuild ? TEST_CLOUD : {}), projects: HAS_PROJECTS, localNetwork: systemText('localNetwork') }),
+        updater(isTestBuild ? TEST_UPDATES : UPDATES),
         clipboard(),
         // The page keeps no history of its own, and a preview's window never goes back to the app's page.
         nativeUI({ historySwipe: false }),

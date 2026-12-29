@@ -222,6 +222,9 @@ importers:
       '@crossbind/extension-snap-store':
         specifier: workspace:^
         version: link:../extensions/snap-store
+      '@crossbind/extension-updater':
+        specifier: workspace:^
+        version: link:../extensions/updater
       '@preact/preset-vite':
         specifier: 2.10.6
         version: 2.10.6(@babel/core@7.29.21(supports-color@10.2.2))(preact@11.3.0)(rollup@4.70.2)(supports-color@10.2.2)(vite@8.4.6(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
