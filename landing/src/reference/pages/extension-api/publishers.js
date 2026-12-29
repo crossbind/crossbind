@@ -26,6 +26,7 @@ export default {
         { type: 'h2', id: 'commands', text: 'Extension commands' },
         { type: 'code', file: 'index.js', code: 'export const commands = {\n    open: {\n        help: \'Open a note\',\n        args: { file: { help: \'Note to open\' } },\n        options: { theme: { help: \'Color theme\', default: \'plain\' } },\n        run: ({ args, options, run }) => run([\'notes\', args.file, \'--theme\', options.theme]),\n    },\n}' },
         { type: 'p', text: 'An extension named `notes` exposes that command as `crossbind notes open todo.md --theme dark`. Missing arguments, extra words and unknown options stop the command.' },
+        { type: 'p', text: 'With `platform: true` the command works for one platform, which `-p` names. `run` also gets `output(name)`, a release of one of the project’s outputs: `await output(\'app\')` gives its `product`, the facts a publisher gets, and `page()`, which builds its page and resolves to the folder.' },
         { type: 'h2', id: 'keys', text: 'Settings and keys' },
         { type: 'p', text: 'A setting declares `help` and may supply a default or mark a path or secret. Use `keys` to describe how to create or import a key. The core saves declared settings and puts secrets in the system keychain when available. See [crossbind config](/reference/cli/config/).' },
     ],

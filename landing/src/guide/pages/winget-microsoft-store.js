@@ -65,7 +65,7 @@ export default {
         },
         {
             type: 'p',
-            text: "The Store updates the apps it installs, and the app's own [updater](/guide/updates/) refuses there. A packaged app uses the WebView2 Runtime that Windows 11 includes and Windows 10 gets with Edge's updates. Submit the MSIX packages, not the setup program: the Store's policy 10.2.9 refuses an installer that downloads what the app needs, as the setup does for WebView2.",
+            text: "The Store updates the apps it installs, where the app's own [updater](/guide/updates/) takes updates of the page alone. A packaged app uses the WebView2 Runtime that Windows 11 includes and Windows 10 gets with Edge's updates. Submit the MSIX packages, not the setup program: the Store's policy 10.2.9 refuses an installer that downloads what the app needs, as the setup does for WebView2.",
         },
         { type: 'h2', id: 'listing', text: 'The listing' },
         {

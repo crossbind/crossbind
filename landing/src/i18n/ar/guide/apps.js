@@ -83,8 +83,8 @@ export default {
         'يكتب `crossbind build` بجانب تطبيق سطح المكتب ما يثبّته، ويبني `crossbind upload <store>` التطبيق ويرسله إلى مختبري المتجر: `app-store` إلى App Store Connect و TestFlight، و `google-play` إلى مسار اختبار في Google Play، و `github` مثبِّتات تطبيق سطح المكتب وتحديثه إلى مسودة إصدار GitHub؛ ثم يطرحه `crossbind release <store>` للجميع. ويضيف `crossbind add @crossbind/extension-<store>` متجرًا إلى التطبيق. ولكل منها صفحته:',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[المثبِّتات والتوقيع](/guide/installers/): صورة القرص، وحزمة Debian، وبرنامج الإعداد، والمفاتيح التي توقّع تطبيق macOS أو Windows.',
-    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
-        '[التحديثات](/guide/updates/): تطبيق سطح مكتب يحدّث نفسه، بتحديثات لا يوقّعها إلا مفتاحك.',
+    '[Updates](/guide/updates/): a desktop app that updates itself and a store app that updates its page, with updates only your key signs.':
+        '[التحديثات](/guide/updates/): تطبيق سطح مكتب يحدّث نفسه، وتطبيق من متجر يحدّث صفحته، بتحديثات لا يوقّعها إلا مفتاحك.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/) و [Google Play](/guide/google-play/) و [GitHub Releases](/guide/github-releases/): أمر واحد لكل منها، من جهازك أو من CI.',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':

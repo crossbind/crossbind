@@ -82,8 +82,8 @@ export default {
         'Envoie les snaps d’une app Linux sur le Snap Store, d’abord au groupe de test, puis à tout le monde',
     "A Linux app's snap, strictly confined, for the Snap Store":
         'Le snap d’une app Linux, à confinement strict, pour le Snap Store',
-    "A desktop app's own updates, each checked against its Ed25519 signature":
-        'Les propres mises à jour d’une app de bureau, chacune vérifiée par sa signature Ed25519',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature":
+        'Les propres mises à jour d’une app, entière ou de sa seule page, chacune vérifiée par sa signature Ed25519',
     System: 'Système',
     'Open and message dialogs everywhere, save dialogs on the desktop':
         'Boîtes de dialogue d’ouverture et de message partout, d’enregistrement sur les plateformes de bureau',

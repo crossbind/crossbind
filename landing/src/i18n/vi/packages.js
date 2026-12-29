@@ -27,6 +27,6 @@ export default {
     "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
         'Gửi các package MSIX và trang ứng dụng của một ứng dụng Windows lên Microsoft Store qua API gửi xét duyệt của Partner Center.',
     "The quick actions of a phone app's icon.": 'Thao tác nhanh trên biểu tượng của ứng dụng điện thoại.',
-    "A desktop app's own updates, each checked against its Ed25519 signature.":
-        'Cơ chế tự cập nhật của ứng dụng desktop, mỗi bản cập nhật được kiểm tra bằng chữ ký Ed25519.',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature.":
+        'Cơ chế tự cập nhật của ứng dụng, toàn bộ hoặc chỉ trang của nó, mỗi bản cập nhật được kiểm tra bằng chữ ký Ed25519.',
 };

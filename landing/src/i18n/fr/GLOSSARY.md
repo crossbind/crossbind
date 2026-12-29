@@ -369,6 +369,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | package source (an extension's role) | source de paquets (f) |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | empaqueteur (m), empaqueteurs |
 | page thread, the page's thread | thread de la page (m) : « gardez le module sur le thread de la page » |
+| page update, update of the page | mise à jour de la page (f) |
 | panic (Rust) | panique (f) : « Une panique arrive en JavaScript sous forme d’objet `Error` » |
 | parse, parser | analyser, analyseur (m), as MDN writes them; (parser) on first use |
 | part (an app's, `app:part`) | partie (f) : « une partie native de l’app » |

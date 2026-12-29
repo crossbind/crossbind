@@ -58,7 +58,7 @@ export default {
         'Token của tài khoản Meta của bạn, do bảng điều khiển của Meta tạo và lần tải lên trong terminal hỏi đến (meta-horizon-store).',
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Chương trình ovr-platform-util của Meta, theo đường dẫn hoặc theo tên trong PATH (meta-horizon-store).',
-    "The key that signs a desktop app's updates (updater).": 'Khóa ký các bản cập nhật của ứng dụng desktop (updater).',
+    "The key that signs an app's updates (updater).": 'Khóa ký các bản cập nhật của một ứng dụng (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'Keystore của khóa ký ứng dụng Android cho cửa hàng (android-key).',
     "The key's name in it (android-key).": 'Tên khóa bên trong nó (android-key).',

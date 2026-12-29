@@ -12,8 +12,8 @@ export default {
         '`-p` 指定上傳要送出的平台：`ios`、`macos`，或用 `ios,macos` 送出兩者。不加 `-p` 時，會送出 `crossbind.config.js` 中指定的平台，其中 `host` 在 Mac 上僅指 macOS。`crossbind store` 會列出只能在 Apple 網站上完成的事項，`crossbind store app-store --send` 則會透過 App Store Connect API 金鑰，在不需要建置的情況下，把 `store/app-store` 中的商店資訊頁單獨送到與 `package.json` 版本號對應的版本中。',
     '**iOS:** the upload builds the app with the next build number, archives it and uploads it to App Store Connect, whose TestFlight hands it to testers.':
         '**iOS：**上傳會用下一個建置編號建置應用程式、封存它，並上傳到 App Store Connect，再由 App Store Connect 的 TestFlight 交給測試人員。',
-    "**macOS:** the upload builds the app in the App Sandbox, without its updater and for macOS 13 or later, and Xcode exports it into the iOS app's record, as a universal purchase. Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand.":
-        '**macOS：**上傳會在 App Sandbox 中建置應用程式，不含更新程式，適用 macOS 13 或以上版本，再由 Xcode 以通用購買的形式把它匯出到 iOS 應用程式的記錄中。Xcode 的帳號或 Admin 金鑰會在雲端簽署應用程式及其安裝程式套件，所以你不需要手動建立任何憑證。',
+    "**macOS:** the upload builds the app in the App Sandbox, with an updater for the page alone and for macOS 13 or later, and Xcode exports it into the iOS app's record, as a universal purchase. Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand.":
+        '**macOS：**上傳會在 App Sandbox 中建置應用程式，其中的更新程式只用於頁面，適用 macOS 13 或以上版本，再由 Xcode 以通用購買的形式把它匯出到 iOS 應用程式的記錄中。Xcode 的帳號或 Admin 金鑰會在雲端簽署應用程式及其安裝程式套件，所以你不需要手動建立任何憑證。',
     "A release hands the version to App Review, with no build, with the newest build of it TestFlight's testers have and the listing in `store/app-store`: its `APP_DESKTOP` screenshots go with the macOS version, the others with the iOS one. `--rollout` releases what App Review approves in phases over 7 days.":
         '發布會在不需要建置的情況下，把該版本連同 TestFlight 測試人員手上最新的建置和 `store/app-store` 中的商店資訊頁一起送交 App Review：其中 `APP_DESKTOP` 的螢幕截圖會隨 macOS 版本送出，其他的則隨 iOS 版本送出。`--rollout` 會在 7 天內分階段推出 App Review 核准的版本。',
     Platforms: '平台',

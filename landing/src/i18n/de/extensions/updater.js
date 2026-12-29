@@ -1,8 +1,8 @@
 // The updater extension's page, its README (extensions/updater/README.md), in German, keyed by its English.
 export default {
     updater: 'updater',
-    "A desktop app's own updates, each checked against its Ed25519 signature.":
-        'Die eigenen Updates einer Desktop-App, jedes gegen seine Ed25519-Signatur geprüft.',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature.":
+        'Die eigenen Updates einer App, ganz oder nur ihrer Seite, jedes gegen seine Ed25519-Signatur geprüft.',
     npm: 'npm',
     Source: 'Quelle',
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the address of the manifest an update is listed in and the Ed25519 public key that checks it:":
@@ -10,13 +10,15 @@ export default {
     Use: 'Verwendung',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` lädt die Version herunter, die `updater.check` gefunden hat, installiert sie, sobald ihre Signatur gültig ist, beendet dann die App und öffnet die neue.',
-    "`npx crossbind key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
-        '`npx crossbind key updater` erzeugt das Schlüsselpaar; ein Build mit dem privaten Schlüssel in `CROSSBIND_UPDATER_PRIVATE_KEY` schreibt das Update jeder Plattform und sein signiertes Manifest neben die App.',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        'Mit `pageUrl` neben `publicKey` übernimmt eine App aus einem Store eine neue Seite, ohne dass es dort eine neue Version gibt. `npx crossbind updater build` erstellt dieses Update, und die Seite behält es mit `updater.ready()`. [Der Leitfaden](/guide/updates/#page-updates) zeigt die Schritte.',
+    "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
+        '`npx crossbind key create updater` erzeugt das Schlüsselpaar; ein Build mit dem privaten Schlüssel in `CROSSBIND_UPDATER_PRIVATE_KEY` schreibt das Update jeder Plattform und sein signiertes Manifest neben die App.',
     Platforms: 'Plattformen',
-    'macOS, Linux and Windows. A Linux app updates itself from what `tar-gz` makes, and a Windows app from what `nsis` makes. An iOS or Android app updates through its store, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
-        'macOS, Linux und Windows. Eine Linux-App aktualisiert sich über das, was `tar-gz` erzeugt, und eine Windows-App über das, was `nsis` erzeugt. Eine iOS- oder Android-App wird über ihren Store aktualisiert und eine aus ihrem MSIX-Paket installierte Windows-App über Windows: Dort lehnt `updater.check()` ab.',
-    "A store whose build takes no update of the app's own, as the Microsoft Store and the Mac App Store, leaves updater out of the build it publishes. GitHub Releases reads its url to warn where the app would not update from the newest release.":
-        'Ein Store, dessen Build kein eigenes Update der App annimmt, wie der Microsoft Store und der Mac App Store, lässt den Updater aus dem Build weg, den er veröffentlicht. GitHub Releases liest seine url, um zu warnen, wo die App sich nicht vom neuesten Release aktualisieren würde.',
+    'macOS, Linux and Windows. A Linux app updates itself from what `tar-gz` makes, and a Windows app from what `nsis` makes. An iOS or Android app updates through its store, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there, unless the app takes updates of its page.':
+        'macOS, Linux und Windows. Eine Linux-App aktualisiert sich über das, was `tar-gz` erzeugt, und eine Windows-App über das, was `nsis` erzeugt. Eine iOS- oder Android-App wird über ihren Store aktualisiert und eine aus ihrem MSIX-Paket installierte Windows-App über Windows: Dort lehnt `updater.check()` ab, außer die App übernimmt Updates ihrer Seite.',
+    'The Mac App Store, the Microsoft Store and the Snap Store update their apps themselves: in the builds they get, updater takes updates of the page alone. GitHub Releases reads its url to warn where the app would not update from the newest release.':
+        'Der Mac App Store, der Microsoft Store und der Snap Store aktualisieren ihre Apps selbst: In den Builds, die sie bekommen, übernimmt der Updater nur Updates der Seite. GitHub Releases liest seine url, um zu warnen, wo die App sich nicht vom neuesten Release aktualisieren würde.',
     '[The reference](/reference/app/updates/) has the manifest and where to put it.':
         '[Die Referenz](/reference/app/updates/) enthält das Manifest und wo es abgelegt wird.',
     'It carries Monocypher 4.0.3 (BSD-2-Clause or CC0-1.0), whose Ed25519 and SHA-512 check an update, in `native/monocypher/`; provenance in its README.':

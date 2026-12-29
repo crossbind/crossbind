@@ -18,8 +18,8 @@ export default {
         'Versinya diambil dari `package.json`, dalam bentuk `1.2.3.0`. Prarilis seperti `1.2.3-beta.1` menghentikan build, karena Store tidak dapat membedakannya dari rilis.',
     "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
         'Logo diambil dari `app({ icon })`, sedangkan skema URL dan jenis file dari `app({ urlSchemes })` dan `app({ fileTypes })`. Aplikasi juga dapat dibuka dengan nama file programnya, sebagai alias.',
-    'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
-        'Aplikasi yang diinstal dari paketnya tidak memperbarui dirinya sendiri: `updater.check()` ditolak di sana, dan Store, atau paket yang lebih baru, yang memperbaruinya.',
+    'An app from its package does not update itself, but for its page: the Store, or a newer package, updates it.':
+        'Aplikasi yang diinstal dari paketnya tidak memperbarui dirinya sendiri, kecuali halamannya: Store, atau paket yang lebih baru, yang memperbaruinya.',
     Platforms: 'Platform',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 dan yang lebih baru, untuk x64 dan arm64.',
     'Replace or leave out': 'Mengganti atau mengecualikan',

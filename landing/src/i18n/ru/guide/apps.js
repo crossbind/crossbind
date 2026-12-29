@@ -84,8 +84,8 @@ export default {
         '`crossbind build` записывает рядом с десктопным приложением то, что его устанавливает, а `crossbind upload <store>` собирает приложение и отправляет его тестировщикам магазина: `app-store`\u00a0— в App Store Connect и TestFlight, `google-play`\u00a0— в трек тестирования Google Play, а `github`\u00a0— установщики и обновление десктопного приложения в черновик релиза на GitHub; затем `crossbind release <store>` выпускает его для всех. `crossbind add @crossbind/extension-<store>` добавляет магазин в приложение. У каждого своя страница:',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[Установщики и подпись](/guide/installers/): образ диска, пакет Debian и программа установки, а также ключи, которые подписывают приложение для macOS или Windows.',
-    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
-        '[Обновления](/guide/updates/): десктопное приложение, которое обновляет себя само, с обновлениями, которые подписывает только ваш ключ.',
+    '[Updates](/guide/updates/): a desktop app that updates itself and a store app that updates its page, with updates only your key signs.':
+        '[Обновления](/guide/updates/): десктопное приложение, которое обновляет себя само, и приложение из магазина, которое обновляет свою страницу, с обновлениями, которые подписывает только ваш ключ.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) и [GitHub Releases](/guide/github-releases/): по одной команде на каждый, с вашей машины или из CI.',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':

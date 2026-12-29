@@ -24,6 +24,8 @@ export default {
     'Extension commands': 'Comandos de extensión',
     'An extension named `notes` exposes that command as `crossbind notes open todo.md --theme dark`. Missing arguments, extra words and unknown options stop the command.':
         'Una extensión llamada `notes` expone ese comando como `crossbind notes open todo.md --theme dark`. Los argumentos que faltan, las palabras de más y las opciones desconocidas detienen el comando.',
+    "With `platform: true` the command works for one platform, which `-p` names. `run` also gets `output(name)`, a release of one of the project’s outputs: `await output('app')` gives its `product`, the facts a publisher gets, and `page()`, which builds its page and resolves to the folder.":
+        "Con `platform: true`, el comando trabaja para una plataforma, la que indica `-p`. `run` recibe además `output(name)`, una compilación de publicación de una de las salidas del proyecto: `await output('app')` da su `product`, los datos que recibe un publicador, y `page()`, que compila su página y devuelve la carpeta.",
     'Settings and keys': 'Ajustes y claves',
     'A setting declares `help` and may supply a default or mark a path or secret. Use `keys` to describe how to create or import a key. The core saves declared settings and puts secrets in the system keychain when available. See [crossbind config](/reference/cli/config/).':
         'Un ajuste declara `help` y puede proporcionar un valor predeterminado o marcar una ruta o un secreto. Usa `keys` para describir cómo crear o importar una clave. El núcleo guarda los ajustes declarados y pone los secretos en el llavero del sistema cuando está disponible. Consulta [crossbind config](/reference/cli/config/).',

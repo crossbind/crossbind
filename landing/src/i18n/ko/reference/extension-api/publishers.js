@@ -24,6 +24,8 @@ export default {
     'Extension commands': '확장 명령',
     'An extension named `notes` exposes that command as `crossbind notes open todo.md --theme dark`. Missing arguments, extra words and unknown options stop the command.':
         '`notes`라는 확장은 그 명령을 `crossbind notes open todo.md --theme dark`로 제공합니다. 인수가 빠지거나, 단어가 남거나, 알 수 없는 옵션이 있으면 명령이 멈춥니다.',
+    "With `platform: true` the command works for one platform, which `-p` names. `run` also gets `output(name)`, a release of one of the project’s outputs: `await output('app')` gives its `product`, the facts a publisher gets, and `page()`, which builds its page and resolves to the folder.":
+        "`platform: true`이면 명령은 `-p`가 지정한 한 플랫폼에 대해 작동합니다. `run`은 프로젝트의 출력 중 하나의 릴리스 빌드인 `output(name)`도 받습니다. `await output('app')`은 게시자가 받는 정보인 `product`와, 페이지를 빌드하고 그 폴더를 반환하는 `page()`를 줍니다.",
     'Settings and keys': '설정과 키',
     'A setting declares `help` and may supply a default or mark a path or secret. Use `keys` to describe how to create or import a key. The core saves declared settings and puts secrets in the system keychain when available. See [crossbind config](/reference/cli/config/).':
         '설정은 `help`를 선언하며, 기본값을 주거나 경로나 시크릿임을 표시할 수 있습니다. 키를 만들거나 가져오는 방법은 `keys`로 기술하세요. 코어는 선언된 설정을 저장하고, 가능하면 시크릿을 시스템 키체인에 둡니다. [crossbind config](/reference/cli/config/)를 참고하세요.',

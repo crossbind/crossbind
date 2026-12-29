@@ -18,6 +18,8 @@ export default {
     '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
         '[Build và tải lên](/reference/cli/app/#commands) một hoặc nhiều cửa hàng.',
     'Publish a pending upload.': 'Phát hành một bản tải lên đang chờ.',
+    "[Build an update of an app's page](/reference/cli/app/#commands).":
+        '[Build bản cập nhật cho trang của ứng dụng](/reference/cli/app/#commands).',
     'Prepare store listings or submit them.': 'Chuẩn bị trang ứng dụng trên cửa hàng hoặc gửi chúng.',
     'List or create keys supplied by extensions.': 'Liệt kê hoặc tạo các khóa do extension cung cấp.',
     'Inspect or set [machine settings](/reference/cli/config/).':

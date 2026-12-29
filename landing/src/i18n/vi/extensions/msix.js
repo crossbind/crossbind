@@ -18,8 +18,8 @@ export default {
         'Phiên bản là của `package.json`, dưới dạng `1.2.3.0`. Một bản prerelease như `1.2.3-beta.1` sẽ làm bản build dừng lại, vì Store không phân biệt được nó với bản phát hành.',
     "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
         'Logo lấy từ `app({ icon })`, còn URL scheme và loại file lấy từ `app({ urlSchemes })` và `app({ fileTypes })`. Ứng dụng cũng mở được bằng tên file thực thi của nó, dưới dạng alias.',
-    'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
-        'Ứng dụng cài từ package không tự cập nhật: `updater.check()` reject ở đó, và Store, hoặc một package mới hơn, sẽ cập nhật nó.',
+    'An app from its package does not update itself, but for its page: the Store, or a newer package, updates it.':
+        'Ứng dụng cài từ package không tự cập nhật, ngoại trừ trang của nó: Store, hoặc một package mới hơn, sẽ cập nhật nó.',
     Platforms: 'Nền tảng',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 trở lên, x64 và arm64.',
     'Replace or leave out': 'Thay thế hoặc bỏ đi',

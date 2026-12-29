@@ -51,7 +51,7 @@ export default {
         '你的 Meta 帳號的權杖，由 Meta 的主控台產生，在終端機中上傳時會詢問（meta-horizon-store）。',
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Meta 的 ovr-platform-util 程式，以路徑或它在 PATH 中的名稱指定（meta-horizon-store）。',
-    "The key that signs a desktop app's updates (updater).": '為桌面應用程式的更新簽署的金鑰（updater）。',
+    "The key that signs an app's updates (updater).": '為應用程式的更新簽署的金鑰（updater）。',
     'The keystore of the key that signs an Android app for a store (android-key).':
         '為商店的 Android 應用程式簽署的金鑰所在的金鑰存放區（android-key）。',
     "The key's name in it (android-key).": '金鑰在其中的名稱（android-key）。',

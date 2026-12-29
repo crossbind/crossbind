@@ -195,6 +195,7 @@ the term, never in a heading, a table cell or the page's description.
 | package manager, package source | paket yöneticisi, paket kaynağı |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | paket oluşturucu; paketleyici is the bundler |
 | page thread | sayfa iş parçacığı |
+| page update, update of the page | sayfa güncellemesi |
 | panic (Rust) | panic: "panic'i" |
 | parse, parser | ayrıştırmak, ayrıştırıcı |
 | part (an app's, `app:part`) | parça: "uygulama parçası" |

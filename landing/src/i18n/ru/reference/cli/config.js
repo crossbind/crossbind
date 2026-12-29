@@ -59,8 +59,7 @@ export default {
         'Токен вашего аккаунта Meta, который создаёт панель Meta и который запрашивает загрузка в терминале (meta-horizon-store).',
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Программа ovr-platform-util от Meta: путь к ней или её имя в PATH (meta-horizon-store).',
-    "The key that signs a desktop app's updates (updater).":
-        'Ключ, который подписывает обновления десктопного приложения (updater).',
+    "The key that signs an app's updates (updater).": 'Ключ, который подписывает обновления приложения (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'Хранилище ключей с ключом, который подписывает приложение для Android для магазина (android-key).',
     "The key's name in it (android-key).": 'Имя ключа в нём (android-key).',

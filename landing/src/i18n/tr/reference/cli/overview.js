@@ -19,6 +19,8 @@ export default {
     '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
         'Bir ya da daha fazla mağaza için [derler ve yükler](/reference/cli/app/#commands).',
     'Publish a pending upload.': 'Bekleyen bir yüklemeyi yayınlar.',
+    "[Build an update of an app's page](/reference/cli/app/#commands).":
+        '[Bir uygulamanın sayfası için güncelleme derler](/reference/cli/app/#commands).',
     'Prepare store listings or submit them.': 'Mağaza sayfalarını hazırlar ya da gönderir.',
     'List or create keys supplied by extensions.': 'Uzantıların sağladığı anahtarları listeler ya da oluşturur.',
     'Inspect or set [machine settings](/reference/cli/config/).':

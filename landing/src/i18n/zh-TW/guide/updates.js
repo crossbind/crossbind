@@ -1,10 +1,10 @@
 // The guide's "Updates" page (src/guide/pages/updates.js) in Chinese (Taiwan), keyed by its English.
 export default {
     Updates: '更新',
-    'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.':
-        '能自行更新的桌面應用程式：金鑰組、建置寫出的已簽署更新，以及檢查並安裝更新的頁面程式碼。',
-    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
-        '桌面應用程式可以從 `updater({ url })` 中的位址自行更新，更新由只有你持有的金鑰簽署。建置會在應用程式旁寫出每個更新，由你的頁面決定何時安裝。iOS 和 Android 應用程式透過各自的商店更新，從 MSIX 套件安裝的 Windows 應用程式則透過 Windows 更新：在這些情況下，`updater.check()` 會拒絕。',
+    'Update a desktop app as a whole, or the page of an app from a store, with updates that only your key signs.':
+        '用只由你的金鑰簽署的更新，來更新整個桌面應用程式，或更新從商店安裝的應用程式的頁面。',
+    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. An app from a store updates through its store, but it can [take a new page](/guide/updates/#page-updates) from your server in between.':
+        '桌面應用程式可以從 `updater({ url })` 中的位址自行更新，更新由只有你持有的金鑰簽署。建置會在應用程式旁寫出每個更新，由你的頁面決定何時安裝。從商店安裝的應用程式透過商店更新，但在兩次更新之間也可以從你的伺服器[取得新頁面](/guide/updates/#page-updates)。',
     'The key': '金鑰',
     "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind key create updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
         '`crossbind add @crossbind/extension-updater` 會安裝更新程式並把它列出，`crossbind key create updater` 會產生金鑰組。公開金鑰寫在它的呼叫中，放在更新資訊清單的位址旁邊：',
@@ -49,9 +49,24 @@ export default {
         '**Windows：**安裝程式必須帶有 Windows 信任的 Authenticode 簽章，而且其憑證的一般名稱必須和應用程式憑證的相同。一般名稱只是一個名稱：任何受 Windows 信任的憑證授權單位，都可以為它認定的持有者核發該名稱的憑證，而且 Windows 不會為此檢查撤銷狀態。',
     'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
         '續約後的憑證會保留團隊和一般名稱，所以用它簽署的更新可以安裝。以臨時方式簽署或完全沒有簽署的應用程式，以及 Linux 應用程式，會接受該金鑰簽署的任何更新。用 Windows 不信任的憑證（例如自我簽署憑證）簽署的 Windows 應用程式不會安裝任何更新，並會說明原因。',
+    'Updating the page of a store app': '更新商店應用程式的頁面',
+    'An app from the App Store, Google Play or another store can take a new page from your server without a new version in the store: its HTML, CSS, JavaScript and the files beside them. Its C++, its extensions and their options stay as the store installed them. Add `pageUrl` to the call before you send the app to the store, as an app without it never asks:':
+        '從 App Store、Google Play 或其他商店安裝的應用程式，不需要在商店推出新版本，就能從你的伺服器取得新頁面：它的 HTML、CSS、JavaScript 以及一併附上的檔案。它的 C++、擴充功能及其選項保持商店安裝時的樣子。請在把應用程式送到商店之前，在呼叫中加上 `pageUrl`，因為沒有它的應用程式從不檢查更新：',
+    'An app that has no desktop version outside the stores needs no `url`. In the page, call `updater.ready()` once the page has drawn and its calls to the C++ answer, then look for an update:':
+        '在商店之外沒有桌面版本的應用程式不需要 `url`。在頁面中，等頁面繪製完成且對 C++ 的呼叫有回應後，呼叫 `updater.ready()`，然後檢查更新：',
+    '`updater.ready()` keeps an update. If its page does not call it within 10 seconds in front of the user, or in three starts, the app goes back to the page before and does not install that version again.':
+        '`updater.ready()` 會保留更新。如果更新的頁面在使用者面前顯示 10 秒內，或在三次啟動中都沒有呼叫它，應用程式就會回到先前的頁面，並且不再安裝該版本。',
+    '`restart: false` shows the new page from the next start of the app. Without it every window shows the new page at once, so save what you need first.':
+        '`restart: false` 會從應用程式下次啟動起顯示新頁面。不設定時，所有視窗會立即顯示新頁面，因此請先儲存你需要的內容。',
+    'To send an update, raise the version in `package.json`, build the page for each platform with the private key set, and upload what is in `release/updates/` to where `pageUrl` points, the `.page-update` file last:':
+        '要送出更新，請提高 `package.json` 中的版本號，在設定好私密金鑰的情況下為每個平台建置頁面，然後把 `release/updates/` 中的內容上傳到 `pageUrl` 指向的位置，最後上傳 `.page-update` 檔案：',
+    'Do the same for each version you send to a store, so that its address answers from the first day. After a change of the C++, an extension or crossbind, the apps that are out do not take the update, and the command says so: send that change through the store.':
+        '對送到商店的每個版本也這麼做，讓它的位址從第一天起就有回應。在 C++、某個擴充功能或 crossbind 變更後，已推出的應用程式不會接受該更新，指令也會指出這一點：請透過商店送出這類變更。',
+    "Use this for fixes, texts and small changes. Apple's App Review Guideline 2.5.2 does not allow an app to download code that adds or changes its features, so a new feature goes through the store. [Page updates](/reference/app/updates/#page-updates) has the files, the limits and which apps an update fits.":
+        '請將它用於修正、文案和小幅變更。Apple 的 App Review Guideline 2.5.2 不允許應用程式下載會增加或改變其功能的程式碼，因此新功能要透過商店推出。[頁面更新](/reference/app/updates/#page-updates)列出了檔案、限制以及更新適用於哪些應用程式。',
     'What the build checks': '建置會檢查什麼',
     "`crossbind build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         '除非符合以下條件，否則 `crossbind build` 會在編譯前停止：`url` 使用 https（在 localhost 上可以是 http）並指向一個資訊清單、公鑰有效、`package.json` 中的版本符合 semver，而且私鑰和公鑰是同一組。',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
-        '[updater](/extensions/updater/) 擴充功能會完成這一切；只有設定列出了它的桌面應用程式才會有它。完整參考：[更新](/reference/app/updates/)。',
+    'The [updater](/extensions/updater/) extension does all of this; an app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        '[updater](/extensions/updater/) 擴充功能會完成這一切；只有設定列出了它的應用程式才會有它。完整參考：[更新](/reference/app/updates/)。',
 };

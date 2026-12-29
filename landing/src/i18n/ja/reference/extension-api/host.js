@@ -66,8 +66,8 @@ export default {
         '`activities({ types })` をオプションとする、`{ type, userInfo, webpageUrl }`（なしにするには `{}`）を受け取る `activities.set` と、それらのタイプのユーザーアクティビティのための `onUserActivity`。[ユーザーアクティビティ](/reference/app/links/#user-activities)にあるとおり、保留されたイベント `user-activity`（`{ type, userInfo, webpageUrl }`）をページに送ります。',
     '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page the held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
         '`shortcuts({ items })` のクイックアクションのタップのための `onShortcutItem`。[クイックアクション](/reference/app/links/#quick-actions)にあるとおり、保留されたイベント `shortcut-item`（`{ type }`）をページに送ります。',
-    '`updater.check` and `updater.install`, with none, from the manifest of `updater({ url, publicKey })`.':
-        '`updater({ url, publicKey })` のマニフェストを使う、引数なしの `updater.check` と `updater.install`。',
+    '`updater.check`, `updater.install` with `{ restart }` and `updater.ready`, for the updates `updater({ url, pageUrl, publicKey })` names; it sends the page the held event `updater.taken-back`, `{ version }`, as [Page updates](/reference/app/updates/#page-updates) tells.':
+        '`updater({ url, pageUrl, publicKey })` が示すアップデートのための `updater.check`、`{ restart }` を受け取る `updater.install`、`updater.ready`。[ページのアップデート](/reference/app/updates/#page-updates)にあるとおり、保留されたイベント `updater.taken-back`（`{ version }`）をページに送ります。',
     'The page side': 'ページ側',
     "`invoke(name, options)` from `@crossbind/extension-app/page` calls one of the app's functions by its name, with options of JSON values and bytes, and resolves with its result or rejects with why it failed. An extension's package wraps its functions in its own, which check their arguments as the page gives them, and types them:":
         '`@crossbind/extension-app/page` の `invoke(name, options)` は、JSON の値とバイト列からなるオプションでアプリの関数を名前で呼び出し、その結果で解決するか、失敗の理由で拒否します。拡張機能のパッケージは、その関数を独自の関数で包み、ページが渡す引数をチェックし、型を付けます：',

@@ -79,8 +79,8 @@ export default {
         'Mengirim snap aplikasi Linux ke Snap Store, kepada penguji terlebih dahulu lalu kepada semua orang',
     "A Linux app's snap, strictly confined, for the Snap Store":
         'Snap aplikasi Linux, dengan isolasi ketat, untuk Snap Store',
-    "A desktop app's own updates, each checked against its Ed25519 signature":
-        'Pembaruan mandiri aplikasi desktop, masing-masing diperiksa dengan tanda tangan Ed25519',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature":
+        'Pembaruan mandiri aplikasi, secara utuh atau halamannya saja, masing-masing diperiksa dengan tanda tangan Ed25519',
     System: 'Sistem',
     'Open and message dialogs everywhere, save dialogs on the desktop':
         'Dialog buka dan dialog pesan di semua platform, dialog simpan di desktop',

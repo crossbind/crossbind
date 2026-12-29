@@ -39,6 +39,8 @@ export default {
         'Membangun, mengemas, dan mengirim file ke toko aplikasi yang dipilih. Cantumkan nama toko aplikasi yang dipisahkan koma. Toko aplikasi menerima setiap kelompok file dalam satu panggilan dengan satu versi.',
     'Release the pending version in the selected stores. A store must provide a release action. `crossbind release app-store` sends the newest TestFlight build to App Review. `crossbind release microsoft-store` sends the submission to certification.':
         'Merilis versi yang tertunda di toko aplikasi yang dipilih. Toko aplikasi harus menyediakan tindakan rilis. `crossbind release app-store` mengirim build TestFlight terbaru ke App Review. `crossbind release microsoft-store` mengirim pengiriman untuk sertifikasi.',
+    "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
+        'Membangun dan menandatangani pembaruan halaman aplikasi untuk satu platform. Aplikasi yang terpasang mengambilnya dari `pageUrl` di `updater()`.',
     'Prepare a store page. Use `--send` to submit it.':
         'Menyiapkan halaman toko aplikasi. Gunakan `--send` untuk mengirimkannya.',
     Options: 'Opsi',

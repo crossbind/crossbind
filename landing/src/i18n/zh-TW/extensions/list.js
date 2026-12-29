@@ -66,7 +66,8 @@ export default {
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
         '把 Linux 應用程式的 snap 送到 Snap Store，先提供給測試人員，再提供給所有人',
     "A Linux app's snap, strictly confined, for the Snap Store": 'Linux 應用程式的 snap，嚴格隔離，用於 Snap Store',
-    "A desktop app's own updates, each checked against its Ed25519 signature": '桌面應用程式自己的更新，每個更新都會用它的 Ed25519 簽章驗證',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature":
+        '應用程式自己的更新，可更新整個應用程式或僅更新其頁面，每個更新都會用它的 Ed25519 簽章驗證',
     System: '系統',
     'Open and message dialogs everywhere, save dialogs on the desktop': '所有平台上的開啟對話框和訊息對話框，以及桌面上的儲存對話框',
     "The app's menus and context menus, the tray icon and system notifications": '應用程式的選單和內容選單、系統匣圖示和系統通知',

@@ -18,8 +18,8 @@ export default {
         '版本号取自 `package.json`，写成 `1.2.3.0` 的形式。`1.2.3-beta.1` 这样的预发布版本会使构建停止，因为商店无法把它与正式版本区分开。',
     "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
         '徽标来自 `app({ icon })`，URL scheme 和文件类型来自 `app({ urlSchemes })` 和 `app({ fileTypes })`。应用还可以通过其可执行文件的名称（作为别名）打开。',
-    'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
-        '通过包安装的应用不会自行更新：在这种情况下 `updater.check()` 会拒绝，由商店或更新的包来更新它。',
+    'An app from its package does not update itself, but for its page: the Store, or a newer package, updates it.':
+        '通过包安装的应用除页面外不会自行更新：由商店或更新的包来更新它。',
     Platforms: '平台',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 及更高版本，x64 和 arm64。',
     'Replace or leave out': '替换或去掉',

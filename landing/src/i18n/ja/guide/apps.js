@@ -82,8 +82,8 @@ export default {
         '`crossbind build` はデスクトップアプリをインストールするものをその横に書き出し、`crossbind upload <store>` はアプリをビルドしてストアのテスターに送ります。`app-store` は App Store Connect と TestFlight へ、`google-play` は Google Play のテストトラックへ、`github` はデスクトップアプリのインストーラーとアップデートを GitHub Release の下書きへ送ります。その後 `crossbind release <store>` で全員に公開します。`crossbind add @crossbind/extension-<store>` でアプリにストアを追加します。それぞれにページがあります：',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[インストーラーと署名](/guide/installers/)：ディスクイメージ、Debian パッケージ、セットアッププログラム、そして macOS や Windows のアプリに署名する鍵。',
-    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
-        '[アップデート](/guide/updates/)：自身を更新するデスクトップアプリ。アップデートに署名できるのは自分の鍵だけです。',
+    '[Updates](/guide/updates/): a desktop app that updates itself and a store app that updates its page, with updates only your key signs.':
+        '[アップデート](/guide/updates/)：自身を更新するデスクトップアプリと、ページを更新するストアのアプリ。アップデートに署名できるのは自分の鍵だけです。',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/)、[Google Play](/guide/google-play/)、[GitHub Releases](/guide/github-releases/)：それぞれ 1 つのコマンドで、手元のマシンからでも CI からでも。',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':

@@ -66,8 +66,8 @@ export default {
         '`activities({ types })`를 옵션으로 받아, `{ type, userInfo, webpageUrl }`이나 없음을 뜻하는 `{}`를 받는 `activities.set`, 그리고 그 유형의 사용자 활동을 받는 `onUserActivity`. [사용자 활동](/reference/app/links/#user-activities)에서 설명하듯 페이지에 보류된 이벤트 `user-activity`, `{ type, userInfo, webpageUrl }`을 보냅니다.',
     '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page the held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
         '`shortcuts({ items })`의 빠른 동작 탭을 받는 `onShortcutItem`. [빠른 동작](/reference/app/links/#quick-actions)에서 설명하듯 페이지에 보류된 이벤트 `shortcut-item`, `{ type }`을 보냅니다.',
-    '`updater.check` and `updater.install`, with none, from the manifest of `updater({ url, publicKey })`.':
-        '`updater({ url, publicKey })`의 매니페스트를 쓰는, 인자 없는 `updater.check`와 `updater.install`.',
+    '`updater.check`, `updater.install` with `{ restart }` and `updater.ready`, for the updates `updater({ url, pageUrl, publicKey })` names; it sends the page the held event `updater.taken-back`, `{ version }`, as [Page updates](/reference/app/updates/#page-updates) tells.':
+        '`updater({ url, pageUrl, publicKey })`가 가리키는 업데이트를 위한 `updater.check`, `{ restart }`를 받는 `updater.install`, 그리고 `updater.ready`. [페이지 업데이트](/reference/app/updates/#page-updates)에서 설명하듯 페이지에 보류된 이벤트 `updater.taken-back`, `{ version }`을 보냅니다.',
     'The page side': '페이지 쪽',
     "`invoke(name, options)` from `@crossbind/extension-app/page` calls one of the app's functions by its name, with options of JSON values and bytes, and resolves with its result or rejects with why it failed. An extension's package wraps its functions in its own, which check their arguments as the page gives them, and types them:":
         '`@crossbind/extension-app/page`의 `invoke(name, options)`는 JSON 값과 바이트로 된 옵션으로 앱의 함수 하나를 이름으로 호출하며, 그 결과로 이행되거나 실패 이유와 함께 거부됩니다. 확장의 패키지는 함수를 자체 함수로 감싸, 페이지가 주는 인자를 확인하고 타입을 붙입니다.',

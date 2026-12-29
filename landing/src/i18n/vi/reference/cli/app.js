@@ -39,6 +39,8 @@ export default {
         'Build, đóng gói và gửi file đến các cửa hàng đã chọn. Liệt kê tên các cửa hàng, phân tách bằng dấu phẩy. Mỗi cửa hàng nhận từng nhóm file trong một lần gọi với một phiên bản duy nhất.',
     'Release the pending version in the selected stores. A store must provide a release action. `crossbind release app-store` sends the newest TestFlight build to App Review. `crossbind release microsoft-store` sends the submission to certification.':
         'Phát hành phiên bản đang chờ trên các cửa hàng đã chọn. Cửa hàng phải cung cấp thao tác phát hành. `crossbind release app-store` gửi bản build TestFlight mới nhất đến App Review. `crossbind release microsoft-store` gửi bản gửi xét duyệt đi chứng nhận.',
+    "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
+        'Build và ký một bản cập nhật cho trang của ứng dụng trên một nền tảng. Các ứng dụng đã cài đặt lấy bản cập nhật từ `pageUrl` của `updater()`.',
     'Prepare a store page. Use `--send` to submit it.': 'Chuẩn bị trang của cửa hàng. Dùng `--send` để gửi nó.',
     Options: 'Tùy chọn',
     'Choose platforms, separated by commas. `host` selects this machine.':

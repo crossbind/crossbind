@@ -27,6 +27,6 @@ export default {
     "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
         'Mengirim paket MSIX dan listingan aplikasi Windows ke Microsoft Store melalui API pengiriman Partner Center.',
     "The quick actions of a phone app's icon.": 'Tindakan cepat pada ikon aplikasi ponsel.',
-    "A desktop app's own updates, each checked against its Ed25519 signature.":
-        'Pembaruan mandiri aplikasi desktop, masing-masing diperiksa dengan tanda tangan Ed25519.',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature.":
+        'Pembaruan mandiri aplikasi, secara utuh atau halamannya saja, masing-masing diperiksa dengan tanda tangan Ed25519.',
 };

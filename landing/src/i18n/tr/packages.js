@@ -28,6 +28,6 @@ export default {
         "Bir Windows uygulamasının MSIX paketlerini ve mağaza sayfasını Partner Center'ın gönderim API'si üzerinden Microsoft Store'a gönderir.",
     "The quick actions of a phone app's icon.":
         'Bir telefon uygulamasının simgesindeki hızlı işlemler.',
-    "A desktop app's own updates, each checked against its Ed25519 signature.":
-        'Bir masaüstü uygulamasının kendi güncellemeleri; her biri Ed25519 imzasıyla denetlenir.',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature.":
+        'Bir uygulamanın kendi güncellemeleri, bütünüyle ya da yalnızca sayfası için; her biri Ed25519 imzasıyla denetlenir.',
 };

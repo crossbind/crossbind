@@ -18,8 +18,8 @@ export default {
         'Die Version ist die aus `package.json`, als `1.2.3.0`. Eine Vorabversion wie `1.2.3-beta.1` stoppt den Build, da der Store sie nicht von der endgültigen Version unterscheiden kann.',
     "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
         'Die Logos kommen aus `app({ icon })`, die URL-Schemas und Dateitypen aus `app({ urlSchemes })` und `app({ fileTypes })`. Die App öffnet sich auch über den Namen ihrer ausführbaren Datei, als Alias.',
-    'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
-        'Eine App aus ihrem Paket aktualisiert sich nicht selbst: `updater.check()` lehnt dort ab, und der Store oder ein neueres Paket aktualisiert sie.',
+    'An app from its package does not update itself, but for its page: the Store, or a newer package, updates it.':
+        'Eine App aus ihrem Paket aktualisiert sich nicht selbst, abgesehen von ihrer Seite: Der Store oder ein neueres Paket aktualisiert sie.',
     Platforms: 'Plattformen',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 oder neuer, x64 und arm64.',
     'Replace or leave out': 'Ersetzen oder weglassen',

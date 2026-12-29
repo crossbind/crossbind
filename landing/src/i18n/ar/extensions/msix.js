@@ -18,8 +18,8 @@ export default {
         'الإصدار هو إصدار `package.json`، بصيغة `1.2.3.0`. والإصدار التمهيدي مثل `1.2.3-beta.1` يوقف البناء، لأن المتجر لا يستطيع تمييزه عن الإصدار النهائي.',
     "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
         'تأتي الشعارات من `app({ icon })`، ومخططات URL وأنواع الملفات من `app({ urlSchemes })` و `app({ fileTypes })`. ويُفتح التطبيق أيضًا باسم ملفه التنفيذي، كاسم مستعار.',
-    'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
-        'التطبيق المثبَّت من حزمته لا يحدّث نفسه: يفشل `updater.check()` هناك، ويحدّثه المتجر أو حزمة أحدث.',
+    'An app from its package does not update itself, but for its page: the Store, or a newer package, updates it.':
+        'التطبيق المثبَّت من حزمته لا يحدّث نفسه، باستثناء صفحته: يحدّثه المتجر أو حزمة أحدث.',
     Platforms: 'المنصات',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 وما بعده، على x64 و arm64.',
     'Replace or leave out': 'الاستبدال أو الاستبعاد',

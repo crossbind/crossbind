@@ -59,8 +59,7 @@ export default {
         'Il token del tuo account Meta, che la sua dashboard crea e che un caricamento in un terminale chiede (meta-horizon-store).',
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Il programma ovr-platform-util di Meta, con il suo percorso o il suo nome nel PATH (meta-horizon-store).',
-    "The key that signs a desktop app's updates (updater).":
-        'La chiave che firma gli aggiornamenti di un’app desktop (updater).',
+    "The key that signs an app's updates (updater).": 'La chiave che firma gli aggiornamenti di un’app (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'Il keystore della chiave che firma un’app Android per uno store (android-key).',
     "The key's name in it (android-key).": 'Il nome della chiave al suo interno (android-key).',

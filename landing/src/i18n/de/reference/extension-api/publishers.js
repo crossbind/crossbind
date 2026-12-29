@@ -24,6 +24,8 @@ export default {
     'Extension commands': 'Erweiterungsbefehle',
     'An extension named `notes` exposes that command as `crossbind notes open todo.md --theme dark`. Missing arguments, extra words and unknown options stop the command.':
         'Eine Erweiterung namens `notes` stellt diesen Befehl als `crossbind notes open todo.md --theme dark` bereit. Fehlende Argumente, überzählige Wörter und unbekannte Optionen stoppen den Befehl.',
+    "With `platform: true` the command works for one platform, which `-p` names. `run` also gets `output(name)`, a release of one of the project’s outputs: `await output('app')` gives its `product`, the facts a publisher gets, and `page()`, which builds its page and resolves to the folder.":
+        "Mit `platform: true` arbeitet der Befehl für eine Plattform, die `-p` nennt. `run` bekommt außerdem `output(name)`, ein Release einer der Ausgaben des Projekts: `await output('app')` liefert ihr `product`, die Angaben, die ein Publisher bekommt, und `page()`, das ihre Seite baut und den Ordner liefert.",
     'Settings and keys': 'Einstellungen und Schlüssel',
     'A setting declares `help` and may supply a default or mark a path or secret. Use `keys` to describe how to create or import a key. The core saves declared settings and puts secrets in the system keychain when available. See [crossbind config](/reference/cli/config/).':
         'Eine Einstellung deklariert `help` und kann einen Standardwert liefern oder einen Pfad oder ein Secret kennzeichnen. Beschreibe mit `keys`, wie ein Schlüssel erstellt oder importiert wird. Der Kern speichert deklarierte Einstellungen und legt Secrets in den Schlüsselbund des Systems, wenn er verfügbar ist. Siehe [crossbind config](/reference/cli/config/).',

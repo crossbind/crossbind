@@ -188,6 +188,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | package source (an extension that brings packages) | 包来源 |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | 打包器；never 打包工具, which is the bundler |
 | page thread | 页面线程 |
+| page update, update of the page | 页面更新 |
 | parse, parser | 解析，解析器 |
 | part (an app's, `app:part`) | 部分, as the mobile page names an extension's `ios` part：“应用的原生部分” |
 | plain JavaScript (no framework) | 纯 JavaScript |

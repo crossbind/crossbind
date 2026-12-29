@@ -1,10 +1,10 @@
 // The guide's "Updates" page (src/guide/pages/updates.js) in Japanese, keyed by its English.
 export default {
     Updates: 'アップデート',
-    'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.':
-        '自身を更新するデスクトップアプリ：鍵ペア、ビルドが書き出す署名済みのアップデート、アップデートを確認してインストールするページのコード。',
-    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
-        'デスクトップアプリは、`updater({ url })` のアドレスから自身を更新できます。アップデートには、自分だけが持つ鍵で署名します。ビルドが各アップデートをアプリの隣に書き出し、いつインストールするかはページが決めます。iOS と Android のアプリはストアを通して、MSIX パッケージからインストールした Windows アプリは Windows を通して更新されます。そこでは `updater.check()` は拒否されます。',
+    'Update a desktop app as a whole, or the page of an app from a store, with updates that only your key signs.':
+        'デスクトップアプリ全体を、あるいはストアから入れたアプリのページを、自分の鍵だけが署名するアップデートで更新します。',
+    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. An app from a store updates through its store, but it can [take a new page](/guide/updates/#page-updates) from your server in between.':
+        'デスクトップアプリは、`updater({ url })` のアドレスから自身を更新できます。アップデートには、自分だけが持つ鍵で署名します。ビルドが各アップデートをアプリの隣に書き出し、いつインストールするかはページが決めます。ストアから入れたアプリはストアを通して更新されますが、その合間にサーバーから[新しいページを受け取る](/guide/updates/#page-updates)こともできます。',
     'The key': '鍵',
     "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind key create updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
         '`crossbind add @crossbind/extension-updater` はアップデーターをインストールして登録し、`crossbind key create updater` は鍵ペアを作成します。公開鍵は、アップデートのマニフェストのアドレスとともにその呼び出しに書きます：',
@@ -49,9 +49,24 @@ export default {
         '**Windows：** セットアッププログラムには、Windows が信頼する Authenticode の署名が必要で、その証明書はアプリのものと同じコモンネームを持つ必要があります。コモンネームは名前にすぎません。Windows が信頼するどの認証局も、それを保持していると認めた相手のためにその名前を証明でき、Windows はそれについて失効を確認しません。',
     'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
         '更新した証明書はチームとコモンネームを保つので、そのアップデートはインストールされます。アドホック署名のアプリや署名のないアプリ、Linux のアプリは、鍵が署名したどのアップデートも受け付けます。自己署名のように Windows が信頼しない証明書で署名した Windows アプリは、アップデートをインストールせず、その理由を示します。',
+    'Updating the page of a store app': 'ストアのアプリのページを更新する',
+    'An app from the App Store, Google Play or another store can take a new page from your server without a new version in the store: its HTML, CSS, JavaScript and the files beside them. Its C++, its extensions and their options stay as the store installed them. Add `pageUrl` to the call before you send the app to the store, as an app without it never asks:':
+        'App Store、Google Play などのストアから入れたアプリは、ストアに新しいバージョンを出さなくても、サーバーから新しいページを受け取れます。対象は HTML、CSS、JavaScript と、それらに付随するファイルです。C++、拡張機能、そのオプションは、ストアがインストールしたままです。`pageUrl` のないアプリはアップデートを一度も確認しないので、アプリをストアに送る前に呼び出しに追加してください：',
+    'An app that has no desktop version outside the stores needs no `url`. In the page, call `updater.ready()` once the page has drawn and its calls to the C++ answer, then look for an update:':
+        'ストアの外にデスクトップ版がないアプリに `url` は不要です。ページでは、描画が終わり C++ への呼び出しが応答したら `updater.ready()` を呼び出し、それからアップデートを探します：',
+    '`updater.ready()` keeps an update. If its page does not call it within 10 seconds in front of the user, or in three starts, the app goes back to the page before and does not install that version again.':
+        '`updater.ready()` はアップデートを残します。アップデートのページがユーザーの前に表示されて 10 秒以内に、または 3 回の起動のうちにこれを呼び出さなければ、アプリは前のページに戻り、そのバージョンを二度とインストールしません。',
+    '`restart: false` shows the new page from the next start of the app. Without it every window shows the new page at once, so save what you need first.':
+        '`restart: false` を指定すると、新しいページはアプリの次の起動から表示されます。指定しなければ、すべてのウィンドウがすぐに新しいページを表示するので、必要なものは先に保存してください。',
+    'To send an update, raise the version in `package.json`, build the page for each platform with the private key set, and upload what is in `release/updates/` to where `pageUrl` points, the `.page-update` file last:':
+        'アップデートを送るには、`package.json` のバージョンを上げ、秘密鍵を設定してプラットフォームごとにページをビルドし、`release/updates/` の中身を `pageUrl` が指す場所にアップロードします。`.page-update` ファイルは最後にします：',
+    'Do the same for each version you send to a store, so that its address answers from the first day. After a change of the C++, an extension or crossbind, the apps that are out do not take the update, and the command says so: send that change through the store.':
+        'ストアに送るバージョンごとに同じことをすれば、そのアドレスは初日から応答します。C++、拡張機能、crossbind のいずれかを変更すると、公開済みのアプリはそのアップデートを受け取らず、コマンドがそれを知らせます。その変更はストアを通して送ってください。',
+    "Use this for fixes, texts and small changes. Apple's App Review Guideline 2.5.2 does not allow an app to download code that adds or changes its features, so a new feature goes through the store. [Page updates](/reference/app/updates/#page-updates) has the files, the limits and which apps an update fits.":
+        '修正、文言、小さな変更に使ってください。Apple の App Review Guideline 2.5.2 は、機能を追加または変更するコードをアプリがダウンロードすることを認めていないので、新しい機能はストアを通して送ります。ファイル、上限、アップデートがどのアプリに合うかは[ページのアップデート](/reference/app/updates/#page-updates)にあります。',
     'What the build checks': 'ビルドが確認すること',
     "`crossbind build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         '`crossbind build` は、`url` が https（localhost なら http）でマニフェストを指していること、公開鍵が有効であること、`package.json` のバージョンが semver であること、秘密鍵が公開鍵のペアであることのすべてを満たさない限り、コンパイルの前に止まります。',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
-        'これはすべて [updater](/extensions/updater/) 拡張機能が行います。デスクトップアプリに入るのは、その設定がこれを登録している場合だけです。完全なリファレンス：[アップデート](/reference/app/updates/)。',
+    'The [updater](/extensions/updater/) extension does all of this; an app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        'これはすべて [updater](/extensions/updater/) 拡張機能が行います。アプリに入るのは、その設定がこれを登録している場合だけです。完全なリファレンス：[アップデート](/reference/app/updates/)。',
 };

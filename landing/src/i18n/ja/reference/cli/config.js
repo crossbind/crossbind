@@ -54,7 +54,7 @@ export default {
         'Meta アカウントのトークン。Meta のダッシュボードで作成し、ターミナルでのアップロードが尋ねます（meta-horizon-store）。',
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Meta の ovr-platform-util プログラム。パスまたは PATH 上の名前で指定します（meta-horizon-store）。',
-    "The key that signs a desktop app's updates (updater).": 'デスクトップアプリの更新に署名する鍵（updater）。',
+    "The key that signs an app's updates (updater).": 'アプリの更新に署名する鍵（updater）。',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'ストア向けの Android アプリに署名する鍵のキーストア（android-key）。',
     "The key's name in it (android-key).": 'その中の鍵の名前（android-key）。',

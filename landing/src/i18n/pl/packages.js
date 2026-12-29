@@ -27,6 +27,6 @@ export default {
     "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
         'Wysyła pakiety MSIX i informacje o aplikacji Windows do sklepu Microsoft Store przez API zgłoszeń Centrum partnerskiego.',
     "The quick actions of a phone app's icon.": 'Szybkie czynności ikony aplikacji na telefonie.',
-    "A desktop app's own updates, each checked against its Ed25519 signature.":
-        'Własne aktualizacje aplikacji desktopowej, każda sprawdzana na podstawie podpisu Ed25519.',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature.":
+        'Własne aktualizacje aplikacji, całej lub samej jej strony, każda sprawdzana na podstawie podpisu Ed25519.',
 };

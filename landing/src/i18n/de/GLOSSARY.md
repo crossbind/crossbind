@@ -309,6 +309,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | package store (Conan's) | Paketspeicher (der) |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | Packager (der), Packager |
 | page thread, the page's thread | Thread der Seite: "behalte das Modul im Thread der Seite" |
+| page update, update of the page | Seiten-Update (das), Seiten-Updates |
 | parse, parser | parsen, Parser (der) |
 | part (an app's, `app:part`) | Teil (der): "ein nativer App-Teil" |
 | Personal Team (Apple) | Personal Team, as Apple names it |

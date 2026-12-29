@@ -81,8 +81,8 @@ export default {
         'Gửi các snap của một ứng dụng Linux lên Snap Store, tới người kiểm thử trước rồi tới mọi người',
     "A Linux app's snap, strictly confined, for the Snap Store":
         'Snap của một ứng dụng Linux, được cách ly nghiêm ngặt, cho Snap Store',
-    "A desktop app's own updates, each checked against its Ed25519 signature":
-        'Cơ chế tự cập nhật của ứng dụng desktop, mỗi bản cập nhật được kiểm tra bằng chữ ký Ed25519',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature":
+        'Cơ chế tự cập nhật của ứng dụng, toàn bộ hoặc chỉ trang của nó, mỗi bản cập nhật được kiểm tra bằng chữ ký Ed25519',
     System: 'Hệ thống',
     'Open and message dialogs everywhere, save dialogs on the desktop':
         'Hộp thoại mở file và thông báo ở mọi nơi, hộp thoại lưu file trên desktop',

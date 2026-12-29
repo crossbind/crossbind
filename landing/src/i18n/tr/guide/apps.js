@@ -84,8 +84,8 @@ export default {
         "`crossbind build`, bir masaüstü uygulamasını kuracak dosyaları onun yanına yazar; `crossbind upload <store>` ise uygulamayı derler ve bir mağazanın test kullanıcılarına gönderir: `app-store` App Store Connect ve TestFlight'a, `google-play` bir Google Play test kanalına, `github` de bir masaüstü uygulamasının yükleyicilerini ve güncellemesini taslak bir GitHub release'ine. Ardından `crossbind release <store>` onu herkese açar. `crossbind add @crossbind/extension-<store>` uygulamaya bir mağaza ekler. Her birinin kendi sayfası var:",
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[Yükleyiciler ve imzalama](/guide/installers/): disk imajı, Debian paketi ve kurulum programı ile bir macOS ya da Windows uygulamasını imzalayan anahtarlar.',
-    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
-        '[Güncellemeler](/guide/updates/): yalnızca sizin anahtarınızın imzaladığı güncellemelerle kendini güncelleyen bir masaüstü uygulaması.',
+    '[Updates](/guide/updates/): a desktop app that updates itself and a store app that updates its page, with updates only your key signs.':
+        '[Güncellemeler](/guide/updates/): yalnızca sizin anahtarınızın imzaladığı güncellemelerle kendini güncelleyen bir masaüstü uygulaması ve sayfasını güncelleyen bir mağaza uygulaması.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         "[App Store](/guide/app-store/), [Google Play](/guide/google-play/) ve [GitHub Releases](/guide/github-releases/): her biri için tek komut, makinenizden ya da CI'dan.",
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':

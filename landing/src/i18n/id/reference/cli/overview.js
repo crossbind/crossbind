@@ -19,6 +19,8 @@ export default {
     '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
         '[Membangun dan mengunggah](/reference/cli/app/#commands) ke satu atau beberapa toko aplikasi.',
     'Publish a pending upload.': 'Menerbitkan unggahan yang tertunda.',
+    "[Build an update of an app's page](/reference/cli/app/#commands).":
+        '[Membangun pembaruan halaman aplikasi](/reference/cli/app/#commands).',
     'Prepare store listings or submit them.': 'Menyiapkan listingan toko aplikasi atau mengirimkannya.',
     'List or create keys supplied by extensions.': 'Mencantumkan atau membuat kunci yang disediakan ekstensi.',
     'Inspect or set [machine settings](/reference/cli/config/).':

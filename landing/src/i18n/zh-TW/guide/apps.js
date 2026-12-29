@@ -80,8 +80,8 @@ export default {
         '`crossbind build` 會在桌面應用程式旁寫出用來安裝它的檔案，`crossbind upload <store>` 會建置應用程式並傳送給商店的測試人員：`app-store` 傳送到 App Store Connect 和 TestFlight，`google-play` 傳送到 Google Play 的測試群組，`github` 則把桌面應用程式的安裝程式和更新傳送到 GitHub Release 草稿；之後 `crossbind release <store>` 會將它發布給所有人。`crossbind add @crossbind/extension-<store>` 會為應用程式加入一個商店。每個商店都有自己的頁面：',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[安裝程式與簽署](/guide/installers/)：磁碟映像、Debian 套件和安裝程式，以及簽署 macOS 或 Windows 應用程式的金鑰。',
-    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
-        '[更新](/guide/updates/)：能自行更新的桌面應用程式，而且更新只由你的金鑰簽署。',
+    '[Updates](/guide/updates/): a desktop app that updates itself and a store app that updates its page, with updates only your key signs.':
+        '[更新](/guide/updates/)：能自行更新的桌面應用程式，以及能更新自身頁面的商店應用程式，而且更新只由你的金鑰簽署。',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/)、[Google Play](/guide/google-play/) 和 [GitHub Releases](/guide/github-releases/)：各只需要一個指令，可在你的電腦上或 CI 中執行。',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':

@@ -17,6 +17,8 @@ export default {
     '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
         '하나 이상의 스토어에 [빌드하고 업로드](/reference/cli/app/#commands)합니다.',
     'Publish a pending upload.': '대기 중인 업로드를 출시합니다.',
+    "[Build an update of an app's page](/reference/cli/app/#commands).":
+        '[앱 페이지의 업데이트를 빌드합니다](/reference/cli/app/#commands).',
     'Prepare store listings or submit them.': '스토어 등록정보를 준비하거나 제출합니다.',
     'List or create keys supplied by extensions.': '확장이 제공하는 키를 나열하거나 만듭니다.',
     'Inspect or set [machine settings](/reference/cli/config/).': '[컴퓨터 설정](/reference/cli/config/)을 확인하거나 설정합니다.',

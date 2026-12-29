@@ -296,6 +296,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | package | 패키지 |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | 패키저 |
 | page thread | 페이지 스레드 |
+| page update, update of the page | 페이지 업데이트 |
 | parameter | 매개변수 (ko.react.dev) |
 | parse, parser | 파싱하다, 파서 |
 | part (an app's, `app:part`) | 부분, as the mobile page names an extension's `ios` part: 「앱의 네이티브 부분」 |

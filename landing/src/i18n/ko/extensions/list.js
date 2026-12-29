@@ -70,7 +70,8 @@ export default {
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
         'Linux 앱의 snap을 Snap Store로 보내 먼저 테스터에게, 그다음 모두에게 출시합니다',
     "A Linux app's snap, strictly confined, for the Snap Store": 'Snap Store를 위한, 엄격하게 격리된 Linux 앱의 snap',
-    "A desktop app's own updates, each checked against its Ed25519 signature": '각각 Ed25519 서명으로 확인하는 데스크톱 앱 자체의 업데이트',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature":
+        '각각 Ed25519 서명으로 확인하는, 앱 전체 또는 페이지만의 자체 업데이트',
     System: '시스템',
     'Open and message dialogs everywhere, save dialogs on the desktop': '열기 대화 상자와 메시지 대화 상자는 모든 곳에서, 저장 대화 상자는 데스크톱에서',
     "The app's menus and context menus, the tray icon and system notifications": '앱의 메뉴와 상황에 맞는 메뉴, 트레이 아이콘, 시스템 알림',

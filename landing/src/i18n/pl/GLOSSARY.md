@@ -258,6 +258,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | page alone, the (a function only a page calls) | tylko dla strony |
 | page in front (of the window used last) | strona na pierwszym planie |
 | page thread | wątek strony |
+| page update, update of the page | aktualizacja strony |
 | parse, parser | parsować, parser (m) (QGIS, Python's Polish docs) |
 | peer dependency | zależność peer |
 | picker (a system's) | okno wyboru; a save picker is okno wyboru miejsca zapisu |

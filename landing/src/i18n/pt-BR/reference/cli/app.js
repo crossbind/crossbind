@@ -39,6 +39,8 @@ export default {
         'Compila, empacota e envia arquivos para as lojas selecionadas. Liste os nomes das lojas separados por vírgulas. Uma loja recebe cada grupo de arquivos em uma única chamada com uma única versão.',
     'Release the pending version in the selected stores. A store must provide a release action. `crossbind release app-store` sends the newest TestFlight build to App Review. `crossbind release microsoft-store` sends the submission to certification.':
         'Lança a versão pendente nas lojas selecionadas. A loja precisa oferecer uma ação de lançamento. `crossbind release app-store` envia a compilação mais recente do TestFlight para o App Review. `crossbind release microsoft-store` envia o envio para certificação.',
+    "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
+        'Compila e assina uma atualização da página do app para uma plataforma. Os apps instalados a recebem da `pageUrl` de `updater()`.',
     'Prepare a store page. Use `--send` to submit it.': 'Prepara a página de uma loja. Use `--send` para enviá-la.',
     Options: 'Opções',
     'Choose platforms, separated by commas. `host` selects this machine.':

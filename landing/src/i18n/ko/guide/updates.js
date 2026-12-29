@@ -1,10 +1,10 @@
 // The guide's "Updates" page (src/guide/pages/updates.js) in Korean, keyed by its English.
 export default {
     Updates: '업데이트',
-    'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.':
-        '스스로 업데이트하는 데스크톱 앱: 키 쌍, 빌드가 작성하는 서명된 업데이트, 그리고 업데이트를 확인하고 설치하는 페이지 코드.',
-    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
-        '데스크톱 앱은 나만 가진 키로 서명한 업데이트로 `updater({ url })`의 주소에서 스스로 업데이트할 수 있습니다. 빌드는 각 업데이트를 앱 옆에 작성하고, 언제 설치할지는 페이지가 정합니다. iOS와 Android 앱은 스토어를 통해, MSIX 패키지로 설치한 Windows 앱은 Windows를 통해 업데이트되므로 그곳에서 `updater.check()`는 거부됩니다.',
+    'Update a desktop app as a whole, or the page of an app from a store, with updates that only your key signs.':
+        '내 키만 서명하는 업데이트로 데스크톱 앱 전체를, 또는 스토어에서 받은 앱의 페이지를 업데이트합니다.',
+    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. An app from a store updates through its store, but it can [take a new page](/guide/updates/#page-updates) from your server in between.':
+        '데스크톱 앱은 나만 가진 키로 서명한 업데이트로 `updater({ url })`의 주소에서 스스로 업데이트할 수 있습니다. 빌드는 각 업데이트를 앱 옆에 작성하고, 언제 설치할지는 페이지가 정합니다. 스토어에서 받은 앱은 스토어를 통해 업데이트되지만, 그 사이에 내 서버에서 [새 페이지를 받을](/guide/updates/#page-updates) 수 있습니다.',
     'The key': '키',
     "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind key create updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
         '`crossbind add @crossbind/extension-updater`는 업데이터를 설치하고 나열하며, `crossbind key create updater`는 키 쌍을 만듭니다. 공개 키는 업데이트 매니페스트의 주소와 함께 그 호출에 적습니다.',
@@ -49,9 +49,24 @@ export default {
         '**Windows:** 설치 프로그램에는 Windows가 신뢰하는 Authenticode 서명이 있어야 하며, 그 인증서의 일반 이름이 앱의 것과 같아야 합니다. 일반 이름은 이름일 뿐입니다. Windows가 신뢰하는 어떤 기관이든 그 이름을 가진 것으로 확인한 사람에게 인증서를 발급할 수 있으며, Windows는 이에 대해 폐기 여부를 확인하지 않습니다.',
     'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
         '갱신한 인증서는 팀과 일반 이름을 유지하므로 그 업데이트도 설치됩니다. 애드혹 서명했거나 서명하지 않은 앱과 Linux 앱은 키가 서명한 모든 업데이트를 받아들입니다. 자체 서명 인증서처럼 Windows가 신뢰하지 않는 인증서로 서명한 Windows 앱은 업데이트를 설치하지 않고 그 이유를 알려 줍니다.',
+    'Updating the page of a store app': '스토어 앱의 페이지 업데이트하기',
+    'An app from the App Store, Google Play or another store can take a new page from your server without a new version in the store: its HTML, CSS, JavaScript and the files beside them. Its C++, its extensions and their options stay as the store installed them. Add `pageUrl` to the call before you send the app to the store, as an app without it never asks:':
+        'App Store, Google Play 또는 다른 스토어에서 받은 앱은 스토어에 새 버전을 올리지 않아도 내 서버에서 새 페이지를 받을 수 있습니다. HTML, CSS, JavaScript와 그 옆의 파일이 여기에 해당합니다. C++, 확장, 확장의 옵션은 스토어가 설치한 그대로입니다. `pageUrl`이 없는 앱은 업데이트를 전혀 묻지 않으므로, 앱을 스토어에 보내기 전에 호출에 추가하세요.',
+    'An app that has no desktop version outside the stores needs no `url`. In the page, call `updater.ready()` once the page has drawn and its calls to the C++ answer, then look for an update:':
+        '스토어 밖에 데스크톱 버전이 없는 앱에는 `url`이 필요 없습니다. 페이지에서는 화면이 그려지고 C++ 호출이 응답하면 `updater.ready()`를 호출한 다음 업데이트를 찾으세요.',
+    '`updater.ready()` keeps an update. If its page does not call it within 10 seconds in front of the user, or in three starts, the app goes back to the page before and does not install that version again.':
+        '`updater.ready()`는 업데이트를 유지합니다. 업데이트의 페이지가 사용자 앞에서 10초 안에, 또는 세 번 시작하는 동안 이 함수를 호출하지 않으면 앱은 이전 페이지로 돌아가고 그 버전을 다시 설치하지 않습니다.',
+    '`restart: false` shows the new page from the next start of the app. Without it every window shows the new page at once, so save what you need first.':
+        '`restart: false`는 앱을 다음에 시작할 때부터 새 페이지를 표시합니다. 이 옵션이 없으면 모든 창이 새 페이지를 바로 표시하므로 필요한 내용을 먼저 저장하세요.',
+    'To send an update, raise the version in `package.json`, build the page for each platform with the private key set, and upload what is in `release/updates/` to where `pageUrl` points, the `.page-update` file last:':
+        '업데이트를 보내려면 `package.json`의 버전을 올리고, 비공개 키를 설정한 상태로 플랫폼마다 페이지를 빌드한 다음, `release/updates/`의 내용을 `pageUrl`이 가리키는 곳에 업로드하세요. `.page-update` 파일은 마지막에 올립니다.',
+    'Do the same for each version you send to a store, so that its address answers from the first day. After a change of the C++, an extension or crossbind, the apps that are out do not take the update, and the command says so: send that change through the store.':
+        '스토어에 보내는 버전마다 똑같이 하면 그 주소가 첫날부터 응답합니다. C++, 확장 또는 crossbind를 변경한 뒤에는 이미 배포된 앱이 업데이트를 받지 않으며 명령이 이를 알려 줍니다. 그런 변경은 스토어를 통해 보내세요.',
+    "Use this for fixes, texts and small changes. Apple's App Review Guideline 2.5.2 does not allow an app to download code that adds or changes its features, so a new feature goes through the store. [Page updates](/reference/app/updates/#page-updates) has the files, the limits and which apps an update fits.":
+        '수정, 문구, 작은 변경에 사용하세요. Apple의 App Review Guideline 2.5.2는 앱의 기능을 추가하거나 바꾸는 코드를 앱이 다운로드하는 것을 허용하지 않으므로 새 기능은 스토어를 통해 보냅니다. 파일, 제한, 업데이트가 맞는 앱은 [페이지 업데이트](/reference/app/updates/#page-updates)에서 설명합니다.',
     'What the build checks': '빌드가 확인하는 것',
     "`crossbind build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         '`url`이 https(localhost에서는 http)이고 매니페스트를 가리키며, 공개 키가 유효하고, `package.json`의 버전이 semver이며, 개인 키가 공개 키의 짝이어야 `crossbind build`가 컴파일을 시작합니다.',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
-        '이 모든 일은 [updater](/extensions/updater/) 확장이 합니다. 데스크톱 앱은 설정이 이 확장을 나열한 경우에만 이 확장을 갖습니다. 전체 레퍼런스: [업데이트](/reference/app/updates/).',
+    'The [updater](/extensions/updater/) extension does all of this; an app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        '이 모든 일은 [updater](/extensions/updater/) 확장이 합니다. 앱은 설정이 이 확장을 나열한 경우에만 이 확장을 갖습니다. 전체 레퍼런스: [업데이트](/reference/app/updates/).',
 };

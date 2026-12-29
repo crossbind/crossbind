@@ -81,8 +81,8 @@ export default {
         '`crossbind build`는 데스크톱 앱을 설치하는 파일을 앱 옆에 쓰고, `crossbind upload <store>`는 앱을 빌드해 스토어의 테스터에게 보냅니다. `app-store`는 App Store Connect와 TestFlight로, `google-play`는 Google Play 테스트 트랙으로, `github`는 데스크톱 앱의 설치 프로그램과 업데이트를 GitHub Release 초안으로 보냅니다. 그다음 `crossbind release <store>`가 모두에게 출시합니다. `crossbind add @crossbind/extension-<store>`로 앱에 스토어를 추가합니다. 각 스토어에는 페이지가 있습니다.',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[설치 프로그램과 서명](/guide/installers/): 디스크 이미지, Debian 패키지, 설치 프로그램, 그리고 macOS 또는 Windows 앱에 서명하는 키.',
-    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
-        '[업데이트](/guide/updates/): 내 키만 서명하는 업데이트로 스스로 업데이트하는 데스크톱 앱.',
+    '[Updates](/guide/updates/): a desktop app that updates itself and a store app that updates its page, with updates only your key signs.':
+        '[업데이트](/guide/updates/): 내 키만 서명하는 업데이트로 스스로 업데이트하는 데스크톱 앱과 페이지를 업데이트하는 스토어 앱.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/), [GitHub Releases](/guide/github-releases/): 컴퓨터나 CI에서 각각 명령 하나.',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':

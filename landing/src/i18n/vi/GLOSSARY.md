@@ -254,6 +254,7 @@ as it is, in Vietnamese word order.
 | package | package (Vue): "package npm" |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | packager |
 | page thread | thread của trang |
+| page update, update of the page | bản cập nhật trang |
 | parse, parser | phân tích (parse), parser |
 | part (an app's, `app:part`) | phần: "phần native của ứng dụng" |
 | passcode (iOS) | mật mã, as iOS names it in Vietnamese |

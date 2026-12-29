@@ -59,8 +59,7 @@ export default {
         'El token de tu cuenta de Meta, que crea su panel y que pide una subida en una terminal (meta-horizon-store).',
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'El programa ovr-platform-util de Meta, por su ruta o por su nombre en el PATH (meta-horizon-store).',
-    "The key that signs a desktop app's updates (updater).":
-        'La clave que firma las actualizaciones de una app de escritorio (updater).',
+    "The key that signs an app's updates (updater).": 'La clave que firma las actualizaciones de una app (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'El almacén de claves de la clave que firma una app de Android para una tienda (android-key).',
     "The key's name in it (android-key).": 'El nombre de la clave dentro de él (android-key).',

@@ -24,5 +24,6 @@ export default {
     "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
         '透過 Partner Center 的送審 API，把 Windows 應用程式的 MSIX 套件和商店資訊頁送到 Microsoft Store。',
     "The quick actions of a phone app's icon.": '手機應用程式圖示的快速動作。',
-    "A desktop app's own updates, each checked against its Ed25519 signature.": '桌面應用程式自己的更新，每個更新都會用它的 Ed25519 簽章驗證。',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature.":
+        '應用程式自己的更新，可更新整個應用程式或僅更新其頁面，每個更新都會用它的 Ed25519 簽章驗證。',
 };

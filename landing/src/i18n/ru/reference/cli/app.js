@@ -39,6 +39,8 @@ export default {
         'Собирает, упаковывает и отправляет файлы в выбранные магазины. Перечислите названия магазинов через запятую. Магазин получает каждую группу файлов одним вызовом с одной версией.',
     'Release the pending version in the selected stores. A store must provide a release action. `crossbind release app-store` sends the newest TestFlight build to App Review. `crossbind release microsoft-store` sends the submission to certification.':
         'Выпускает ожидающую версию в выбранных магазинах. Магазин должен поддерживать действие выпуска. `crossbind release app-store` отправляет новейшую сборку TestFlight в App Review. `crossbind release microsoft-store` подаёт отправку на сертификацию.',
+    "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
+        'Собирает и подписывает обновление страницы приложения для одной платформы. Установленные приложения получают его по `pageUrl` из `updater()`.',
     'Prepare a store page. Use `--send` to submit it.':
         'Готовит страницу в магазине. Используйте `--send`, чтобы отправить её.',
     Options: 'Параметры',

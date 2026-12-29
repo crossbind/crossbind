@@ -259,6 +259,7 @@ log, string, wrapper.
 | package | pacote |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | empacotador (m); the bundler stays bundler |
 | page thread | thread da página |
+| page update, update of the page | atualização da página |
 | parent (a window's) | pai: "com um pai, a torna uma folha (sheet) do pai" |
 | parse, parser | analisar, parser (m) |
 | part (an app's, `app:part`) | parte (f): "uma parte nativa do app" |

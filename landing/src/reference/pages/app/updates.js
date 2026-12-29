@@ -69,11 +69,69 @@ if (update && confirm(\`Install \${update.version}?\`)) await updater.install();
         },
         {
             type: 'p',
-            text: 'On macOS and Linux the app\'s folder swaps the app for its update in one step, which local file systems such as APFS and ext4 do; where it cannot, as on a network share, the update fails and leaves the app as it is. An app updates where its user can change it, too: a macOS app opened from its disk image, or from where it was downloaded to, updates once it is moved to Applications, and a Linux app installed from its Debian package updates with the package manager. The C++ of an app calls the same with `<crossbind/extension.h>`\'s `invoke("updater.check", …)`. An iOS or Android app updates through its store, and a Windows app installed from its MSIX package as Windows installs a newer package, from the Store or from whoever handed it out: `updater.check()` and `updater.install()` reject there.',
+            text: 'On macOS and Linux the app\'s folder swaps the app for its update in one step, which local file systems such as APFS and ext4 do; where it cannot, as on a network share, the update fails and leaves the app as it is. An app updates where its user can change it, too: a macOS app opened from its disk image, or from where it was downloaded to, updates once it is moved to Applications, and a Linux app installed from its Debian package updates with the package manager. The C++ of an app calls the same with `<crossbind/extension.h>`\'s `invoke("updater.check", …)`. An iOS or Android app updates through its store, and a Windows app installed from its MSIX package as Windows installs a newer package, from the Store or from whoever handed it out: `updater.check()` and `updater.install()` reject there, unless the app takes [page updates](/reference/app/updates/#page-updates).',
         },
         {
             type: 'p',
             text: 'A `url` that is neither https nor http on localhost or names no manifest, a public key that is none or one anyone can forge signatures for, a package.json version that is not semver, and a private key that is not the public key\'s pair stop `crossbind build` before anything compiles. The updater, which a desktop app that lists it alone has, checks signatures with Monocypher, which it compiles in.',
+        },
+
+        { type: 'h2', id: 'page-updates', text: 'Page updates' },
+        {
+            type: 'p',
+            text: 'With `pageUrl`, an app takes a new page from your server while its native part stays as it was installed:',
+        },
+        {
+            type: 'code',
+            file: 'JavaScript',
+            code: `updater({
+    url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json',
+    pageUrl: 'https://example.com/updates/<name>-{platform}-{native}.page-update',
+    publicKey: '<what crossbind key create updater prints>',
+}),`,
+        },
+        {
+            type: 'ul',
+            items: [
+                'With both addresses, iOS and Android apps and the desktop apps built for a store take pages from `pageUrl`, and the other desktop apps whole updates from `url`. With `pageUrl` alone every app takes pages.',
+                '`{platform}` is `ios`, `android`, `darwin`, `linux` or `win32`. `{native}` is the id of the native part, 16 hex digits, and the file name has to hold it.',
+            ],
+        },
+        {
+            type: 'p',
+            text: '`crossbind updater build -p <platform>` builds the page for one platform and writes the update to `release/updates/`, signed with `CROSSBIND_UPDATER_PRIVATE_KEY`:',
+        },
+        {
+            type: 'ul',
+            items: [
+                "`<name>-<platform>-<native>.page-update`, the list: the app's id, the platform and native part, the version of `package.json`, each file's path, size and hash, and the signature over all of it.",
+                "The page's files, each named with the first 64 hex digits of its SHA-512.",
+            ],
+        },
+        {
+            type: 'p',
+            text: 'Put them side by side where `pageUrl` points, the list last, and keep the files the lists of other native parts name. An app downloads only the files it does not have. It follows a redirect to another https address and gives each file 60 seconds. A page takes 256 MiB at most and its list 1 MiB.',
+        },
+        {
+            type: 'p',
+            text: "An update fits the apps with the same native part, and each app asks for the list of its own alone. The id changes with the app's native code, the native packages and the headers the page imports from them, the versions of crossbind and its extensions, and the options the build compiles in. The app's version, name and icon do not change it. After such a change send a new version through the store; the apps still on an older one keep the updates made for theirs.",
+        },
+        {
+            type: 'ul',
+            items: [
+                '`updater.ready()`: Says that the page works, and keeps its update. It does nothing in the page the app came with and in an app without updates.',
+                "`updater.check()`: `{ version }` when the list's version is newer than the app's and than each update the app has installed, else `null`. It rejects when the address does not answer with a list the key signed for this app. A development session gets `null`.",
+                '`updater.install({ restart })`: Downloads that version, checks it and shows it in every window at once, or with `restart: false` from the next start of the app on.',
+                'The held event `updater.taken-back`, `{ version }`: Tells the page that took over which update was taken back. `events.held()` gives one that came before the page asked.',
+            ],
+        },
+        {
+            type: 'p',
+            text: 'An update whose page never calls `updater.ready()` is taken back: after 10 seconds with the app in front, or as the app starts after three such starts. The app then shows the update before it, or the page it came with, and does not install that version again. To undo an update whose page does call it, send the older page under a higher version.',
+        },
+        {
+            type: 'p',
+            text: 'The new page keeps the stored data of the old one, such as `localStorage`, as its origin stays the same. Change the form of that data only after `updater.ready()`, or a page that comes back may not read it. A new version from the store ends the updates that are not newer than it and those made for another native part.',
         },
     ],
 };

@@ -26,6 +26,6 @@ export default {
     "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
         'Windows アプリの MSIX パッケージと掲載情報を、パートナーセンターの申請 API で Microsoft Store に送信。',
     "The quick actions of a phone app's icon.": 'スマートフォンアプリのアイコンのクイックアクション。',
-    "A desktop app's own updates, each checked against its Ed25519 signature.":
-        'Ed25519 署名で毎回検証される、デスクトップアプリ自身のアップデート。',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature.":
+        'Ed25519 署名で毎回検証される、アプリ全体またはページだけのアップデート。',
 };

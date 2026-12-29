@@ -14,6 +14,8 @@ export default {
     '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
         '[构建并上传](/reference/cli/app/#commands)到一个或多个商店。',
     'Publish a pending upload.': '发布一次待处理的上传。',
+    "[Build an update of an app's page](/reference/cli/app/#commands).":
+        '[构建应用页面的更新](/reference/cli/app/#commands)。',
     'Prepare store listings or submit them.': '准备商店详情页，或提交它们。',
     'List or create keys supplied by extensions.': '列出或创建扩展提供的密钥。',
     'Inspect or set [machine settings](/reference/cli/config/).': '查看或设置[本机设置](/reference/cli/config/)。',

@@ -59,8 +59,7 @@ export default {
         'Das Token deines Meta-Kontos, das Metas Dashboard erstellt und nach dem ein Upload im Terminal fragt (meta-horizon-store).',
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Metas Programm ovr-platform-util, mit seinem Pfad oder seinem Namen im PATH (meta-horizon-store).',
-    "The key that signs a desktop app's updates (updater).":
-        'Der Schlüssel, der die Updates einer Desktop-App signiert (updater).',
+    "The key that signs an app's updates (updater).": 'Der Schlüssel, der die Updates einer App signiert (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'Der Keystore des Schlüssels, der eine Android-App für einen Store signiert (android-key).',
     "The key's name in it (android-key).": 'Der Name des Schlüssels darin (android-key).',

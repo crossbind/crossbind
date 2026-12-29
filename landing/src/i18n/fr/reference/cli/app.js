@@ -39,6 +39,8 @@ export default {
         'Compile, empaquette et envoie des fichiers vers les stores sélectionnés. Listez les noms des stores séparés par des virgules. Un store reçoit chaque groupe de fichiers en un seul appel, avec une seule version.',
     'Release the pending version in the selected stores. A store must provide a release action. `crossbind release app-store` sends the newest TestFlight build to App Review. `crossbind release microsoft-store` sends the submission to certification.':
         'Publie la version en attente dans les stores sélectionnés. Le store doit fournir une action de publication. `crossbind release app-store` envoie le build TestFlight le plus récent à App Review. `crossbind release microsoft-store` envoie la soumission en certification.',
+    "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
+        'Compile et signe une mise à jour de la page de l’app pour une plateforme. Les apps installées la récupèrent depuis la `pageUrl` de `updater()`.',
     'Prepare a store page. Use `--send` to submit it.':
         'Prépare la page d’un store. Utilisez `--send` pour la soumettre.',
     Options: 'Options',

@@ -85,8 +85,8 @@ export default {
         '`crossbind build` zapisuje obok aplikacji desktopowej to, co ją instaluje, a `crossbind upload <store>` buduje aplikację i wysyła ją do testerów sklepu: `app-store` do App Store Connect i TestFlight, `google-play` do ścieżki testów w Google Play, a `github` instalatory i aktualizację aplikacji desktopowej do szkicu wydania w GitHub Releases; potem `crossbind release <store>` udostępnia ją wszystkim. `crossbind add @crossbind/extension-<store>` dodaje sklep do aplikacji. Każdy ma swoją stronę:',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[Instalatory i podpisywanie](/guide/installers/): obraz dysku, pakiet systemu Debian i program instalacyjny oraz klucze, które podpisują aplikację dla systemu macOS lub Windows.',
-    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
-        '[Aktualizacje](/guide/updates/): aplikacja desktopowa, która sama się aktualizuje, z aktualizacjami podpisanymi tylko Twoim kluczem.',
+    '[Updates](/guide/updates/): a desktop app that updates itself and a store app that updates its page, with updates only your key signs.':
+        '[Aktualizacje](/guide/updates/): aplikacja desktopowa, która sama się aktualizuje, i aplikacja ze sklepu, która aktualizuje swoją stronę, z aktualizacjami podpisanymi tylko Twoim kluczem.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) i [GitHub Releases](/guide/github-releases/): po jednym poleceniu, z Twojej maszyny lub z CI.',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':

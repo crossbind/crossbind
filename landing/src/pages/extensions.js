@@ -63,7 +63,7 @@ export const EXTENSION_ROWS = [
     row('meta-horizon-store', 'Sends an Android app to the Meta Horizon Store, to testers first and then to everyone', { isAdded: true }),
     row('snap-store', "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone", { isAdded: true }),
     row('snap', "A Linux app's snap, strictly confined, for the Snap Store", { isAdded: true }),
-    row('updater', "A desktop app's own updates, each checked against its Ed25519 signature", { isAdded: true }),
+    row('updater', "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature", { isAdded: true }),
     row('app', 'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android', { isAdded: true }),
     row('dialog', 'Open and message dialogs everywhere, save dialogs on the desktop'),
     row('menu', "The app's menus and context menus, the tray icon and system notifications"),

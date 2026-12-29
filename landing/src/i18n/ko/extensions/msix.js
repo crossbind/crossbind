@@ -18,8 +18,8 @@ export default {
         '버전은 `1.2.3.0`처럼 `package.json`의 버전입니다. `1.2.3-beta.1` 같은 프리릴리스는 Store가 정식 릴리스와 구분할 수 없으므로 빌드를 멈춥니다.',
     "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
         '로고는 `app({ icon })`에서, URL 스킴과 파일 유형은 `app({ urlSchemes })`와 `app({ fileTypes })`에서 옵니다. 앱은 별칭으로서 실행 파일 이름으로도 열립니다.',
-    'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
-        '패키지로 설치한 앱은 스스로 업데이트하지 않습니다. 그곳에서 `updater.check()`는 거부되며, Store나 더 새로운 패키지가 앱을 업데이트합니다.',
+    'An app from its package does not update itself, but for its page: the Store, or a newer package, updates it.':
+        '패키지로 설치한 앱은 페이지를 제외하고 스스로 업데이트하지 않습니다. Store나 더 새로운 패키지가 앱을 업데이트합니다.',
     Platforms: '플랫폼',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 이상, x64와 arm64.',
     'Replace or leave out': '대체하거나 빼기',

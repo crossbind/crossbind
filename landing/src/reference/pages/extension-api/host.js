@@ -84,7 +84,7 @@ export default function acmeTray() {
                 },
                 {
                     name: '`updater`',
-                    text: '`updater.check` and `updater.install`, with none, from the manifest of `updater({ url, publicKey })`.',
+                    text: '`updater.check`, `updater.install` with `{ restart }` and `updater.ready`, for the updates `updater({ url, pageUrl, publicKey })` names; it sends the page the held event `updater.taken-back`, `{ version }`, as [Page updates](/reference/app/updates/#page-updates) tells.',
                 },
             ],
         },
