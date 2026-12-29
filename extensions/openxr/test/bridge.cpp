@@ -17,6 +17,8 @@ void crossbind_extension_openxr(crossbind::Registry&);
 std::string resourceDir() { return "resources"; }
 bool crossbind::app::isLabel(const std::string& value) { return value == "app"; }
 
+static std::atomic<bool> asleep = false;
+
 bool crossbind::xr::hasHeadset(const Options& options) {
     return options.files == "resources/ext/openxr";
 }
@@ -38,6 +40,7 @@ void crossbind::xr::runSession(const Options& options, const Callbacks& callback
             callbacks.select(scene->objects[0].id);
         }
         previous = scene;
+        if (!asleep) callbacks.frame(12.5);
         std::this_thread::yield();
     }
 }
@@ -116,8 +119,19 @@ int main() {
         Request("render", scene(id, Array(1025))).fails("1024");
         Request("render", scene(id, Array{box})).result();
         assert(selected.wait_for(2s) == std::future_status::ready && selected.get() == "cube");
+        Request("frame", Object{{"session", id}}, 2).fails("belong");
+        assert(Request("frame", Object{{"session", id}}).result().asNumber() == 12.5);
+        // A sleeping headset leaves the page waiting. The session's end answers it.
+        asleep = true;
+        std::this_thread::sleep_for(1ms);
+        Request waiting("frame", Object{{"session", id}});
+        assert(waiting.future.wait_for(5ms) == std::future_status::timeout);
+        Request("frame", Object{{"session", id}}).fails("already waits");
         Request("end", Object{{"session", id}}).result();
+        assert(waiting.result().isNull());
         session.result();
+        asleep = false;
+        assert(Request("frame", Object{{"session", id}}).result().isNull());
         Request("render", scene(id, Array{box})).fails("ended");
     }
     std::promise<void> ready;

@@ -3,7 +3,7 @@ import { Scene, Sky } from './scene.js';
 export async function sessionFor(options, start) {
     const { backend, mode } = options;
     const select = new Set(), frames = new Set(), ends = new Set(), errors = new Set();
-    let scene, unwatch, dirty = false, ended = false, ending;
+    let scene, unwatch, dirty = false, following = false, ended = false, ending;
     const live = () => {
         if (ended || ending) throw new Error('xr: session ended');
     };
@@ -45,6 +45,26 @@ export async function sessionFor(options, start) {
         // Native renders on its own thread. Send the edits from one JS turn together, never poll poses.
         if (backend === 'native') queueMicrotask(flush);
     }
+    function advance(time) {
+        if (ended || ending) return;
+        for (const fn of frames) call(fn, time);
+        flush();
+    }
+    // Native OpenXR controls its own display cadence, and a page behind the headset gets no animation frames.
+    async function follow() {
+        if (following) return;
+        following = true;
+        try {
+            while (frames.size) {
+                const time = await adapter.frame();
+                if (time === null) break;
+                advance(time);
+            }
+        } catch (error) {
+            if (!ended && !ending) fail(error);
+        }
+        following = false;
+    }
     const adapter = await start(options, {
         onSelect(id) {
             if (ended || ending) return;
@@ -54,11 +74,7 @@ export async function sessionFor(options, start) {
             if (target?.onSelect) call(target.onSelect, event);
             for (const fn of select) call(fn, event);
         },
-        onFrame(time) {
-            if (ended || ending) return;
-            for (const fn of frames) call(fn, time);
-            flush();
-        },
+        onFrame: advance,
         onEnd: stop,
         onError: fail,
     });
@@ -96,23 +112,9 @@ export async function sessionFor(options, start) {
                     Promise.resolve(result).catch(error => { if (!ended) fail(error); }).finally(() => { pending = false; });
                 }
             }
-            if (backend === 'web') return listen(frames, step);
-            // Native OpenXR controls its own display cadence. A slow page or async native call
-            // skips simulation ticks without stalling the headset or accumulating bridge calls.
-            let tick, active = true;
-            const cancel = listen(ends, stopSimulation);
-            function stopSimulation() {
-                active = false;
-                cancelAnimationFrame(tick);
-                cancel();
-            }
-            function update(time) {
-                if (!active || ended) return;
-                if (!ending) call(step, time);
-                if (active) tick = requestAnimationFrame(update);
-            }
-            tick = requestAnimationFrame(update);
-            return stopSimulation;
+            const cancel = listen(frames, step);
+            if (backend === 'native') void follow();
+            return cancel;
         },
         end() {
             if (ended) return Promise.resolve();

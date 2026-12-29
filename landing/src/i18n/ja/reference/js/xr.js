@@ -9,8 +9,8 @@ export default {
     "OpenXR": "OpenXR",
     "In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.":
         "ネイティブアプリではビルド時にオプションの機能を有効にし、起動時に改めて要求します。どちらもデフォルトでは無効です。対応状況はデバイスとランタイムによって異なります。WebXR が要求できるのはハンドトラッキングのみです。",
-    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume. A hybrid app keeps its session through a pause. Returning to the window ends it.":
-        "ネイティブアプリでは `startSimulation()` はページのクロックに従い、ヘッドセットは独立して描画します。対応の確認に成功しても `XR.start()` が失敗することがあります。Android では一時停止時にセッションが終了します。再開時に新しいセッションを開始してください。ハイブリッドアプリのセッションは一時停止しても継続し、ウィンドウに戻ると終了します。",
+    "Native `startSimulation()` follows the headset's frames, and a slow step never holds them up. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume. A hybrid app keeps its session through a pause. Returning to the window ends it.":
+        "ネイティブアプリでは `startSimulation()` はヘッドセットのフレームに合わせて進み、処理に時間がかかっても描画は止まりません。対応の確認に成功しても `XR.start()` が失敗することがあります。Android では一時停止時にセッションが終了します。再開時に新しいセッションを開始してください。ハイブリッドアプリのセッションは一時停止しても継続し、ウィンドウに戻ると終了します。",
     "Scene": "Scene",
     "Use metres and XYZ rotations in radians. Replace a vector to update it. A scene takes one sky and up to 1,024 objects with unique IDs. Keep labels on one line, up to 256 characters each. Native text takes up to 4,096 printable ASCII characters per scene.":
         "長さはメートル、XYZ の回転角はラジアンで指定します。ベクトルを更新するには丸ごと置き換えてください。シーンには空を 1 つと、一意の ID を持つオブジェクトを最大 1,024 個配置できます。ラベルは各 1 行、256 文字以内にします。ネイティブではシーンごとに印字可能な ASCII 文字を最大 4,096 文字使えます。",

@@ -77,7 +77,7 @@ export interface Session {
     onEnd(fn: () => void): Unsubscribe;
     onError(fn: (error: unknown) => void): Unsubscribe;
     onFrame(fn: (timeInMs: number) => void): Unsubscribe;
-    /** Uses the WebXR frame time on web and the page clock in native apps. A pending step skips the next tick. */
+    /** Steps with each of the headset's frames, by the page's time in milliseconds. A pending step skips the next frame. */
     startSimulation(simulation: { step(timeInMs: number): void | Promise<void> }): Unsubscribe;
     end(): Promise<void>;
 }

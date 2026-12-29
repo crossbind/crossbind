@@ -9,8 +9,8 @@ export default {
     "OpenXR": "OpenXR",
     "In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.":
         "在原生應用程式中，請於建置時啟用選用功能，並於啟動時再次提出要求。這兩項功能預設均為關閉。支援情況取決於裝置和執行階段。WebXR 只能要求手部追蹤。",
-    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume. A hybrid app keeps its session through a pause. Returning to the window ends it.":
-        "在原生應用程式中，`startSimulation()` 使用頁面時鐘，頭戴裝置獨立算繪。即使通過檢測，`XR.start()` 仍可能失敗。在 Android 上，暫停應用程式時會結束工作階段。恢復時請啟動新的工作階段。混合應用程式在暫停期間會保留工作階段，返回視窗時工作階段便會結束。",
+    "Native `startSimulation()` follows the headset's frames, and a slow step never holds them up. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume. A hybrid app keeps its session through a pause. Returning to the window ends it.":
+        "在原生應用程式中，`startSimulation()` 跟隨頭戴裝置的影格執行，較慢的步驟不會拖慢頭戴裝置。即使通過檢測，`XR.start()` 仍可能失敗。在 Android 上，暫停應用程式時會結束工作階段。恢復時請啟動新的工作階段。混合應用程式在暫停期間會保留工作階段，返回視窗時工作階段便會結束。",
     "Scene": "Scene",
     "Use metres and XYZ rotations in radians. Replace a vector to update it. A scene takes one sky and up to 1,024 objects with unique IDs. Keep labels on one line, up to 256 characters each. Native text takes up to 4,096 printable ASCII characters per scene.":
         "長度以公尺為單位，XYZ 旋轉角度以弧度為單位。要更新向量，請替換整個向量。每個場景可包含一片天空和最多 1,024 個 ID 不重複的物件。每個標籤限一行，最多 256 個字元。原生場景的文字總計不得超過 4,096 個可列印的 ASCII 字元。",

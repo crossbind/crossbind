@@ -75,36 +75,65 @@ test('native sends one snapshot per turn, ignores replaced scenes, and routes a 
     await session.end();
 });
 
-test('native simulations skip ticks during asynchronous steps and stop with the session', async t => {
-    const ticks = new Map(), times = [], errors = [];
-    let id = 0;
-    const request = globalThis.requestAnimationFrame, cancel = globalThis.cancelAnimationFrame;
-    globalThis.requestAnimationFrame = fn => { ticks.set(++id, fn); return id; };
-    globalThis.cancelAnimationFrame = token => ticks.delete(token);
-    t.after(() => {
-        if (request) globalThis.requestAnimationFrame = request;
-        else delete globalThis.requestAnimationFrame;
-        if (cancel) globalThis.cancelAnimationFrame = cancel;
-        else delete globalThis.cancelAnimationFrame;
-    });
-    function run(time) {
-        const fn = ticks.get(id);
-        ticks.delete(id);
-        fn(time);
+test('native simulations ask for one headset frame at a time, skip those of a pending step and stop with the session', async () => {
+    const requests = [], renders = [], times = [], errors = [];
+    const settle = () => new Promise(resolve => setImmediate(resolve));
+    const session = await sessionFor({ backend: 'native' }, (_, handlers) => ({
+        render: snapshot => renders.push(snapshot),
+        frame() {
+            requests.push(Promise.withResolvers());
+            return requests.at(-1).promise;
+        },
+        end: handlers.onEnd,
+    }));
+    async function run(time) {
+        requests.at(-1).resolve(time);
+        await settle();
     }
-    const session = await sessionFor({ backend: 'native' }, () => ({ end() {} }));
-    const waiting = Promise.withResolvers();
+    const box = new Box(), waiting = Promise.withResolvers();
+    session.render(new Scene().add(box));
     session.onError(error => errors.push(error.message));
-    session.startSimulation({ step(time) { times.push(time); if (time === 1) return waiting.promise; } });
-    run(1);
-    run(2);
+    assert.equal(requests.length, 0);
+    const stop = session.startSimulation({
+        step(time) {
+            times.push(time);
+            box.rotation = [0, time, 0];
+            if (time === 1) return waiting.promise;
+        },
+    });
+    const others = [];
+    const stopOther = session.startSimulation({ step(time) { others.push(time); } });
+    assert.equal(requests.length, 1);
+    await run(1);
+    await run(2);
+    assert.equal(requests.length, 3);
     waiting.reject(new Error('step failed'));
-    await new Promise(resolve => setImmediate(resolve));
-    run(3);
+    await settle();
+    await run(3);
     assert.deepEqual(times, [1, 3]);
+    assert.deepEqual(others, [1, 2, 3]);
     assert.deepEqual(errors, ['step failed']);
+    assert.deepEqual(renders.map(({ objects }) => objects[0].rotation[1]), [0, 1, 3]);
+    stop();
+    stopOther();
+    await run(4);
+    assert.equal(requests.length, 4);
+    session.startSimulation({ step(time) { times.push(time); } });
+    await run(5);
+    assert.deepEqual(times, [1, 3, 5]);
     await session.end();
-    assert.equal(ticks.size, 0);
+    await run(null);
+    assert.equal(requests.length, 6);
+    assert.deepEqual(errors, ['step failed']);
+});
+
+test('a native session that cannot tell its frames reports it once', async () => {
+    const errors = [];
+    const session = await sessionFor({ backend: 'native' }, () => ({ async frame() { throw new Error('no frames'); } }));
+    session.onError(error => errors.push(error.message));
+    session.startSimulation({ step() {} });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(errors, ['no frames']);
 });
 
 test('simulation changes reach that web frame and stops are idempotent', async () => {
