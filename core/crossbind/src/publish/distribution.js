@@ -197,7 +197,10 @@ export async function publishProducts(plans) {
             if (!fs.lstatSync(to).isDirectory()) stop('expected a directory at ' + to);
             const owned = new Set([...entries, ...(fs.existsSync(record) ? JSON.parse(fs.readFileSync(record, 'utf8')) : [])]);
             const extra = contents(to).find(entry => !owned.has(entry));
-            if (extra) stop('cannot replace ' + to + ' because it contains an unrelated file ' + extra + '.');
+            if (extra) {
+                stop('cannot replace ' + to + ': crossbind has no record of writing ' + extra + ' in it. The record is lost when '
+                    + config.paths.build + ' is deleted. Move or delete ' + to + ', then build again.');
+            }
         }
         const stage = fs.mkdtempSync(upath.dirname(to) + '/.crossbind-product-');
         const previous = stage + '/previous';

@@ -222,6 +222,24 @@ test('a generated project keeps build products and editor files between builds',
     expect(fs.existsSync(output + '/demo/old')).toBe(false);
 });
 
+test('an app of a lost record is not replaced, and the error names the way out', async () => {
+    const dir = folder();
+    const file = dir + '/work';
+    const app = dir + '/release/demo.app';
+    fs.mkdirSync(file);
+    const plans = [{ config: { paths: { output: dir + '/release', build: dir + '/build' } }, output: { product: {} }, files: [{ file, name: 'demo.app' }] }];
+    fs.writeFileSync(file + '/index-1.js', 'old');
+    await publishProducts(plans);
+    fs.renameSync(file + '/index-1.js', file + '/index-2.js');
+    fs.rmSync(dir + '/build', { recursive: true });
+    await expect(publishProducts(plans)).rejects
+        .toThrow(/demo\.app: .*no record of writing index-1\.js.* \S+\/build is deleted\. Move or delete \S+demo\.app, then build again\.$/);
+    expect(fs.readdirSync(app)).toEqual(['index-1.js']);
+    fs.rmSync(app, { recursive: true });
+    await publishProducts(plans);
+    expect(fs.readdirSync(app)).toEqual(['index-2.js']);
+});
+
 test('replacing an app removes old resources, keeps framework links and leaves other products alone', async () => {
     const dir = folder();
     const file = dir + '/work';
