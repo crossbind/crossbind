@@ -196,7 +196,7 @@ export function machine(extensions, { keychain = system, envVars = process.env, 
         if (plain.length) writeSystemConfig({ ...kept(), ...Object.fromEntries(plain) });
         const isHereAlone = ([name]) => oneOf(name).isSecret || files[name]?.file !== files[name]?.place;
         if (key && all.some((one) => isNew(one) && !missed.includes(one) && isHereAlone(one))) {
-            console.log(`crossbind: ${missed.length ? 'the rest of ' : ''}the key ${key} is on this machine alone: crossbind key ${key} prints it, for where you keep passwords and for a CI.`);
+            console.log(`crossbind: ${missed.length ? 'the rest of ' : ''}the key ${key} is on this machine alone: crossbind key export ${key} prints it, for where you keep passwords and for a CI.`);
         }
         return missed.filter((one) => !unseen.includes(one) && !inEnvironment(...one)).map(([name]) => name);
     }
