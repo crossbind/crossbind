@@ -186,7 +186,15 @@ void fetchNow(const std::string &method, const std::string &url, const crossbind
                 done(Clock::now() >= deadline ? app::tookTooLong() : reasonOf(GetLastError()), {});
                 return;
             }
-            if (available == 0) break;
+            if (available == 0) {
+                // WinHTTP ends an answer the server cut short as it ends a whole one.
+                const bool hasBody = method != "HEAD" && status != HTTP_STATUS_NOT_MODIFIED;
+                if (hasBody && !declared.empty() && response.body.size() < std::stoull(declared)) {
+                    done(reasonOf(ERROR_WINHTTP_CONNECTION_ERROR), {});
+                    return;
+                }
+                break;
+            }
             if (response.body.size() + available > app::MAX_FETCH_BYTES) {
                 done(app::passedTheLimit(), {});
                 return;

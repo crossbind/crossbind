@@ -13,6 +13,7 @@ import { REACH_PORT } from './launch.mjs';
 // The host's limit of a fetch's answer.
 const MAX_FETCH_BYTES = 256 * 1024 * 1024;
 const LARGE_BYTES = 64 * 1024 * 1024;
+const CUT_MS = 100;
 // A large body's bytes are i % 251, as the probe checks them; a chunk of a whole number of 251 starts the pattern anew.
 const PATTERN = 251;
 const CHUNK = Buffer.from(Array.from({ length: PATTERN * 4096 }, (_, i) => i % PATTERN));
@@ -153,6 +154,13 @@ export function answerFetch(request, response, counts) {
             response.write(CHUNK.subarray(0, 1024));
             const ending = setTimeout(() => response.destroy(), HELD_MS);
             response.on('close', () => clearTimeout(ending));
+        },
+        // An answer cut short of the length it declares; a HEAD's has no body to cut.
+        '/fetch/cut': () => {
+            response.writeHead(200, { 'content-length': CHUNK.length, 'content-type': 'application/octet-stream' });
+            if (request.method === 'HEAD') return response.end();
+            response.write(CHUNK.subarray(0, 1024));
+            return setTimeout(() => response.destroy(), CUT_MS);
         },
         '/fetch/large': () => {
             response.writeHead(200, { 'content-length': LARGE_BYTES, 'content-type': 'application/octet-stream' });

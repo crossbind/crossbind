@@ -180,9 +180,13 @@ async function checkFetch() {
     if (!declared.failure?.includes(`declares ${MAX_FETCH_BYTES + 1} bytes`) || declared.ms > AT_ONCE_MS) {
         throw new Error(`a length declared over the limit did not fail at once: ${JSON.stringify(declared)}`);
     }
+    const cut = await fetchOf('cut');
+    if (!cut.failure) throw new Error(`an answer cut short did not fail: ${JSON.stringify(cut)}`);
+    const headed = await fetchOf('cut', { method: 'HEAD' });
+    if (headed.status !== 200) throw new Error(`a HEAD, whose answer has no body, came as ${JSON.stringify(headed)}`);
     const large = await fetchOf('large', { pattern: true });
     if (large.status !== 200 || large.size !== LARGE_BYTES || !large.isPattern) throw new Error(`a body of 64 MiB came as ${JSON.stringify({ ...large, headers: undefined })}`);
-    show('fetch', { within: within.text, out: out.headers.location, looped: looped.failure, cookies, counts, declared, large: { size: large.size, ms: large.ms } });
+    show('fetch', { within: within.text, out: out.headers.location, looped: looped.failure, cookies, counts, declared, cut: cut.failure, large: { size: large.size, ms: large.ms } });
     if ((await fetchOf('limits')).text !== 'yes') return;
     const over = await fetchOf('undeclared-over');
     if (!over.failure?.includes(`passed the ${MAX_FETCH_BYTES} bytes`)) throw new Error(`an answer past the limit did not fail: ${JSON.stringify(over)}`);
