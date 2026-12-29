@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Indonesian, keyed by its English.
 export default {
+    'Open with VR': 'Buka dengan VR',
+    'Open in window': 'Buka di jendela',
+    'Allows this project to use headset, controller and hand tracking while in VR.':
+        'Mengizinkan proyek ini menggunakan pelacakan headset, pengontrol, dan tangan saat dalam VR.',
+    'Light grid': 'Kisi cahaya',
+    'Select a cube to light up its row and column.': 'Pilih kubus untuk menyalakan baris dan kolomnya.',
+    'Enter VR': 'Masuk ke VR',
+    'Back to window': 'Kembali ke jendela',
+    'VR is unavailable. Try again.': 'VR tidak tersedia. Coba lagi.',
     Workspace: 'Ruang kerja',
     Personal: 'Pribadi',
     Owner: 'Pemilik',

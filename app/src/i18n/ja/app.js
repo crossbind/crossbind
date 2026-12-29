@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Japanese, keyed by its English.
 export default {
+    'Open with VR': 'VR を有効にして開く',
+    'Open in window': 'ウィンドウで開く',
+    'Allows this project to use headset, controller and hand tracking while in VR.':
+        'VR の使用中、このプロジェクトにヘッドセット、コントローラー、手のトラッキングを許可します。',
+    'Light grid': '光のグリッド',
+    'Select a cube to light up its row and column.': 'キューブを選ぶと、その行と列が点灯します。',
+    'Enter VR': 'VR に入る',
+    'Back to window': 'ウィンドウに戻る',
+    'VR is unavailable. Try again.': 'VR を利用できません。もう一度お試しください。',
     Workspace: 'ワークスペース',
     Personal: '個人用',
     Owner: 'オーナー',

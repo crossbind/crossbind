@@ -23,6 +23,11 @@ using Digest = std::function<void(Failure failure, std::string digest)>;
 constexpr int LEAST_PROTOCOL = 1;
 constexpr int MOST_PROTOCOL = 1;
 
+// Both roles keep the same origin and storage. The host retires the role and its
+// page calls when the preview ends. Reopening in a window grants no XR access.
+inline constexpr char PROJECT_ROLE[] = "project";
+inline constexpr char XR_PROJECT_ROLE[] = "project-xr";
+
 // The cloud the build names, its snapshot host, the app's version, the service its token is kept under, the
 // platform and its version as the sign-in names them, as "ios" and "27.1", and whether the app has Projects, as its
 // build compiled it in.

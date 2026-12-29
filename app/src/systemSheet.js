@@ -31,7 +31,7 @@ const askSheet = async (title, content, signal) => {
 // what was refused. The check itself shows in the session's row (Projects.jsx). It is up while Projects shows, and goes
 // with it.
 export function useSystemSheet({
-    opening, isShown, onCancel, onOpen, onAskRemove, onKeep, onRemove,
+    opening, isShown, onCancel, onOpen, onOpenVR, onAskRemove, onKeep, onRemove,
 }) {
     const isAsked = IS_PHONE && isShown && opening !== null;
     const isChecking = opening?.stage === 'checking';
@@ -58,9 +58,10 @@ export function useSystemSheet({
                 const title = t('Remove {name}’s snapshot from crossbind cloud?', { name: checked.project.name });
                 return await ask(actions.show, { title, items: [{ id: 'remove', title: t('Remove') }] }, signal) ? onRemove : onKeep;
             }
-            const { title, content } = openRows(checked);
+            const { title, content } = openRows(checked, opening.canUseVR);
             const action = await askSheet(title, content, signal);
-            if (action === 'open') impact?.('light').catch(globalThis.reportError);
+            if (action === 'open' || action === 'open-vr') impact?.('light').catch(globalThis.reportError);
+            if (action === 'open-vr' && opening.canUseVR) return onOpenVR;
             return { open: onOpen, remove: onAskRemove }[action] ?? onCancel;
         }
         show().then((next) => !signal.aborted && next(), (error) => {

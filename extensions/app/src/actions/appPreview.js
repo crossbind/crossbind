@@ -84,9 +84,9 @@ function printPreview({
 
 // --cloud: the project's web build in preview mode uploaded as a snapshot that the crossbind app on the account's devices
 // lists and opens from anywhere; it prints the same QR code, and ends.
-async function uploadedPreview({ url, account, dir, identity, project: { name, root } }) {
+async function uploadedPreview({ url, account, dir, identity, presentation, project: { name, root } }) {
     const { id, version, expiresOn } = await uploadSnapshot({
-        url, token: account.token, project: { id: projectIdOf(name, root), name }, protocol: PREVIEW_PROTOCOL, dir,
+        url, token: account.token, project: { id: projectIdOf(name, root), name }, protocol: PREVIEW_PROTOCOL, dir, presentation,
     });
     printPreview({
         name, account, id, identity, where: [`uploaded as a snapshot, version ${version}, kept until ${dayWords(expiresOn)}`],
@@ -110,10 +110,21 @@ async function removedPreview({ name, root }, settings) {
     return 0;
 }
 
+// A hint for the Open sheet. Only a user gesture on that sheet can grant VR.
+export function previewPresentation({ extensions = [] }, requested) {
+    if (requested !== undefined) {
+        if (!['window', 'vr', 'hybrid'].includes(requested)) throw new Error('crossbind: --presentation takes window, vr or hybrid.');
+        return requested;
+    }
+    if (!extensions.some(extension => extension.name === 'openxr')) return 'window';
+    return extensions.some(extension => extension.gives?.['app:part']?.android?.window?.hybrid === true) ? 'hybrid' : 'vr';
+}
+
 // A preview uses the same page tool as a build. Only the proxy and the account know the session key.
 export async function previewPage({ options, page, work, project, settings, log }, app) {
     const { host, port, cloud: asSnapshot, remove: isRemoval, web, snapshot } = options;
     const { name, root } = project;
+    if ((web || isRemoval) && options.presentation !== undefined) throw new Error('crossbind: --presentation applies to Lab previews only.');
     if (web && (asSnapshot || isRemoval)) throw new Error('crossbind: --web opens a local preview. Leave out --cloud and --remove.');
     if (options.link && snapshot === undefined) throw new Error('crossbind: --link needs --web --snapshot <id>.');
     if (snapshot !== undefined) {
@@ -137,6 +148,7 @@ export async function previewPage({ options, page, work, project, settings, log 
     // An extension's page imports @crossbind/core-app-page, whose names the module passes on too.
     const asked = { platformFrom: PREVIEW_PLATFORM.replace('?.', '.'), replaced: { '@crossbind/extension-app/page': file, '@crossbind/core-app-page': file } };
     const native = await page.native();
+    const presentation = previewPresentation(native, options.presentation);
     const blockers = previewBlockers(native, native.target);
     const identity = identityLine({ app });
     if (blockers.length > 0) throw new Error(blockers.join('\n'));
@@ -144,7 +156,7 @@ export async function previewPage({ options, page, work, project, settings, log 
     if (named) throw new Error(named);
     const cloud = cloudUrl(settings);
     const account = await previewAccount({ url: cloud });
-    if (asSnapshot) return uploadedPreview({ url: cloud, account, dir: await page.build(asked), identity, project });
+    if (asSnapshot) return uploadedPreview({ url: cloud, account, dir: await page.build(asked), identity, project, presentation });
     const where = previewHost(host, host === undefined || ['0.0.0.0', '::'].includes(host) ? await defaultRouteAddress() : null);
     const chosenPort = await previewPort(where.listen, port);
     const files = native.sources();
@@ -174,7 +186,7 @@ export async function previewPage({ options, page, work, project, settings, log 
     });
 
     const session = {
-        protocol: PREVIEW_PROTOCOL, project: { name }, crossbind: CROSSBIND_VERSION, update, account: { id: account.id, name: account.name }, session: id,
+        protocol: PREVIEW_PROTOCOL, project: { name }, presentation, crossbind: CROSSBIND_VERSION, update, account: { id: account.id, name: account.name }, session: id,
     };
     const preview = {
         key, address: where.address, listen: where.listen, port: chosenPort, session, update,

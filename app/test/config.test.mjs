@@ -3,15 +3,32 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { TEST_CLOUD, TEST_ID } from '../e2e/test-build.mjs';
+import config from '../crossbind.config.js';
 
 const APP = new URL('..', import.meta.url);
 const PRODUCTION = { api: 'https://api.crossbind.dev', snapshots: 'https://snapshots.crossbind.run' };
 
+test('only the Android app includes the Quest panel and the optional OpenXR features', () => {
+    const extensions = platform => new Map(config.extensions({ platform }).map(item => [item.name, item]));
+    const android = extensions('android');
+    const openxr = android.get('openxr').gives['app:part'];
+    assert.equal(android.get('quest').gives['app:part'].android.window.hybrid, true);
+    assert.equal(openxr.options.handTracking, true);
+    assert.equal(openxr.options.passthrough, true);
+    for (const platform of ['ios', 'macos', 'windows', 'linux']) {
+        const graph = extensions(platform);
+        for (const name of ['quest', 'openxr']) assert.equal(graph.has(name), false, platform + ' ' + name);
+    }
+});
+
 // The config as a build reads it, in a process of its own with the environment given.
 function configIn(env) {
     const script = `import config from './crossbind.config.js';
-const preview = config.extensions.find((extension) => extension.name === 'preview');
-console.log(JSON.stringify({ app: config.extensions.find((extension) => extension.name === 'app').options, extensions: config.extensions.map(({ name }) => name), cloud: preview.gives['app:part'].options({ app: { version: '1.0.0' } }) }));`;
+const extensions = config.extensions({ platform: process.env.CROSSBIND_APP_PLATFORM });
+const part = name => extensions.find(extension => extension.name === name);
+console.log(JSON.stringify({ app: part('app').options, extensions: extensions.map(({ name }) => name),
+    xrPreview: !!part('openxr')?.options.preview,
+    cloud: part('preview').gives['app:part'].options({ app: { version: '1.0.0' } }) }));`;
     const {
         CROSSBIND_APP_E2E, CROSSBIND_APP_PLATFORM, CROSSBIND_APP_PROJECTS, ...inherited
     } = process.env;
@@ -19,6 +36,28 @@ console.log(JSON.stringify({ app: config.extensions.find((extension) => extensio
         cwd: APP, env: { ...inherited, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
     }));
 }
+
+test('immersive project previews are available only on Android with Projects enabled', () => {
+    const android = { CROSSBIND_APP_PLATFORM: 'android' };
+    assert.equal(configIn(android).xrPreview, true);
+    const restricted = configIn({ ...android, CROSSBIND_APP_PROJECTS: 'off' });
+    assert.equal(restricted.xrPreview, false);
+    assert.ok(restricted.extensions.includes('openxr'));
+    assert.equal(configIn({ CROSSBIND_APP_PLATFORM: 'windows' }).xrPreview, false);
+});
+
+test('the hybrid probe is enabled only in a dedicated Android test build', () => {
+    const script = `import vite from './vite.config.js';
+console.log(JSON.stringify([vite.define.__APP_XR__, vite.define.__APP_HYBRID_E2E__].map(value => JSON.parse(value))));`;
+    const flags = (platform, test, probe) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+        cwd: APP, encoding: 'utf8',
+        env: { ...process.env, CROSSBIND_PLATFORM: platform, CROSSBIND_APP_E2E: test, CROSSBIND_APP_HYBRID_E2E: probe },
+    }));
+    assert.deepEqual(flags('android', '1', '1'), [true, true]);
+    assert.deepEqual(flags('android', '0', '1'), [true, false]);
+    assert.deepEqual(flags('android', '1', '0'), [true, false]);
+    assert.deepEqual(flags('windows', '1', '1'), [false, false]);
+});
 
 test('CROSSBIND_APP_PROJECTS unset or empty is a build with Projects, off one without, and any other value stops the config naming off', () => {
     assert.equal(configIn({}).cloud.projects, undefined);

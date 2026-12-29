@@ -11,7 +11,7 @@ export { isSnapshotPath, readSnapshot, ustarHeader } from './snapshotFiles.js';
 
 // The files of the web build in `dir`, by their paths in it, sorted: each a regular file at a path crossbind cloud takes,
 // or the words that stop the upload before anything is sent.
-export function webBuildFiles(dir) {
+export function webBuildFiles(dir, { presentation } = {}) {
     const files = [];
     for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
         const file = paths.join(entry.parentPath, entry.name);
@@ -23,6 +23,15 @@ export function webBuildFiles(dir) {
         }
         files.push({ path, file, size: fs.statSync(file).size });
     }
+    if (presentation !== undefined) {
+        const path = 'crossbind-lab.json';
+        if (!['window', 'vr', 'hybrid'].includes(presentation)) throw new Error('crossbind: invalid Lab presentation.');
+        if (files.some(item => item.path === path || item.path.startsWith(path + '/'))) {
+            throw new Error('crossbind: crossbind-lab.json is reserved for Lab previews. Rename it in the project.');
+        }
+        const bytes = Buffer.from(JSON.stringify({ version: 1, presentation }));
+        files.push({ path, bytes, size: bytes.length });
+    }
     return files.sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 
@@ -31,9 +40,10 @@ export const archiveLength = (files) => files.reduce((length, { size }) => lengt
 // The archive of `files` as a stream of archiveLength(files) bytes, each file read as it is sent.
 export function archiveStream(files) {
     return ReadableStream.from((async function* archive() {
-        for (const { path, file, size } of files) {
+        for (const { path, file, size, bytes } of files) {
             yield ustarHeader(path, size);
-            yield* fs.createReadStream(file);
+            if (bytes) yield bytes;
+            else yield* fs.createReadStream(file);
             if (padding(size) > 0) yield Buffer.alloc(padding(size));
         }
         yield Buffer.alloc(2 * BLOCK);

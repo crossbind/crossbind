@@ -16,6 +16,10 @@ struct Runtime {
     bool started = false, stop = false, fail = false, hands = false, missingFeature = false;
     int event = 0, frames = 0, begun = 0, ended = 0, draws = 0, binds = 0, releases = 0, selected = 0;
     int paths = 0, chains = 0;
+    bool panels = false, layerLimit = false, failStatic = false;
+    int discarded = 0, panelBinds = 0, panelReleases = 0, panelWrites = 0;
+    size_t fallback = 0;
+    bool quads() const { return panels && !layerLimit && !failStatic; }
     std::string destroyed;
 } runtime;
 
@@ -48,6 +52,11 @@ XrResult get(XrInstance, const char* name, PFN_xrVoidFunction* out) {
         return XR_SUCCESS;
     })
     ENTRY(xrGetSystemProperties, (auto, auto, auto properties) {
+        if (!properties->next) {
+            assert(runtime.panels);
+            properties->graphicsProperties = {2048, 2048, runtime.layerLimit ? 3u : 4u};
+            return XR_SUCCESS;
+        }
         auto hands = static_cast<XrSystemHandTrackingPropertiesEXT*>(properties->next);
         assert(hands->type == XR_TYPE_SYSTEM_HAND_TRACKING_PROPERTIES_EXT);
         hands->supportsHandTracking = true;
@@ -79,14 +88,24 @@ XrResult get(XrInstance, const char* name, PFN_xrVoidFunction* out) {
     })
     ENTRY(xrCreateSwapchain, (auto, auto info, auto chain) {
         assert(info->format == 42 && info->sampleCount == 1);
+        if (info->createFlags) {
+            assert(runtime.panels && info->createFlags == XR_SWAPCHAIN_CREATE_STATIC_IMAGE_BIT);
+            assert(info->usageFlags == XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT && info->height == 1);
+            if (runtime.failStatic && runtime.chains == 3) return XR_ERROR_FEATURE_UNSUPPORTED;
+        }
         *chain = handle<XrSwapchain>(++runtime.chains);
+        return XR_SUCCESS;
+    })
+    ENTRY(xrDestroySwapchain, (auto chain) {
+        assert(runtime.failStatic && chain == handle<XrSwapchain>(3));
+        ++runtime.discarded;
         return XR_SUCCESS;
     })
     ENTRY(xrEnumerateSwapchainImages, (auto chain, auto capacity, auto count, auto images) {
         *count = 1;
         if (capacity) {
             assert(images->type == SWAPCHAIN_IMAGE_TYPE);
-            reinterpret_cast<SwapchainImage*>(images)->image = chain == handle<XrSwapchain>(1) ? 10 : 11;
+            reinterpret_cast<SwapchainImage*>(images)->image = 9 + reinterpret_cast<uintptr_t>(chain);
         }
         return XR_SUCCESS;
     })
@@ -157,17 +176,27 @@ XrResult get(XrInstance, const char* name, PFN_xrVoidFunction* out) {
     })
     ENTRY(xrAcquireSwapchainImage, (auto, auto, auto index) { *index = 0; return XR_SUCCESS; })
     ENTRY(xrWaitSwapchainImage, (auto, auto) { return runtime.fail ? XR_ERROR_RUNTIME_FAILURE : XR_SUCCESS; })
-    ENTRY(xrReleaseSwapchainImage, (auto, auto) { ++runtime.releases; return XR_SUCCESS; })
+    ENTRY(xrReleaseSwapchainImage, (auto chain, auto) {
+        if (reinterpret_cast<uintptr_t>(chain) >= 3) ++runtime.panelReleases;
+        else ++runtime.releases;
+        return XR_SUCCESS;
+    })
     ENTRY(xrEndFrame, (auto, auto frame) {
         assert(frame->displayTime == 100 + runtime.frames);
         if (runtime.frames < 2) assert(frame->layerCount == 0);
         else {
             assert(runtime.releases == runtime.draws && runtime.draws == (runtime.frames - 1) * 2);
-            assert(frame->layerCount == (runtime.hands ? 2u : 1u));
+            const auto projection = runtime.hands ? 1u : 0u;
+            assert(frame->layerCount == projection + 1 + (runtime.quads() ? 2 : 0));
             if (runtime.hands) assert(frame->layers[0]->type == XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_FB);
-            auto layer = reinterpret_cast<const XrCompositionLayerProjection*>(frame->layers[frame->layerCount - 1]);
+            auto layer = reinterpret_cast<const XrCompositionLayerProjection*>(frame->layers[projection]);
             assert(layer->viewCount == 2 && layer->views[0].pose.position.x < layer->views[1].pose.position.x);
             assert(bool(layer->layerFlags & XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT) == runtime.hands);
+            for (auto i = projection + 1; i < frame->layerCount; ++i) {
+                auto quad = reinterpret_cast<const XrCompositionLayerQuad*>(frame->layers[i]);
+                assert(quad->type == XR_TYPE_COMPOSITION_LAYER_QUAD && quad->size.width == 0.5f);
+                assert(quad->pose.position.x == i - projection - 1);
+            }
         }
         ++runtime.frames;
         return XR_SUCCESS;
@@ -186,13 +215,24 @@ Graphics::~Graphics() { runtime.destroyed += 'G'; }
 const void* Graphics::binding() const { return nullptr; }
 int64_t Graphics::format(const std::vector<int64_t>& values) const { return values.at(0); }
 void Graphics::bind(uint32_t image, uint32_t width, uint32_t height) {
+    if (image >= 12) {
+        assert(image == 12u + runtime.panelBinds && width == 1u + runtime.panelBinds && height == 1);
+        ++runtime.panelBinds;
+        return;
+    }
     assert(image == 10u + runtime.binds % 2 && width == 800u + runtime.binds % 2 && height == 600);
     ++runtime.binds;
 }
 void Graphics::unbind() {}
 Draw::Draw() = default;
 Draw::~Draw() = default;
+void Draw::setPanels(const std::vector<Panel>& panels) { runtime.fallback = panels.size(); }
+void Draw::panel(size_t index) {
+    assert(index == static_cast<size_t>(runtime.panelWrites));
+    ++runtime.panelWrites;
+}
 void Draw::draw(const std::shared_ptr<const Scene>& scene, const XrView& eye, bool passthrough) {
+    assert(runtime.fallback == (runtime.panels && !runtime.quads() ? 2u : 0u));
     assert(scene && aims_ == 1 && passthrough == runtime.hands);
     assert((runtime.draws % 2 == 0) == (eye.pose.position.x < 0));
     ++runtime.draws;
@@ -214,7 +254,7 @@ int main() {
     Callbacks callbacks{
         [] { return runtime.stop; },
         [] { return std::make_shared<const Scene>(); },
-        [] { assert(!runtime.started); runtime.started = true; },
+        [](bool layers) { assert(!runtime.started && layers == runtime.quads()); runtime.started = true; },
         [](std::string id) { assert(id == "cube"); ++runtime.selected; },
     };
     for (bool hands : {false, true}) {
@@ -223,6 +263,24 @@ int main() {
         runSession({hands, hands}, callbacks);
         assert(runtime.started && runtime.selected == 1 && runtime.frames == 4);
         assert(runtime.begun == 2 && runtime.ended == 2 && runtime.destroyed == "SGIL");
+    }
+    for (int mode = 0; mode < 3; ++mode) {
+        runtime = {};
+        runtime.panels = runtime.hands = true;
+        runtime.layerLimit = mode == 1;
+        runtime.failStatic = mode == 2;
+        Options options{true, true};
+        for (int i = 0; i < 2; ++i) {
+            auto& panel = options.panels.emplace_back();
+            panel.width = 1 + i;
+            panel.height = 1;
+            panel.pose.position.x = i;
+            panel.size.width = 0.5f;
+        }
+        runSession(options, callbacks);
+        const auto writes = runtime.quads() ? 2 : 0;
+        assert(runtime.panelWrites == writes && runtime.panelBinds == writes && runtime.panelReleases == writes);
+        assert(runtime.discarded == (mode == 2));
     }
     runtime = {};
     runtime.stop = true;

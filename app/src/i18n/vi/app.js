@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Vietnamese, keyed by its English.
 export default {
+    'Open with VR': 'Mở với VR',
+    'Open in window': 'Mở trong cửa sổ',
+    'Allows this project to use headset, controller and hand tracking while in VR.':
+        'Cho phép dự án này theo dõi kính, tay cầm và bàn tay khi đang ở chế độ VR.',
+    'Light grid': 'Lưới đèn',
+    'Select a cube to light up its row and column.': 'Chọn một khối lập phương để thắp sáng hàng và cột của nó.',
+    'Enter VR': 'Vào VR',
+    'Back to window': 'Quay lại cửa sổ',
+    'VR is unavailable. Try again.': 'VR không khả dụng. Hãy thử lại.',
     Workspace: 'Không gian làm việc',
     Personal: 'Cá nhân',
     Owner: 'Chủ sở hữu',

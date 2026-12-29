@@ -1,5 +1,6 @@
 import { sessionFor } from './session.js';
 import { startWeb } from './web.js';
+import { checkedLayers } from './layers.js';
 
 export { Scene, Box, Sky, Text } from './scene.js';
 
@@ -8,10 +9,10 @@ export default function xr() {
     return { name: 'xr', contract: 13, root: import.meta.dirname };
 }
 
-function checkedOptions(options) {
+function checkedOptions(options, copy = false) {
     if (!options || typeof options !== 'object' || Array.isArray(options)) throw new TypeError('xr: expected session options');
     for (const key of Object.keys(options)) {
-        if (!['backend', 'mode', 'handTracking', 'passthrough', 'canvas'].includes(key)) {
+        if (!['backend', 'mode', 'handTracking', 'passthrough', 'canvas', 'layers'].includes(key)) {
             throw new TypeError(`xr: unknown session option ${key}`);
         }
     }
@@ -23,7 +24,7 @@ function checkedOptions(options) {
         if (options[key] !== undefined && typeof options[key] !== 'boolean') throw new TypeError(`xr: ${key} must be boolean`);
     }
     if (options.passthrough && backend === 'web') throw new TypeError('xr: passthrough requires the native backend');
-    return { ...options, mode, backend };
+    return { ...options, mode, backend, layers: checkedLayers(options.layers, copy) };
 }
 
 export const XR = {
@@ -44,7 +45,7 @@ export const XR = {
     },
 
     async start(options = {}) {
-        const settings = checkedOptions(options);
+        const settings = checkedOptions(options, true);
         // On the web, requestSession must run in the caller's input event, without awaiting isSupported.
         const start = settings.backend === 'native' ? (await import('./native.js')).startNative : startWeb;
         return sessionFor(settings, start);

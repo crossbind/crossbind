@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Arabic, keyed by its English.
 export default {
+    'Open with VR': 'فتح مع تفعيل الواقع الافتراضي',
+    'Open in window': 'فتح في نافذة',
+    'Allows this project to use headset, controller and hand tracking while in VR.':
+        'يسمح لهذا المشروع باستخدام تتبّع النظارة ووحدات التحكم واليدين أثناء استخدام الواقع الافتراضي.',
+    'Light grid': 'شبكة الأضواء',
+    'Select a cube to light up its row and column.': 'اختر مكعبًا لإضاءة الصف والعمود اللذين يقع فيهما.',
+    'Enter VR': 'الدخول إلى الواقع الافتراضي',
+    'Back to window': 'العودة إلى النافذة',
+    'VR is unavailable. Try again.': 'الواقع الافتراضي غير متاح. حاول مرة أخرى.',
     Workspace: 'مساحة العمل',
     Personal: 'شخصي',
     Owner: 'المالك',

@@ -1,5 +1,11 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Chinese (Taiwan), keyed by its English.
 export default {
+    "VR previews in crossbind Lab":
+        "在 crossbind Lab 中預覽 VR",
+    "In hybrid builds, **Open in window** blocks `openxr.*` calls. **Open with VR** allows only the verified project to make those calls while its preview is open. After `session.end()` the project can start another session. After pressing Back in VR, reopen the project from Lab to grant access again.":
+        "在混合版本中，**在視窗中開啟**會封鎖 `openxr.*` 呼叫。**啟用 VR 開啟**僅允許已驗證的專案在預覽開啟期間發出這些呼叫。呼叫 `session.end()` 後，專案可以啟動新的工作階段。在 VR 中按下系統返回鍵後，請從 Lab 重新開啟專案以再次授權。",
+    "Override Lab detection with `window`, `vr` or `hybrid`.":
+        "用 `window`、`vr` 或 `hybrid` 覆寫 Lab 的自動偵測。",
     'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
         '在 `app preview --web --snapshot <id>` 後加上這個選項即可輸出私人連結。收件者需要使用自己具備 `snapshots:read` 權限的專案金鑰。瀏覽器會在沙箱中顯示離線網頁版。若要使用本機模擬器，請省略 `--link`。',
     'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':

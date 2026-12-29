@@ -168,7 +168,7 @@ void crossbind_extension_dialog(crossbind::Registry &registry) {
     });
     // A page of a served origin's of the role project shows a message too, which reaches no path of the app's and holds
     // its own window alone. A dialog whose call is cancelled, as when its page goes, closes.
-    registry.function("dialog.message", {"app", "project"}, [](Call call) {
+    registry.function("dialog.message", {"app", "project", "project-xr"}, [](Call call) {
         const Value &options = call.options();
         const crossbind::Page page = call.page();
         showMessage(call, page.windowId(),

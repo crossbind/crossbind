@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Turkish, keyed by its English.
 export default {
+    'Open with VR': 'VR ile aç',
+    'Open in window': 'Pencerede aç',
+    'Allows this project to use headset, controller and hand tracking while in VR.':
+        'Bu projenin VR sırasında başlık, kumanda ve el takibini kullanmasına izin verir.',
+    'Light grid': 'Işık ızgarası',
+    'Select a cube to light up its row and column.': 'Bir küp seçerek bulunduğu satırı ve sütunu aydınlat.',
+    'Enter VR': 'VR’a gir',
+    'Back to window': 'Pencereye dön',
+    'VR is unavailable. Try again.': 'VR kullanılamıyor. Tekrar dene.',
     Workspace: 'Çalışma alanı',
     Personal: 'Kişisel',
     Owner: 'Sahip',

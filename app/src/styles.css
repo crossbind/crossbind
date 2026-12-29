@@ -129,6 +129,15 @@ h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spa
 
 .pg { display: flex; flex-direction: column; height: 100%; }
 .pg .bench { flex: 1; min-height: 0; margin-top: 6px; border-bottom: 0; }
+.xr-example { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 16px 8px; padding: 12px; background: var(--panel); border-radius: 8px; font-size: 14px; color: var(--dim); }
+.xr-example > div { flex: 1 1 180px; }
+.xr-example strong { color: var(--text); font-size: 15px; }
+.xr-example .run { min-height: 44px; height: auto; padding-block: 8px; }
+.xr-example .run:focus-visible { outline-color: var(--accent-text); outline-offset: -4px; }
+.xr-example .warn { color: var(--warn); }
+.light-grid { display: grid; grid-template-columns: repeat(3, 9px); gap: 3px; }
+.light-grid i { height: 9px; border-radius: 2px; background: var(--line-strong); }
+.light-grid i:is(:nth-child(3n + 2), :nth-child(4), :nth-child(6)) { background: var(--accent); }
 .pick { position: relative; display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 6px; font-size: 15px; }
 /* The system's own picker, as wide as the chosen title and its arrow, as the drawing's: one is as wide as its longest. */
 .pick select { appearance: none; -webkit-appearance: none; padding-inline-end: 20px; outline: none; field-sizing: content; }

@@ -206,8 +206,9 @@ async function start() {
         globalThis.reportError(error);
     }
     render(<App started={language} />, document.getElementById('root'));
+    if (IN_APP && __APP_HYBRID_E2E__) await import('../e2e/hybrid-probe.mjs');
 }
 
 followTheme(document.documentElement, matchMedia('(prefers-color-scheme: dark)'));
 start();
-if (IN_APP && __APP_E2E__) import('../e2e/flow.js');
+if (IN_APP && __APP_E2E__ && !__APP_HYBRID_E2E__) import('../e2e/flow.js');

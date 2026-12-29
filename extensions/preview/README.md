@@ -85,6 +85,8 @@ location.href = (await preview.open(sessions[0].id)).url;
 
 ## What a project's page reaches
 
+[VR previews in Lab](https://crossbind.dev/reference/cli/app/#lab-xr)
+
 The extension takes the host's `page-permissions` and `page-drops`, and decides by the page's role. The app's own page
 gets what the host's own give it: the devices `app({ permissions })` lists, the clipboard's text on its user's gesture, and
 the paths of the files dropped on it. A project's page gets no path of a drop: its page's own `drop` event keeps the

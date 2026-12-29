@@ -63,7 +63,8 @@ export function openLines(checked) {
 }
 
 // The same lines as a phone's own sheet shows them (systemSheet.js).
-export function openRows(checked) {
+export function openRows(checked, supported = false) {
+    const canUseVR = supported && checked.presentation !== 'window';
     const { title, runsAs, from } = openLines(checked);
     const snapshot = from.since == null
         ? t('snapshot {version}', { version: `v${from.snapshot}` })
@@ -72,7 +73,11 @@ export function openRows(checked) {
     const content = [
         row(t('Runs as'), runsAs),
         row(t('From'), from.organization ?? (from.on ? t('{address}, this network', { address: from.on }) : snapshot)),
-        { type: 'button', id: 'open', label: t('Open') },
+        ...(!canUseVR || checked.presentation !== 'vr' ? [{ type: 'button', id: 'open', label: canUseVR ? t('Open in window') : t('Open') }] : []),
+        ...(canUseVR ? [
+            { type: 'text', text: t('Allows this project to use headset, controller and hand tracking while in VR.') },
+            { type: 'button', id: 'open-vr', label: t('Open with VR') },
+        ] : []),
         ...(canRemove(checked) ? [{ type: 'button', id: 'remove', label: t('Remove snapshot…') }] : []),
     ];
     return { title, content };

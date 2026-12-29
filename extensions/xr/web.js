@@ -1,4 +1,4 @@
-export async function startWeb({ mode, canvas, handTracking }, events, Renderer) {
+export async function startWeb({ mode, canvas, handTracking, layers }, events, Renderer) {
     const immersive = mode === 'immersive-vr';
     if (immersive && !globalThis.navigator?.xr?.requestSession) {
         throw new Error('xr: WebXR is unavailable. Use HTTPS and a browser with immersive VR support.');
@@ -7,7 +7,7 @@ export async function startWeb({ mode, canvas, handTracking }, events, Renderer)
 
     const session = immersive ? await navigator.xr.requestSession(mode, {
         requiredFeatures: ['local-floor'],
-        optionalFeatures: handTracking ? ['hand-tracking'] : [],
+        optionalFeatures: [...(handTracking ? ['hand-tracking'] : []), ...(layers?.length ? ['layers'] : [])],
     }) : null;
 
     // Keep WebGL out of native startup. The user may leave VR while this chunk loads.
@@ -17,7 +17,7 @@ export async function startWeb({ mode, canvas, handTracking }, events, Renderer)
     try {
         const { openRenderer } = await import('./renderer.js');
         if (ended) throw new Error('xr: session ended during setup');
-        return openRenderer(session, canvas, events, Renderer);
+        return openRenderer(session, canvas, events, Renderer, layers);
     } catch (error) {
         if (session && !ended) await session.end().catch(() => {});
         throw error;

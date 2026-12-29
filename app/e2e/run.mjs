@@ -11,7 +11,7 @@ import {
 } from 'node:path';
 import { isDeepStrictEqual, promisify } from 'node:util';
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
-import config from '../crossbind.config.js';
+import lab from '../crossbind.config.js';
 import { HAS_PROJECTS } from '../projects-switch.mjs';
 import { CAMERA_KEYS, SCHEME_KEYS, declaredOf } from '../scripts/declared.mjs';
 import { centerOf, questionsOn, screenOf } from '../../e2e/app-projects/e2e/questions.mjs';
@@ -33,8 +33,14 @@ import { chosenSideIn } from './tab-side.mjs';
 import {
     CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT, TEST_ID, WAYS,
 } from './test-build.mjs';
-// The app's settings, as its app({ … }) gives them.
-const appSettings = config.extensions.find(({ name }) => name === 'app').options;
+
+// The hybrid APK runs its own API probe instead of flow.js. Route it before the
+// standard runner starts its listeners, changes device settings or opens an app.
+if (process.argv[2] === '--hybrid') {
+    process.argv.splice(2, 1);
+    await import('./hybrid-android.mjs');
+    process.exit(0);
+}
 
 // The crossbind app's own run: a test build of the app (`CROSSBIND_APP_E2E=1 pnpm build`), opened on this machine, in
 // the Simulator or on the emulator, as CROSSBIND_APP_PLATFORM says, whose page runs e2e/flow.js. The run reads what the
@@ -107,7 +113,7 @@ const GIVE_UP_LOOK_MS = 30000;
 // The one activity of an Android app's host, as crossbind starts it.
 const ANDROID_ACTIVITY = 'dev.crossbind.app.CrossbindActivity';
 const ROOT = resolve(import.meta.dirname, '..');
-const NAME = config.name;
+const NAME = lab.name;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
 const isPhone = platform === 'ios' || platform === 'android';
 const args = process.argv.slice(2);
@@ -116,6 +122,9 @@ const isMsix = args.includes('--msix');
 const isMeasuring = args.includes('--persistence');
 const shotsDir = args.includes('--shots') ? resolve(args[args.indexOf('--shots') + 1]) : null;
 const leg = platform ?? { darwin: 'macos', linux: 'linux', win32: 'windows' }[process.platform];
+// Sweep the host functions of this build, including OpenXR on Android.
+const config = { ...lab, extensions: lab.extensions({ platform: leg }) };
+const appSettings = config.extensions.find(({ name }) => name === 'app').options;
 // crossbind's own helpers read the app's config from the folder they run in.
 process.chdir(ROOT);
 const ORIGIN = /^(crossbind:\/\/app|https:\/\/appassets\.androidplatform\.net)$/;

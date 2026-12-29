@@ -244,9 +244,9 @@ async function snapshotOf({
 // as one archive, each file read as it goes. A file at a path the cloud keeps none at stops it before anything is sent.
 // { id, version, expiresOn } as the cloud answers.
 export async function uploadSnapshot({
-    url, token, project, protocol, dir, fetcher = fetch,
+    url, token, project, protocol, dir, presentation, fetcher = fetch,
 }) {
-    const files = webBuildFiles(dir);
+    const files = webBuildFiles(dir, { presentation });
     const id = await snapshotOf({
         url, token, project, protocol, fetcher,
     });

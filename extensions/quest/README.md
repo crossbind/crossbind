@@ -16,3 +16,5 @@ export default {
 ```
 
 [An app in a window on Quest](https://crossbind.dev/guide/virtual-reality/#quest)
+
+[Enter VR from a Quest window](https://crossbind.dev/guide/virtual-reality/#hybrid)

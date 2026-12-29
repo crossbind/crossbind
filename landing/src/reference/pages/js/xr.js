@@ -29,6 +29,7 @@ session.onEnd(off);
 window.addEventListener('pagehide', () => session.end(), { once: true });`,
         },
         { type: 'h2', id: 'native', text: 'OpenXR' },
+        { type: 'p', text: 'On Android, `quest()` opens a window and `openxr()` starts in VR. To [combine them](/guide/virtual-reality/#hybrid), use `quest({ hybrid: true })` with `openxr()`. Only the Lab host uses `openxr({ preview: true })` to allow calls from the `project-xr` role.' },
         {
             type: 'p',
             text: 'In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.',
@@ -88,6 +89,15 @@ scene.get('cube').size = [0.6, 0.4, 0.4];
 cube.onSelect = () => scene.remove(label);
 const { objects, background } = scene.snapshot();`,
         },
+        { type: 'code', file: 'panels.js', code: `import { XR } from '@crossbind/extension-xr';
+import { panelFromCanvas } from '@crossbind/extension-xr/layers';
+
+// A panel shows text in any script. Pass up to four when the session starts.
+const panel = panelFromCanvas(canvas, {
+    id: 'status', size: [0.6, 0.2], position: [0, 1.7, -1.5],
+});
+const session = await XR.start({ layers: [panel] });
+console.log(session.compositionLayers); // false when the scene draws the panels` },
         { type: 'h2', id: 'react', text: 'React' },
         { type: 'p', text: 'The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.' },
         {

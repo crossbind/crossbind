@@ -159,6 +159,7 @@ struct Api {
     XR_ENTRY(xrEnumerateViewConfigurationViews);
     XR_ENTRY(xrEnumerateSwapchainFormats);
     XR_ENTRY(xrCreateSwapchain);
+    XR_ENTRY(xrDestroySwapchain);
     XR_ENTRY(xrEnumerateSwapchainImages);
     XR_ENTRY(xrCreateReferenceSpace);
     XR_ENTRY(xrStringToPath);
@@ -197,6 +198,9 @@ struct Session {
     bool handAim = false;
     XrPassthroughLayerFB passthrough{};
     std::array<Eye, 2> eyes{};
+    std::array<XrCompositionLayerQuad, maxPanels> quads{};
+    size_t quadCount = 0;
+    int64_t colorFormat = 0;
     XrSessionState state = XR_SESSION_STATE_UNKNOWN;
     bool running = false;
     bool notified = false;
@@ -228,7 +232,7 @@ struct Session {
         check(api.xrEnumerateSwapchainFormats(handle.value, count, &count, formats.data()), "xrEnumerateSwapchainFormats");
         XrSwapchainCreateInfo info{XR_TYPE_SWAPCHAIN_CREATE_INFO};
         info.usageFlags = XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT;
-        info.format = graphics.format(formats);
+        info.format = colorFormat = graphics.format(formats);
         info.sampleCount = info.faceCount = info.arraySize = info.mipCount = 1;
         for (size_t i = 0; i < eyes.size(); ++i) {
             auto& eye = eyes[i];
@@ -241,6 +245,63 @@ struct Session {
             auto* images = reinterpret_cast<XrSwapchainImageBaseHeader*>(eye.images.data());
             check(api.xrEnumerateSwapchainImages(eye.chain, count, &count, images), "xrEnumerateSwapchainImages");
         }
+    }
+
+    void createPanels(XrSystemId system, const std::vector<Panel>& panels) {
+        if (panels.empty()) return;
+        if (panels.size() > quads.size()) throw std::runtime_error("Too many OpenXR panels");
+        renderer.setPanels(panels);
+        XrSystemProperties properties{XR_TYPE_SYSTEM_PROPERTIES};
+        auto query = resolve<PFN_xrGetSystemProperties>(api.get, api.instance, "xrGetSystemProperties");
+        check(query(api.instance, system, &properties), "xrGetSystemProperties");
+        const auto& limits = properties.graphicsProperties;
+        if (panels.size() + (passthrough ? 2 : 1) > limits.maxLayerCount) return;
+        for (const auto& panel : panels) {
+            if (panel.width > limits.maxSwapchainImageWidth || panel.height > limits.maxSwapchainImageHeight) return;
+        }
+        // The projection fallback is all-or-nothing, preserving UI stacking order.
+        for (size_t i = 0; i < panels.size(); ++i) {
+            const auto& panel = panels[i];
+            auto& quad = quads[i];
+            quad.type = XR_TYPE_COMPOSITION_LAYER_QUAD;
+            quad.space = space;
+            quad.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT;
+            quad.eyeVisibility = XR_EYE_VISIBILITY_BOTH;
+            quad.pose = panel.pose;
+            quad.size = panel.size;
+            quad.subImage.imageRect.extent = {int32_t(panel.width), int32_t(panel.height)};
+            XrSwapchainCreateInfo info{XR_TYPE_SWAPCHAIN_CREATE_INFO};
+            info.createFlags = XR_SWAPCHAIN_CREATE_STATIC_IMAGE_BIT;
+            info.usageFlags = XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT;
+            info.format = colorFormat;
+            info.sampleCount = info.faceCount = info.arraySize = info.mipCount = 1;
+            info.width = panel.width;
+            info.height = panel.height;
+            if (XR_FAILED(api.xrCreateSwapchain(handle.value, &info, &quad.subImage.swapchain))) {
+                for (size_t j = 0; j < i; ++j) api.xrDestroySwapchain(quads[j].subImage.swapchain);
+                return;
+            }
+        }
+        for (size_t i = 0; i < panels.size(); ++i) {
+            XrSwapchain chain = quads[i].subImage.swapchain;
+            SwapchainImage image{SWAPCHAIN_IMAGE_TYPE};
+            uint32_t count = 0;
+            check(api.xrEnumerateSwapchainImages(chain, 1, &count,
+                reinterpret_cast<XrSwapchainImageBaseHeader*>(&image)), "xrEnumerateSwapchainImages");
+            XrSwapchainImageAcquireInfo acquire{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
+            uint32_t index = 0;
+            check(api.xrAcquireSwapchainImage(chain, &acquire, &index), "xrAcquireSwapchainImage");
+            XrSwapchainImageWaitInfo wait{XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO};
+            wait.timeout = XR_INFINITE_DURATION;
+            check(api.xrWaitSwapchainImage(chain, &wait), "xrWaitSwapchainImage");
+            graphics.bind(image.image, panels[i].width, panels[i].height);
+            renderer.panel(i);
+            graphics.unbind();
+            XrSwapchainImageReleaseInfo release{XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO};
+            check(api.xrReleaseSwapchainImage(chain, &release), "xrReleaseSwapchainImage");
+        }
+        quadCount = panels.size();
+        renderer.setPanels({});
     }
 
     XrPath path(const std::string& text) {
@@ -435,7 +496,7 @@ struct Session {
         XrFrameEndInfo end{XR_TYPE_FRAME_END_INFO};
         end.displayTime = frame.predictedDisplayTime;
         end.environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
-        const XrCompositionLayerBaseHeader* layers[2]{};
+        const XrCompositionLayerBaseHeader* layers[2 + maxPanels]{};
         XrCompositionLayerPassthroughFB background{XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_FB};
         XrCompositionLayerProjection projection{XR_TYPE_COMPOSITION_LAYER_PROJECTION};
         XrCompositionLayerProjectionView views[2]{};
@@ -473,6 +534,8 @@ struct Session {
                 projection.viewCount = count;
                 projection.views = views;
                 layers[end.layerCount++] = reinterpret_cast<const XrCompositionLayerBaseHeader*>(&projection);
+                for (size_t i = 0; i < quadCount; ++i)
+                    layers[end.layerCount++] = reinterpret_cast<const XrCompositionLayerBaseHeader*>(&quads[i]);
                 end.layers = layers;
             }
         }
@@ -496,7 +559,7 @@ struct Session {
                 running = true;
                 if (!notified) {
                     notified = true;
-                    callbacks.started();
+                    callbacks.started(quadCount != 0);
                 }
             } else if (state == XR_SESSION_STATE_STOPPING && running) {
                 check(api.xrEndSession(handle.value), "xrEndSession");
@@ -536,6 +599,7 @@ void runSession(const Options& options, const Callbacks& callbacks) {
     session.createActions(headset.features);
     if (options.handTracking) session.createHands(headset.features);
     if (options.passthrough) session.createPassthrough();
+    session.createPanels(headset.system, options.panels);
     while (session.events()) {
         if (session.running) session.frame();
         else std::this_thread::sleep_for(std::chrono::milliseconds(10));

@@ -1,5 +1,11 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Turkish, keyed by its English.
 export default {
+    "VR previews in crossbind Lab":
+        "crossbind Lab’de VR önizlemeleri",
+    "In hybrid builds, **Open in window** blocks `openxr.*` calls. **Open with VR** allows only the verified project to make those calls while its preview is open. After `session.end()` the project can start another session. After pressing Back in VR, reopen the project from Lab to grant access again.":
+        "Hibrit sürümlerde **Pencerede aç** seçeneği `openxr.*` çağrılarını engeller. **VR ile aç** seçeneği bu çağrılara yalnızca doğrulanmış proje için ve önizlemesi açıkken izin verir. Proje `session.end()` sonrasında yeni bir oturum başlatabilir. VR’da Geri düğmesine bastıysanız yeniden izin vermek için projeyi Lab’den tekrar açın.",
+    "Override Lab detection with `window`, `vr` or `hybrid`.":
+        "Lab’in algıladığı modu `window`, `vr` veya `hybrid` ile değiştirin.",
     'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
         'Özel bir tarayıcı bağlantısı almak için `app preview --web --snapshot <id>` komutuna ekleyin. Alıcının `snapshots:read` izni olan kendi proje anahtarını kullanması gerekir. Tarayıcı çevrimdışı web derlemesini yalıtılmış bir alanda gösterir. Yerel simülatör için `--link` seçeneğini atlayın.',
     'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':

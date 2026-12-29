@@ -1,5 +1,7 @@
 // The reference's "Android and iOS app extensions" page (src/reference/pages/extension-api/mobile.js) in Korean, keyed by its English.
 export default {
+    "The optional `android.window.hybrid` boolean keeps the window as the launcher when set to `true`. Exactly one OpenXR part must then provide `android.hybridManifests`, a nonempty list of distinct paths relative to the extension root. These files replace that part’s `android.manifest` in hybrid builds.":
+        "선택 사항인 불리언 필드 `android.window.hybrid`을 `true`로 설정하면 앱이 계속 창에서 시작됩니다. 이때 OpenXR 구성 요소 하나만 `android.hybridManifests`를 제공해야 합니다. 확장 프로그램 루트를 기준으로 중복되지 않는 상대 경로를 하나 이상 지정합니다. 하이브리드 빌드에서는 이 파일들이 해당 구성 요소의 `android.manifest`를 대체합니다.",
     'Android and iOS app extensions': 'Android와 iOS 앱 확장',
     'What an extension adds to an Android app, and the iOS app extensions it can carry.':
         '확장이 Android 앱에 추가하는 것과, 확장이 포함할 수 있는 iOS 앱 확장.',

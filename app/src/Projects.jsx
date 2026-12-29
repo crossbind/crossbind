@@ -4,6 +4,7 @@ import { preview } from '@crossbind/extension-preview/page';
 import { rich, t } from './i18n/index.js';
 import Sheet from './Sheet.jsx';
 import { IS_PHONE } from './phone.js';
+import { supportsImmersive } from './immersive.js';
 import { usePull, useSystemSheet } from './systemSheet.js';
 import {
     canRemove, checkingWords, openLines, projectsState, rememberWorkspace, roleName, rowLine, workspaceFor,
@@ -161,21 +162,24 @@ export default function Projects({
         checking.current = signal;
         const isMine = () => checking.current === signal;
         setOpening({ stage: 'checking', session, waiting: null });
-        preview.check(session.id, {
-            workspace: session.workspace,
-            signal: signal.signal,
-            onMessage: ({ waiting }) => isMine() && setOpening((now) => ({ ...now, waiting })),
-        }).then((checked) => {
-            if (isMine()) setOpening({ stage: 'open', session, checked });
-        }, (error) => {
+        supportsImmersive().then(async (supported) => {
+            if (!isMine()) return;
+            const checked = await preview.check(session.id, {
+                workspace: session.workspace,
+                includePresentation: supported,
+                signal: signal.signal,
+                onMessage: ({ waiting }) => isMine() && setOpening((now) => ({ ...now, waiting })),
+            });
+            if (isMine()) setOpening({ stage: 'open', session, checked, canUseVR: supported && checked.presentation !== 'window' });
+        }).catch((error) => {
             if (isMine()) setOpening({ stage: 'failed', session, words: t(error.message) });
         });
     }
     // The page that opened the preview goes to its origin at once: the one address the page sends itself to.
-    async function open() {
+    async function open(immersive = false) {
         const { session, checked } = opening;
         try {
-            const { url } = await preview.open(checked.session);
+            const { url } = await preview.open(checked.session, { immersive: immersive && opening.canUseVR === true });
             location.assign(url);
         } catch (error) {
             setOpening({ stage: 'failed', session, words: t(error.message) });
@@ -225,7 +229,8 @@ export default function Projects({
     const canRead = ['empty', 'failed', 'list'].includes(state);
     const answers = {
         onCancel: close,
-        onOpen: open,
+        onOpen: () => open(),
+        onOpenVR: () => open(true),
         onAskRemove: () => setOpening((now) => ({ ...now, stage: 'removing' })),
         onKeep: () => setOpening((now) => ({ ...now, stage: 'open' })),
         onRemove: remove,

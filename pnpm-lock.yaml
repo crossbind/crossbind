@@ -170,6 +170,9 @@ importers:
 
   app:
     dependencies:
+      '@crossbind/extension-xr':
+        specifier: workspace:^
+        version: link:../extensions/xr
       '@crossbind/learn':
         specifier: workspace:^
         version: link:../tooling/learn
@@ -204,6 +207,9 @@ importers:
       '@crossbind/extension-native-ui':
         specifier: workspace:^
         version: link:../extensions/native-ui
+      '@crossbind/extension-openxr':
+        specifier: workspace:^
+        version: link:../extensions/openxr
       '@crossbind/extension-preview':
         specifier: workspace:^
         version: link:../extensions/preview

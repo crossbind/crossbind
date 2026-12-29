@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Korean, keyed by its English.
 export default {
+    'Open with VR': 'VR을 켜고 열기',
+    'Open in window': '창에서 열기',
+    'Allows this project to use headset, controller and hand tracking while in VR.':
+        'VR을 사용하는 동안 이 프로젝트에서 헤드셋, 컨트롤러, 손 추적을 사용하도록 허용합니다.',
+    'Light grid': '빛의 격자',
+    'Select a cube to light up its row and column.': '큐브를 선택하면 해당 행과 열에 불이 들어옵니다.',
+    'Enter VR': 'VR 시작',
+    'Back to window': '창으로 돌아가기',
+    'VR is unavailable. Try again.': 'VR을 사용할 수 없습니다. 다시 시도하세요.',
     Workspace: '작업 공간',
     Personal: '개인',
     Owner: '소유자',

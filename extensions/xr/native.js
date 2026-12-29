@@ -11,7 +11,7 @@ export async function supportsNative({ handTracking = false, passthrough = false
 
 // Keep the start call open until the render thread exits. The host cancels it
 // when this page goes away, including on navigation and development reloads.
-export function startNative({ handTracking = false, passthrough = false }, { onSelect, onEnd, onError }) {
+export function startNative({ handTracking = false, passthrough = false, layers }, { onSelect, onEnd, onError }) {
     return new Promise((resolve, reject) => {
         let session, pending, busy = false, ending = false, ended = false;
 
@@ -69,12 +69,12 @@ export function startNative({ handTracking = false, passthrough = false }, { onS
             onEnd();
         }
 
-        const finished = invoke('openxr.start', { handTracking, passthrough }, {
+        const finished = invoke('openxr.start', { handTracking, passthrough, ...(layers?.length && { panels: layers }) }, {
             onMessage(message) {
                 if (ended || ending) return;
                 if (message.session && !session) {
                     session = message.session;
-                    resolve({ render, end });
+                    resolve({ render, end, compositionLayers: message.compositionLayers === true });
                 } else if (session && typeof message.select === 'string') {
                     onSelect(message.select);
                 }

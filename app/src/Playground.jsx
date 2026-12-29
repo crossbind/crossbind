@@ -6,6 +6,7 @@ import { addPackage, removePackage, setFile } from '@crossbind/learn/src/project
 import { DEFAULT_SAMPLE, SAMPLES, findSample } from '@crossbind/learn/src/samples.js';
 import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
+import LightGrid from './LightGrid.jsx';
 import { i18n, t } from './i18n/index.js';
 import Packages from './Packages.jsx';
 import { usePages } from './pages.js';
@@ -60,6 +61,7 @@ export default function Playground({
                     <i aria-hidden="true">▾</i>
                 </label>
             </div>
+            {__APP_XR__ && isShown && <LightGrid disabled={runner.phase !== 'idle'} />}
             <Bench
                 key={sample.id}
                 sample={sample}

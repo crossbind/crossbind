@@ -75,6 +75,7 @@ struct Checked {
     std::string on;
     std::string gateToken;
     std::string originName;
+    std::string presentation{};
 };
 
 // What a check of the session's source answered: why it stops, whether no source was reachable at all, and else the
@@ -83,7 +84,13 @@ struct Verified {
     Failure words;
     bool isUnreachable = false;
     std::string source;
+    std::string presentation{};
 };
+
+std::string presentationOf(const Value &fields) {
+    const auto mode = fields.isObject() ? textOf(fields["presentation"]) : "";
+    return (mode == "window" || mode == "vr" || mode == "hybrid") ? mode : "";
+}
 
 std::string hostOf(const std::string &source) { return source.substr(source.find("://") + 3); }
 
@@ -152,7 +159,7 @@ void verifyAt(Session session, Account account, std::string gate, std::vector<st
             if (textOf(fields["session"]) != session.id) {
                 return done({said("the server at {address} runs another preview than the one opened: open it again from Projects", at), false, {}});
             }
-            done({std::nullopt, false, source});
+            done({std::nullopt, false, source, presentationOf(fields)});
         });
     });
 }
@@ -416,6 +423,7 @@ Value sheetOf(const Checked &found) {
     Value::Object sheet{{"session", found.session.id}, {"source", found.session.source}, {"project", Value::Object{{"name", found.session.projectName}}},
         {"account", Value::Object{{"name", found.account.name}}}};
     if (!found.session.workspace.empty()) sheet.emplace_back("organization", found.session.organization);
+    if (!found.presentation.empty()) sheet.emplace_back("presentation", found.presentation);
     if (found.session.source == "dev") {
         sheet.emplace_back("on", found.on);
     } else {
@@ -444,12 +452,31 @@ void checkAt(Call call, Session session, Account account, std::string gate, std:
             call.reject(*verified.words);
             return;
         }
-        const Checked found{session, account, verified.source, hostOf(verified.source), gate, originName};
-        {
-            std::lock_guard<std::mutex> lock(openerMutex);
-            checked = found;
-        }
-        call.resolve(sheetOf(found));
+        const auto complete = [=](const std::string &presentation) {
+            const Checked found{session, account, verified.source, hostOf(verified.source), gate, originName, presentation};
+            {
+                std::lock_guard<std::mutex> lock(openerMutex);
+                if (*isCancelled) return;
+                checked = found;
+            }
+            call.resolve(sheetOf(found));
+        };
+        if (session.source != "snapshot" || !call.options()["includePresentation"].asBool(false)) return complete(verified.presentation);
+        // Older snapshots do not advertise a presentation. This optional hint
+        // changes the buttons only, never the capabilities granted by open().
+        crossbind::fetch("GET", verified.source + "/crossbind-lab.json", {{"X-Crossbind-Preview", gate}},
+            [complete](Failure failure, crossbind::FetchResponse response) {
+                std::string mode;
+                if (!failure && response.status == 200 && response.body.size() <= 512) {
+                    try {
+                        const auto hint = parseJson(response.body);
+                        if (hint.isObject() && integerOf(hint["version"]) == 1) mode = presentationOf(hint);
+                    } catch (const std::exception &) {
+                        // Missing or malformed metadata keeps the legacy chooser.
+                    }
+                }
+                complete(mode);
+            });
     });
 }
 
@@ -515,7 +542,7 @@ void answerOrigin(const std::string &name, const std::shared_ptr<Proxy> &proxy, 
     proxy->answer(std::move(request));
 }
 
-void serve(const Call &call, const Checked &found) {
+void serve(const Call &call, const Checked &found, bool immersive) {
     if (isClearingAny()) {
         call.reject(clearingWords());
         return;
@@ -533,7 +560,8 @@ void serve(const Call &call, const Checked &found) {
         rememberVersion ? std::vector<std::string>{found.session.id} : std::vector<std::string>{}, found.account.id};
     try {
         const crossbind::Origin origin = crossbind::serveOrigin(
-            found.originName, "project", [proxy, name = found.originName](Request request) { answerOrigin(name, proxy, std::move(request)); }, found.session.projectName);
+            found.originName, immersive ? XR_PROJECT_ROLE : PROJECT_ROLE,
+            [proxy, name = found.originName](Request request) { answerOrigin(name, proxy, std::move(request)); }, found.session.projectName);
         {
             std::lock_guard<std::mutex> lock(openerMutex);
             openOrigin = origin;
@@ -570,6 +598,10 @@ void serve(const Call &call, const Checked &found) {
 // its label; the page then goes to the origin's URL. A check that ended after a sign-out opens nothing.
 void open(Call call) {
     const std::string id = textOf(call.options()["session"]);
+    // Only the app page can call preview.open. No link, script, project metadata
+    // or remembered permission gets to choose the role for a later opening.
+    const bool immersive = call.options()["immersive"].asBool(false);
+    if (immersive && config().platform != "android") return call.reject("crossbind: VR previews require an Android headset.");
     std::optional<Checked> found;
     {
         std::lock_guard<std::mutex> lock(openerMutex);
@@ -579,8 +611,8 @@ void open(Call call) {
         call.reject(CHECK_FIRST);
         return;
     }
-    withAccount([call, found = *found](std::optional<Account> account, std::string) {
-        if (account && account->id == found.account.id) serve(call, found);
+    withAccount([call, found = *found, immersive](std::optional<Account> account, std::string) {
+        if (account && account->id == found.account.id) serve(call, found, immersive);
         else call.reject(CHECK_FIRST);
     });
 }

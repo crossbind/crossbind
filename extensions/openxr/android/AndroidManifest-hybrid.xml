@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Horizon OS versions are independent of Android's minSdk and targetSdk.
+         https://developers.meta.com/vr/documentation/android-apps/spatial-sdk/hybrid-apps-overview/ -->
+    <metavr:uses-metavr-sdk xmlns:metavr="http://schemas.meta.com/metavr-sdk"
+        metavr:minSdkVersion="69" metavr:targetSdkVersion="207" />
+    <uses-feature android:name="android.hardware.vr.headtracking" android:required="false" android:version="1" />
+    <!-- The panel needs neither landscape support nor the immersive renderer's GLES version. -->
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
+    <uses-feature android:name="com.oculus.feature.PASSTHROUGH" android:required="false" />
+    <application>
+        <activity android:name="dev.crossbind.extension.openxr.ImmersiveActivity"
+            android:exported="false" android:launchMode="standard" android:taskAffinity="${applicationId}.immersive"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" android:screenOrientation="landscape"
+            android:resizeableActivity="false" android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="com.oculus.intent.category.VR" />
+                <category android:name="org.khronos.openxr.intent.category.IMMERSIVE_HMD" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

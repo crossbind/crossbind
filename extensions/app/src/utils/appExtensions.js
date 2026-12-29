@@ -20,7 +20,7 @@ const PLATFORM_PARTS = {
     ios: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'localizedPlist', 'privacy', 'targets', 'swiftPackages', 'xcodeSources'],
     linux: [...COMPILED, 'files', 'libraries', 'packages', 'depends'],
     windows: [...COMPILED, 'files', 'libraries'],
-    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'resources', 'maven', 'verification', 'cleartext', 'strings', 'window', 'prohibitedPermissions'],
+    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'hybridManifests', 'resources', 'maven', 'verification', 'cleartext', 'strings', 'window', 'prohibitedPermissions'],
 };
 // An Android permission, as its manifest names it.
 const PERMISSION = /^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)+$/;
@@ -191,7 +191,8 @@ function checkedPermissions(where, permissions) {
 function checkedWindow(where, window) {
     const isSize = (key) => Number.isInteger(window[key]) && window[key] > 0;
     if (!isObject(window) || !isSize('width') || !isSize('height')
-        || !Object.keys(window).every((key) => ['width', 'height', 'minWidth', 'minHeight'].includes(key) && isSize(key))) {
+        || !Object.keys(window).every((key) => key === 'hybrid' ? typeof window.hybrid === 'boolean'
+            : ['width', 'height', 'minWidth', 'minHeight'].includes(key) && isSize(key))) {
         throw new Error(`crossbind: ${where} is no window, as { width: 1024, height: 640, minWidth: 360, minHeight: 500 } is: whole numbers of dp, the least two left out or not.`);
     }
     if (window.minWidth > window.width || window.minHeight > window.height) {
@@ -289,6 +290,13 @@ function checkedPlatform(where, root, platform, part) {
         if (key === 'files') return [key, checkedFiles(at, root, value)];
         if (key === 'java' || key === 'resources') return [key, ownPath(at, root, value, true)];
         if (key === 'manifest') return [key, ownPath(at, root, value)];
+        if (key === 'hybridManifests') {
+            const files = Array.isArray(value) ? value.map((file) => path.normalize(ownPath(at, root, file))) : [];
+            if (files.length === 0 || new Set(files).size !== files.length) {
+                throw new Error(`crossbind: ${at} takes a non-empty list of distinct Android manifests.`);
+            }
+            return [key, files];
+        }
         if (key === 'class') return [key, value];
         if (key === 'entitlements') return [key, checkedEntitlements(at, value)];
         if (key === 'plist') return [key, checkedPlist(at, value)];
@@ -442,6 +450,11 @@ export function extensionPart(extensions, platform) {
         const names = extensions.filter((extension) => own(extension).window).map(({ name }) => name);
         throw new Error(`crossbind: the extensions ${names.join(' and ')} both give the Android app its window: list one of them in crossbind.config.js.`);
     }
+    const window = windows.length > 0 ? { owner: windows[0][0], ...windows[0][1] } : null;
+    // A hybrid app keeps the window's launcher. The immersive part supplies a separate activity instead.
+    if (window?.hybrid && owned('hybridManifests').length !== 1) {
+        throw new Error('crossbind: quest({ hybrid: true }) needs one openxr() from @crossbind/extension-openxr/app in crossbind.config.js.');
+    }
     return {
         native: native.map(({ name, options, roles, given }) => ({ name, options: options ?? null, roles: roles ?? [], given: given ?? [] })),
         roots: native.map(({ root }) => root),
@@ -483,11 +496,14 @@ export function extensionPart(extensions, platform) {
         permissions: unique(extensions.flatMap((extension) => own(extension).permissions ?? [])),
         permissionOwners: owned('permissions'),
         prohibited: owned('prohibitedPermissions'),
-        window: windows.length > 0 ? { owner: windows[0][0], ...windows[0][1] } : null,
+        window,
         // Whether an Android app's extension asks for plain http to any address.
         cleartext: extensions.some((extension) => own(extension).cleartext === true),
-        manifests: extensions.filter((extension) => own(extension).manifest)
-            .map((extension) => ({ name: extension.name, file: path.join(extension.root, own(extension).manifest) })),
+        manifests: extensions.flatMap((extension) => {
+            const { manifest, hybridManifests } = own(extension);
+            const files = window?.hybrid && hybridManifests ? hybridManifests : manifest ? [manifest] : [];
+            return files.map((file) => ({ name: extension.name, file: path.join(extension.root, file) }));
+        }),
         resources: extensions.filter((extension) => own(extension).resources)
             .map((extension) => ({ name: extension.name, dir: path.join(extension.root, own(extension).resources) })),
         // The files each carries, which the app keeps in ext/<name>/.

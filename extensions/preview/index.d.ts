@@ -28,6 +28,7 @@ export interface Organization {
 /** The Open sheet's lines of a session whose source proved it is that session. */
 export interface CheckedSession {
     session: string;
+    presentation?: 'window' | 'vr' | 'hybrid';
     organization?: string;
     source: 'dev' | 'snapshot';
     project: { name: string };
@@ -75,8 +76,9 @@ export declare const preview: {
     signOut(): Promise<{ revoked: boolean; message?: string }>;
     deleteAccount(): Promise<{ message: string }>;
     sessions(workspace?: string): Promise<{ account: Account | null; sessions: ListedSession[]; message: string | null; organizations?: Organization[]; workspace?: string }>;
-    check(session: string, options?: { workspace?: string; onMessage?: (message: { waiting: string; reason: string }) => void; signal?: AbortSignal }): Promise<CheckedSession>;
-    open(session: string): Promise<{ url: string }>;
+    check(session: string, options?: { workspace?: string; includePresentation?: boolean; onMessage?: (message: { waiting: string; reason: string }) => void; signal?: AbortSignal }): Promise<CheckedSession>;
+    /** On a supported Android headset the user may allow OpenXR for this preview only. */
+    open(session: string, options?: { immersive?: boolean }): Promise<{ url: string }>;
     close(): Promise<void>;
     compile(project: { files: Record<string, string>; packages: string[] }): Promise<{ status: number; [member: string]: unknown }>;
     removeSnapshot(session: string): Promise<void>;

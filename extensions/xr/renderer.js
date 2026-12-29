@@ -3,6 +3,7 @@ import {
     Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, PlaneGeometry, Raycaster,
     Scene, WebGLRenderer,
 } from 'three';
+import { panelLayers } from './layers-web.js';
 
 function label(text) {
     const canvas = document.createElement('canvas');
@@ -119,9 +120,9 @@ function pointControllers(session, renderer, scene, select) {
     };
 }
 
-export async function openRenderer(session, canvas, events, Renderer = WebGLRenderer) {
+export async function openRenderer(session, canvas, events, Renderer = WebGLRenderer, layers = []) {
     const immersive = session !== null;
-    let renderer, view, pointers, closed = false;
+    let renderer, view, pointers, panels, closed = false;
     const camera = new PerspectiveCamera(65, 1, 0.05, 1000);
     const ray = new Raycaster(undefined, undefined, camera.near, camera.far);
     let width, height;
@@ -153,6 +154,7 @@ export async function openRenderer(session, canvas, events, Renderer = WebGLRend
         events.onFrame(time);
         if (immersive) pointers.update(xrFrame);
         else resize();
+        panels?.draw(xrFrame);
         renderer.render(view.scene, camera);
     }
     function close() {
@@ -161,6 +163,7 @@ export async function openRenderer(session, canvas, events, Renderer = WebGLRend
         session?.removeEventListener('end', close);
         renderer?.setAnimationLoop(null);
         pointers?.dispose();
+        panels?.dispose();
         renderer?.domElement.removeEventListener('click', click);
         view?.dispose();
         renderer?.dispose();
@@ -193,6 +196,7 @@ export async function openRenderer(session, canvas, events, Renderer = WebGLRend
             resize();
             renderer.setAnimationLoop(frame);
         }
+        if (layers.length) panels = panelLayers(session, renderer, view.scene, layers);
     } catch (error) {
         if (session && !closed) await session.end().catch(() => {});
         close();
@@ -200,6 +204,7 @@ export async function openRenderer(session, canvas, events, Renderer = WebGLRend
     }
     return {
         canvas: renderer.domElement,
+        get compositionLayers() { return panels?.active === true; },
         render: view.render,
         async end() {
             if (session && !closed) await session.end();

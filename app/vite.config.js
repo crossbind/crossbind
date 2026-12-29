@@ -10,6 +10,8 @@ import { sampleLicenses, samplesProblem, withSampleLicenses } from './scripts/sa
 const versionOf = (file) => JSON.parse(readFileSync(file, 'utf8')).version;
 // What crossbind/licenses reads beside the page.
 const LICENSE_LIST = 'crossbind-licenses.json';
+const android = process.env.CROSSBIND_PLATFORM === 'android';
+const testing = process.env.CROSSBIND_APP_E2E === '1';
 
 // The samples the page runs must be in it, built from their sources as they are now (scripts/samples.mjs), and Settings'
 // Licenses lists what their modules carry with the page's and the host's, which crossbind's plugin writes before this.
@@ -37,7 +39,9 @@ export default defineConfig({
     define: {
         __APP_VERSION__: JSON.stringify(versionOf(new URL('./package.json', import.meta.url))),
         __CROSSBIND_VERSION__: JSON.stringify(versionOf(createRequire(import.meta.url).resolve('crossbind/package.json'))),
-        __APP_E2E__: JSON.stringify(process.env.CROSSBIND_APP_E2E === '1'),
+        __APP_E2E__: JSON.stringify(testing),
+        __APP_XR__: JSON.stringify(android),
+        __APP_HYBRID_E2E__: JSON.stringify(android && testing && process.env.CROSSBIND_APP_HYBRID_E2E === '1'),
         __APP_PROJECTS__: JSON.stringify(HAS_PROJECTS),
     },
 });

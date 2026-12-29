@@ -10,7 +10,7 @@ const file = path => readFileSync(new URL('../' + path, import.meta.url));
 const parts = (platform, options) => extensionPart([withPart(openxr(options))], platform);
 
 test('native opt-ins are explicit and separate from Godot presets', () => {
-    for (const invalid of [false, [], null, new Date(), { devices: ['quest'] }, { handTracking: 'false' }, { passthrough: 1 }]) {
+    for (const invalid of [false, [], null, new Date(), { devices: ['quest'] }, { handTracking: 'false' }, { passthrough: 1 }, { preview: 1 }]) {
         assert.throws(() => openxr(invalid), /crossbind:.*openxr/);
     }
     const android = parts('android');
@@ -20,6 +20,8 @@ test('native opt-ins are explicit and separate from Godot presets', () => {
     assert.ok(hands.permissions.includes('com.oculus.permission.HAND_TRACKING'));
     assert.deepEqual(hands.native[0].options, { handTracking: true, passthrough: true });
     assert.equal(hands.java[0].className, 'dev.crossbind.extension.openxr.OpenXR');
+    assert.deepEqual(parts('android', { preview: true, handTracking: true }).native[0].options,
+        { handTracking: true, passthrough: false, preview: true });
     assert.deepEqual(parts('linux').native, []);
 });
 

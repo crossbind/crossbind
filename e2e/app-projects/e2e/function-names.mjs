@@ -25,9 +25,10 @@ function readMobile(text, path, names) {
     return rest.replace(TABLE, (_, methods, prefix) => add('"' + prefix + '"', methods));
 }
 
-// A package's own packages stay unopened. Their links may lead back to the folder itself.
+// Package links may lead back to this folder. Build caches can contain an upstream
+// library's entire source tree, including its own test runner.
 const filesBelow = (folder, under = '') => readdirSync(join(folder, under))
-    .filter((name) => name !== 'node_modules')
+    .filter((name) => name !== 'node_modules' && name !== '.crossbind')
     .flatMap((name) => {
         const file = join(under, name);
         return statSync(join(folder, file), { throwIfNoEntry: false })?.isDirectory() ? filesBelow(folder, file) : [file];
