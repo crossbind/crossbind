@@ -53,6 +53,6 @@ test('Lab describes the app separately in each language, including the phone pla
         assert.notEqual(app.disambiguatingDescription, nodeOf('SoftwareApplication').disambiguatingDescription);
         assert.equal(app.url, address);
         assert.equal(app.description, translation.description);
-        assert.deepEqual(app.operatingSystem, ['iOS', 'Android', 'macOS', 'Windows', 'Linux']);
+        assert.deepEqual(app.operatingSystem, ['iOS', 'Android', 'Meta Quest', 'macOS', 'Windows', 'Linux']);
     }
 });
