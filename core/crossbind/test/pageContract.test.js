@@ -32,6 +32,11 @@ const notes = {
             options: { theme: { help: 'theme', default: 'plain' }, quiet: { help: 'quiet', isFlag: true } },
             run({ args, options, words, platform, project }) { console.log(JSON.stringify({ args, options, words, platform, name: project.name })); }
         },
+        made: { platform: true, help: 'make the page alone', async run({ output }) {
+            const { product, page } = await output('kiosk');
+            const dir = await page();
+            console.log(JSON.stringify({ product, page: fs.readFileSync(dir + '/index.html', 'utf8') }));
+        } },
         keep: { help: 'keep a note open', options: { signal: { help: 'the signal that ends the command' } }, run({ options }) {
             const waiting = setInterval(() => {}, 1000);
             let end;
@@ -42,6 +47,7 @@ const notes = {
     },
     outputs: { kiosk: {
         runsOn: ({ platform }) => platform === 'wasm', page: true, forms: { wasm: ['kiosk'] },
+        product: { facts: ({ platform, buildType }) => ({ id: 'org.example.' + platform, nativePart: buildType }) },
         assemble({ page, work }) {
             fs.cpSync(page, work + '/kiosk', { recursive: true });
             return { kiosk: { name: 'demo.kiosk', form: 'kiosk' } };
@@ -76,6 +82,15 @@ test('an outside output assembles the page once it is ready', () => {
     const result = run('build', '--', '--mode', 'staging');
     expect(result.status, result.stderr).toBe(0);
     expect(fs.readFileSync(upath.join(root, 'release/demo.kiosk/index.html'), 'utf8')).toBe('["wasm","--mode","staging"]');
+});
+
+test("a command makes an output's page alone, as a release's, and reads what its product is", () => {
+    const result = run('notes', 'made', '-p', 'wasm', '--', '--mode', 'staging');
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout.trim())).toEqual({
+        product: { name: 'notes', version: '1.0.0', id: 'org.example.wasm', nativePart: 'release' }, page: '["wasm","--mode","staging"]',
+    });
+    expect(fs.existsSync(upath.join(root, 'release'))).toBe(false);
 });
 
 test('a tool cannot report a page before it declares a safe destination', () => {

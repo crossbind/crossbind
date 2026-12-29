@@ -69,7 +69,7 @@ export default function github() {
                 const call = githubCaller(repository, token);
                 if (command !== 'upload') return { session: { call, repository } };
                 const tag = `v${product.version}`;
-                if (product.update) await warnUpdates(context, call, repository);
+                if (product.update?.url) await warnUpdates(context, call, repository);
                 assertDraft(await releaseOf(call, tag), repository, tag);
                 return { session: { call, repository } };
             },

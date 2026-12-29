@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { listedExtension } from '../src/utils/extensions.js';
 import { builtins } from '../../../extensions/app/src/product/builtins.js';
-import { partsFor, partsOf } from '../../../extensions/app/src/product/parts.js';
+import { extensionsInStore, partsFor, partsOf } from '../../../extensions/app/src/product/parts.js';
 
 const defaults = builtins().map(item => ({ ...listedExtension(item, item.name, item.root), by: 'app' }));
 const mac = { sources: ['native/menu.cpp'] };
@@ -29,6 +29,25 @@ test('only a part with code here takes a role and receives its options', () => {
     expect(inactive.roles).toEqual([]);
     expect(inactive.options).toBeUndefined();
     expect(inactive.update).toBeUndefined();
+});
+
+test('a store that updates its apps leaves out a part that does, or has the one it gives for a store', () => {
+    const update = { url: 'https://example.org' };
+    const packager = { from: { macos: 'app' }, makes: 'update', make() {} };
+    const whole = provider('whole', { macos: mac, update });
+    const both = { ...provider('both', { macos: mac, update, options: { by: 'app' }, inStore: { macos: { sources: ['native/darwin.mm'] }, options: { by: 'page' } } }), packager };
+    const other = provider('other', { macos: mac });
+
+    const extensions = extensionsInStore([whole, both, other, { name: 'packer', packager }]);
+
+    expect(extensions.map(({ name }) => name)).toEqual(['both', 'other']);
+    expect(extensions[0].packager).toBeUndefined();
+    const [kept] = partsFor(partsOf(extensions), { platform: 'macos', options: {}, app: {}, project: {} });
+    expect(kept).toMatchObject({ name: 'both', options: { by: 'page' }, app: { macos: { sources: ['native/darwin.mm'] } } });
+    expect(kept.update).toBeUndefined();
+    const [own] = partsFor(partsOf([both]), { platform: 'macos', options: {}, app: {}, project: {} });
+    expect(own).toMatchObject({ update, options: { by: 'app' }, app: { macos: mac } });
+    expect(own.app.inStore).toBeUndefined();
 });
 
 test('two providers of a role conflict only on platforms where both run', () => {

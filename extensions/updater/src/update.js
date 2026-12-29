@@ -8,7 +8,7 @@ export const UPDATER_KEY = 'CROSSBIND_UPDATER_PRIVATE_KEY';
 const PRIVATE_DER = Buffer.from('302e020100300506032b657004220420', 'hex');
 const PUBLIC_DER = Buffer.from('302a300506032b6570032100', 'hex');
 // The names an update goes by, of the platforms as the host knows them.
-const HOST_PLATFORMS = { macos: 'darwin', linux: 'linux', windows: 'win32' };
+export const HOST_PLATFORMS = { macos: 'darwin', linux: 'linux', windows: 'win32' };
 // The installer whose first file a Linux or Windows app updates itself from: an archive of the app's folder, which the
 // host unpacks with tar, and a setup program, which it runs with /S /UPDATE /D=<the app's folder>.
 const UPDATE_INSTALLERS = { linux: 'tar-gz', windows: 'nsis' };
@@ -32,24 +32,49 @@ const SMALL_ORDER_KEYS = [
 
 const isSmallOrder = (key) => SMALL_ORDER_KEYS.some((point) => key.subarray(0, 31).equals(point.subarray(0, 31)) && (key[31] & 0x7f) === point[31]);
 
-// Where a desktop app finds its updates, the key their signatures are checked with, and the version they are newer than:
-// package.json's, which semver orders. Null where the app lists no updater({ url, publicKey }), as github reads it.
+// The host takes an address as a C string, as it is written, and an update's files from beside what it names.
+function checkedAddress(key, address, what) {
+    const url = URL.canParse(address) ? new URL(address) : null;
+    const isLocal = url?.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (!url || !(url.protocol === 'https:' || isLocal) || /[^\x21-\x7e]|["\\]/.test(address) || url.pathname.endsWith('/')) {
+        throw new Error(`crossbind: updater's ${key} ${JSON.stringify(address)} is no https address of ${what} is; http serves localhost alone.`);
+    }
+    return address;
+}
+
+// The file name an address ends with.
+export const fileOf = (address) => address.replace(/[?#].*$/, '').split('/').at(-1);
+
+function checkedPageUrl(address) {
+    const pageUrl = checkedAddress('pageUrl', address, 'a list, as https://example.com/updates/<name>-{platform}-{native}.page-update');
+    if (!fileOf(pageUrl).includes('{native}')) {
+        throw new Error(`crossbind: updater's pageUrl ${JSON.stringify(pageUrl)} has no {native} in its file name, so an app would get a page made for another native part: end it as https://example.com/updates/<name>-{platform}-{native}.page-update does.`);
+    }
+    if (!UPDATE_NAME.test(fileOf(pageUrl).replaceAll('{native}', '').replaceAll('{platform}', '') || '_')) {
+        throw new Error(`crossbind: updater's pageUrl ${JSON.stringify(pageUrl)} names a file an app cannot fetch by name: letters, digits, {platform}, {native} and . _ ~ - alone, not starting with a dot.`);
+    }
+    return pageUrl;
+}
+
+// Where an app finds its updates, whole ones at url and those of its page at pageUrl, the key their signatures are checked
+// with, and the version they are newer than: package.json's, which semver orders. Null where the app lists no
+// updater({ url, publicKey }), as github reads it.
 export function appUpdater(api) {
     const updater = api.product ? api.product.update : api.parametersOf('updater');
     if (api.product && !updater) return null;
     if (updater === null) return null;
-    const keys = 'url and publicKey';
+    const keys = 'url, pageUrl and publicKey';
     if (typeof updater !== 'object' || Array.isArray(updater)) {
-        throw new Error(`crossbind: updater(${JSON.stringify(updater)}) takes no object of ${keys}, as updater({ url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json', publicKey: '…' }) does.`);
+        throw new Error(`crossbind: updater(${JSON.stringify(updater)}) takes no object of url and publicKey, as updater({ url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json', publicKey: '…' }) does.`);
     }
-    const unknown = Object.keys(updater).filter((key) => !['url', 'publicKey'].includes(key));
+    const unknown = Object.keys(updater).filter((key) => !['url', 'pageUrl', 'publicKey'].includes(key));
     if (unknown.length > 0) throw new Error(`crossbind: updater() takes ${keys}; ${unknown.join(', ')} is none of them.`);
-    const url = URL.canParse(updater.url) ? new URL(updater.url) : null;
-    const isLocal = url?.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-    // The host takes the address as a C string, as it is written, and the update's file from beside the manifest.
-    if (!url || !(url.protocol === 'https:' || isLocal) || /[^\x21-\x7e]|["\\]/.test(updater.url) || url.pathname.endsWith('/')) {
-        throw new Error(`crossbind: updater's url ${JSON.stringify(updater.url)} is no https address of a manifest, as https://example.com/updates/<name>-{platform}-{arch}.update.json is; http serves localhost alone.`);
-    }
+    const addresses = {
+        ...((updater.url !== undefined || updater.pageUrl === undefined) && {
+            url: checkedAddress('url', updater.url, 'a manifest, as https://example.com/updates/<name>-{platform}-{arch}.update.json'),
+        }),
+        ...(updater.pageUrl !== undefined && { pageUrl: checkedPageUrl(updater.pageUrl) }),
+    };
     const publicKey = Buffer.from(typeof updater.publicKey === 'string' ? updater.publicKey : '', 'base64');
     if (publicKey.length !== 32 || publicKey.toString('base64') !== updater.publicKey) {
         throw new Error(`crossbind: updater's publicKey ${JSON.stringify(updater.publicKey)} is no Ed25519 public key, which \`crossbind key create updater\` prints.`);
@@ -64,7 +89,7 @@ export function appUpdater(api) {
     if (!UPDATE_NAME.test(api.project.name)) {
         throw new Error(`crossbind: general.name ${JSON.stringify(api.project.name)} names an app's update files, which an app fetches by name: letters, digits, and . _ ~ - alone, not starting with a dot. Change general.name in crossbind.config.js.`);
     }
-    return { url: updater.url, publicKey: updater.publicKey, version };
+    return { ...addresses, publicKey: updater.publicKey, version };
 }
 
 const publicKeyOf = (privateKey) => crypto.createPublicKey(privateKey).export({ format: 'der', type: 'spki' }).subarray(PUBLIC_DER.length);
@@ -144,7 +169,7 @@ export function makeUpdate(api, { app, arch, made }) {
     return [file, manifest];
 }
 
-function signingFor(context) {
+export function signingFor(context) {
     const updater = appUpdater(context);
     const seed = Buffer.from(context.settings.UPDATER_PRIVATE_KEY, 'base64');
     if (seed.length !== 32) throw new Error(`crossbind: ${UPDATER_KEY} is no Ed25519 private key, which \`crossbind key create updater\` prints.`);

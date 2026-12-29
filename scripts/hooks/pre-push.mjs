@@ -8,6 +8,7 @@ export const CI_TESTED = Object.freeze([
     'crossbind',
     '@crossbind/app',
     '@crossbind/example-mobile-services',
+    '@crossbind/extension-updater',
     '@crossbind/learn',
     '@crossbind/landing',
     '@crossbind/playground',

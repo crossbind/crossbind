@@ -1,0 +1,18 @@
+{
+    "name": "@crossbind/e2e-app-page-updates",
+    "version": "1.0.0",
+    "private": true,
+    "description": "crossbind - an app that updates its page alone, from a server beside it",
+    "license": "MIT",
+    "type": "module",
+    "scripts": {
+        "build": "node e2e/build.mjs",
+        "e2e:prod": "node e2e/run.mjs"
+    },
+    "devDependencies": {
+        "@crossbind/extension-app": "workspace:^",
+        "@crossbind/extension-updater": "workspace:^",
+        "crossbind": "workspace:^",
+        "vite": "^8.2.1"
+    }
+}

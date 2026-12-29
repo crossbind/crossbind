@@ -144,7 +144,7 @@ export default function snapStore() {
         },
         publisher: {
             store: 'Snap Store',
-            takes: { linux: { form: 'snap' } },
+            takes: { linux: { form: 'snap', needs: { update: { is: false, why: 'the Snap Store updates the apps it installs' } } } },
             canStage: true,
             options: { channel: { help: 'the testing channel the snap goes on: edge, beta or candidate', default: 'edge' } },
             check,

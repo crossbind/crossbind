@@ -36,7 +36,10 @@ std::string secondPage() {
 }  // namespace
 
 void crossbind_extension_pages(crossbind::Registry &registry) {
-    if (fs::remove(nextFile())) crossbind::usePage(secondPage());
+    // The launch is the app's by then, and no window is open yet.
+    registry.onStart([] {
+        if (fs::remove(nextFile())) crossbind::usePage(secondPage());
+    });
     registry.function("pages.nativePart", [](crossbind::Call call) { call.resolve(crossbind::nativePart()); });
     registry.function("pages.use", [](crossbind::Call call) {
         const std::string page = call.options()["page"].asString();

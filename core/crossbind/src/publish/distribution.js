@@ -35,6 +35,10 @@ function base(plan, machine) {
         root: output.extension?.root, given: output.given, number, targets: plan.jobs };
 }
 
+async function addNativeHost(context, config) {
+    return Object.assign(context.host, (await import('../build/host.js')).nativeHost(config));
+}
+
 export function common(products) {
     return Object.fromEntries(Object.entries(products[0]).filter(([key, value]) => products.every(other => isDeepStrictEqual(other[key], value))));
 }
@@ -53,6 +57,7 @@ export async function measure(plan, machine, building = true) {
     const needs = needsOf(plan).filter(need => building || !('is' in need || need.atLeast || need.isOptional));
     plan.asked = askedOf(needs);
     const context = base(plan, machine);
+    if (context.host) await addNativeHost(context, plan.config);
     const manifest = plan.config.package ?? {};
     const { author, repository } = manifest;
     const facts = await plan.output.product?.facts(context) ?? {};
@@ -139,7 +144,7 @@ export function assemblyOf(plan, machine) {
 
 export async function assemble(plan, { context, targets }, host) {
     const { output } = plan;
-    if (host) Object.assign(context.host, (await import('../build/host.js')).nativeHost(plan.config), host);
+    if (host) Object.assign(await addNativeHost(context, plan.config), host);
     const data = Object.assign({}, ...targets.map(target => target.data));
     const made = await output.assemble?.({ ...context, targets, data, programs: [] }) ?? {};
     const files = targets.flatMap(target => filesOf(target.files, target.work, target.arch));

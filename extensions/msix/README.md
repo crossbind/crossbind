@@ -44,8 +44,7 @@ Windows installs it where that certificate is trusted.
   cannot tell it from the release.
 - The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app
   also opens by its executable's name, as an alias.
-- An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package,
-  updates it.
+- An app from its package does not update itself, but for its page: the Store, or a newer package, updates it.
 
 ## Platforms
 

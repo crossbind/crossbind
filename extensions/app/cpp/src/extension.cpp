@@ -469,6 +469,7 @@ Hooks &hooks() {
 
 // The app runs on with its launch, so its extensions quit with it.
 std::atomic<bool> isLaunched{false};
+std::atomic<bool> haveStartsRun{false};
 // Once the extensions have quit, as before a failure's message box shows, nothing asks or tells them more.
 std::atomic<bool> hasQuit{false};
 
@@ -1148,6 +1149,8 @@ void startExtension(const char *name, const char *options, void (*entry)(Registr
 
 bool hasStarted() { return isSealed; }
 
+bool mayShowPage() { return haveStartsRun; }
+
 std::string holderOf(const std::string &role) {
     const auto holder = hooks().holders.find(role);
     return holder == hooks().holders.end() ? "" : holder->second;
@@ -1213,6 +1216,7 @@ void started() {
             throw std::runtime_error("the extension " + extension + " failed to start");
         }
     }
+    haveStartsRun = true;
 }
 
 namespace {

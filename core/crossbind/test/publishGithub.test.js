@@ -66,3 +66,15 @@ test('release requires a draft and can be repeated', async () => {
     await release();
     expect(api.publishRelease).toHaveBeenCalledExactlyOnceWith(session.call, draft);
 });
+
+test("an app's whole updates look for the newest release's manifest, and those of its page alone for none", async () => {
+    api.releaseOf.mockResolvedValue(null);
+    const warned = async (update) => {
+        context.warn.mockClear();
+        await publisher.check({ ...context, project: { name: 'demo' }, product: { ...product, update } });
+        return context.warn.mock.calls.flat();
+    };
+    expect(await warned({ url: 'https://example.com/demo.json' })).toEqual([expect.stringContaining('looks for its updates at https://example.com/demo.json')]);
+    expect(await warned({ url: 'https://github.com/demo/app/releases/latest/download/demo-{platform}-{arch}.update.json' })).toEqual([]);
+    expect(await warned({ pageUrl: 'https://example.com/{native}.page-update' })).toEqual([]);
+});

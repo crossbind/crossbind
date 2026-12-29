@@ -113,6 +113,8 @@ std::string usedPage();
 void pageReplaced();
 // Whether the app's extensions have all started, which serveOrigin() and invoke() wait for.
 bool hasStarted();
+// Whether each onStart ran as well, after which a window may show the app's page.
+bool mayShowPage();
 // Answers a request of a served origin's with its handler, as a route answers its own, but /__crossbind/app.js, which the
 // host answers from the app's own files: respond() may be called from any thread.
 void answerOriginRequest(const std::string &name, std::function<void(Request)> handler, SchemeRequest request, SchemeRespond respond);

@@ -811,9 +811,9 @@ std::string appId();
 std::string nativePart();
 
 // Serves the app's page from this folder from now on, an absolute path with an index.html, or from the app's own again
-// for an empty one, from any thread. Given in the extension's entry, it is what the app shows first; later, each window
-// that shows a page of the app's loads the one it opened with anew. The folder's files must stay as they are while it is
-// used. A page a dev server serves stays. The next run starts with the app's own.
+// for an empty one, from any thread. Given in the extension's entry or its onStart, it is what the app shows first; later,
+// each window that shows a page of the app's loads the one it opened with anew. The folder's files must stay as they are
+// while it is used. A page a dev server serves stays. The next run starts with the app's own.
 void usePage(const std::string &folder);
 
 #ifdef __APPLE__
