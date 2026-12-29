@@ -41,6 +41,7 @@ jmethodID answerDownload;
 jmethodID stopDownload;
 jmethodID serveOriginMethod;
 jmethodID endOriginMethod;
+jmethodID replacePageMethod;
 // HostFetch, the fetch() of the activity's Java, which a thread of the host's own finds by the activity's class loader.
 jclass fetchClass;
 jmethodID fetchMethod;
@@ -340,6 +341,7 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_dev_crossbind_app_CrossbindActivi
         stopDownload = env->GetStaticMethodID(type, "stopDownload", "(I)V");
         serveOriginMethod = env->GetStaticMethodID(type, "serveOrigin", "([B[B[B[B[B)V");
         endOriginMethod = env->GetStaticMethodID(type, "endOrigin", "([B)V");
+        replacePageMethod = env->GetStaticMethodID(type, "replacePage", "()V");
         fetchClass = static_cast<jclass>(env->NewGlobalRef(env->FindClass("dev/crossbind/app/HostFetch")));
         fetchMethod = env->GetStaticMethodID(fetchClass, "fetch", "(I[B[B[[B[BIIZ)V");
         resources = asciiOf(env, files);
@@ -509,6 +511,12 @@ void crossbind::app::originServed(const std::string &name) {
     env->DeleteLocalRef(role);
     env->DeleteLocalRef(named);
     env->DeleteLocalRef(origin);
+}
+
+void crossbind::app::pageReplaced() {
+    JNIEnv *env = attachedEnv();
+    env->CallStaticVoidMethod(activityClass, replacePageMethod);
+    clearException(env);
 }
 
 void crossbind::app::originEnded(const std::string &name) {

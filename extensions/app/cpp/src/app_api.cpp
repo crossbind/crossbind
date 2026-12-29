@@ -25,7 +25,15 @@ namespace {
 std::mutex grantedMutex;
 std::vector<std::string> granted;
 
+std::mutex pageMutex;
+std::string pageFolder;
+
 }  // namespace
+
+std::string usedPage() {
+    std::lock_guard<std::mutex> lock(pageMutex);
+    return pageFolder;
+}
 
 // The read-only folder of the files app.files lists, beside the page among the app's resources.
 Paths paths() {
@@ -347,6 +355,22 @@ namespace crossbind {
 std::string appName() { return CROSSBIND_APP_NAME; }
 
 std::string appId() { return CROSSBIND_APP_ID; }
+
+std::string nativePart() { return CROSSBIND_APP_NATIVE_PART; }
+
+void usePage(const std::string &folder) {
+    const std::filesystem::path page = app::pathOf(folder);
+    std::error_code error;
+    if (!folder.empty() && (!page.is_absolute() || !std::filesystem::is_regular_file(page / "index.html", error))) {
+        throw std::invalid_argument("crossbind: usePage() takes the absolute path of a folder with an index.html, which " + folder + " is not");
+    }
+    if (app::devUrl()) return;
+    {
+        std::lock_guard<std::mutex> lock(app::pageMutex);
+        app::pageFolder = folder;
+    }
+    if (app::hasStarted()) app::pageReplaced();
+}
 
 // A path that is not absolute, as an empty one, would reach every file the shell's functions take.
 void allowPath(const std::string &path) {

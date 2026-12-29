@@ -28,7 +28,7 @@ Read `docs/ARCHITECTURE.md` for the system flow and `docs/CODEMAP.md` before gue
 ## Required workflow
 
 1. Inspect the relevant implementation and its nearest tests.
-2. Read the matching API document or playbook for behavior that crosses package boundaries.
+2. Read the matching API document or playbook for behavior that crosses package boundaries. Where it and the code disagree, find in git history which one changed and why before you build on either.
 3. Make the smallest coherent change; preserve unrelated user work.
 4. Run the narrowest test/build that proves the change, then the package-level gate when risk warrants it.
 5. Report changed files, validation and any remaining risk. Do not commit, push, publish or open a pull request unless explicitly asked.
@@ -70,6 +70,7 @@ Do not run the full native matrix when a narrow test proves the changed surface.
 - `crossbind.config.js` is build-time configuration; `initNative(opts)` is runtime configuration.
 - `nativeDir` may contain multiple paths; never treat it as a scalar.
 - Cross-package native dependencies must be declared in package manifests so pnpm order matches link order.
+- A crossbind takes a range of extension contracts, `OLDEST_EXTENSION_CONTRACT` to `EXTENSION_CONTRACT` in `core/crossbind/src/utils/extensions.js`. An addition raises the newest alone, a breaking change both; the numbers in `extension.h` and `Extension.java` and the reference's Versions section follow. Extensions already written keep their number.
 - Published native sources and binaries require pinned versions, integrity and upstream license metadata.
 - Do not assume Wasm/native code is faster than JavaScript without a representative measurement.
 

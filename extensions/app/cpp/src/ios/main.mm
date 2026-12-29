@@ -119,8 +119,7 @@ UIColor *backgroundColor() {
     // own: a link that launched the scene waits for the page to ask.
     windowId = app::windowOpened((__bridge void *)self.window, (__bridge void *)webView, opening.name);
     sceneOpened((UIWindowScene *)scene, windowId, opening);
-    const std::string url = app::attach(*core, (__bridge void *)webView, devUrl, windowId);
-    const std::string page = opening.path == "/" ? url : app::originOf(url) + opening.path;
+    const std::string page = app::attach(*core, (__bridge void *)webView, devUrl, windowId, opening.path);
     NSURLRequest *request = [NSURLRequest requestWithURL:[NSURL URLWithString:@(page.c_str())]];
 #ifdef CROSSBIND_APP_DEV
     whenDevServerAnswers([webView, request] { [webView loadRequest:request]; });

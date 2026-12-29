@@ -15,8 +15,13 @@ export default {
     'Options received from the project.': 'プロジェクトから受け取ったオプション。',
     'Contributions to a channel opened by another extension. An app opens `app:part`.':
         'ほかの拡張機能が開いたチャンネルへの提供内容。アプリは `app:part` を開きます。',
-    'Declare `contract: 13`. Use the matching crossbind packages together. A project can select extensions by platform. Each selected descriptor must implement the expected contract.':
-        '`contract: 13` を宣言します。対応する crossbind のパッケージは一緒に使ってください。プロジェクトはプラットフォームごとに拡張機能を選択できます。選択された各記述子は、期待される契約を実装する必要があります。',
+    '`contract` names the version of this API the extension is written for. This crossbind takes versions `13` to `14`. Name the oldest one that has everything the extension uses, so it builds with as many crossbind versions as it can.':
+        '`contract` は、拡張機能が対象とするこの API のバージョンを示します。この crossbind はバージョン `13` から `14` までに対応します。拡張機能が使うものをすべて含む、最も古いバージョンを指定してください。そうすれば、できるだけ多くの crossbind のバージョンでビルドできます。',
+    'The oldest version this crossbind takes.': 'この crossbind が対応する最も古いバージョンです。',
+    'Adds `usePage()` and `nativePart()` to the [native code](/reference/extension-api/native/).':
+        '[ネイティブコード](/reference/extension-api/native/)に `usePage()` と `nativePart()` を追加します。',
+    'On any other version the build stops and says what to update: the extension or crossbind. An extension that also works with versions from before a breaking change lists them, as in `contract: [12, 13]`. To use a newer function only where the host has it, check `#if CROSSBIND_EXTENSION_CONTRACT >= 14` in C++ and `Extension.CONTRACT` in Java. [The contract](/guide/using-extensions/#contract) says which changes raise the version.':
+        'それ以外のバージョンではビルドが停止し、拡張機能と crossbind のどちらを更新すべきかを示します。破壊的変更より前のバージョンでも動く拡張機能は、`contract: [12, 13]` のように列挙します。新しい関数をホストにある場合だけ使うには、C++ では `#if CROSSBIND_EXTENSION_CONTRACT >= 14`、Java では `Extension.CONTRACT` を確認します。どの変更でバージョンが上がるかは[契約](/guide/using-extensions/#contract)にあります。',
     'Parts and roles': 'パーツと役割',
     'Set `roles` to the roles a part implements. If a part takes `tray` only on macOS, other platforms keep the host’s tray. Set `app:part.options` to a JSON value or return one from a function of `{ platform, app, project }`. The native entry reads it through `registry.options()`. A part that updates the app provides `update`. List third-party code in `bundled` so `crossbind licenses` can include it.':
         '`roles` には、パーツが実装する役割を設定します。パーツが macOS でだけ `tray` を担う場合、ほかのプラットフォームではホストのトレイが残ります。`app:part.options` には JSON の値を設定するか、`{ platform, app, project }` の関数からそれを返します。ネイティブのエントリは `registry.options()` でそれを読みます。アプリを更新するパーツは `update` を提供します。`crossbind licenses` が含められるよう、サードパーティのコードを `bundled` に挙げてください。',

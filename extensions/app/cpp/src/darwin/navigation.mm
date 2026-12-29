@@ -615,6 +615,11 @@ void openPageWindow(void *webView, void *navigationAction) {
     if (answer == app::NavigationAnswer::openOutside) openOutside(url);
 }
 
+void forgetPageFiles(void *webView, std::function<void()> done) {
+    WKWebsiteDataStore *store = ((__bridge WKWebView *)webView).configuration.websiteDataStore;
+    [store removeDataOfTypes:[NSSet setWithObject:WKWebsiteDataTypeMemoryCache] modifiedSince:NSDate.distantPast completionHandler:^{ done(); }];
+}
+
 void loadOwnPage(void *webView, const std::string &url) {
     WKWebView *view = (__bridge WKWebView *)webView;
     CBNavigationLock *lock = objc_getAssociatedObject(view, &lockKey);

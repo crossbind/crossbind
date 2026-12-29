@@ -290,6 +290,7 @@ describe("the header a desktop app's host builds with", () => {
             '#define CROSSBIND_APP_PERMISSION_LOCATION 0',
             '#define CROSSBIND_APP_ID "dev.crossbind.demo-app"',
             '#define CROSSBIND_APP_NAME "Demo App"',
+            '#define CROSSBIND_APP_NATIVE_PART ""',
             '#define CROSSBIND_APP_WINDOW_WIDTH 800',
             '#define CROSSBIND_APP_WINDOW_HEIGHT 600',
             '#define CROSSBIND_APP_WINDOW_MIN_WIDTH 400',
@@ -357,13 +358,20 @@ describe("the header a desktop app's host builds with", () => {
         expect(appHeader({ general: { name: 'demo' }, app: {} }, 'win32')).toContain('#define CROSSBIND_APP_VERSION_NUMBERS 1,0,0,0\n');
     });
 
-    test("gives a phone's host the app's id and name alone, so the desktop's options do not stop its build", () => {
+    test("gives a phone's host the app's id, name and native part alone, so the desktop's options do not stop its build", () => {
         expect(appHeader(config({ id: 'com.example.my_app', window: 800 }), 'android')).toBe([
             '// crossbind writes this file from crossbind.config.js and package.json.',
             '#define CROSSBIND_APP_ID "com.example.my_app"',
             '#define CROSSBIND_APP_NAME "demo-app"',
+            '#define CROSSBIND_APP_NATIVE_PART ""',
             '',
         ].join('\n'));
+    });
+
+    test("carries the id of the app's native part, which nativePart() gives", () => {
+        for (const platform of ['android', 'ios', 'darwin', 'linux', 'win32']) {
+            expect(appHeader(config(), platform, null, false, '0123456789abcdef')).toContain('#define CROSSBIND_APP_NATIVE_PART "0123456789abcdef"\n');
+        }
     });
 
     test("leaves the app's URL schemes to its extensions' registration, and one instance to the instance's options", () => {

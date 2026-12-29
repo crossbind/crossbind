@@ -51,9 +51,13 @@ export function checkedExtension(extension, root, where) {
     return { name: extension.name, root, options: extension.options, ...roles };
 }
 
-export const EXTENSION_CONTRACT = 13;
+// The versions of the contract this crossbind takes. What only adds to the contract raises the newest alone, so extensions
+// written for an older one keep building; what breaks one of them raises the oldest too. The reference lists each version
+// (landing/src/reference/pages/extension-api/descriptor.js).
+export const OLDEST_EXTENSION_CONTRACT = 13;
+export const EXTENSION_CONTRACT = 14;
 
-// A package can support several contracts. This build requires the current one.
+// A package can support several contracts, one of which this crossbind has to take.
 export function checkedContract(extension, where, update) {
     const { contract } = extension;
     if (contract === undefined) {
@@ -64,11 +68,11 @@ export function checkedContract(extension, where, update) {
         throw new Error(`crossbind: ${where}'s contract ${JSON.stringify(contract)} is no version of crossbind's extension contract, as ${EXTENSION_CONTRACT} or [${EXTENSION_CONTRACT}, ${EXTENSION_CONTRACT + 1}] is.`);
     }
     const named = versions.join(' and ');
-    if (versions.includes(EXTENSION_CONTRACT)) return;
+    if (versions.some((version) => version >= OLDEST_EXTENSION_CONTRACT && version <= EXTENSION_CONTRACT)) return;
     if (versions.every((version) => version > EXTENSION_CONTRACT)) {
         throw new Error(`crossbind: ${where} is written for crossbind's extension contract ${named}, newer than this crossbind's ${EXTENSION_CONTRACT}: update crossbind.`);
     }
-    throw new Error(`crossbind: ${where} is written for crossbind's extension contract ${named}, older than this crossbind's ${EXTENSION_CONTRACT}: ${update}.`);
+    throw new Error(`crossbind: ${where} is written for crossbind's extension contract ${named}, older than this crossbind's ${OLDEST_EXTENSION_CONTRACT} to ${EXTENSION_CONTRACT}: ${update}.`);
 }
 
 // The extension package a listed extension's folder is in, under the project's base, which its package.json names as

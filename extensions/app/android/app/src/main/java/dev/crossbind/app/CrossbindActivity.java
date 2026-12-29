@@ -609,6 +609,21 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
         });
     }
 
+    // The app's page comes from another folder from now on, from whichever thread: a WebView that shows a page of the
+    // app's loads the first one anew, and Back leads to none of the page before.
+    static void replacePage() {
+        MAIN.post(() -> {
+            CrossbindActivity activity = current;
+            if (activity == null || activity.webView == null) return;
+            String shown = activity.webView.getUrl();
+            if (shown != null && !activity.origins.contains(documentOriginOf(shown))) return;
+            activity.forgetsHistory = true;
+            // The files it keeps in memory would show again under their URLs.
+            activity.webView.clearCache(false);
+            activity.webView.loadUrl(activity.firstUrl);
+        });
+    }
+
     // The history cleared, once a served origin ended, as the app's own page is the one shown: the page its window came
     // back to as the origin ended, or the first page loaded in place of the origin's; and Back matched again.
     private void forgetHistory(String shown) {

@@ -442,7 +442,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
 
 // Builds an app's host from the project's archives and the given bridges, its Hermes bytecode and the page runtime the
 // page loads as crossbind.js, and puts them into an app without a page.
-export default async function buildApp(target, { bridges = [], force = false } = {}) {
+export default async function buildApp(target, { bridges = [], force = false, nativePart } = {}) {
     if (['darwin', 'ios'].includes(target.platform) && process.platform !== 'darwin') {
         host().logger.info(`[${target.path}] app skipped (macOS and iOS apps build on a macOS host)`);
         return false;
@@ -457,7 +457,7 @@ export default async function buildApp(target, { bridges = [], force = false } =
     const icon = readAppIcon(appConfig());
     const extensions = extensionsOf(target.platform);
     const hasPush = extensions.entitlements.some(([, entitlements]) => Object.hasOwn(entitlements, 'aps-environment'));
-    const header = appHeader(appConfig(), target.platform, appGroupOf(target.platform, extensions), hasPush);
+    const header = appHeader(appConfig(), target.platform, appGroupOf(target.platform, extensions), hasPush, nativePart);
     const carried = carriedFilesOf(extensions.files, ownFiles());
     const carriedPaths = new Set(carried);
     // Whether the extension that owns a launch has native code, or for the app's own one that holds the role.

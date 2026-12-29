@@ -64,9 +64,6 @@ DesktopWindow &windowAt(uint64_t id) {
     return at->second;
 }
 
-// The URL of one of the app's pages: the first window's own, and another path at the same origin.
-std::string urlOf(const std::string &first, const std::string &path) { return path == "/" ? first : originOf(first) + path; }
-
 // Closes a window the host let close, its own children first: the extensions hear of it while it is there, then it goes.
 // The app quits as its last window closes.
 void closeNow(uint64_t id) {
@@ -165,8 +162,7 @@ void openAppWindow(const WindowOptions &options, WindowOpened done) {
     const uint64_t id = windowOpened(native, webView, options.name);
     readyWindow(native, webView, id, options, parent, ignored);
     DesktopWindow &opened = open.emplace(id, DesktopWindow{std::move(view), native, webView, options.parent, options.modal}).first->second;
-    const std::string url = attach(*running, webView, devServer, id);
-    opened.view->navigate(urlOf(url, options.path));
+    opened.view->navigate(attach(*running, webView, devServer, id, options.path));
     presentWindow(native, webView, options, parent);
     done(std::nullopt, id, std::move(ignored));
 }

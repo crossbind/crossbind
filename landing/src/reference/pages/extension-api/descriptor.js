@@ -18,7 +18,15 @@ export default {
             ],
         },
         { type: 'h2', id: 'versions', text: 'Versions' },
-        { type: 'p', text: 'Declare `contract: 13`. Use the matching crossbind packages together. A project can select extensions by platform. Each selected descriptor must implement the expected contract.' },
+        { type: 'p', text: '`contract` names the version of this API the extension is written for. This crossbind takes versions `13` to `14`. Name the oldest one that has everything the extension uses, so it builds with as many crossbind versions as it can.' },
+        {
+            type: 'entries',
+            items: [
+                { name: '`13`', text: 'The oldest version this crossbind takes.' },
+                { name: '`14`', text: 'Adds `usePage()` and `nativePart()` to the [native code](/reference/extension-api/native/).' },
+            ],
+        },
+        { type: 'p', text: 'On any other version the build stops and says what to update: the extension or crossbind. An extension that also works with versions from before a breaking change lists them, as in `contract: [12, 13]`. To use a newer function only where the host has it, check `#if CROSSBIND_EXTENSION_CONTRACT >= 14` in C++ and `Extension.CONTRACT` in Java. [The contract](/guide/using-extensions/#contract) says which changes raise the version.' },
         { type: 'h2', id: 'parts', text: 'Parts and roles' },
         { type: 'p', text: 'Set `roles` to the roles a part implements. If a part takes `tray` only on macOS, other platforms keep the host’s tray. Set `app:part.options` to a JSON value or return one from a function of `{ platform, app, project }`. The native entry reads it through `registry.options()`. A part that updates the app provides `update`. List third-party code in `bundled` so `crossbind licenses` can include it.' },
         { type: 'p', text: 'Put shared files under `sources` and platform-specific files under `macos`, `linux`, `windows`, `ios` or `android`. A platform may add `frameworks`, `libraries`, `plist`, `entitlements`, `manifest` and `maven` as appropriate. See [mobile parts](/reference/extension-api/mobile/), [native code](/reference/extension-api/native/) and [page requests](/reference/extension-api/page/).' },

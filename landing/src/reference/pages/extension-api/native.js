@@ -184,6 +184,14 @@ void crossbind_extension_clipboard(crossbind::Registry &registry) {
                     text: 'The app\'s name, as its window and dialogs show it, and its id, as `app({ id })` gives it: its bundle identifier on Apple\'s platforms, its application id on Android.',
                 },
                 {
+                    name: '`nativePart()`',
+                    text: 'The id of the app\'s native part, 16 hex digits. It changes with the native code, the extensions and their options, not with the page or the app\'s version, name and icon, so a page built beside one id fits every app with the same one. Empty in a development build.',
+                },
+                {
+                    name: '`usePage(folder)`',
+                    text: 'Shows the page in `folder`, an absolute path with an `index.html`, in place of the app\'s own, from any thread. Called in the extension\'s entry, it is the first page the app shows; called later, each window loads its page again from the new folder. An empty `folder` brings the app\'s own page back. Keep the files as they are while they are in use, and call it at each start: the app always starts with its own page otherwise. It changes nothing while a dev server serves the page.',
+                },
+                {
                     name: '`registerForPush()`',
                     text: 'On iOS and macOS, asks the system for the app\'s push token, from any thread: each extension\'s `onPushToken` gets it, or its `onPushTokenFailure` why the system gave none, as to an app without the `aps-environment` entitlement.',
                 },

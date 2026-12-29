@@ -751,7 +751,8 @@ void Core::serve(SchemeRequest request, SchemeRespond answer) {
     }
     const auto route = ROUTES.find(request.path);
     if (route == ROUTES.end()) {
-        respond(pageFile(pageDir_, request.path));
+        const std::string used = usedPage();
+        respond(pageFile(used.empty() ? pageDir_ : used, request.path));
         return;
     }
     // An Android page's bytes come over its port, of no URL, which its token alone names.

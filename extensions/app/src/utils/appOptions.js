@@ -436,13 +436,14 @@ function windowDefines(window) {
     ];
 }
 
-// The header an app's host compiles its id and name with, an iOS or desktop host the color it shows until its page paints
-// and the devices the page may use, an iOS host the App Group of its extensions' targets and whether the app gets pushes, a
-// desktop host its window, and a Windows host its version resource.
-export function appHeader(config, platform, appGroup = null, hasPush = false) {
+// The header an app's host compiles its id, its name and its native part's id with, an iOS or desktop host the color it
+// shows until its page paints and the devices the page may use, an iOS host the App Group of its extensions' targets and
+// whether the app gets pushes, a desktop host its window, and a Windows host its version resource.
+export function appHeader(config, platform, appGroup = null, hasPush = false, nativePart = '') {
     const comment = '// crossbind writes this file from crossbind.config.js and package.json.';
     const id = `#define CROSSBIND_APP_ID "${platform === 'android' ? androidAppId(config) : appId(config)}"`;
     const name = `#define CROSSBIND_APP_NAME "${appDisplayName(config)}"`;
+    const part = `#define CROSSBIND_APP_NATIVE_PART "${nativePart}"`;
     const color = appBackgroundColor(config);
     const dark = platform === 'ios' ? appDarkBackgroundColor(config) : null;
     const permissions = appPermissions(config);
@@ -461,7 +462,7 @@ export function appHeader(config, platform, appGroup = null, hasPush = false) {
     const windows = platform === 'ios' && iosMultipleWindows(config) ? ['#define CROSSBIND_APP_IOS_MULTIPLE_WINDOWS 1'] : [];
     const group = platform === 'ios' && appGroup ? [`#define CROSSBIND_APP_GROUP "${appGroup}"`] : [];
     const push = platform === 'ios' && hasPush ? ['#define CROSSBIND_APP_PUSH 1'] : [];
-    if (!DESKTOP.includes(platform)) return [comment, ...page, ...windows, ...group, ...push, id, name, ''].join('\n');
+    if (!DESKTOP.includes(platform)) return [comment, ...page, ...windows, ...group, ...push, id, name, part, ''].join('\n');
     // The category goes to the Info.plist and the desktop entry, which the build writes later; any desktop refuses a
     // wrong one here.
     const copyright = appCopyright(config);
@@ -471,6 +472,7 @@ export function appHeader(config, platform, appGroup = null, hasPush = false) {
         ...page,
         id,
         name,
+        part,
         ...windowDefines(appWindow(config)),
     ];
     if (platform === 'win32') {

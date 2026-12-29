@@ -4,6 +4,8 @@
 
 #include <webkit2/webkit2.h>
 
+#include <memory>
+
 using crossbind::CertificateError;
 using crossbind::HttpAuthentication;
 namespace app = crossbind::app;
@@ -138,6 +140,16 @@ void restrictNavigation(void *webView, std::function<void(const std::string &)> 
     g_signal_connect(WEBKIT_WEB_VIEW(webView), "load-changed", G_CALLBACK(onLoadChanged), lock);
     g_signal_connect(WEBKIT_WEB_VIEW(webView), "authenticate", G_CALLBACK(onAuthenticate), nullptr);
     g_signal_connect(WEBKIT_WEB_VIEW(webView), "load-failed-with-tls-errors", G_CALLBACK(onTlsErrors), lock);
+}
+
+void forgetPageFiles(void *webView, std::function<void()> done) {
+    const auto cleared = [](GObject *manager, GAsyncResult *result, gpointer data) {
+        webkit_website_data_manager_clear_finish(WEBKIT_WEBSITE_DATA_MANAGER(manager), result, nullptr);
+        const std::unique_ptr<std::function<void()>> waiting(static_cast<std::function<void()> *>(data));
+        (*waiting)();
+    };
+    webkit_website_data_manager_clear(webkit_web_view_get_website_data_manager(WEBKIT_WEB_VIEW(webView)), WEBKIT_WEBSITE_DATA_MEMORY_CACHE, 0,
+        nullptr, cleared, new std::function<void()>(std::move(done)));
 }
 
 void loadOwnPage(void *webView, const std::string &url) {
