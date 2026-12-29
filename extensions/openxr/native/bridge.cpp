@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cmath>
 #include <mutex>
+#include <optional>
 #include <stdexcept>
 #include <thread>
 #include <unordered_set>
@@ -90,6 +91,7 @@ struct Session {
     std::atomic<bool> started{false}, stop{false}, finished{false};
     std::mutex mutex;
     std::shared_ptr<const Scene> scene = std::make_shared<Scene>();
+    std::optional<Call> frame; // the page waiting for the next one
 };
 
 // A single headset serves a single page. A new session from the same page must
@@ -207,6 +209,14 @@ void run(const std::shared_ptr<Session>& state, Call call, Options options, bool
                     call.send(Value::Object{{"session", state->id}, {"compositionLayers", compositionLayers}});
                 },
                 [&](std::string id) { call.send(Value::Object{{"select", std::move(id)}}); },
+                [&](double time) {
+                    std::optional<Call> waiting;
+                    {
+                        std::lock_guard lock(state->mutex);
+                        waiting.swap(state->frame);
+                    }
+                    if (waiting) waiting->resolve(time);
+                },
             });
         }
     } catch (const std::exception& e) {
@@ -221,7 +231,13 @@ void run(const std::shared_ptr<Session>& state, Call call, Options options, bool
         if (!state->stop) host.projectDeclined = true;
     }
 #endif
-    state->finished = true;
+    std::optional<Call> waiting;
+    {
+        std::lock_guard lock(state->mutex);
+        state->finished = true;
+        waiting.swap(state->frame);
+    }
+    if (waiting) waiting->resolve();
     if (probe) call.resolve(supported && !state->stop);
     else if (failure.empty() || state->stop) call.resolve();
     else call.reject("crossbind: openxr session failed: " + failure);
@@ -408,6 +424,20 @@ void crossbind_extension_openxr(crossbind::Registry& registry) {
         {
             std::lock_guard lock(state->mutex);
             state->scene.swap(next);
+        }
+        call.resolve();
+    });
+    // The page asks for each frame, so a slow one skips some and none queue up.
+    // A sleeping headset leaves it waiting. Null means the session is over.
+    registry.function("openxr.frame", roles, [](crossbind::Call call) {
+        auto state = sessionOf(call);
+        {
+            std::lock_guard lock(state->mutex);
+            if (state->frame) invalid("already waits for a frame");
+            if (!state->finished) {
+                state->frame = std::move(call);
+                return;
+            }
         }
         call.resolve();
     });

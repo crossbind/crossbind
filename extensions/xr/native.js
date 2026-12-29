@@ -13,7 +13,7 @@ export async function supportsNative({ handTracking = false, passthrough = false
 // when this page goes away, including on navigation and development reloads.
 export function startNative({ handTracking = false, passthrough = false, layers }, { onSelect, onEnd, onError }) {
     return new Promise((resolve, reject) => {
-        let session, pending, busy = false, ending = false, ended = false;
+        let session, pending, shift, busy = false, ending = false, ended = false;
 
         // Bound the queue at one in-flight update and one latest snapshot.
         // The render thread draws its last accepted scene between edits.
@@ -42,6 +42,14 @@ export function startNative({ handTracking = false, passthrough = false, layers 
             }
             pending = snapshot;
             if (!busy) void flush();
+        }
+
+        // The headset has a clock of its own. Tell its frames in the page's.
+        async function frame() {
+            const time = await invoke('openxr.frame', { session });
+            if (typeof time !== 'number') return null;
+            shift ??= performance.now() - time;
+            return time + shift;
         }
 
         async function end() {
@@ -74,7 +82,7 @@ export function startNative({ handTracking = false, passthrough = false, layers 
                 if (ended || ending) return;
                 if (message.session && !session) {
                     session = message.session;
-                    resolve({ render, end, compositionLayers: message.compositionLayers === true });
+                    resolve({ render, frame, end, compositionLayers: message.compositionLayers === true });
                 } else if (session && typeof message.select === 'string') {
                     onSelect(message.select);
                 }

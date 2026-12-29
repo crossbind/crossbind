@@ -501,6 +501,7 @@ struct Session {
         XrCompositionLayerProjection projection{XR_TYPE_COMPOSITION_LAYER_PROJECTION};
         XrCompositionLayerProjectionView views[2]{};
         if (frame.shouldRender) {
+            callbacks.frame(frame.predictedDisplayTime / 1e6);
             XrViewLocateInfo locate{XR_TYPE_VIEW_LOCATE_INFO};
             locate.viewConfigurationType = stereo;
             locate.displayTime = frame.predictedDisplayTime;

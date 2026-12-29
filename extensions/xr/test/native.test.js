@@ -94,3 +94,35 @@ test('a failed edit leaves the session active, a failed runtime ends it', async 
     assert.deepEqual(events, ['bad edit', 'runtime lost', 'stopped']);
     assert.equal(session.ended, true);
 });
+
+test('a simulation steps by the headset\'s frames in the page\'s own time, and a session that ends meanwhile is no error', async t => {
+    const { promise, resolve: finish } = Promise.withResolvers();
+    const frames = [], times = [], errors = [];
+    host(t, (name, options, { onMessage }) => {
+        if (name === 'openxr.start') {
+            onMessage({ session: '7' });
+            return promise;
+        }
+        assert.equal(name, 'openxr.frame');
+        assert.equal(options.session, '7');
+        frames.push(Promise.withResolvers());
+        return frames.at(-1).promise;
+    });
+    const session = await XR.start();
+    session.onError(error => errors.push(error.message));
+    const before = performance.now();
+    session.startSimulation({ step(time) { times.push(time); } });
+    for (const time of [5e8, 5e8 + 14]) {
+        frames.at(-1).resolve(time);
+        await tick();
+    }
+    assert.ok(times[0] >= before && times[0] <= performance.now());
+    assert.ok(Math.abs(times[1] - times[0] - 14) < 0.001);
+    frames.at(-1).resolve();
+    await tick();
+    finish();
+    await tick();
+    assert.equal(session.ended, true);
+    assert.equal(frames.length, 3);
+    assert.deepEqual(errors, []);
+});

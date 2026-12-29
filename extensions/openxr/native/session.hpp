@@ -22,6 +22,8 @@ struct Callbacks {
     std::function<std::shared_ptr<const Scene>()> scene;
     std::function<void(bool compositionLayers)> started;
     std::function<void(std::string)> select;
+    // Each frame the headset shows, by its display time in milliseconds.
+    std::function<void(double)> frame;
 };
 
 // Owns the XR and GL objects for the duration of the render thread. The caller keeps

@@ -17,7 +17,7 @@ struct Runtime {
     int event = 0, frames = 0, begun = 0, ended = 0, draws = 0, binds = 0, releases = 0, selected = 0;
     int paths = 0, chains = 0;
     bool panels = false, layerLimit = false, failStatic = false;
-    int discarded = 0, panelBinds = 0, panelReleases = 0, panelWrites = 0;
+    int ticks = 0, discarded = 0, panelBinds = 0, panelReleases = 0, panelWrites = 0;
     size_t fallback = 0;
     bool quads() const { return panels && !layerLimit && !failStatic; }
     std::string destroyed;
@@ -256,12 +256,14 @@ int main() {
         [] { return std::make_shared<const Scene>(); },
         [](bool layers) { assert(!runtime.started && layers == runtime.quads()); runtime.started = true; },
         [](std::string id) { assert(id == "cube"); ++runtime.selected; },
+        [](double time) { assert(time == (100 + runtime.frames) / 1e6); ++runtime.ticks; },
     };
     for (bool hands : {false, true}) {
         runtime = {};
         runtime.hands = hands;
         runSession({hands, hands}, callbacks);
         assert(runtime.started && runtime.selected == 1 && runtime.frames == 4);
+        assert(runtime.ticks == 3); // the first frame is not shown
         assert(runtime.begun == 2 && runtime.ended == 2 && runtime.destroyed == "SGIL");
     }
     for (int mode = 0; mode < 3; ++mode) {
