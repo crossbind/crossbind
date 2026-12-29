@@ -119,6 +119,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Android app: the Gradle project written anew from `extensions/app/android` and each ABI's part (the host and the libraries it loads, the app's files) | `extensions/app/src/actions/gradleProject.js` |
 | An Android app's debug APK opened on the attached device through the machine's adb, its log relayed, for `crossbind app dev` and `crossbind app open` | `extensions/app/src/actions/androidDevice.js`; adb itself, shared with Godot's: `extensions/android/device.js` |
 | `crossbind godot open`: the last build's APK opened on the attached phone or headset, with its log and a Quest's frame rate | `extensions/godot/src/open.js` |
+| `crossbind godot dev`: a debug game on the attached phone or headset that takes the project's edits as it runs, over Godot's own remote file system and debugger | `extensions/godot/src/dev.js`, `extensions/godot/src/dev/` |
 | A Godot game's APK or app bundle, and the key that signs its release | `extensions/godot/src/facts.js`, `extensions/godot/src/androidSigner.js` |
 | `quest()`: an app's window on Meta Quest, and the permissions Meta's store refuses, through the Android part's `window` and `prohibitedPermissions` | `extensions/quest/index.js`, `extensions/app/src/utils/appExtensions.js`, `extensions/app/src/actions/gradleProject.js` |
 | The hybrid app, a window that enters VR in a private activity of its own, and Lab's light grid on it | `extensions/openxr/android/`, `extensions/openxr/native/bridge.cpp`, `app/src/lightGridScene.js`, `app/e2e/hybrid-android.mjs` |

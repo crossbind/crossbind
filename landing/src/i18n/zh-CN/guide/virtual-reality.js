@@ -40,6 +40,8 @@ export default {
         "有关手部跟踪和透视功能，请参阅 [OpenXR 设置](/reference/js/xr/#godot)。",
     "With a headset connected over USB, `godot open` installs and opens the last Android build and shows its log, with the frame rate on a Quest. Without one, a Mac with Apple silicon runs the project in [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/), which you install yourself. It shows the scene and the controls, not the frame rate of a headset.":
         "通过 USB 连接头显后，`godot open` 会安装并打开最近一次的 Android 构建，并显示其日志，在 Quest 上还会显示帧率。没有头显时，搭载 Apple 芯片的 Mac 可在你自行安装的 [Meta XR Simulator](https://developers.meta.com/vr/downloads/package/meta-xr-simulator-mac-arm/) 中运行项目。模拟器能呈现场景和操作，但不能反映头显上的帧率。",
+    "While you work on the game, `godot dev` keeps it open on the headset and shows each edit as you save it. The [Godot extension](/extensions/godot/) says which edits restart the scene or the game:":
+        "开发游戏时，`godot dev` 会让它在头显上保持打开，并在你保存时显示每处改动。哪些改动会重新启动场景或游戏，请参阅 [Godot 扩展](/extensions/godot/)：",
     "**Record session** in the simulator's header saves what your head, hands and buttons did. With `--replay`, the same moves test the game after each change. The command fails if the game logs an error, as `push_error()` does, if it crashes, or if it no longer has an action of the recording:":
         "模拟器顶部的 **Record session** 会保存头部、双手和按键的动作。使用 `--replay`，每次修改后都能用同样的动作测试游戏。如果游戏像 `push_error()` 那样在日志中记录了错误、发生崩溃，或者不再有录制中的某个动作，命令就会失败：",
     "For a device-specific Pulse build, install [Godot OpenXR Vendors 5.2.1](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/5.2.1-stable) in the project and run `pnpm run build:android` with `PULSE_DEVICE=quest`, `PULSE_DEVICE=pico` or `PULSE_DEVICE=androidxr`.":
