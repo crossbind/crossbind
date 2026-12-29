@@ -107,6 +107,11 @@ export function isTranslated(lang, url) {
     return catalogOf(lang).pages.some((page) => holds(page, path));
 }
 
+// Whether search engines may list a page in `lang`. A package's page is names and versions, much the same in every
+// language, so the English one alone is listed: a translated one says noindex, and neither the sitemap nor an hreflang
+// names it.
+export const isIndexed = (lang, url) => lang === DEFAULT_LANGUAGE || !holds('/packages/*', pathOf(url));
+
 // Where a link on a page in `lang` goes: the same language where the target is translated, else the English page.
 export function localizePath(lang, href) {
     if (lang === DEFAULT_LANGUAGE || !href?.startsWith('/') || !isTranslated(lang, href)) return href;
@@ -192,8 +197,14 @@ export function localizePage(lang, page, report = {}) {
     return walk(own ? { ...page, blocks: own } : page, '', false);
 }
 
-// The translated pages the prerenderer and the sitemap add to the English routes, out of the site's `routes`: /tr/,
+// The translated pages the prerenderer adds to the English routes, out of the site's `routes`: /tr/,
 // then /tr/<page>/.
 export const translatedRoutes = (routes) => LANGUAGES
     .filter(({ code }) => code !== DEFAULT_LANGUAGE)
     .flatMap(({ code }) => [...new Set(['/', ...routes])].filter((route) => isTranslated(code, route)).map((route) => pathIn(code, route)));
+
+// The pages the sitemap lists: the home page, the site's `routes` and their translations, but for those kept from search.
+export const sitemapRoutes = (routes) => ['/', ...routes, ...translatedRoutes(routes)].filter((route) => {
+    const { lang, path } = splitLanguage(route);
+    return isIndexed(lang, path);
+});
