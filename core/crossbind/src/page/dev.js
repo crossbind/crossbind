@@ -169,24 +169,30 @@ export async function page(context, asked, options) {
 }
 
 // An output opened on the project's page, in debug, for one machine. What fails to build is said, and leaves what runs: the next
-// edit builds again. It ends with what it opened, or with the page's server.
+// edit builds again. It ends with what it opened, or with the page's server. Without a form it opens on the project's folder that
+// the output writes, and no file is made. What it opened may take the edits of other files itself: update() says false of one it
+// is to be opened anew for.
 export async function dev(context, { output: name, platform, arch, form, port, host, words = [], work, prepare, open }) {
-    const missing = Object.entries({ output: name, platform, arch, form, open }).find(([, value]) => !value);
-    if (missing) stop(`dev is told no ${missing[0]}: it opens one file of one output, made for one machine.`);
+    const told = (given) => {
+        const missing = Object.entries(given).find(([, value]) => !value);
+        if (missing) stop(`dev is told no ${missing[0]}: it opens one file of one output, made for one machine.`);
+    };
+    told({ output: name, platform, arch, open });
     const { config, project, build, system } = context;
     const given = { output: [name], platform: [platform], arch: [arch], buildType: ['debug'] };
     const jobs = await select(config, given, { building: true });
     const [group] = groupsOf(jobs);
     if (!group) stop(`${name} is not made for ${platform} ${arch}.`);
+    if (!group.output.into) told({ form });
     build.use(group.config);
-    const plan = planFor(group, null);
+    const plan = planFor(form ? group : { ...group, output: { ...group.output, assemble: undefined } }, null);
     if (plan.why) stop(plan.why);
-    plan.forms = [form];
-    await measure(plan, system);
+    plan.forms = form ? [form] : [];
+    if (form) await measure(plan, system);
     assertPage(words, [plan]);
     const served = group.output.page ? await servePage(context, await pageAsked(group), { port, host, words }) : null;
     const { run } = services(group.config, system, work, jobs[0].target);
-    const about = { url: served?.url ?? null, platform, arch, project };
+    const about = { url: served?.url ?? null, platform, arch, project, given: group.output.given };
     let app = null;
     let last = null;
     let finish = null;
@@ -211,12 +217,12 @@ export async function dev(context, { output: name, platform, arch, form, port, h
         await step(served?.make());
         const key = nativeSourceStamp(nativeSourceDirs(group.config));
         // The page goes into the app that runs only with the native code that app has: it may call what is new.
-        if (app && key === last) {
+        if (app && key === last && await step(app.update?.()) !== false) {
             served?.reload();
             return;
         }
         await step(build.compile(jobs, [plan], system, true));
-        const made = plan.files.find(one => one.form === form)?.file ?? stop(`${name} gave no ${form} of its debug build.`);
+        const made = form && (plan.files.find(one => one.form === form)?.file ?? stop(`${name} gave no ${form} of its debug build.`));
         // Its package is ready before the app that runs gives way. One that fails leaves that app open.
         const file = await step(prepare?.({ file: made, run, ...about })) ?? made;
         // Edits made meanwhile make a newer page, which the next round opens the app on, once.

@@ -206,6 +206,11 @@ pnpm run build:linux` },
 pnpm exec crossbind openxr simulator` },
         {
             type: 'p',
+            text: 'While you work on the game, `godot dev` keeps it open on the headset and shows each edit as you save it. The [Godot extension](/extensions/godot/) says which edits restart the scene or the game:',
+        },
+        { type: 'code', file: 'shell', code: 'pnpm exec crossbind godot dev -p android' },
+        {
+            type: 'p',
             text: '**Record session** in the simulator\'s header saves what your head, hands and buttons did. With `--replay`, the same moves test the game after each change. The command fails if the game logs an error, as `push_error()` does, if it crashes, or if it no longer has an action of the recording:',
         },
         { type: 'code', file: 'shell', code: 'pnpm exec crossbind openxr simulator --replay test/walk.vrs' },
