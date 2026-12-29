@@ -24,6 +24,10 @@ public final class ImmersiveActivity extends Activity {
             this.panel = panel;
             this.ticket = ticket;
         }
+
+        boolean isBehind() {
+            return target != null && ready.getCount() == 0 && !target.foreground;
+        }
     }
 
     // Accessed on the UI thread only. acquire() and release() run on the render thread.
@@ -34,7 +38,8 @@ public final class ImmersiveActivity extends Activity {
     private final OnBackInvokedCallback back = () -> leave(true);
 
     static void panelResumed(Activity panel) {
-        if (pending != null && pending.panel != panel) panelDestroyed(pending.panel);
+        // Back at the window with VR behind it: the user left the session.
+        if (pending != null && (pending.panel != panel || pending.isBehind())) abandon();
         resumedPanel = panel;
     }
 
@@ -44,10 +49,12 @@ public final class ImmersiveActivity extends Activity {
 
     static void panelDestroyed(Activity panel) {
         panelPaused(panel);
-        if (pending != null && pending.panel == panel) {
-            OpenXR.interrupt(pending.ticket);
-            close(pending, false);
-        }
+        if (pending != null && pending.panel == panel) abandon();
+    }
+
+    private static void abandon() {
+        OpenXR.interrupt(pending.ticket);
+        close(pending, false);
     }
 
     // JNI entry. Keep the UI thread free while waiting for onResume. If the page
@@ -139,9 +146,10 @@ public final class ImmersiveActivity extends Activity {
         close(launch, returnToPanel);
     }
 
+    // A sleeping headset or a system screen pauses VR. The runtime stops the session's
+    // frames and starts them again, so the session waits here for the next onResume.
     @Override protected void onPause() {
         foreground = false;
-        leave(false);
         super.onPause();
     }
 

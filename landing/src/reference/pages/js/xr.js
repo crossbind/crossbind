@@ -66,7 +66,7 @@ const stop = session.startSimulation({
 session.onEnd(stop);` },
         {
             type: 'p',
-            text: 'Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume.',
+            text: 'Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume. A hybrid app keeps its session through a pause. Returning to the window ends it.',
         },
         { type: 'h2', id: 'scene', text: 'Scene' },
         {

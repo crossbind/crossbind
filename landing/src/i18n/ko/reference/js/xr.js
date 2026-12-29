@@ -9,8 +9,8 @@ export default {
     "OpenXR": "OpenXR",
     "In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.":
         "네이티브 앱에서는 빌드 시 선택 기능을 활성화하고 시작 시 다시 요청하세요. 기본적으로 두 기능 모두 꺼져 있습니다. 지원 여부는 기기와 런타임에 따라 다릅니다. WebXR에서는 손 추적만 요청할 수 있습니다.",
-    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume.":
-        "네이티브 앱에서 `startSimulation()`는 페이지의 시계를 따르며 헤드셋은 독립적으로 렌더링합니다. 지원 여부 확인에 성공해도 `XR.start()`는 실패할 수 있습니다. Android에서는 앱을 일시 중지하면 세션이 종료됩니다. 앱을 재개할 때 새 세션을 시작하세요.",
+    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume. A hybrid app keeps its session through a pause. Returning to the window ends it.":
+        "네이티브 앱에서 `startSimulation()`는 페이지의 시계를 따르며 헤드셋은 독립적으로 렌더링합니다. 지원 여부 확인에 성공해도 `XR.start()`는 실패할 수 있습니다. Android에서는 앱을 일시 중지하면 세션이 종료됩니다. 앱을 재개할 때 새 세션을 시작하세요. 하이브리드 앱은 일시 중지되어도 세션을 유지하며, 창으로 돌아가면 세션이 종료됩니다.",
     "Scene": "Scene",
     "Use metres and XYZ rotations in radians. Replace a vector to update it. A scene takes one sky and up to 1,024 objects with unique IDs. Keep labels on one line, up to 256 characters each. Native text takes up to 4,096 printable ASCII characters per scene.":
         "길이는 미터, XYZ 회전은 라디안 단위입니다. 벡터를 업데이트하려면 새 벡터로 교체하세요. 한 장면에 하늘 하나와 고유 ID를 가진 객체를 최대 1,024개까지 추가할 수 있습니다. 레이블은 각각 한 줄에 최대 256자로 작성하세요. 네이티브 텍스트는 장면당 인쇄 가능한 ASCII 문자 4,096자까지 지원합니다.",
