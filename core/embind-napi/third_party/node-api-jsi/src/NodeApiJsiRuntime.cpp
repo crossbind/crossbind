@@ -2000,17 +2000,18 @@ jsi::ArrayBuffer NodeApiJsiRuntime::createArrayBuffer(
   napi_value result{};
   void *data = buffer->data();
   size_t size = buffer->size();
+  using Owner = std::shared_ptr<jsi::MutableBuffer>;
+  auto owner = std::make_unique<Owner>(std::move(buffer));
   CHECK_NAPI(jsrApi_->napi_create_external_arraybuffer(
       env_,
       data,
       size,
       [](node_api_nogc_env /*env*/, void * /*data*/, void *finalizeHint) {
-        std::shared_ptr<jsi::MutableBuffer> buffer{
-            std::move(*reinterpret_cast<std::shared_ptr<jsi::MutableBuffer> *>(
-                finalizeHint))};
+        delete static_cast<Owner *>(finalizeHint);
       },
-      new std::shared_ptr<jsi::MutableBuffer>{std::move(buffer)},
+      owner.get(),
       &result));
+  owner.release();
   return makeJsiPointer<jsi::Object>(result).getArrayBuffer(*this);
 }
 #endif
