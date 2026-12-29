@@ -23,6 +23,8 @@ export default {
         "Quest 3、Quest 3S、Meta VR Glasses では、`navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` でページは部屋を映すカメラを使えます。向きを指定しない要求では前面カメラになり、ユーザーのアバターが映ります。",
     "Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta's store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.":
         "Quest には Google のサービスがありません。`admob`, `firebase-messaging`、`in-app-review` など、それに依存する拡張機能は動作しません。Meta のストアがアプリに認めていない権限があると、ビルドがそれぞれ警告します。アプリが持つのはウィンドウか VR シーンのどちらかなので、`quest()` と `openxr()` は併用できません。",
+    'To publish the app, follow [Meta Horizon Store](/guide/meta-horizon-store/).':
+        'アプリを公開するには、[Meta Horizon Store](/guide/meta-horizon-store/) のページの手順に従います。',
     "Godot": "Godot",
     "For the [Godot example](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr), install Docker, Godot 4.8 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.":
         "[Godot のサンプル](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr)には Docker、Godot 4.8、対応するエクスポートテンプレートをインストールします。Quest または Pico 向けには Godot で Android SDK と JDK 17 を設定します。SteamVR の場合は Windows または Linux 向けにビルドします。",

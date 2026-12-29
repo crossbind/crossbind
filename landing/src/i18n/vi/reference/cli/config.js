@@ -54,6 +54,10 @@ export default {
     'Its key (microsoft-store).': 'Khóa của nó (microsoft-store).',
     'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).':
         'Phiên đăng nhập vào tài khoản Ubuntu One mà một snap được đăng ký, do một lần tải lên trong terminal tạo ra (snap-store).',
+    "Your Meta account's token, which its dashboard makes and an upload on a terminal asks for (meta-horizon-store).":
+        'Token của tài khoản Meta của bạn, do bảng điều khiển của Meta tạo và lần tải lên trong terminal hỏi đến (meta-horizon-store).',
+    "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
+        'Chương trình ovr-platform-util của Meta, theo đường dẫn hoặc theo tên trong PATH (meta-horizon-store).',
     "The key that signs a desktop app's updates (updater).": 'Khóa ký các bản cập nhật của ứng dụng desktop (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'Keystore của khóa ký ứng dụng Android cho cửa hàng (android-key).',

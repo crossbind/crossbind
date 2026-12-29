@@ -24,6 +24,8 @@ export default {
         "Auf Quest 3, Quest 3S und Meta VR Glasses gibt `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` der Seite eine Kamera, die den Raum zeigt. Eine Anfrage ohne Richtung erhält die Frontkamera, die den Avatar des Nutzers zeigt.",
     "Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta's store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.":
         "Auf der Quest gibt es keine Google-Dienste: Erweiterungen, die darauf aufbauen, etwa `admob`, `firebase-messaging` und `in-app-review`, funktionieren dort nicht. Der Build warnt vor jeder Berechtigung, mit der Metas Store keine App annimmt. Eine App hat entweder ein Fenster oder eine VR-Szene, daher passen `quest()` und `openxr()` nicht zusammen.",
+    'To publish the app, follow [Meta Horizon Store](/guide/meta-horizon-store/).':
+        'Um die App zu veröffentlichen, folge der Seite [Meta Horizon Store](/guide/meta-horizon-store/).',
     "Godot": "Godot",
     "For the [Godot example](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr), install Docker, Godot 4.8 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.":
         "Installieren Sie für das [Godot-Beispiel](https://github.com/crossbind/crossbind/tree/main/examples/godot-openxr) Docker, Godot 4.8 und die passenden Exportvorlagen. Konfigurieren Sie für Quest oder Pico das Android SDK und JDK 17 in Godot. Erstellen Sie den Build für SteamVR für Windows oder Linux.",

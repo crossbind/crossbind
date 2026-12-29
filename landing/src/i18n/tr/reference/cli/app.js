@@ -51,8 +51,8 @@ export default {
     'Use crossbind cloud for a preview.': 'Önizleme için crossbind cloud kullanın.',
     'Select the Google Play track on upload, for example `internal`.':
         'Yüklemede Google Play kanalını seçin, örneğin `internal`.',
-    'Select the Snap Store testing channel on upload: `edge`, `beta` or `candidate`.':
-        'Yüklemede Snap Store test kanalını seçin: `edge`, `beta` ya da `candidate`.',
+    'Select the testing channel on upload: `edge`, `beta` or `candidate` in the Snap Store, `alpha`, `beta`, `rc` or one of your own in the Meta Horizon Store.':
+        "Yüklemede test kanalını seçin: Snap Store'da `edge`, `beta` ya da `candidate`; Meta Horizon Store'da `alpha`, `beta`, `rc` ya da kendi kanallarınızdan biri.",
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'Mağaza aşamalı kullanıma sunmayı destekliyorsa yayını sınırlayın. Örneğin `--rollout 10%`, yüzde onluk bir kullanıma sunma ister.',
     'Send the store page.': 'Mağaza sayfasını gönderin.',

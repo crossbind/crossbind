@@ -47,8 +47,8 @@ export default {
     'Remove a preview.': '移除預覽。',
     'Use crossbind cloud for a preview.': '使用 crossbind cloud 進行預覽。',
     'Select the Google Play track on upload, for example `internal`.': '上傳時選擇 Google Play 測試群組，例如 `internal`。',
-    'Select the Snap Store testing channel on upload: `edge`, `beta` or `candidate`.':
-        '上傳時選擇 Snap Store 的測試頻道：`edge`、`beta` 或 `candidate`。',
+    'Select the testing channel on upload: `edge`, `beta` or `candidate` in the Snap Store, `alpha`, `beta`, `rc` or one of your own in the Meta Horizon Store.':
+        '上傳時選擇測試頻道：Snap Store 可選 `edge`、`beta` 或 `candidate`，Meta Horizon Store 可選 `alpha`、`beta`、`rc` 或你自己的頻道。',
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         '在商店支援分階段推出時限制推出範圍。例如，`--rollout 10%` 要求百分之十。',
     'Send the store page.': '送出商店資訊頁。',

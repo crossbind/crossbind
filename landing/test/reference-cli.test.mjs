@@ -30,7 +30,8 @@ import ext5 from '${base}/msix/index.js';
 import ext6 from '${base}/snap/index.js';
 import ext7 from '${base}/snap-store/index.js';
 import ext8 from '${base}/updater/index.js';
-export default { output: 'app', platforms: ['host'], outDir: 'release', extensions: [ext0(), ext1(), ext2(), ext3(), ext4(), ext5(), ext6(), ext7(), ext8()] };`);
+import ext9 from '${base}/meta-horizon-store/index.js';
+export default { output: 'app', platforms: ['host'], outDir: 'release', extensions: [ext0(), ext1(), ext2(), ext3(), ext4(), ext5(), ext6(), ext7(), ext8(), ext9()] };`);
         const describe = action === 'app' ? ['--import', new URL('./describe-cli.mjs', import.meta.url).href] : [];
         const result = spawnSync(
             process.execPath,

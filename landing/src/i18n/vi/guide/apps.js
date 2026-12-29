@@ -89,6 +89,8 @@ export default {
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) và [GitHub Releases](/guide/github-releases/): mỗi nơi một lệnh, từ máy của bạn hoặc từ CI.',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
         '[Snap Store](/guide/snap-store/): một ứng dụng Linux, tới người kiểm thử rồi tới mọi người.',
+    "[Meta Horizon Store](/guide/meta-horizon-store/): a Quest app, to a private testing channel and then to Meta's review.":
+        '[Meta Horizon Store](/guide/meta-horizon-store/): ứng dụng Quest, đến một kênh thử nghiệm riêng tư rồi đến khâu xét duyệt của Meta.',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget và Microsoft Store](/guide/winget-microsoft-store/): cả hai đều lấy chương trình cài đặt Windows từ một bản phát hành trên GitHub.',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":

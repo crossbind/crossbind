@@ -40,6 +40,8 @@ export default {
                 { name: '`MICROSOFT_STORE_CLIENT_ID`', text: 'Its client id (microsoft-store).' },
                 { name: '`MICROSOFT_STORE_CLIENT_SECRET`', text: 'Its key (microsoft-store).' },
                 { name: '`SNAP_STORE_CREDENTIALS`', text: 'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).' },
+                { name: '`META_HORIZON_STORE_TOKEN`', text: 'Your Meta account\'s token, which its dashboard makes and an upload on a terminal asks for (meta-horizon-store).' },
+                { name: '`OVR_PLATFORM_UTIL`', text: 'Meta\'s ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).' },
                 { name: '`UPDATER_PRIVATE_KEY`', text: 'The key that signs a desktop app\'s updates (updater).' },
                 { name: '`ANDROID_KEYSTORE`', text: 'The keystore of the key that signs an Android app for a store (android-key).' },
                 { name: '`ANDROID_KEY_ALIAS`', text: 'The key\'s name in it (android-key).' },

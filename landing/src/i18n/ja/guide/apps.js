@@ -88,6 +88,8 @@ export default {
         '[App Store](/guide/app-store/)、[Google Play](/guide/google-play/)、[GitHub Releases](/guide/github-releases/)：それぞれ 1 つのコマンドで、手元のマシンからでも CI からでも。',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
         '[Snap Store](/guide/snap-store/)：Linux アプリを、まずテスターに、その後すべての人に公開します。',
+    "[Meta Horizon Store](/guide/meta-horizon-store/): a Quest app, to a private testing channel and then to Meta's review.":
+        '[Meta Horizon Store](/guide/meta-horizon-store/)：Quest アプリを、非公開のテスト用チャンネルへ、続いて Meta の審査へ。',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget と Microsoft Store](/guide/winget-microsoft-store/)：どちらも GitHub Release から Windows のセットアップを取得します。',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":

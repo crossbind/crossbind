@@ -55,6 +55,10 @@ export default {
     'Its key (microsoft-store).': 'Ihr Schlüssel (microsoft-store).',
     'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).':
         'Die Anmeldung beim Ubuntu-One-Konto, für das ein Snap registriert ist; ein Upload im Terminal erstellt sie (snap-store).',
+    "Your Meta account's token, which its dashboard makes and an upload on a terminal asks for (meta-horizon-store).":
+        'Das Token deines Meta-Kontos, das Metas Dashboard erstellt und nach dem ein Upload im Terminal fragt (meta-horizon-store).',
+    "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
+        'Metas Programm ovr-platform-util, mit seinem Pfad oder seinem Namen im PATH (meta-horizon-store).',
     "The key that signs a desktop app's updates (updater).":
         'Der Schlüssel, der die Updates einer Desktop-App signiert (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':

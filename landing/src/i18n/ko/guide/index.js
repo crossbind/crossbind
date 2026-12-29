@@ -24,6 +24,7 @@ import rollup from './rollup.js';
 import rsbuild from './rsbuild.js';
 import esbuildBun from './esbuild-bun.js';
 import nextjs from './nextjs.js';
+import metaHorizonStore from './meta-horizon-store.js';
 import metro from './metro.js';
 import files from './files.js';
 import dataFiles from './data-files.js';
@@ -103,6 +104,7 @@ export default {
     '/guide/github-releases/': githubReleases,
     '/guide/winget-microsoft-store/': wingetMicrosoftStore,
     '/guide/snap-store/': snapStore,
+    '/guide/meta-horizon-store/': metaHorizonStore,
     '/guide/licenses/': licenses,
     '/guide/writing-an-extension/': writingAnExtension,
     '/guide/publishing-a-library/': publishingALibrary,
