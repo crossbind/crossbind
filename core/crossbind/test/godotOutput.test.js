@@ -446,6 +446,24 @@ test('builds one machine\'s library with the core\'s project inside its own, onc
     expect(() => extensionOutput().build({ ...context, run: missing })).toThrow('which this machine lacks');
 });
 
+test('optimizes the C++ of a debug build for Android, unless the project sets those flags', () => {
+    const flagsOf = (change = {}) => {
+        const calls = [];
+        const run = (argv) => {
+            calls.push(argv);
+            return argv[0] === 'python3' ? 'Python 3.9.6\n' : '';
+        };
+        extensionOutput().build({ project: { root: game }, platform: 'android', arch: 'arm64', buildType: 'debug', data: {}, env: {}, work: upath.join(root, 'work'), run,
+            source: '/core/cmake', args: [], toolchain: { cmake: {} }, ...change });
+        return calls.find((argv) => argv[0] === 'cmake').filter((arg) => /FLAGS/.test(arg));
+    };
+    expect(flagsOf()).toEqual(['-DCMAKE_C_FLAGS_DEBUG=-O2', '-DCMAKE_CXX_FLAGS_DEBUG=-O2']);
+    expect(flagsOf({ toolchain: { cmake: { CMAKE_CXX_FLAGS_DEBUG: '-O0' } } })).toEqual(['-DCMAKE_C_FLAGS_DEBUG=-O2', '-DCMAKE_CXX_FLAGS_DEBUG=-O0']);
+    expect(flagsOf({ args: ['-DCMAKE_CXX_FLAGS_DEBUG=-O0'] }).at(-1)).toBe('-DCMAKE_CXX_FLAGS_DEBUG=-O0');
+    expect(flagsOf({ buildType: 'release' })).toEqual([]);
+    expect(flagsOf({ platform: 'macos' })).toEqual([]);
+});
+
 test('trims godot-cpp to the build profile the project names, and builds again when the profile changes', () => {
     const calls = [];
     const run = (argv) => {
