@@ -47,6 +47,10 @@ export default {
     'Its key (microsoft-store).': '它的金鑰（microsoft-store）。',
     'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).':
         '註冊 snap 的 Ubuntu One 帳戶的登入資訊，由終端機中的上傳建立（snap-store）。',
+    "Your Meta account's token, which its dashboard makes and an upload on a terminal asks for (meta-horizon-store).":
+        '你的 Meta 帳號的權杖，由 Meta 的主控台產生，在終端機中上傳時會詢問（meta-horizon-store）。',
+    "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
+        'Meta 的 ovr-platform-util 程式，以路徑或它在 PATH 中的名稱指定（meta-horizon-store）。',
     "The key that signs a desktop app's updates (updater).": '為桌面應用程式的更新簽署的金鑰（updater）。',
     'The keystore of the key that signs an Android app for a store (android-key).':
         '為商店的 Android 應用程式簽署的金鑰所在的金鑰存放區（android-key）。',

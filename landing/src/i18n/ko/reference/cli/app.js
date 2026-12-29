@@ -48,8 +48,8 @@ export default {
     'Use crossbind cloud for a preview.': '미리 보기에 crossbind cloud를 씁니다.',
     'Select the Google Play track on upload, for example `internal`.':
         '업로드할 Google Play 트랙을 선택합니다. 예를 들면 `internal`입니다.',
-    'Select the Snap Store testing channel on upload: `edge`, `beta` or `candidate`.':
-        '업로드할 Snap Store 테스트 채널을 선택합니다: `edge`, `beta` 또는 `candidate`.',
+    'Select the testing channel on upload: `edge`, `beta` or `candidate` in the Snap Store, `alpha`, `beta`, `rc` or one of your own in the Meta Horizon Store.':
+        '업로드할 테스트 채널을 선택합니다: Snap Store에서는 `edge`, `beta` 또는 `candidate`, Meta Horizon Store에서는 `alpha`, `beta`, `rc` 또는 직접 만든 채널.',
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         '스토어가 단계적 출시를 지원하면 출시 범위를 제한합니다. 예를 들어 `--rollout 10%`는 10%를 요청합니다.',
     'Send the store page.': '스토어 페이지를 제출합니다.',

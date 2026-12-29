@@ -168,6 +168,6 @@ test('the guide names what is left to set and the steps only Meta\'s site takes'
     const { publisher } = metaHorizonStore();
     const { problems, steps } = publisher.guide({ project: { root: work } });
     expect(problems.join('\n')).toMatch(/appId[\s\S]*ageGroup/);
-    expect(steps.map(({ text }) => text).join('\n')).toMatch(/Invite your own account[\s\S]*Submit for Review/);
+    expect(steps.map(({ text }) => text).join('\n')).toMatch(/Verify your organization[\s\S]*Invite your own account[\s\S]*Platform SDK[\s\S]*Submit for Review/);
     expect(metaHorizonStore(APP).publisher.guide({ project: { root: work } }).problems).toEqual([]);
 });

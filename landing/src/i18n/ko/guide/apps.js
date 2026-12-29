@@ -87,6 +87,8 @@ export default {
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/), [GitHub Releases](/guide/github-releases/): 컴퓨터나 CI에서 각각 명령 하나.',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
         '[Snap Store](/guide/snap-store/): Linux 앱을 먼저 테스터에게, 그다음 모두에게 출시합니다.',
+    "[Meta Horizon Store](/guide/meta-horizon-store/): a Quest app, to a private testing channel and then to Meta's review.":
+        '[Meta Horizon Store](/guide/meta-horizon-store/): Quest 앱을 비공개 테스트 채널로, 그다음 Meta의 심사로 보냅니다.',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget과 Microsoft Store](/guide/winget-microsoft-store/): 둘 다 GitHub 릴리스에서 Windows 설치 프로그램을 가져갑니다.',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":

@@ -6,7 +6,7 @@ export default {
     blocks: [
         {
             type: 'p',
-            text: '`crossbind upload <store>` builds the app and sends it to the testers of the store it names first, before any option of Vite\'s: `google-play` puts its bundle out to the testers of a Google Play testing track, `app-store` the iOS and the macOS app to App Store Connect, whose TestFlight hands them to testers, `microsoft-store` a Windows app\'s MSIX packages into a submission it leaves for the release, `snap-store` a Linux app\'s snaps to a testing channel of the Snap Store, and `github` a desktop app\'s installers and update into a draft GitHub release. An upload changes nothing the store shows its users: `crossbind release` puts out what the testers have, with no build (see [Releasing to everyone](/reference/app/stores/#releasing-to-everyone)). `-p` names the platforms in the order they go, as `-p ios,macos` for both apps of `app-store`. Without `-p` go those of `CROSSBIND_PLATFORM`, else of `platforms` in `crossbind.config.js`, where `host` is the platform of this machine: with `host` alone on a Mac, `crossbind upload app-store` sends the macOS app and `crossbind upload google-play` stops. An upload of more than one platform checks what each needs before its first build, and where one fails after another went to the store, its error says which went and the `-p` that publishes the rest.',
+            text: '`crossbind upload <store>` builds the app and sends it to the testers of the store it names first, before any option of Vite\'s: `google-play` puts its bundle out to the testers of a Google Play testing track, `app-store` the iOS and the macOS app to App Store Connect, whose TestFlight hands them to testers, `microsoft-store` a Windows app\'s MSIX packages into a submission it leaves for the release, `snap-store` a Linux app\'s snaps to a testing channel of the Snap Store, `meta-horizon-store` a Quest app\'s APK to a testing channel of the Meta Horizon Store, and `github` a desktop app\'s installers and update into a draft GitHub release. An upload changes nothing the store shows its users: `crossbind release` puts out what the testers have, with no build (see [Releasing to everyone](/reference/app/stores/#releasing-to-everyone)). `-p` names the platforms in the order they go, as `-p ios,macos` for both apps of `app-store`. Without `-p` go those of `CROSSBIND_PLATFORM`, else of `platforms` in `crossbind.config.js`, where `host` is the platform of this machine: with `host` alone on a Mac, `crossbind upload app-store` sends the macOS app and `crossbind upload google-play` stops. An upload of more than one platform checks what each needs before its first build, and where one fails after another went to the store, its error says which went and the `-p` that publishes the rest.',
         },
         {
             type: 'p',
@@ -30,7 +30,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Each store is a publisher, as an extension adds one: [Publishers](/reference/extension-api/publishers/#publishers) says how to write one, and an extension listed under the name of one of these five replaces it. A store\'s options go after its name, and one of another store\'s is refused.',
+            text: 'Each store is a publisher, as an extension adds one: [Publishers](/reference/extension-api/publishers/#publishers) says how to write one, and an extension listed under the name of one of these six replaces it. A store\'s options go after its name, and one of another store\'s is refused.',
         },
         {
             type: 'p',
@@ -49,6 +49,7 @@ export default {
                 'App Store Connect hands App Review the version of `package.json`\'s number, with the newest build of it TestFlight\'s testers have; App Review puts it out once approved. A build still processing, or none, stops the release.',
                 'The Microsoft Store submits the submission an upload left for certification, after which Partner Center signs the packages and puts them out.',
                 'The Snap Store puts on its `stable` channel the newest snap its testing channels have for each architecture, and a release with a higher `--rollout`, or none, raises the share.',
+                'The Meta Horizon Store copies the newest build of its testing channels to the store\'s own. Meta reviews a new app once you submit it in its dashboard; an approved app\'s build goes out to everyone at once.',
                 'GitHub puts the version\'s draft release out, which GitHub makes the latest unless it has a newer version out.',
             ],
         },
@@ -71,6 +72,10 @@ crossbind release --rollout 10   # then to everyone, starting with a tenth of th
         {
             type: 'p',
             text: 'The Snap Store shows an app\'s page in one language, so `store/snap-store` holds its files with no language folder: `store.json` (`title`, `summary`, `website`, `contact`, `categories`), `description.txt`, `icon.png`, `banner.png` and `screenshots/`.',
+        },
+        {
+            type: 'p',
+            text: '`store/meta-horizon-store` holds `release_notes.txt` alone, the notes an upload sends with the build: Meta takes [the app\'s page](/guide/meta-horizon-store/#page) in its dashboard.',
         },
         {
             type: 'p',
@@ -197,6 +202,7 @@ Google Play has now:
                 '**GitHub Releases**: The workflow\'s own token, given as `GITHUB_TOKEN: ${{ github.token }}` with `permissions: contents: write`, and with `updater()` its private key as a secret in `CROSSBIND_UPDATER_PRIVATE_KEY`.',
                 '**Microsoft Store**: The Entra ID application\'s tenant and client ids, as `CROSSBIND_MICROSOFT_STORE_TENANT_ID` and `CROSSBIND_MICROSOFT_STORE_CLIENT_ID`, and its key as a secret in `CROSSBIND_MICROSOFT_STORE_CLIENT_SECRET`. Until the account has the application\'s tenant, Partner Center answers `400 Unauthorized`, and `401` until the application has the Manager role. The Windows app builds in crossbind\'s windows image, so a Linux runner with Docker publishes it.',
                 '**Snap Store**: The sign-in [snapcraft exports](/guide/snap-store/#ci), as a secret in `CROSSBIND_SNAP_STORE_CREDENTIALS`. The snaps build in crossbind\'s linux image, so a Linux runner with Docker publishes them.',
+                '**Meta Horizon Store**: The [token](/guide/meta-horizon-store/#token) of a Meta account, as a secret in `CROSSBIND_META_HORIZON_STORE_TOKEN`, Meta\'s program on the `PATH`, and the release key, as for Google Play.',
             ],
         },
         {

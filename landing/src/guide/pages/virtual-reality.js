@@ -116,6 +116,10 @@ npx crossbind app open -p android` },
             type: 'p',
             text: 'Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta\'s store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.',
         },
+        {
+            type: 'p',
+            text: 'To publish the app, follow [Meta Horizon Store](/guide/meta-horizon-store/).',
+        },
         { type: 'h2', id: 'godot', text: 'Godot' },
         {
             type: 'p',

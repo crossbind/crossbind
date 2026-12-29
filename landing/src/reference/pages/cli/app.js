@@ -36,7 +36,7 @@ export default {
                 { name: '`--remove`', text: 'Remove a preview.' },
                 { name: '`--cloud`', text: 'Use crossbind cloud for a preview.' },
                 { name: '`--track`', text: 'Select the Google Play track on upload, for example `internal`.' },
-                { name: '`--channel`', text: 'Select the Snap Store testing channel on upload: `edge`, `beta` or `candidate`.' },
+                { name: '`--channel`', text: 'Select the testing channel on upload: `edge`, `beta` or `candidate` in the Snap Store, `alpha`, `beta`, `rc` or one of your own in the Meta Horizon Store.' },
                 { name: '`--from-package <directory>`', text: 'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.' },
                 { name: '`--expected-build <number>`', text: 'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.' },
                 { name: '`--status-build <number>`', text: 'Use `store` to check this build in Google Play production or App Store review.' },

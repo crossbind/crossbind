@@ -25,6 +25,7 @@ import introduction from './pages/introduction.js';
 import licenses from './pages/licenses.js';
 import mcp from './pages/mcp.js';
 import menusAndTray from './pages/menus-and-tray.js';
+import metaHorizonStore from './pages/meta-horizon-store.js';
 import metro from './pages/metro.js';
 import migration from './pages/migration.js';
 import nativeFunctions from './pages/native-functions.js';
@@ -73,7 +74,7 @@ export const GUIDE = bookOf('guide', GUIDE_BASE, [
     { label: 'Files and threads', pages: [files, dataFiles, threads] },
     { label: 'Build', pages: [performance, customizingABuild, remoteBuilds] },
     { label: 'Apps', pages: [apps, windows, menusAndTray, nativeFunctions, nativeUI, appLanguages] },
-    { label: 'Distribute', pages: [installers, updates, firstAppStoreRelease, appStore, googlePlay, githubReleases, wingetMicrosoftStore, snapStore, licenses] },
+    { label: 'Distribute', pages: [installers, updates, firstAppStoreRelease, appStore, googlePlay, githubReleases, wingetMicrosoftStore, snapStore, metaHorizonStore, licenses] },
     { label: 'Extending', pages: [writingAnExtension, publishingALibrary] },
     { label: 'Help', pages: [troubleshooting, migration] },
 ]);

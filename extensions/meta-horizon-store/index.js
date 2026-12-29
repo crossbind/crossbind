@@ -105,11 +105,12 @@ export default function metaHorizonStore(options = {}) {
                 problems: unset,
                 where: "Meta's dashboard",
                 steps: [
+                    { text: 'Verify your organization: Meta publishes no app before that.', url: 'https://developers.meta.com/vr/resources/publish-organization-verification/' },
                     { text: 'Create the app, and copy its App ID, under Development › API, into metaHorizonStore({ appId }).', url: DASHBOARD },
                     { text: "Download Meta's ovr-platform-util, and name it with crossbind config set OVR_PLATFORM_UTIL <path>, unless it is on the PATH.", url: UTILITY_PAGE },
                     { text: 'Make a token under Account › Account settings › Get Oculus platform utility token, which the first upload on a terminal asks for.' },
                     { text: 'Invite your own account to the testing channel, under Release Channels, and accept it: Meta lists a channel to its members alone, and a release needs to see its builds.' },
-                    { text: "Fill in the app's page, its pictures, its age group and its data use, which Meta takes on this site alone." },
+                    { text: "Fill in the app's page, its pictures and its age rating, which Meta takes on this site alone. Only an app that takes user data through Meta's Platform SDK needs a Data Use Checkup." },
                     { text: 'After the first crossbind release meta-horizon-store, press Submit for Review: Meta asks for it two weeks before the day the app is to be out.' },
                     { text: 'Keep a copy of the release key: Meta takes each update signed with the key of the first build alone.' },
                 ],

@@ -50,6 +50,10 @@ export default {
     'Its key (microsoft-store).': 'そのキー（microsoft-store）。',
     'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).':
         'snap を登録した Ubuntu One アカウントへのサインイン。ターミナルでのアップロードが作成します（snap-store）。',
+    "Your Meta account's token, which its dashboard makes and an upload on a terminal asks for (meta-horizon-store).":
+        'Meta アカウントのトークン。Meta のダッシュボードで作成し、ターミナルでのアップロードが尋ねます（meta-horizon-store）。',
+    "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
+        'Meta の ovr-platform-util プログラム。パスまたは PATH 上の名前で指定します（meta-horizon-store）。',
     "The key that signs a desktop app's updates (updater).": 'デスクトップアプリの更新に署名する鍵（updater）。',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'ストア向けの Android アプリに署名する鍵のキーストア（android-key）。',

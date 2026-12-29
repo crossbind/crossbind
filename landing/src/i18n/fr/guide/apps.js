@@ -89,6 +89,8 @@ export default {
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) et [GitHub Releases](/guide/github-releases/)\u00a0: une commande pour chacun, depuis votre machine ou depuis la CI.',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
         '[Snap Store](/guide/snap-store/)\u00a0: une app Linux, d’abord pour son groupe de test, puis pour tout le monde.',
+    "[Meta Horizon Store](/guide/meta-horizon-store/): a Quest app, to a private testing channel and then to Meta's review.":
+        '[Meta Horizon Store](/guide/meta-horizon-store/)\u00a0: une app Quest, sur un canal de test privé, puis à l’examen de Meta.',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget et Microsoft Store](/guide/winget-microsoft-store/)\u00a0: tous deux prennent le programme d’installation Windows dans une release GitHub.',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":

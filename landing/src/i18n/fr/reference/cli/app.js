@@ -52,8 +52,8 @@ export default {
     'Use crossbind cloud for a preview.': 'Utilisez crossbind cloud pour un aperçu.',
     'Select the Google Play track on upload, for example `internal`.':
         'Sélectionnez le canal Google Play à l’envoi, par exemple `internal`.',
-    'Select the Snap Store testing channel on upload: `edge`, `beta` or `candidate`.':
-        'Sélectionnez le canal de test du Snap Store à l’envoi\u00a0: `edge`, `beta` ou `candidate`.',
+    'Select the testing channel on upload: `edge`, `beta` or `candidate` in the Snap Store, `alpha`, `beta`, `rc` or one of your own in the Meta Horizon Store.':
+        'Sélectionnez le canal de test à l’envoi\u00a0: `edge`, `beta` ou `candidate` sur le Snap Store, `alpha`, `beta`, `rc` ou l’un des vôtres sur le Meta Horizon Store.',
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'Limitez la publication là où le store prend en charge un déploiement progressif. Par exemple, `--rollout 10%` demande dix pour cent.',
     'Send the store page.': 'Soumettez la page du store.',

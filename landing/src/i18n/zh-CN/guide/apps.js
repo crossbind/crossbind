@@ -86,6 +86,8 @@ export default {
         '[App Store](/guide/app-store/)、[Google Play](/guide/google-play/) 和 [GitHub Releases](/guide/github-releases/)：各只需一条命令，可在你的机器上或 CI 中执行。',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
         '[Snap Store](/guide/snap-store/)：Linux 应用，先提供给测试人员，再面向所有人。',
+    "[Meta Horizon Store](/guide/meta-horizon-store/): a Quest app, to a private testing channel and then to Meta's review.":
+        '[Meta Horizon Store](/guide/meta-horizon-store/)：把 Quest 应用先送到非公开测试渠道，再交给 Meta 审核。',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget 和 Microsoft Store](/guide/winget-microsoft-store/)：两者都从 GitHub release 获取 Windows 安装程序。',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":
