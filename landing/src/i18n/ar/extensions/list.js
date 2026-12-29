@@ -76,8 +76,8 @@ export default {
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
         'يرسل حزم snap لتطبيق Linux إلى Snap Store، للمختبِرين أولًا ثم للجميع',
     "A Linux app's snap, strictly confined, for the Snap Store": 'حزمة snap لتطبيق Linux، بعزل صارم، لمتجر Snap Store',
-    "A desktop app's own updates, each checked against its Ed25519 signature":
-        'التحديثات الخاصة بتطبيق سطح المكتب، ويُتحقق من كل منها بتوقيع Ed25519 الخاص به',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature":
+        'التحديثات الخاصة بالتطبيق، كاملًا أو لصفحته وحدها، ويُتحقق من كل منها بتوقيع Ed25519 الخاص به',
     System: 'النظام',
     'Open and message dialogs everywhere, save dialogs on the desktop':
         'مربعات حوار الفتح والرسائل في كل مكان، ومربعات حوار الحفظ على سطح المكتب',

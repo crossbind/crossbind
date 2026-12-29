@@ -240,6 +240,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | package source | fuente de paquetes |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | generador de paquetes; empaquetador is the bundler |
 | page thread | hilo de la página |
+| page update, update of the page | actualización de la página |
 | parse, parser | analizar, analizador |
 | part (an app's, `app:part`) | parte (f): "una parte nativa de la app" |
 | Personal Team (Apple) | Personal Team, as Apple names it |

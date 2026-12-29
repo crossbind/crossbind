@@ -236,6 +236,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | package | حزمة (Microsoft)، والجمع حزم |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | أداة التحزيم (packager) عند أول ذكر |
 | page thread | سلسلة تنفيذ الصفحة |
+| page update, update of the page | تحديث الصفحة |
 | parse, parser | التحليل، المحلل (Microsoft) |
 | part (an app's, `app:part`) | جزء, as the descriptor page names it: «جزء أصلي من التطبيق» |
 | plain Rust | Rust العادي: «كود Rust عادي» |

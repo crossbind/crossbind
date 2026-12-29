@@ -3,8 +3,8 @@ import { EXTENSIONS_URL } from '../../data.js';
 export default {
     slug: 'updates',
     title: 'Updates',
-    description: 'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.',
-    lede: 'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.',
+    description: 'Update a desktop app as a whole, or the page of an app from a store, with updates that only your key signs.',
+    lede: 'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. An app from a store updates through its store, but it can [take a new page](/guide/updates/#page-updates) from your server in between.',
     blocks: [
         { type: 'h2', id: 'key', text: 'The key' },
         {
@@ -111,6 +111,55 @@ if (update && confirm(\`Install \${update.version}?\`)) await updater.install();
             text: 'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.',
         },
 
+        { type: 'h2', id: 'page-updates', text: 'Updating the page of a store app' },
+        {
+            type: 'p',
+            text: 'An app from the App Store, Google Play or another store can take a new page from your server without a new version in the store: its HTML, CSS, JavaScript and the files beside them. Its C++, its extensions and their options stay as the store installed them. Add `pageUrl` to the call before you send the app to the store, as an app without it never asks:',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `updater({
+    url: 'https://example.com/updates/my-app-{platform}-{arch}.update.json',
+    pageUrl: 'https://example.com/updates/my-app-{platform}-{native}.page-update',
+    publicKey: '<what crossbind key create updater prints>',
+}),`,
+        },
+        {
+            type: 'p',
+            text: 'An app that has no desktop version outside the stores needs no `url`. In the page, call `updater.ready()` once the page has drawn and its calls to the C++ answer, then look for an update:',
+        },
+        {
+            type: 'code',
+            file: 'src/main.js',
+            code: `import { updater } from '@crossbind/extension-updater/page';
+
+await updater.ready();
+
+const update = await updater.check();
+if (update) await updater.install({ restart: false });`,
+        },
+        {
+            type: 'ul',
+            items: [
+                '`updater.ready()` keeps an update. If its page does not call it within 10 seconds in front of the user, or in three starts, the app goes back to the page before and does not install that version again.',
+                '`restart: false` shows the new page from the next start of the app. Without it every window shows the new page at once, so save what you need first.',
+            ],
+        },
+        {
+            type: 'p',
+            text: 'To send an update, raise the version in `package.json`, build the page for each platform with the private key set, and upload what is in `release/updates/` to where `pageUrl` points, the `.page-update` file last:',
+        },
+        { type: 'code', file: 'shell', code: 'crossbind updater build -p ios\ncrossbind updater build -p android' },
+        {
+            type: 'p',
+            text: 'Do the same for each version you send to a store, so that its address answers from the first day. After a change of the C++, an extension or crossbind, the apps that are out do not take the update, and the command says so: send that change through the store.',
+        },
+        {
+            type: 'p',
+            text: "Use this for fixes, texts and small changes. Apple's App Review Guideline 2.5.2 does not allow an app to download code that adds or changes its features, so a new feature goes through the store. [Page updates](/reference/app/updates/#page-updates) has the files, the limits and which apps an update fits.",
+        },
+
         { type: 'h2', id: 'checks', text: 'What the build checks' },
         {
             type: 'p',
@@ -118,7 +167,7 @@ if (update && confirm(\`Install \${update.version}?\`)) await updater.install();
         },
         {
             type: 'p',
-            text: `The [updater](${EXTENSIONS_URL}updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).`,
+            text: `The [updater](${EXTENSIONS_URL}updater/) extension does all of this; an app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).`,
         },
     ],
 };

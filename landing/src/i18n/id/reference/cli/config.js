@@ -58,8 +58,7 @@ export default {
         'Token akun Meta Anda, yang dibuat dasbornya dan diminta unggahan di terminal (meta-horizon-store).',
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Program ovr-platform-util dari Meta, dengan lokasinya atau namanya di PATH (meta-horizon-store).',
-    "The key that signs a desktop app's updates (updater).":
-        'Kunci yang menandatangani pembaruan aplikasi desktop (updater).',
+    "The key that signs an app's updates (updater).": 'Kunci yang menandatangani pembaruan aplikasi (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'Keystore dari kunci yang menandatangani aplikasi Android untuk toko aplikasi (android-key).',
     "The key's name in it (android-key).": 'Nama kunci di dalamnya (android-key).',

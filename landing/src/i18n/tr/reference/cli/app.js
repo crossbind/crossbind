@@ -39,6 +39,8 @@ export default {
         'Derler, paketler ve dosyaları seçilen mağazalara gönderir. Mağaza adlarını virgülle ayırarak listeleyin. Bir mağaza her dosya grubunu tek bir sürümle, tek bir çağrıda alır.',
     'Release the pending version in the selected stores. A store must provide a release action. `crossbind release app-store` sends the newest TestFlight build to App Review. `crossbind release microsoft-store` sends the submission to certification.':
         "Bekleyen sürümü seçilen mağazalarda yayınlar. Mağazanın bir yayın eylemi sağlaması gerekir. `crossbind release app-store` en yeni TestFlight derlemesini App Review'a gönderir. `crossbind release microsoft-store` gönderimi sertifikasyona sunar.",
+    "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
+        'Uygulamanın sayfası için tek bir platforma yönelik bir güncelleme derler ve imzalar. Kurulu uygulamalar onu `updater()` içindeki `pageUrl` adresinden alır.',
     'Prepare a store page. Use `--send` to submit it.':
         'Bir mağaza sayfası hazırlar. Göndermek için `--send` kullanın.',
     Options: 'Seçenekler',

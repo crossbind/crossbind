@@ -65,8 +65,8 @@ export default {
         '带 `{ type, userInfo, webpageUrl }`（或表示没有活动的 `{}`）的 `activities.set`，以 `activities({ types })` 作为其选项；以及 `onUserActivity`，用于这些类型的用户活动；它向页面发送被保留的事件 `user-activity`，即 `{ type, userInfo, webpageUrl }`，参见[用户活动](/reference/app/links/#user-activities)。',
     '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page the held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
         '`onShortcutItem`，用于 `shortcuts({ items })` 中快捷操作的点按；它向页面发送被保留的事件 `shortcut-item`，即 `{ type }`，参见[快捷操作](/reference/app/links/#quick-actions)。',
-    '`updater.check` and `updater.install`, with none, from the manifest of `updater({ url, publicKey })`.':
-        '不带选项的 `updater.check` 和 `updater.install`，依据 `updater({ url, publicKey })` 的清单。',
+    '`updater.check`, `updater.install` with `{ restart }` and `updater.ready`, for the updates `updater({ url, pageUrl, publicKey })` names; it sends the page the held event `updater.taken-back`, `{ version }`, as [Page updates](/reference/app/updates/#page-updates) tells.':
+        '`updater.check`、带 `{ restart }` 的 `updater.install` 以及 `updater.ready`，用于 `updater({ url, pageUrl, publicKey })` 指定的更新；它向页面发送被保留的事件 `updater.taken-back`，即 `{ version }`，参见[页面更新](/reference/app/updates/#page-updates)。',
     'The page side': '页面端',
     "`invoke(name, options)` from `@crossbind/extension-app/page` calls one of the app's functions by its name, with options of JSON values and bytes, and resolves with its result or rejects with why it failed. An extension's package wraps its functions in its own, which check their arguments as the page gives them, and types them:":
         '来自 `@crossbind/extension-app/page` 的 `invoke(name, options)` 按名称调用应用的某个函数，选项由 JSON 值和字节组成，并以函数的结果完成，或以失败原因拒绝。扩展的包会把它的函数包装在自己的函数中，在页面传入参数时检查参数，并为它们提供类型：',

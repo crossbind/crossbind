@@ -17,6 +17,8 @@ export default {
     '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
         '1 つ以上のストアに[ビルドしてアップロード](/reference/cli/app/#commands)します。',
     'Publish a pending upload.': '保留中のアップロードを公開します。',
+    "[Build an update of an app's page](/reference/cli/app/#commands).":
+        '[アプリのページのアップデートをビルドします](/reference/cli/app/#commands)。',
     'Prepare store listings or submit them.': 'ストアの掲載情報を準備するか、提出します。',
     'List or create keys supplied by extensions.': '拡張機能が提供する鍵を一覧表示するか、作成します。',
     'Inspect or set [machine settings](/reference/cli/config/).': '[マシンの設定](/reference/cli/config/)を確認または設定します。',

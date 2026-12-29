@@ -83,8 +83,8 @@ export default {
         '`crossbind build` ghi những gì cài đặt một ứng dụng desktop bên cạnh nó, còn `crossbind upload <store>` build ứng dụng và gửi nó cho người kiểm thử của một cửa hàng: `app-store` tới App Store Connect và TestFlight, `google-play` tới một kênh kiểm thử của Google Play, và `github` gửi trình cài đặt và bản cập nhật của ứng dụng desktop tới một bản nháp phát hành trên GitHub; sau đó `crossbind release <store>` phát hành nó cho mọi người. `crossbind add @crossbind/extension-<store>` thêm một cửa hàng vào ứng dụng. Mỗi cửa hàng có trang riêng:',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[Trình cài đặt và ký số](/guide/installers/): ảnh đĩa, package Debian và chương trình cài đặt, và các khóa ký ứng dụng macOS hoặc Windows.',
-    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
-        '[Cập nhật](/guide/updates/): một ứng dụng desktop tự cập nhật, với các bản cập nhật chỉ do khóa của bạn ký.',
+    '[Updates](/guide/updates/): a desktop app that updates itself and a store app that updates its page, with updates only your key signs.':
+        '[Cập nhật](/guide/updates/): một ứng dụng desktop tự cập nhật và một ứng dụng từ cửa hàng tự cập nhật trang của nó, với các bản cập nhật chỉ do khóa của bạn ký.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) và [GitHub Releases](/guide/github-releases/): mỗi nơi một lệnh, từ máy của bạn hoặc từ CI.',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':

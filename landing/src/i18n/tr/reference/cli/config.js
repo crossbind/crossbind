@@ -59,8 +59,7 @@ export default {
         "Meta hesabınızın belirteci; Meta'nın paneli oluşturur, terminaldeki bir yükleme sorar (meta-horizon-store).",
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         "Meta'nın ovr-platform-util programı, yoluyla ya da PATH üzerindeki adıyla (meta-horizon-store).",
-    "The key that signs a desktop app's updates (updater).":
-        'Bir masaüstü uygulamasının güncellemelerini imzalayan anahtar (updater).',
+    "The key that signs an app's updates (updater).": 'Bir uygulamanın güncellemelerini imzalayan anahtar (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'Bir Android uygulamasını mağaza için imzalayan anahtarın keystore dosyası (android-key).',
     "The key's name in it (android-key).": 'Dosyadaki anahtarın adı (android-key).',

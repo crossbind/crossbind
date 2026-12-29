@@ -38,6 +38,8 @@ export default {
         '파일을 빌드하고 패키징해 선택한 스토어로 보냅니다. 스토어 이름은 쉼표로 구분해 나열하세요. 스토어는 파일의 각 그룹을 하나의 버전으로 한 번의 호출에서 받습니다.',
     'Release the pending version in the selected stores. A store must provide a release action. `crossbind release app-store` sends the newest TestFlight build to App Review. `crossbind release microsoft-store` sends the submission to certification.':
         '선택한 스토어에서 대기 중인 버전을 출시합니다. 스토어가 출시 작업을 제공해야 합니다. `crossbind release app-store`는 최신 TestFlight 빌드를 App Review에 보냅니다. `crossbind release microsoft-store`는 대기 중인 제출을 인증에 넘깁니다.',
+    "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
+        '한 플랫폼용으로 앱 페이지의 업데이트를 빌드하고 서명합니다. 설치된 앱은 `updater()`의 `pageUrl`에서 업데이트를 받습니다.',
     'Prepare a store page. Use `--send` to submit it.': '스토어 페이지를 준비합니다. 제출하려면 `--send`를 쓰세요.',
     Options: '옵션',
     'Choose platforms, separated by commas. `host` selects this machine.': '플랫폼을 쉼표로 구분해 선택합니다. `host`는 이 컴퓨터를 선택합니다.',

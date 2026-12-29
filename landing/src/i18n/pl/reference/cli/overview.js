@@ -19,6 +19,8 @@ export default {
     '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
         '[Buduje i przesyła](/reference/cli/app/#commands) do jednego lub kilku sklepów.',
     'Publish a pending upload.': 'Publikuje oczekujące przesłanie.',
+    "[Build an update of an app's page](/reference/cli/app/#commands).":
+        '[Buduje aktualizację strony aplikacji](/reference/cli/app/#commands).',
     'Prepare store listings or submit them.': 'Przygotowuje informacje o aplikacji w sklepie lub je zgłasza.',
     'List or create keys supplied by extensions.': 'Wyświetla lub tworzy klucze dostarczane przez rozszerzenia.',
     'Inspect or set [machine settings](/reference/cli/config/).':

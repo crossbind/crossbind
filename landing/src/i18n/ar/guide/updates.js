@@ -1,10 +1,10 @@
 // The guide's "Updates" page (src/guide/pages/updates.js) in Arabic, keyed by its English.
 export default {
     Updates: 'التحديثات',
-    'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.':
-        'تطبيق سطح مكتب يحدّث نفسه: زوج المفاتيح، والتحديث الموقَّع الذي يكتبه البناء، وكود الصفحة الذي يبحث عن تحديث ويثبّته.',
-    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
-        'يمكن لتطبيق سطح المكتب أن يحدّث نفسه من العنوان الموجود في `updater({ url })`، بتحديثات يوقّعها مفتاح لا يملكه سواك. ويكتب البناء كل تحديث بجوار التطبيق، وتقرر صفحتك متى يُثبَّت. أما تطبيقات iOS و Android فتُحدَّث عبر متاجرها، وتطبيق Windows المثبَّت من حزمة MSIX الخاصة به يُحدَّث عبر Windows: فهناك يُرفض الوعد الذي يعيده `updater.check()`.',
+    'Update a desktop app as a whole, or the page of an app from a store, with updates that only your key signs.':
+        'حدّث تطبيق سطح المكتب كاملًا، أو صفحة تطبيق مثبَّت من متجر، بتحديثات لا يوقّعها إلا مفتاحك.',
+    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. An app from a store updates through its store, but it can [take a new page](/guide/updates/#page-updates) from your server in between.':
+        'يمكن لتطبيق سطح المكتب أن يحدّث نفسه من العنوان الموجود في `updater({ url })`، بتحديثات يوقّعها مفتاح لا يملكه سواك. ويكتب البناء كل تحديث بجوار التطبيق، وتقرر صفحتك متى يُثبَّت. أما التطبيق المثبَّت من متجر فيُحدَّث عبر متجره، لكنه يستطيع بين إصدار وآخر أن [يتلقى صفحة جديدة](/guide/updates/#page-updates) من خادمك.',
     'The key': 'المفتاح',
     "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind key create updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
         'يثبّت `crossbind add @crossbind/extension-updater` أداة التحديث ويدرجها، وينشئ `crossbind key create updater` زوج المفاتيح. ويوضع المفتاح العام في استدعائها، بجانب عنوان بيان التحديث:',
@@ -50,9 +50,24 @@ export default {
         '**Windows:** يجب أن يحمل برنامج الإعداد توقيع Authenticode يثق به Windows، ولشهادته الاسم الشائع (common name) نفسه الذي لشهادة التطبيق. والاسم الشائع مجرد اسم: إذ يمكن لأي جهة شهادات يثق بها Windows أن تصدر شهادة بهذا الاسم لمن تتحقق من أنه يملكه، ولا يتحقق Windows من إبطالها.',
     'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
         'الشهادة المجدَّدة تحتفظ بالفريق والاسم الشائع، لذا تُثبَّت تحديثاتها. أما التطبيق الموقَّع توقيعًا مخصصًا أو غير الموقَّع، وتطبيق Linux، فيقبلان أي تحديث وقّعه المفتاح. وتطبيق Windows الموقَّع بشهادة لا يثق بها Windows، كالشهادة الموقّعة ذاتيًا، لا يثبّت أي تحديث ويذكر السبب.',
+    'Updating the page of a store app': 'تحديث صفحة تطبيق من متجر',
+    'An app from the App Store, Google Play or another store can take a new page from your server without a new version in the store: its HTML, CSS, JavaScript and the files beside them. Its C++, its extensions and their options stay as the store installed them. Add `pageUrl` to the call before you send the app to the store, as an app without it never asks:':
+        'يستطيع التطبيق المثبَّت من App Store أو Google Play أو متجر آخر أن يتلقى صفحة جديدة من خادمك دون إصدار جديد في المتجر: HTML و CSS و JavaScript والملفات المرافقة لها. ويبقى كود C++\u200e والملحقات وخياراتها كما ثبّتها المتجر. أضف `pageUrl` إلى الاستدعاء قبل إرسال التطبيق إلى المتجر، فالتطبيق الذي لا يملكه لا يسأل عن تحديث أبدًا:',
+    'An app that has no desktop version outside the stores needs no `url`. In the page, call `updater.ready()` once the page has drawn and its calls to the C++ answer, then look for an update:':
+        'التطبيق الذي ليس له إصدار لسطح المكتب خارج المتاجر لا يحتاج إلى `url`. في الصفحة، استدعِ `updater.ready()` بعد أن تُرسم الصفحة وتستجيب استدعاءاتها لكود C++\u200e، ثم ابحث عن تحديث:',
+    '`updater.ready()` keeps an update. If its page does not call it within 10 seconds in front of the user, or in three starts, the app goes back to the page before and does not install that version again.':
+        'يُبقي `updater.ready()` على التحديث. فإن لم تستدعِه صفحة التحديث خلال 10 ثوانٍ أمام المستخدم، أو خلال ثلاث مرات تشغيل، يعود التطبيق إلى الصفحة السابقة ولا يثبّت ذلك الإصدار مرة أخرى.',
+    '`restart: false` shows the new page from the next start of the app. Without it every window shows the new page at once, so save what you need first.':
+        'يعرض `restart: false` الصفحة الجديدة بدءًا من التشغيل التالي للتطبيق. ومن دونه تعرض كل نافذة الصفحة الجديدة فورًا، فاحفظ أولًا ما تحتاج إليه.',
+    'To send an update, raise the version in `package.json`, build the page for each platform with the private key set, and upload what is in `release/updates/` to where `pageUrl` points, the `.page-update` file last:':
+        'لإرسال تحديث، ارفع الإصدار في `package.json`، وابنِ الصفحة لكل منصة مع ضبط المفتاح الخاص، ثم ارفع محتوى `release/updates/` إلى حيث يشير `pageUrl`، على أن يكون ملف `.page-update` آخرها:',
+    'Do the same for each version you send to a store, so that its address answers from the first day. After a change of the C++, an extension or crossbind, the apps that are out do not take the update, and the command says so: send that change through the store.':
+        'افعل الشيء نفسه لكل إصدار ترسله إلى متجر، حتى يستجيب عنوانه من اليوم الأول. وبعد تغيير في كود C++\u200e أو في ملحق أو في crossbind، لا تقبل التطبيقات المنشورة التحديث، ويخبرك الأمر بذلك: أرسل هذا التغيير عبر المتجر.',
+    "Use this for fixes, texts and small changes. Apple's App Review Guideline 2.5.2 does not allow an app to download code that adds or changes its features, so a new feature goes through the store. [Page updates](/reference/app/updates/#page-updates) has the files, the limits and which apps an update fits.":
+        'استخدم هذا للإصلاحات والنصوص والتغييرات الصغيرة. لا تسمح App Review Guideline 2.5.2 من Apple للتطبيق بتنزيل كود يضيف إلى ميزاته أو يغيّرها، لذلك تمر الميزة الجديدة عبر المتجر. ويوضح قسم [تحديثات الصفحة](/reference/app/updates/#page-updates) الملفات والحدود والتطبيقات التي يلائمها التحديث.',
     'What the build checks': 'ما يتحقق منه البناء',
     "`crossbind build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         'يتوقف `crossbind build` قبل التحويل البرمجي ما لم يكن `url` بروتوكول https (أو http على localhost) ويسمّي بيانًا، وما لم يكن المفتاح العام صالحًا، وإصدار `package.json` وفق semver، والمفتاح الخاص قرين المفتاح العام.',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
-        'يقوم الملحق [updater](/extensions/updater/) بكل هذا؛ ولا يملكه تطبيق سطح المكتب إلا حيث تدرجه إعداداته. المرجع الكامل: [التحديثات](/reference/app/updates/).',
+    'The [updater](/extensions/updater/) extension does all of this; an app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        'يقوم الملحق [updater](/extensions/updater/) بكل هذا؛ ولا يملكه التطبيق إلا حيث تدرجه إعداداته. المرجع الكامل: [التحديثات](/reference/app/updates/).',
 };

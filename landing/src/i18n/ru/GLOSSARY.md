@@ -243,6 +243,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | package | пакет |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | упаковщик (м.) |
 | page thread | поток страницы |
+| page update, update of the page | обновление страницы |
 | panic (Rust) | паника |
 | parse, parser | разбирать, разбор; парсер |
 | part (an app's, `app:part`) | часть (ж.): "нативная часть приложения" |

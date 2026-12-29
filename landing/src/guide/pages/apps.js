@@ -189,7 +189,7 @@ export default {
             type: 'ul',
             items: [
                 '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.',
-                '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.',
+                '[Updates](/guide/updates/): a desktop app that updates itself and a store app that updates its page, with updates only your key signs.',
                 '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.',
                 '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.',
                 "[Meta Horizon Store](/guide/meta-horizon-store/): a Quest app, to a private testing channel and then to Meta's review.",

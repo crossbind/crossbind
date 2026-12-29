@@ -23,6 +23,8 @@ export default {
     'Extension commands': '扩展命令',
     'An extension named `notes` exposes that command as `crossbind notes open todo.md --theme dark`. Missing arguments, extra words and unknown options stop the command.':
         '名为 `notes` 的扩展以 `crossbind notes open todo.md --theme dark` 的形式提供该命令。缺少参数、多余的词和未知选项都会使命令停止。',
+    "With `platform: true` the command works for one platform, which `-p` names. `run` also gets `output(name)`, a release of one of the project’s outputs: `await output('app')` gives its `product`, the facts a publisher gets, and `page()`, which builds its page and resolves to the folder.":
+        "设置 `platform: true` 后，命令针对 `-p` 指定的一个平台运行。`run` 还会得到 `output(name)`，即项目某个输出的发布构建：`await output('app')` 给出它的 `product`（发布器得到的信息）和 `page()`，后者构建其页面并返回所在文件夹。",
     'Settings and keys': '设置和密钥',
     'A setting declares `help` and may supply a default or mark a path or secret. Use `keys` to describe how to create or import a key. The core saves declared settings and puts secrets in the system keychain when available. See [crossbind config](/reference/cli/config/).':
         '设置声明 `help`，并且可以提供默认值，或标记为路径或机密。用 `keys` 描述如何创建或导入密钥。核心会保存已声明的设置，并在可用时把机密放进系统钥匙串。参见 [crossbind config](/reference/cli/config/)。',

@@ -18,8 +18,8 @@ export default {
         'Sürüm `package.json` dosyasınınkidir, örneğin `1.2.3.0`. `1.2.3-beta.1` gibi bir ön sürüm derlemeyi durdurur, çünkü Store onu yayından ayırt edemez.',
     "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
         'Logolar `app({ icon })` değerinden, URL şemaları ve dosya türleri de `app({ urlSchemes })` ve `app({ fileTypes })` değerlerinden gelir. Uygulama, programının adıyla bir takma ad olarak da açılır.',
-    'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
-        'Paketinden kurulan bir uygulama kendini güncellemez: orada `updater.check()` reddedilir; onu Store ya da daha yeni bir paket günceller.',
+    'An app from its package does not update itself, but for its page: the Store, or a newer package, updates it.':
+        'Paketinden kurulan bir uygulama, sayfası dışında kendini güncellemez: onu Store ya da daha yeni bir paket günceller.',
     Platforms: 'Platformlar',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 ve sonrası, x64 ve arm64.',
     'Replace or leave out': 'Değiştirmek ya da dışarıda bırakmak',

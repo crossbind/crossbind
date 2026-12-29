@@ -24,6 +24,8 @@ export default {
     'Extension commands': '拡張機能のコマンド',
     'An extension named `notes` exposes that command as `crossbind notes open todo.md --theme dark`. Missing arguments, extra words and unknown options stop the command.':
         '`notes` という名前の拡張機能は、そのコマンドを `crossbind notes open todo.md --theme dark` として公開します。引数の不足、余分な語、不明なオプションがあると、コマンドは停止します。',
+    "With `platform: true` the command works for one platform, which `-p` names. `run` also gets `output(name)`, a release of one of the project’s outputs: `await output('app')` gives its `product`, the facts a publisher gets, and `page()`, which builds its page and resolves to the folder.":
+        "`platform: true` を指定すると、コマンドは `-p` が示す 1 つのプラットフォームに対して動作します。`run` は、プロジェクトの出力の 1 つのリリースビルドである `output(name)` も受け取ります。`await output('app')` は、パブリッシャーが受け取る情報である `product` と、ページをビルドしてそのフォルダーを返す `page()` を返します。",
     'Settings and keys': '設定と鍵',
     'A setting declares `help` and may supply a default or mark a path or secret. Use `keys` to describe how to create or import a key. The core saves declared settings and puts secrets in the system keychain when available. See [crossbind config](/reference/cli/config/).':
         '設定は `help` を宣言し、デフォルト値を与えたり、パスやシークレットであることを示したりできます。鍵の作成方法やインポート方法を記述するには `keys` を使います。コアは宣言された設定を保存し、使える場合はシークレットをシステムのキーチェーンに置きます。[crossbind config](/reference/cli/config/) を参照してください。',

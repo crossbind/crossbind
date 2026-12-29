@@ -25,5 +25,6 @@ export default {
     "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
         'Partner Center의 제출 API로 Windows 앱의 MSIX 패키지와 스토어 등록정보를 Microsoft Store에 보냅니다.',
     "The quick actions of a phone app's icon.": '휴대폰 앱 아이콘의 빠른 동작.',
-    "A desktop app's own updates, each checked against its Ed25519 signature.": '각각 Ed25519 서명으로 확인하는 데스크톱 앱 자체의 업데이트.',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature.":
+        '각각 Ed25519 서명으로 확인하는, 앱 전체 또는 페이지만의 자체 업데이트.',
 };

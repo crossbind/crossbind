@@ -18,8 +18,8 @@ export default {
         'バージョンは `package.json` のもので、`1.2.3.0` の形になります。ストアはプレリリースとリリースを区別できないため、`1.2.3-beta.1` のようなプレリリースではビルドが停止します。',
     "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
         'ロゴは `app({ icon })` から、URL スキームとファイルの種類は `app({ urlSchemes })` と `app({ fileTypes })` から作られます。アプリは、エイリアスとして実行可能ファイルの名前でも開けます。',
-    'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
-        'パッケージからインストールしたアプリは自身をアップデートしません。そこでは `updater.check()` は拒否され、ストアか新しいパッケージがアップデートします。',
+    'An app from its package does not update itself, but for its page: the Store, or a newer package, updates it.':
+        'パッケージからインストールしたアプリは、ページを除いて自身をアップデートしません。ストアか新しいパッケージがアップデートします。',
     Platforms: 'プラットフォーム',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 以降（x64 と arm64）。',
     'Replace or leave out': '置き換えと除外',

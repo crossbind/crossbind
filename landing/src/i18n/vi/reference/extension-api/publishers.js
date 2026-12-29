@@ -24,6 +24,8 @@ export default {
     'Extension commands': 'Lệnh của extension',
     'An extension named `notes` exposes that command as `crossbind notes open todo.md --theme dark`. Missing arguments, extra words and unknown options stop the command.':
         'Một extension tên `notes` cung cấp lệnh đó dưới dạng `crossbind notes open todo.md --theme dark`. Thiếu đối số, thừa từ và tùy chọn không xác định sẽ dừng lệnh.',
+    "With `platform: true` the command works for one platform, which `-p` names. `run` also gets `output(name)`, a release of one of the project’s outputs: `await output('app')` gives its `product`, the facts a publisher gets, and `page()`, which builds its page and resolves to the folder.":
+        "Với `platform: true`, lệnh hoạt động cho một nền tảng, do `-p` chỉ định. `run` còn nhận `output(name)`, bản build phát hành của một trong các đầu ra của dự án: `await output('app')` cho `product` của nó, tức các thông tin mà một publisher nhận được, và `page()`, hàm build trang của nó và trả về thư mục.",
     'Settings and keys': 'Cài đặt và khóa',
     'A setting declares `help` and may supply a default or mark a path or secret. Use `keys` to describe how to create or import a key. The core saves declared settings and puts secrets in the system keychain when available. See [crossbind config](/reference/cli/config/).':
         'Một cài đặt khai báo `help` và có thể cung cấp giá trị mặc định hoặc đánh dấu một đường dẫn hay một bí mật. Dùng `keys` để mô tả cách tạo hoặc import một khóa. Phần lõi lưu các cài đặt đã khai báo và đặt bí mật vào chuỗi khóa của hệ thống khi có. Xem [crossbind config](/reference/cli/config/).',

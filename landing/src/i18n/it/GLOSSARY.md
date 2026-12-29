@@ -252,6 +252,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | package store (Conan's) | cartella dei pacchetti compilati (f) |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | packager (m), invariable |
 | page thread | thread della pagina (m) |
+| page update, update of the page | aggiornamento della pagina (m) |
 | panic (Rust) | panic (m), invariable |
 | parent window | finestra padre (f) |
 | parse, parser | analizzare; parser (m), as Microsoft Terminology keeps it |

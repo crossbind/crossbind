@@ -54,7 +54,7 @@ export default {
         'Meta 계정의 토큰. Meta의 대시보드에서 만들며 터미널에서 업로드할 때 묻습니다(meta-horizon-store).',
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Meta의 ovr-platform-util 프로그램. 경로나 PATH에 있는 이름으로 지정합니다(meta-horizon-store).',
-    "The key that signs a desktop app's updates (updater).": '데스크톱 앱의 업데이트에 서명하는 키(updater).',
+    "The key that signs an app's updates (updater).": '앱의 업데이트에 서명하는 키(updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         '스토어용 Android 앱에 서명하는 키의 키 저장소(android-key).',
     "The key's name in it (android-key).": '그 안에서의 키 이름(android-key).',

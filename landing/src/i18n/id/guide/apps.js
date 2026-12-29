@@ -84,8 +84,8 @@ export default {
         '`crossbind build` menulis apa yang menginstal aplikasi desktop di sampingnya, dan `crossbind upload <store>` membangun aplikasi lalu mengirimkannya ke penguji sebuah toko: `app-store` ke App Store Connect dan TestFlight, `google-play` ke jalur pengujian Google Play, dan `github` penginstal serta pembaruan aplikasi desktop ke draf GitHub Release; `crossbind release <store>` lalu merilisnya untuk semua orang. `crossbind add @crossbind/extension-<store>` menambahkan toko ke aplikasi. Masing-masing memiliki halamannya:',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[Penginstal dan penandatanganan](/guide/installers/): image disk, paket Debian, dan program penyiapan, serta kunci yang menandatangani aplikasi macOS atau Windows.',
-    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
-        '[Pembaruan](/guide/updates/): aplikasi desktop yang memperbarui dirinya sendiri, dengan pembaruan yang hanya ditandatangani oleh kunci Anda.',
+    '[Updates](/guide/updates/): a desktop app that updates itself and a store app that updates its page, with updates only your key signs.':
+        '[Pembaruan](/guide/updates/): aplikasi desktop yang memperbarui dirinya sendiri dan aplikasi toko yang memperbarui halamannya, dengan pembaruan yang hanya ditandatangani oleh kunci Anda.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/), dan [GitHub Releases](/guide/github-releases/): masing-masing satu perintah, dari mesin Anda atau dari CI.',
     '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':

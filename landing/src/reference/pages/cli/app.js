@@ -16,6 +16,7 @@ export default {
                 { name: '`upload`', text: 'Build, package and send files to the selected stores. List store names separated by commas. A store receives each group of files in one call with a single version.' },
                 { name: '`release`', text: 'Release the pending version in the selected stores. A store must provide a release action. `crossbind release app-store` sends the newest TestFlight build to App Review. `crossbind release microsoft-store` sends the submission to certification.' },
                 { name: '`store`', text: 'Prepare a store page. Use `--send` to submit it.' },
+                { name: '`updater`, `updater build`', text: "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`." },
             ],
         },
         { type: 'h2', id: 'lab-xr', text: 'VR previews in crossbind Lab' },

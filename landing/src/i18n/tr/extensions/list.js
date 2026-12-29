@@ -80,8 +80,8 @@ export default {
         "Bir Linux uygulamasının snap'lerini Snap Store'a, önce test kullanıcılarına, sonra herkese gönderir",
     "A Linux app's snap, strictly confined, for the Snap Store":
         "Bir Linux uygulamasının Snap Store için sıkı yalıtılmış snap'i",
-    "A desktop app's own updates, each checked against its Ed25519 signature":
-        'Bir masaüstü uygulamasının kendi güncellemeleri; her biri Ed25519 imzasıyla denetlenir',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature":
+        'Bir uygulamanın kendi güncellemeleri, bütünüyle ya da yalnızca sayfası için; her biri Ed25519 imzasıyla denetlenir',
     System: 'Sistem',
     'Open and message dialogs everywhere, save dialogs on the desktop':
         'Her yerde açma ve mesaj diyalogları, masaüstünde kaydetme diyalogları',

@@ -290,6 +290,7 @@ worker.
 | package source (an extension that brings packages) | 套件來源 |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | 封裝器, as 封裝 is packaging an app; never 打包工具, which is the bundler |
 | page thread | 頁面執行緒 |
+| page update, update of the page | 頁面更新 |
 | panic (Rust) | panic, as written |
 | parse, parser | 解析，解析器 |
 | part (an app's, `app:part`) | 部分, as the mobile page names an extension's `ios` part：「應用程式的原生部分」 |

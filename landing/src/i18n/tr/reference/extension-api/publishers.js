@@ -24,6 +24,8 @@ export default {
     'Extension commands': 'Uzantı komutları',
     'An extension named `notes` exposes that command as `crossbind notes open todo.md --theme dark`. Missing arguments, extra words and unknown options stop the command.':
         '`notes` adlı bir uzantı bu komutu `crossbind notes open todo.md --theme dark` olarak sunar. Eksik argümanlar, fazla kelimeler ve bilinmeyen seçenekler komutu durdurur.',
+    "With `platform: true` the command works for one platform, which `-p` names. `run` also gets `output(name)`, a release of one of the project’s outputs: `await output('app')` gives its `product`, the facts a publisher gets, and `page()`, which builds its page and resolves to the folder.":
+        "`platform: true` ile komut, `-p` seçeneğinin adını verdiği tek bir platform için çalışır. `run` ayrıca projenin çıktılarından birinin yayın derlemesi olan `output(name)` fonksiyonunu alır: `await output('app')`, bir yayınlayıcının aldığı bilgiler olan `product` ile sayfasını derleyip klasörünü döndüren `page()` fonksiyonunu verir.",
     'Settings and keys': 'Ayarlar ve anahtarlar',
     'A setting declares `help` and may supply a default or mark a path or secret. Use `keys` to describe how to create or import a key. The core saves declared settings and puts secrets in the system keychain when available. See [crossbind config](/reference/cli/config/).':
         "Bir ayar `help` bildirir; bir varsayılan değer verebilir ya da kendini yol veya secret olarak işaretleyebilir. Bir anahtarın nasıl oluşturulacağını ya da içe aktarılacağını tanımlamak için `keys` kullanın. Çekirdek, bildirilen ayarları kaydeder; secret'ları da mümkünse sistemin anahtar zincirine koyar. Bkz. [crossbind config](/reference/cli/config/).",

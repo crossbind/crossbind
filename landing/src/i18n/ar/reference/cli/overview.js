@@ -18,6 +18,8 @@ export default {
     '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
         '[البناء والرفع](/reference/cli/app/#commands) إلى متجر واحد أو أكثر.',
     'Publish a pending upload.': 'نشر رفع معلّق.',
+    "[Build an update of an app's page](/reference/cli/app/#commands).":
+        '[بناء تحديث لصفحة التطبيق](/reference/cli/app/#commands).',
     'Prepare store listings or submit them.': 'إعداد صفحات المتاجر أو إرسالها.',
     'List or create keys supplied by extensions.': 'سرد المفاتيح التي تقدّمها الملحقات أو إنشاؤها.',
     'Inspect or set [machine settings](/reference/cli/config/).':

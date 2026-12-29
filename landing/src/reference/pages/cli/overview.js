@@ -17,6 +17,7 @@ export default {
                 { name: '`upload`', text: '[Build and upload](/reference/cli/app/#commands) to one or more stores.' },
                 { name: '`release`', text: 'Publish a pending upload.' },
                 { name: '`store`', text: 'Prepare store listings or submit them.' },
+                { name: '`updater`', text: "[Build an update of an app's page](/reference/cli/app/#commands)." },
                 { name: '`key`', text: 'List or create keys supplied by extensions.' },
                 { name: '`config`', text: 'Inspect or set [machine settings](/reference/cli/config/).' },
                 { name: '`remote`', text: '[Run a build server](/reference/cli/runner/).' },

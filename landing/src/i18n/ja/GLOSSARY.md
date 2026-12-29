@@ -231,6 +231,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | package source | パッケージソース |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | パッケージャー |
 | page thread | ページスレッド |
+| page update, update of the page | ページのアップデート |
 | parse, parser | 解析する、パーサー |
 | part (an app's, `app:part`) | パーツ：「アプリのネイティブパーツ」 |
 | peer dependency | ピア依存関係 |

@@ -404,6 +404,7 @@ sentence that uses the term.
 | package manager | pengelola paket; (package manager) on first use |
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | pengemas (Microsoft) |
 | page thread | thread halaman |
+| page update, update of the page | pembaruan halaman |
 | panic | panic |
 | parse, parser | mengurai (Microsoft's urai), parser (Microsoft) |
 | part (an app's, `app:part`) | bagian: "bagian native aplikasi" |

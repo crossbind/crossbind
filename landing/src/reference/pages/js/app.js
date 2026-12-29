@@ -42,8 +42,9 @@ export default {
             type: 'ul',
             items: [
                 '`app.setUserActivity({ type, userInfo, webpageUrl })` (macOS, iOS), from `@crossbind/extension-activities/page`: Makes a user activity of `activities({ types })` the app\'s current one, which its user\'s other devices continue, as [User activities](/reference/app/links/#user-activities) tells, or none with `null`; iOS, macOS and the page alone.',
-                '`updater.check()` (desktop), from `@crossbind/extension-updater/page`: `{ version }`, the newer version `updater()`\'s `url` offers, or `null`.',
-                '`updater.install()` (desktop), from `@crossbind/extension-updater/page`: Installs that version once its signature holds, then quits the app and opens the new one.',
+                '`updater.check()` (every platform), from `@crossbind/extension-updater/page`: `{ version }`, the newer version `updater()`\'s `url` or `pageUrl` offers, or `null`.',
+                '`updater.install({ restart })` (every platform), from `@crossbind/extension-updater/page`: Installs that version once its signature holds, in place of the desktop app, which quits and opens the new one, or of its page, as [Updates](/reference/app/updates/) tells.',
+                '`updater.ready()` (every platform), from `@crossbind/extension-updater/page`: Says that the page works, which keeps an [update of the page](/reference/app/updates/#page-updates).',
             ],
         },
         {

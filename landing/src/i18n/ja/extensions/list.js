@@ -72,7 +72,8 @@ export default {
     "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
         'Linux アプリの snap を Snap Store に送り、まずテスターに、その後すべての人に公開します',
     "A Linux app's snap, strictly confined, for the Snap Store": 'Snap Store 向けの、厳格に隔離された Linux アプリの snap',
-    "A desktop app's own updates, each checked against its Ed25519 signature": 'Ed25519 署名で毎回検証される、デスクトップアプリ自身のアップデート',
+    "An app's own updates, whole or of its page alone, each checked against its Ed25519 signature":
+        'Ed25519 署名で毎回検証される、アプリ全体またはページだけのアップデート',
     System: 'システム',
     'Open and message dialogs everywhere, save dialogs on the desktop': 'どこでも使える「開く」ダイアログとメッセージダイアログ、デスクトップでは保存ダイアログも',
     "The app's menus and context menus, the tray icon and system notifications": 'アプリのメニューとコンテキストメニュー、トレイアイコン、システム通知',

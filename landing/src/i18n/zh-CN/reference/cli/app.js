@@ -38,6 +38,8 @@ export default {
         '构建、打包并把文件发送到所选的商店。商店名称以逗号分隔。商店在一次调用中接收每组文件，每组只有一个版本。',
     'Release the pending version in the selected stores. A store must provide a release action. `crossbind release app-store` sends the newest TestFlight build to App Review. `crossbind release microsoft-store` sends the submission to certification.':
         '在所选的商店中发布待发布的版本。商店必须提供发布操作。`crossbind release app-store` 会把最新的 TestFlight 构建送交 App Review。`crossbind release microsoft-store` 会把提交送去认证。',
+    "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
+        '为一个平台构建应用页面的更新并签名。已安装的应用从 `updater()` 的 `pageUrl` 获取它。',
     'Prepare a store page. Use `--send` to submit it.': '准备商店详情页。使用 `--send` 提交它。',
     Options: '选项',
     'Choose platforms, separated by commas. `host` selects this machine.': '选择平台，以逗号分隔。`host` 表示本机。',

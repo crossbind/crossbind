@@ -24,6 +24,8 @@ export default {
     'Extension commands': 'Perintah ekstensi',
     'An extension named `notes` exposes that command as `crossbind notes open todo.md --theme dark`. Missing arguments, extra words and unknown options stop the command.':
         'Ekstensi bernama `notes` menyediakan perintah tersebut sebagai `crossbind notes open todo.md --theme dark`. Argumen yang hilang, kata tambahan, dan opsi yang tidak dikenal menghentikan perintah.',
+    "With `platform: true` the command works for one platform, which `-p` names. `run` also gets `output(name)`, a release of one of the project’s outputs: `await output('app')` gives its `product`, the facts a publisher gets, and `page()`, which builds its page and resolves to the folder.":
+        "Dengan `platform: true`, perintah bekerja untuk satu platform, yang disebut `-p`. `run` juga mendapat `output(name)`, build rilis dari salah satu keluaran proyek: `await output('app')` memberikan `product`-nya, yaitu fakta yang diterima penerbit, dan `page()`, yang membangun halamannya dan mengembalikan foldernya.",
     'Settings and keys': 'Pengaturan dan kunci',
     'A setting declares `help` and may supply a default or mark a path or secret. Use `keys` to describe how to create or import a key. The core saves declared settings and puts secrets in the system keychain when available. See [crossbind config](/reference/cli/config/).':
         'Pengaturan mendeklarasikan `help` dan dapat memberikan default atau menandai jalur atau rahasia. Gunakan `keys` untuk menjelaskan cara membuat atau mengimpor kunci. Inti menyimpan pengaturan yang dideklarasikan dan menaruh rahasia di keychain sistem jika tersedia. Lihat [crossbind config](/reference/cli/config/).',

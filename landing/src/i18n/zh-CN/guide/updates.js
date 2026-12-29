@@ -1,10 +1,10 @@
 // The guide's "Updates" page (src/guide/pages/updates.js) in Chinese (China), keyed by its English.
 export default {
     Updates: '更新',
-    'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.':
-        '能自我更新的桌面应用：密钥对、构建生成的已签名更新，以及检查并安装更新的页面代码。',
-    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
-        '桌面应用可以从 `updater({ url })` 中的地址自我更新，更新由只有你持有的密钥签名。构建会在应用旁生成每个更新，由你的页面决定何时安装。iOS 和 Android 应用通过各自的商店更新，通过 MSIX 包安装的 Windows 应用则通过 Windows 更新：在这些情况下，`updater.check()` 会拒绝。',
+    'Update a desktop app as a whole, or the page of an app from a store, with updates that only your key signs.':
+        '用只由你的密钥签名的更新，来更新整个桌面应用，或更新从商店安装的应用的页面。',
+    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. An app from a store updates through its store, but it can [take a new page](/guide/updates/#page-updates) from your server in between.':
+        '桌面应用可以从 `updater({ url })` 中的地址自我更新，更新由只有你持有的密钥签名。构建会在应用旁生成每个更新，由你的页面决定何时安装。从商店安装的应用通过商店更新，但在两次更新之间也可以从你的服务器[获取新页面](/guide/updates/#page-updates)。',
     'The key': '密钥',
     "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind key create updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
         '`crossbind add @crossbind/extension-updater` 会安装更新程序并把它列出，`crossbind key create updater` 会生成密钥对。公钥写在它的调用中，放在更新清单的地址旁边：',
@@ -49,9 +49,24 @@ export default {
         '**Windows：**安装程序必须带有 Windows 信任的 Authenticode 签名，且其证书的通用名称与应用证书的相同。通用名称只是一个名称：任何受 Windows 信任的证书颁发机构，都可以为它认定的持有者签发该名称的证书，而且 Windows 不会为此检查吊销状态。',
     'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
         '续期后的证书保留团队和通用名称，因此用它签名的更新可以安装。临时签名或未签名的应用，以及 Linux 应用，会接受该密钥签名的任何更新。使用 Windows 不信任的证书（例如自签名证书）签名的 Windows 应用不会安装任何更新，并会说明原因。',
+    'Updating the page of a store app': '更新商店应用的页面',
+    'An app from the App Store, Google Play or another store can take a new page from your server without a new version in the store: its HTML, CSS, JavaScript and the files beside them. Its C++, its extensions and their options stay as the store installed them. Add `pageUrl` to the call before you send the app to the store, as an app without it never asks:':
+        '从 App Store、Google Play 或其他商店安装的应用，无需在商店发布新版本，就能从你的服务器获取新页面：它的 HTML、CSS、JavaScript 以及与之一起的文件。它的 C++、扩展及其选项保持商店安装时的样子。请在把应用提交到商店之前，在调用中加上 `pageUrl`，因为没有它的应用从不检查更新：',
+    'An app that has no desktop version outside the stores needs no `url`. In the page, call `updater.ready()` once the page has drawn and its calls to the C++ answer, then look for an update:':
+        '在商店之外没有桌面版本的应用不需要 `url`。在页面中，等页面绘制完成且对 C++ 的调用有响应后，调用 `updater.ready()`，然后检查更新：',
+    '`updater.ready()` keeps an update. If its page does not call it within 10 seconds in front of the user, or in three starts, the app goes back to the page before and does not install that version again.':
+        '`updater.ready()` 会保留更新。如果更新的页面在用户面前显示 10 秒内，或在三次启动中都没有调用它，应用就会回到之前的页面，并且不再安装该版本。',
+    '`restart: false` shows the new page from the next start of the app. Without it every window shows the new page at once, so save what you need first.':
+        '`restart: false` 会从应用下次启动起显示新页面。不设置时，所有窗口会立即显示新页面，因此请先保存你需要的内容。',
+    'To send an update, raise the version in `package.json`, build the page for each platform with the private key set, and upload what is in `release/updates/` to where `pageUrl` points, the `.page-update` file last:':
+        '要发送更新，请提高 `package.json` 中的版本号，在设置好私钥的情况下为每个平台构建页面，然后把 `release/updates/` 中的内容上传到 `pageUrl` 指向的位置，最后上传 `.page-update` 文件：',
+    'Do the same for each version you send to a store, so that its address answers from the first day. After a change of the C++, an extension or crossbind, the apps that are out do not take the update, and the command says so: send that change through the store.':
+        '对提交到商店的每个版本也这样做，让它的地址从第一天起就有响应。在 C++、某个扩展或 crossbind 发生变化后，已发布的应用不会接受该更新，命令也会指出这一点：请通过商店发送这类改动。',
+    "Use this for fixes, texts and small changes. Apple's App Review Guideline 2.5.2 does not allow an app to download code that adds or changes its features, so a new feature goes through the store. [Page updates](/reference/app/updates/#page-updates) has the files, the limits and which apps an update fits.":
+        '请将它用于修复、文案和小改动。Apple 的 App Review Guideline 2.5.2 不允许应用下载会增加或改变其功能的代码，因此新功能要通过商店发布。[页面更新](/reference/app/updates/#page-updates)列出了文件、限制以及更新适用于哪些应用。',
     'What the build checks': '构建会检查什么',
     "`crossbind build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         '除非满足以下条件，否则 `crossbind build` 会在编译前停止：`url` 使用 https（在 localhost 上可以是 http）并指向一个清单，公钥有效，`package.json` 中的版本符合 semver，并且私钥与公钥是一对。',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
-        '[updater](/extensions/updater/) 扩展会完成这一切；只有配置列出了它的桌面应用才会有它。完整参考：[更新](/reference/app/updates/)。',
+    'The [updater](/extensions/updater/) extension does all of this; an app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        '[updater](/extensions/updater/) 扩展会完成这一切；只有配置列出了它的应用才会有它。完整参考：[更新](/reference/app/updates/)。',
 };
