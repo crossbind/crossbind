@@ -966,6 +966,12 @@ async function checks() {
 
     for (const requests of all('REQUESTS')) check(requests.off.length === 0, `the page asked off the app for ${requests.off.join(', ')}`);
 
+    // The page asks for an update of its own once it has said that it works (src/updates.js).
+    const [update] = stand.updates;
+    check(/^(darwin|ios|linux|win32|android)-[0-9a-f]{16}\.page-update$/.test(update) && stand.updates.every((each) => each === update),
+        `the app asked for updates of its page as ${JSON.stringify([...new Set(stand.updates)])}`);
+    console.log(`APP E2E UPDATES on ${leg}: ${update}, asked ${stand.updates.length} times`);
+
     // Back right after Learn and the Playground: a step's page a script opened closes, the app in front; at Learn's root,
     // the entries the history holds and the Backs that left the app, measured.
     if (platform === 'android') {

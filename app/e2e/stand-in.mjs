@@ -303,8 +303,11 @@ export async function standIn({
             return { sessions: left.length, deleted: callsOf('DELETE /v1/account'), renewed: isRenewed };
         },
     };
+    // What the app asked for updates of its page: the run has none, as a store's version has until one is out for it.
+    const updates = [];
     const endpoint = createServer((asked, answer) => {
         const chunks = [];
+        if (asked.url.startsWith('/updates/')) updates.push(asked.url.slice('/updates/'.length));
         asked.on('data', (chunk) => chunks.push(chunk));
         asked.on('end', async () => {
             answer.setHeader('access-control-allow-origin', '*');
@@ -326,6 +329,7 @@ export async function standIn({
     return {
         terminal,
         names,
+        updates,
         secrets: () => cloud.secrets(),
         close() {
             if (preview) endTree(preview);
