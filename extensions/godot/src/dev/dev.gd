@@ -4,6 +4,7 @@ extends Node
 
 func _enter_tree() -> void:
 	EngineDebugger.register_message_capture("crossbind", _take)
+	EngineDebugger.send_message("crossbind:ready", [])
 
 
 func _take(message: String, data: Array) -> bool:

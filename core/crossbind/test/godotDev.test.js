@@ -146,8 +146,8 @@ const packet = (name) => {
     const body = Buffer.concat([u32(28), u32(3), u32(4), u32(string.length), string, Buffer.alloc(-string.length & 3), u32(2), u32(1), u32(28), u32(0)]);
     return Buffer.concat([u32(body.length), body]);
 };
-// Joins the debugger as the game does, and collects the messages it gets. It says of each file that it has it.
-async function joinDebugger({ isBusy = () => false } = {}) {
+// Joins the debugger as the game does, and collects the messages it gets. It says when it listens, and of each file that it has it.
+async function joinDebugger({ isBusy = () => false, isStarting = false } = {}) {
     const socket = await join(portAt(6007));
     const messages = [];
     let had = Buffer.alloc(0);
@@ -164,6 +164,7 @@ async function joinDebugger({ isBusy = () => false } = {}) {
     });
     await vi.waitFor(() => expect(messages).toEqual([['set_ignore_error_breaks', true]]));
     messages.length = 0;
+    if (!isStarting) socket.write(packet('crossbind:ready'));
     return { socket, messages };
 }
 async function playing(given) {
@@ -339,6 +340,21 @@ test('sends nothing more until the game has the file', async () => {
     socket.write(packet('crossbind:done'));
     await vi.waitFor(() => expect(messages.at(-1)).toEqual(['scene:reload_cached_files', ['res://level.json']]));
     expect(messages).toHaveLength(4);
+});
+
+// Godot joins before the project's scripts run, and drops a message nothing in the game takes yet.
+test('holds an edit saved as the game starts until the game listens', async () => {
+    const { files, socket, messages } = await playing({ isStarting: true });
+    expect(files['addons/crossbind/dev.gd'].content).toMatch(/register_message_capture\(.*\n.*send_message\("crossbind:ready"/);
+    edit({ 'player.gd': 'two' });
+
+    const updating = opened.update();
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
+    expect(messages).toEqual([]);
+
+    socket.write(packet('crossbind:ready'));
+    expect(await updating).toBe(true);
+    await vi.waitFor(() => expect(messages).toEqual([['crossbind:write', 'player.gd', 0, 'bytes two'], ['reload_scripts', 'res://player.gd']]));
 });
 
 test('lets a game go on that stops in its debugger', async () => {

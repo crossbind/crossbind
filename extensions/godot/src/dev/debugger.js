@@ -47,12 +47,13 @@ export async function openDebugger() {
                 const message = messageOf(had.subarray(4, end));
                 // A debugged game waits where it breaks, as an editor would show the place.
                 if (message === 'debug_enter') send('continue');
+                // The game drops a message sent before its script listens.
+                if (message === 'crossbind:ready') join();
                 if (message === 'crossbind:done') taken?.();
                 had = had.subarray(end);
             }
         });
         send('set_ignore_error_breaks', [true]);
-        join();
     });
     return {
         ...server, joined, send,
