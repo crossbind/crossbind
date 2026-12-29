@@ -41,6 +41,8 @@ export default {
         'Merilis versi yang tertunda di toko aplikasi yang dipilih. Toko aplikasi harus menyediakan tindakan rilis. `crossbind release app-store` mengirim build TestFlight terbaru ke App Review. `crossbind release microsoft-store` mengirim pengiriman untuk sertifikasi.',
     "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
         'Membangun dan menandatangani pembaruan halaman aplikasi untuk satu platform. Aplikasi yang terpasang mengambilnya dari `pageUrl` di `updater()`.',
+    'Upload the updates that `updater build` made to the bucket that `uploadTo` of `updater()` names.':
+        'Mengunggah pembaruan yang dibuat `updater build` ke bucket yang disebut `uploadTo` di `updater()`.',
     'Prepare a store page. Use `--send` to submit it.':
         'Menyiapkan halaman toko aplikasi. Gunakan `--send` untuk mengirimkannya.',
     Options: 'Opsi',

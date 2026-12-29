@@ -10,8 +10,8 @@ export default {
     Use: 'Kullanım',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install`, `updater.check` fonksiyonunun bulduğu sürümü indirir, imzası doğrulanınca kurar, sonra uygulamayı kapatıp yenisini açar.',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        '`publicKey` yanında `pageUrl` ile, mağazadan kurulan bir uygulama orada yeni bir sürüm olmadan yeni bir sayfa alır. Bu güncellemeyi `npx crossbind updater build` yapar, sayfa da `updater.ready()` ile kalıcı kılar. Adımlar [rehberdedir](/guide/updates/#page-updates).',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        "`publicKey` yanında `pageUrl` ile, mağazadan kurulan bir uygulama orada yeni bir sürüm olmadan yeni bir sayfa alır. Bu güncellemeyi `npx crossbind updater build` yapar, `npx crossbind updater upload` onu `uploadTo` ile belirtilen Cloudflare R2 bucket'ına yükler, sayfa da `updater.ready()` ile kalıcı kılar. Adımlar [rehberdedir](/guide/updates/#page-updates).",
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         "`npx crossbind key create updater` anahtar çiftini oluşturur; özel anahtar `CROSSBIND_UPDATER_PRIVATE_KEY` içindeyken yapılan bir derleme, her platformun güncellemesini ve imzalı manifest'ini uygulamanın yanına yazar.",
     Platforms: 'Platformlar',

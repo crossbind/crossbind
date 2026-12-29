@@ -10,8 +10,8 @@ export default {
     Use: '使い方',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` は `updater.check` が見つけたバージョンをダウンロードし、署名を確認できたらインストールして、アプリを終了し、新しいアプリを開きます。',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        '`publicKey` の隣に `pageUrl` を指定すると、ストアから入れたアプリは、ストアに新しいバージョンがなくても新しいページを受け取ります。そのアップデートは `npx crossbind updater build` が作り、ページが `updater.ready()` で残します。手順は[ガイド](/guide/updates/#page-updates)にあります。',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        '`publicKey` の隣に `pageUrl` を指定すると、ストアから入れたアプリは、ストアに新しいバージョンがなくても新しいページを受け取ります。そのアップデートは `npx crossbind updater build` が作り、`npx crossbind updater upload` が `uploadTo` の指す Cloudflare R2 のバケットに置き、ページが `updater.ready()` で残します。手順は[ガイド](/guide/updates/#page-updates)にあります。',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater` で鍵ペアを作成します。秘密鍵を `CROSSBIND_UPDATER_PRIVATE_KEY` に入れてビルドすると、各プラットフォームのアップデートと署名済みマニフェストがアプリの横に書き出されます。',
     Platforms: 'プラットフォーム',

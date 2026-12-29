@@ -40,6 +40,8 @@ export default {
         '選択したストアで保留中のバージョンをリリースします。ストアがリリースのアクションを提供している必要があります。`crossbind release app-store` は最新の TestFlight ビルドを App Review に提出します。`crossbind release microsoft-store` は申請を認定に提出します。',
     "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
         'アプリのページのアップデートを 1 つのプラットフォーム向けにビルドし、署名します。インストール済みのアプリは `updater()` の `pageUrl` から取得します。',
+    'Upload the updates that `updater build` made to the bucket that `uploadTo` of `updater()` names.':
+        '`updater build` が作成したアップデートを、`updater()` の `uploadTo` が指すバケットにアップロードします。',
     'Prepare a store page. Use `--send` to submit it.': 'ストアのページを準備します。提出するには `--send` を使います。',
     Options: 'オプション',
     'Choose platforms, separated by commas. `host` selects this machine.': 'プラットフォームをコンマ区切りで選択します。`host` はこのマシンを選択します。',

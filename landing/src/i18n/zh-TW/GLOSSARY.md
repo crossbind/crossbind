@@ -65,6 +65,7 @@ worker.
 | English | Chinese (Taiwan) |
 |---|---|
 | accelerator (a menu item's) | 快速鍵 |
+| access key (a storage's) | 存取金鑰 |
 | accessor (C++) | 存取子：存取子方法 |
 | account (a reader's, a store's) | 帳號；a service account is 服務帳戶 |
 | action sheet (Apple) | 動作表單 |
@@ -99,6 +100,7 @@ worker.
 | blob | blob |
 | bridge (generated) | 橋接層 |
 | browser engine, web engine | 瀏覽器引擎 |
+| bucket (R2's) | 儲存貯體 |
 | budget (an error budget) | 誤差上限 |
 | buffer (GEOS: a geometry grown by a distance) | 環域, as Taiwan's GIS names buffer analysis (環域分析) |
 | buffer (memory) | 緩衝區；in a title, 記憶體：「指標與記憶體」 |

@@ -114,6 +114,10 @@ if (update && confirm(\`Install \${update.version}?\`)) await updater.install();
         },
         {
             type: 'p',
+            text: "`crossbind updater upload` uploads them where `uploadTo` names the bucket `pageUrl` shows, by its address in the S3 API of Cloudflare R2: `https://<account>.r2.cloudflarestorage.com/<bucket>`. Each file goes to the path it has at `pageUrl`. The command takes the update last built for each platform, if it has the version of `package.json`, uploads the files the bucket does not have and then the list, and checks that `pageUrl` shows it. It deletes nothing, and stops where the address has another list of this version or a newer one. The access key has to read, write and list the bucket's objects. No app gets `uploadTo`.",
+        },
+        {
+            type: 'p',
             text: "An update fits the apps with the same native part, and each app asks for the list of its own alone. The id changes with the app's native code, the native packages and the headers the page imports from them, the versions of crossbind and its extensions, and the options the build compiles in. The app's version, name and icon do not change it. After such a change send a new version through the store; the apps still on an older one keep the updates made for theirs.",
         },
         {

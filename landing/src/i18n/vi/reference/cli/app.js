@@ -41,6 +41,8 @@ export default {
         'Phát hành phiên bản đang chờ trên các cửa hàng đã chọn. Cửa hàng phải cung cấp thao tác phát hành. `crossbind release app-store` gửi bản build TestFlight mới nhất đến App Review. `crossbind release microsoft-store` gửi bản gửi xét duyệt đi chứng nhận.',
     "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
         'Build và ký một bản cập nhật cho trang của ứng dụng trên một nền tảng. Các ứng dụng đã cài đặt lấy bản cập nhật từ `pageUrl` của `updater()`.',
+    'Upload the updates that `updater build` made to the bucket that `uploadTo` of `updater()` names.':
+        'Tải các bản cập nhật do `updater build` tạo lên bucket mà `uploadTo` trong `updater()` nêu.',
     'Prepare a store page. Use `--send` to submit it.': 'Chuẩn bị trang của cửa hàng. Dùng `--send` để gửi nó.',
     Options: 'Tùy chọn',
     'Choose platforms, separated by commas. `host` selects this machine.':

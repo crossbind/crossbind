@@ -38,7 +38,8 @@ if (update) await updater.install();
 and opens the new one.
 
 With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there.
-`npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`.
+`npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket
+`uploadTo` names, and the page keeps it with `updater.ready()`.
 [The guide](https://crossbind.dev/guide/updates/#page-updates) has the steps.
 
 ## Platforms

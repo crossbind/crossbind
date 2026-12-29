@@ -70,6 +70,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | English | Japanese |
 |---|---|
 | accelerator (a menu item's) | キーボードショートカット |
+| access key (a storage's) | アクセスキー |
 | action sheet (Apple) | アクションシート |
 | addon (Node-API) | アドオン：Node-API アドオン |
 | agent (coding) | コーディングエージェント；エージェント |
@@ -88,6 +89,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | blob | blob |
 | bridge (generated) | ブリッジ：生成されたブリッジ |
 | browser engine, web engine | ブラウザーエンジン |
+| bucket (R2's) | バケット |
 | budget (an error budget) | 許容誤差 |
 | buffer (memory) | バッファー；in a title, メモリ：「ポインターとメモリ」 |
 | build (verb) | ビルドする |

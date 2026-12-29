@@ -9,7 +9,30 @@ const MAX_PAGE_SIZE = 256 * 1024 * 1024;
 const HASH_LENGTH = 64;
 const ASK_TIMEOUT = 10_000;
 
-const hashOf = (bytes) => crypto.createHash('sha512').update(bytes).digest('hex').slice(0, HASH_LENGTH);
+export const LIST_KIND = 'crossbind page update';
+export const NO_PAGE_URL = "crossbind: updater() in crossbind.config.js has no pageUrl, where an app finds the updates of its page: add it, as updater({ pageUrl: 'https://example.com/updates/<name>-{platform}-{native}.page-update', publicKey: '…' }).";
+
+export const hashOf = (bytes) => crypto.createHash('sha512').update(bytes).digest('hex').slice(0, HASH_LENGTH);
+
+// Where the apps of a target, <platform>-<native>, find their list.
+export function addressOf(pageUrl, target) {
+    const at = target.lastIndexOf('-');
+    return pageUrl.replaceAll('{platform}', target.slice(0, at)).replaceAll('{native}', target.slice(at + 1));
+}
+
+// The text of an update's list, and null for any other file of its folder.
+export function listAt(file) {
+    const bytes = fs.readFileSync(file);
+    return bytes.subarray(0, LIST_KIND.length + 1).toString() === `${LIST_KIND}\n` ? bytes.toString() : null;
+}
+
+// The folder has one update of a platform, the last one built, which crossbind updater upload takes.
+function dropEarlier(to, platform) {
+    if (!fs.existsSync(to)) return;
+    for (const file of fs.readdirSync(to).map((name) => path.join(to, name))) {
+        if (listAt(file)?.split('\n')[2].startsWith(`${platform}-`)) fs.rmSync(file);
+    }
+}
 
 const pathsIn = (dir, folder = '') => fs.readdirSync(path.join(dir, folder)).sort().flatMap((name) => {
     const file = `${folder}${name}`;
@@ -41,7 +64,7 @@ export function writePageUpdate({ page, to, name, id, target, version, privateKe
     });
     const size = files.reduce((sum, one) => sum + one.size, 0);
     if (size > MAX_PAGE_SIZE) throw new Error(`crossbind: the page has ${size} bytes, and an app takes an update of ${MAX_PAGE_SIZE} at most.`);
-    const text = ['crossbind page update', id, target, version, ...files.map((one) => `${one.hash} ${one.size} ${one.file}`), ''].join('\n');
+    const text = [LIST_KIND, id, target, version, ...files.map((one) => `${one.hash} ${one.size} ${one.file}`), ''].join('\n');
     const list = `${text}signature ${crypto.sign(null, Buffer.from(text), privateKey).toString('base64')}\n`;
     if (Buffer.byteLength(list) > MAX_LIST_SIZE) throw new Error(`crossbind: the page has ${files.length} files, whose list is over the ${MAX_LIST_SIZE} bytes an app takes.`);
     fs.writeFileSync(path.join(to, name), list);
@@ -65,15 +88,20 @@ async function warnOfAddress(address, version, warn) {
 
 // The command crossbind updater build.
 export async function buildPageUpdate({ platform, project, settings, outDir, output, log, warn }, update) {
-    if (!update?.pageUrl) throw new Error("crossbind: updater() in crossbind.config.js has no pageUrl, where an app finds the updates of its page: add it, as updater({ pageUrl: 'https://example.com/updates/<name>-{platform}-{native}.page-update', publicKey: '…' }).");
+    if (!update?.pageUrl) throw new Error(NO_PAGE_URL);
     if (!settings.UPDATER_PRIVATE_KEY) throw new Error(`crossbind: ${UPDATER_KEY} signs an update of the page: set it, or make a pair with crossbind key create updater.`);
     const { product, page } = await output('app');
     const { privateKey, version } = signingFor({ project, settings, product: { ...product, update } });
     if (!product.id) throw new Error("crossbind: an update's signature covers the app's id: set app({ id }) in crossbind.config.js.");
     const name = HOST_PLATFORMS[platform] ?? platform;
-    const address = update.pageUrl.replaceAll('{platform}', name).replaceAll('{native}', product.nativePart);
+    const target = `${name}-${product.nativePart}`;
+    const address = addressOf(update.pageUrl, target);
     const to = path.join(outDir, 'updates');
-    writePageUpdate({ page: await page(), to, name: fileOf(address), id: product.id, target: `${name}-${product.nativePart}`, version, privateKey });
-    log(`crossbind: ${product.name} ${version}'s page for ${platform} is in ${path.relative(project.root, to) || to}. Upload the files there first and ${fileOf(address)} last, to where ${address} is.`);
+    const built = await page();
+    dropEarlier(to, name);
+    writePageUpdate({ page: built, to, name: fileOf(address), id: product.id, target, version, privateKey });
+    log(`crossbind: ${product.name} ${version}'s page for ${platform} is in ${path.relative(project.root, to) || to}. ${update.uploadTo
+        ? `crossbind updater upload puts it at ${address}.`
+        : `Upload the files there first and ${fileOf(address)} last, to where ${address} is.`}`);
     await warnOfAddress(address, version, warn);
 }

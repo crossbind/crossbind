@@ -41,6 +41,8 @@ export default {
         "Bekleyen sürümü seçilen mağazalarda yayınlar. Mağazanın bir yayın eylemi sağlaması gerekir. `crossbind release app-store` en yeni TestFlight derlemesini App Review'a gönderir. `crossbind release microsoft-store` gönderimi sertifikasyona sunar.",
     "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
         'Uygulamanın sayfası için tek bir platforma yönelik bir güncelleme derler ve imzalar. Kurulu uygulamalar onu `updater()` içindeki `pageUrl` adresinden alır.',
+    'Upload the updates that `updater build` made to the bucket that `uploadTo` of `updater()` names.':
+        "`updater build` komutunun oluşturduğu güncellemeleri `updater()` içindeki `uploadTo` ile belirtilen bucket'a yükler.",
     'Prepare a store page. Use `--send` to submit it.':
         'Bir mağaza sayfası hazırlar. Göndermek için `--send` kullanın.',
     Options: 'Seçenekler',

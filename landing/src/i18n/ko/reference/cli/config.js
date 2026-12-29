@@ -55,6 +55,10 @@ export default {
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Meta의 ovr-platform-util 프로그램. 경로나 PATH에 있는 이름으로 지정합니다(meta-horizon-store).',
     "The key that signs an app's updates (updater).": '앱의 업데이트에 서명하는 키(updater).',
+    'The ID of the access key to the bucket that page updates go to (updater).':
+        '페이지 업데이트를 올리는 버킷의 액세스 키 ID입니다(updater).',
+    'The secret of that access key (updater).':
+        '그 액세스 키의 비밀 값입니다(updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         '스토어용 Android 앱에 서명하는 키의 키 저장소(android-key).',
     "The key's name in it (android-key).": '그 안에서의 키 이름(android-key).',

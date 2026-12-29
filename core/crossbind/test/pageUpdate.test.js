@@ -23,9 +23,10 @@ export default {
     output: 'app', platforms: ['ios'], outDir: 'release', page: [process.execPath, 'make.js'],
     extensions: [app({ ${app} }), cpp(), updater({ ${settings}, publicKey: '${publicKey}' })],
 };`;
-const build = (platform, env = { CROSSBIND_UPDATER_PRIVATE_KEY: privateKey }) => spawnSync(process.execPath, [cli, 'updater', 'build', '-p', platform], {
+const updater = (args, env) => spawnSync(process.execPath, [cli, 'updater', ...args], {
     cwd: root, encoding: 'utf8', timeout: 60000, env: { ...process.env, CROSSBIND_UPDATER_PRIVATE_KEY: '', ...env },
 });
+const build = (platform, env = { CROSSBIND_UPDATER_PRIVATE_KEY: privateKey }) => updater(['build', '-p', platform], env);
 const lists = () => fs.readdirSync(upath.join(root, 'release/updates')).filter((name) => name.endsWith('.page-update')).sort();
 
 beforeEach(() => {
@@ -66,7 +67,8 @@ describe('crossbind updater build in a project', () => {
 
         writeFiles(root, { 'src/native/locate.h': 'int locate(int from);\n' });
         expect(build('ios').status).toBe(0);
-        expect(lists()).toHaveLength(2);
+        expect(lists()).toHaveLength(1);
+        expect(lists()).not.toEqual([name]);
     }, 60000);
 
     test.each(['android', 'macos', 'linux', 'windows'])('makes one for %s on any machine', (platform) => {
@@ -88,5 +90,16 @@ describe('crossbind updater build in a project', () => {
         const made = build('ios');
         expect(made.status).toBe(1);
         expect(made.stderr).toContain('has no {native} in its file name');
+    }, 60000);
+
+    test('goes to the storage uploadTo names, with its access key alone', () => {
+        const key = { CROSSBIND_UPDATER_ACCESS_KEY_ID: 'id', CROSSBIND_UPDATER_SECRET_ACCESS_KEY: 'secret' };
+        expect(updater(['upload'], key).stderr).toContain('names no uploadTo');
+        writeFiles(root, { 'crossbind.config.mjs': configOf({ settings: `pageUrl: '${pageUrl}', uploadTo: 'http://127.0.0.1:9/bucket'` }) });
+        expect(updater(['upload'], key).stderr).toContain('has no update of 1.2.1');
+        expect(build('ios').stdout).toContain('crossbind updater upload puts it at');
+        const sent = updater(['upload'], key);
+        expect(sent.stderr).toContain('127.0.0.1:9 did not answer');
+        expect(sent.status).toBe(1);
     }, 60000);
 });

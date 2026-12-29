@@ -63,6 +63,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 |---|---|
 | About panel (macOS) | panel Acerca de |
 | accelerator (a menu item's) | atajo |
+| access key (a storage's) | clave de acceso (f) |
 | action sheet (Apple) | hoja de acciones |
 | addon (Node-API) | complemento: complemento de Node-API |
 | advisory (security) | aviso de seguridad |
@@ -87,6 +88,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | bridge (generated) | puente |
 | Bridge library | biblioteca Bridge |
 | browser engine, web engine | motor de navegador, motor web |
+| bucket (R2's) | bucket (m), buckets |
 | budget (an error budget) | margen de error |
 | buffer (memory) | búfer; in a title, memoria: "Punteros y memoria" |
 | build (verb) | compilar |

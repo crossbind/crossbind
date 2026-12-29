@@ -60,6 +60,8 @@ export default {
         '`restart: false` 會從應用程式下次啟動起顯示新頁面。不設定時，所有視窗會立即顯示新頁面，因此請先儲存你需要的內容。',
     'To send an update, raise the version in `package.json`, build the page for each platform with the private key set, and upload what is in `release/updates/` to where `pageUrl` points, the `.page-update` file last:':
         '要送出更新，請提高 `package.json` 中的版本號，在設定好私密金鑰的情況下為每個平台建置頁面，然後把 `release/updates/` 中的內容上傳到 `pageUrl` 指向的位置，最後上傳 `.page-update` 檔案：',
+    "Where `pageUrl` shows a bucket of Cloudflare R2, `crossbind updater upload` does the upload. Name the bucket in `updater()` as `uploadTo: 'https://<account>.r2.cloudflarestorage.com/<bucket>'`, and keep its access key with `crossbind config set UPDATER_ACCESS_KEY_ID` and `crossbind config set UPDATER_SECRET_ACCESS_KEY`.":
+        "如果 `pageUrl` 顯示的是 Cloudflare R2 的儲存貯體，上傳可以交給 `crossbind updater upload`。在 `updater()` 中以 `uploadTo: 'https://<account>.r2.cloudflarestorage.com/<bucket>'` 的形式寫明儲存貯體，並用 `crossbind config set UPDATER_ACCESS_KEY_ID` 和 `crossbind config set UPDATER_SECRET_ACCESS_KEY` 保存它的存取金鑰。",
     'Do the same for each version you send to a store, so that its address answers from the first day. After a change of the C++, an extension or crossbind, the apps that are out do not take the update, and the command says so: send that change through the store.':
         '對送到商店的每個版本也這麼做，讓它的位址從第一天起就有回應。在 C++、某個擴充功能或 crossbind 變更後，已推出的應用程式不會接受該更新，指令也會指出這一點：請透過商店送出這類變更。',
     "Use this for fixes, texts and small changes. Apple's App Review Guideline 2.5.2 does not allow an app to download code that adds or changes its features, so a new feature goes through the store. [Page updates](/reference/app/updates/#page-updates) has the files, the limits and which apps an update fits.":

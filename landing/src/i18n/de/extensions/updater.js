@@ -10,8 +10,8 @@ export default {
     Use: 'Verwendung',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` lädt die Version herunter, die `updater.check` gefunden hat, installiert sie, sobald ihre Signatur gültig ist, beendet dann die App und öffnet die neue.',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        'Mit `pageUrl` neben `publicKey` übernimmt eine App aus einem Store eine neue Seite, ohne dass es dort eine neue Version gibt. `npx crossbind updater build` erstellt dieses Update, und die Seite behält es mit `updater.ready()`. [Der Leitfaden](/guide/updates/#page-updates) zeigt die Schritte.',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        'Mit `pageUrl` neben `publicKey` übernimmt eine App aus einem Store eine neue Seite, ohne dass es dort eine neue Version gibt. `npx crossbind updater build` erstellt dieses Update, `npx crossbind updater upload` lädt es in den Cloudflare-R2-Bucket hoch, den `uploadTo` nennt, und die Seite behält es mit `updater.ready()`. [Der Leitfaden](/guide/updates/#page-updates) zeigt die Schritte.',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater` erzeugt das Schlüsselpaar; ein Build mit dem privaten Schlüssel in `CROSSBIND_UPDATER_PRIVATE_KEY` schreibt das Update jeder Plattform und sein signiertes Manifest neben die App.',
     Platforms: 'Plattformen',

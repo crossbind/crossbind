@@ -153,6 +153,10 @@ if (update) await updater.install({ restart: false });`,
         { type: 'code', file: 'shell', code: 'crossbind updater build -p ios\ncrossbind updater build -p android' },
         {
             type: 'p',
+            text: "Where `pageUrl` shows a bucket of Cloudflare R2, `crossbind updater upload` does the upload. Name the bucket in `updater()` as `uploadTo: 'https://<account>.r2.cloudflarestorage.com/<bucket>'`, and keep its access key with `crossbind config set UPDATER_ACCESS_KEY_ID` and `crossbind config set UPDATER_SECRET_ACCESS_KEY`.",
+        },
+        {
+            type: 'p',
             text: 'Do the same for each version you send to a store, so that its address answers from the first day. After a change of the C++, an extension or crossbind, the apps that are out do not take the update, and the command says so: send that change through the store.',
         },
         {

@@ -82,6 +82,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 |---|---|
 | About panel (macOS) | Fenster „Über“ |
 | accelerator (a menu item's) | Tastenkürzel (das): "deren Tastenkürzel die Seite ändern darf" |
+| access key (a storage's) | Zugriffsschlüssel (der) |
 | action sheet (Apple) | Action Sheet (das), Action Sheets |
 | addon (Node-API) | Add-on (das), Add-ons: Node-API-Add-on |
 | agent (coding) | Coding-Agent (der), Coding-Agenten; Agent |
@@ -109,6 +110,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | bounding box | Begrenzungsrahmen |
 | bridge (generated) | Bridge (die), Bridges |
 | browser engine, web engine | Browser-Engine (die), Web-Engine (die) |
+| bucket (R2's) | Bucket (der), Buckets |
 | budget (an error budget) | Spielraum: Fehlerspielraum |
 | buffer (memory) | Puffer (der); in a title, Speicher: "Zeiger und Speicher" |
 | build (verb) | bauen: "crossbind baut C++ für jedes Ziel" |

@@ -114,6 +114,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 
 | English | Arabic |
 |---|---|
+| access key (a storage's) | مفتاح الوصول |
 | action sheet (Apple) | ورقة إجراءات، والجمع أوراق إجراءات |
 | addon (Node-API) | إضافة Node-API، و«إضافة (addon)» عند أول ذكر |
 | agent (coding) | وكيل البرمجة؛ الوكيل، والجمع الوكلاء |

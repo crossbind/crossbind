@@ -104,6 +104,7 @@ sentence that uses the term.
 | abort (a program's) | membatalkan program (abort), menghentikan paksa |
 | abuse | penyalahgunaan |
 | accelerator, separator (a menu's) | pintasan, pemisah |
+| access key (a storage's) | kunci akses |
 | action sheet (Apple) | lembar tindakan |
 | adapter | adapter |
 | addon (Node-API) | addon, the name Node.js gives it: "addon Node-API" |
@@ -139,6 +140,7 @@ sentence that uses the term.
 | bridge (generated) | bridge (Microsoft): "bridge yang dihasilkan" |
 | browser | browser (Microsoft); never peramban |
 | browser engine, web engine | mesin browser, mesin web |
+| bucket (R2's) | bucket |
 | budget (an error budget) | margin kesalahan |
 | buffer (memory) | buffer (Microsoft); in a title, memori: "Pointer dan memori" |
 | bug | bug |

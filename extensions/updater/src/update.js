@@ -56,6 +56,18 @@ function checkedPageUrl(address) {
     return pageUrl;
 }
 
+// The app never learns of uploadTo, which crossbind updater upload alone reads. A server at localhost stands in for R2 in tests.
+function checkUploadTo({ uploadTo, pageUrl }) {
+    if (uploadTo === undefined) return;
+    if (pageUrl === undefined) throw new Error('crossbind: updater\'s uploadTo is where the updates of the page go, which take a pageUrl: add it, or take uploadTo out.');
+    const what = 'a Cloudflare R2 bucket, as https://<account>.r2.cloudflarestorage.com/<bucket>';
+    const { protocol, hostname, pathname, search, hash, username, password } = new URL(checkedAddress('uploadTo', uploadTo, what));
+    const isR2 = protocol === 'http:' || hostname.endsWith('.r2.cloudflarestorage.com');
+    if (!isR2 || !/^\/[^/]+$/.test(pathname) || search || hash || username || password) {
+        throw new Error(`crossbind: updater's uploadTo takes the address of ${what} is, and no more: crossbind config set keeps its access key.`);
+    }
+}
+
 // Where an app finds its updates, whole ones at url and those of its page at pageUrl, the key their signatures are checked
 // with, and the version they are newer than: package.json's, which semver orders. Null where the app lists no
 // updater({ url, publicKey }), as github reads it.
@@ -63,11 +75,11 @@ export function appUpdater(api) {
     const updater = api.product ? api.product.update : api.parametersOf('updater');
     if (api.product && !updater) return null;
     if (updater === null) return null;
-    const keys = 'url, pageUrl and publicKey';
+    const keys = 'url, pageUrl, publicKey and uploadTo';
     if (typeof updater !== 'object' || Array.isArray(updater)) {
         throw new Error(`crossbind: updater(${JSON.stringify(updater)}) takes no object of url and publicKey, as updater({ url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json', publicKey: '…' }) does.`);
     }
-    const unknown = Object.keys(updater).filter((key) => !['url', 'pageUrl', 'publicKey'].includes(key));
+    const unknown = Object.keys(updater).filter((key) => !['url', 'pageUrl', 'publicKey', 'uploadTo'].includes(key));
     if (unknown.length > 0) throw new Error(`crossbind: updater() takes ${keys}; ${unknown.join(', ')} is none of them.`);
     const addresses = {
         ...((updater.url !== undefined || updater.pageUrl === undefined) && {
@@ -75,6 +87,7 @@ export function appUpdater(api) {
         }),
         ...(updater.pageUrl !== undefined && { pageUrl: checkedPageUrl(updater.pageUrl) }),
     };
+    checkUploadTo(updater);
     const publicKey = Buffer.from(typeof updater.publicKey === 'string' ? updater.publicKey : '', 'base64');
     if (publicKey.length !== 32 || publicKey.toString('base64') !== updater.publicKey) {
         throw new Error(`crossbind: updater's publicKey ${JSON.stringify(updater.publicKey)} is no Ed25519 public key, which \`crossbind key create updater\` prints.`);
@@ -92,6 +105,7 @@ export function appUpdater(api) {
     return { ...addresses, publicKey: updater.publicKey, version };
 }
 
+export const publicKeyFrom = (publicKey) => crypto.createPublicKey({ key: Buffer.concat([PUBLIC_DER, Buffer.from(publicKey, 'base64')]), format: 'der', type: 'spki' });
 const publicKeyOf = (privateKey) => crypto.createPublicKey(privateKey).export({ format: 'der', type: 'spki' }).subarray(PUBLIC_DER.length);
 
 // A new key pair: the public key for updater's publicKey, the private one for CROSSBIND_UPDATER_PRIVATE_KEY.

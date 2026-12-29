@@ -52,6 +52,10 @@ export default {
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Meta 的 ovr-platform-util 程序，用路径或它在 PATH 中的名称指定（meta-horizon-store）。',
     "The key that signs an app's updates (updater).": '为应用的更新签名的密钥（updater）。',
+    'The ID of the access key to the bucket that page updates go to (updater).':
+        '存放页面更新的存储桶的访问密钥 ID（updater）。',
+    'The secret of that access key (updater).':
+        '该访问密钥的机密值（updater）。',
     'The keystore of the key that signs an Android app for a store (android-key).':
         '为商店的 Android 应用签名的密钥所在的密钥库（android-key）。',
     "The key's name in it (android-key).": '密钥在其中的名称（android-key）。',

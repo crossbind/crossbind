@@ -27,7 +27,9 @@
         "category": "installers"
     },
     "dependencies": {
-        "@crossbind/core-app-page": "workspace:^"
+        "@crossbind/core-app-page": "workspace:^",
+        "aws4fetch": "^1.0.20",
+        "semver": "^7.8.6"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"

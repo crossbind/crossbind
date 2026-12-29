@@ -177,6 +177,13 @@ describe('crossbind updater build', () => {
         assert.equal(lines.length, 1);
     });
 
+    test("takes the place of the platform's earlier update, and leaves the other platforms' theirs", async () => {
+        await build({ product: { nativePart: '0123456789abcdef' } });
+        await build({ platform: 'android' });
+        await build();
+        assert.deepEqual(fs.readdirSync(to).filter((name) => name.endsWith('.page-update')), [`notes-android-${NATIVE}.page-update`, LIST]);
+    });
+
     test('names a desktop platform as the address of whole updates does', async () => {
         await build({ platform: 'macos' });
         assert.ok(fs.existsSync(path.join(to, `notes-darwin-${NATIVE}.page-update`)));

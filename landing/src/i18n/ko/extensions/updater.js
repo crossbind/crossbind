@@ -10,8 +10,8 @@ export default {
     Use: '사용',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install`은 `updater.check`가 찾은 버전을 다운로드하고, 서명이 유효하면 설치한 다음 앱을 종료하고 새 버전을 엽니다.',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        '`publicKey` 옆에 `pageUrl`을 지정하면 스토어에서 받은 앱이 스토어의 새 버전 없이 새 페이지를 받습니다. 그 업데이트는 `npx crossbind updater build`가 만들고, 페이지는 `updater.ready()`로 유지합니다. 단계는 [가이드](/guide/updates/#page-updates)에 있습니다.',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        '`publicKey` 옆에 `pageUrl`을 지정하면 스토어에서 받은 앱이 스토어의 새 버전 없이 새 페이지를 받습니다. 그 업데이트는 `npx crossbind updater build`가 만들고, `npx crossbind updater upload`가 `uploadTo`로 지정한 Cloudflare R2 버킷에 올리며, 페이지는 `updater.ready()`로 유지합니다. 단계는 [가이드](/guide/updates/#page-updates)에 있습니다.',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater`가 키 쌍을 만듭니다. 개인 키를 `CROSSBIND_UPDATER_PRIVATE_KEY`에 넣고 빌드하면 각 플랫폼의 업데이트와 서명된 매니페스트를 앱 옆에 씁니다.',
     Platforms: '플랫폼',

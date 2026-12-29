@@ -10,8 +10,8 @@ export default {
     Use: 'Użycie',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` pobiera wersję znalezioną przez `updater.check`, instaluje ją, gdy jej podpis się zgadza, a potem zamyka aplikację i otwiera nową wersję.',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        'Z `pageUrl` obok `publicKey` aplikacja ze sklepu pobiera nową stronę bez nowej wersji w sklepie. `npx crossbind updater build` tworzy tę aktualizację, a strona zachowuje ją dzięki `updater.ready()`. [Przewodnik](/guide/updates/#page-updates) opisuje kroki.',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        'Z `pageUrl` obok `publicKey` aplikacja ze sklepu pobiera nową stronę bez nowej wersji w sklepie. `npx crossbind updater build` tworzy tę aktualizację, `npx crossbind updater upload` przesyła ją do bucketu Cloudflare R2 wskazanego w `uploadTo`, a strona zachowuje ją dzięki `updater.ready()`. [Przewodnik](/guide/updates/#page-updates) opisuje kroki.',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater` tworzy parę kluczy; budowanie z kluczem prywatnym w `CROSSBIND_UPDATER_PRIVATE_KEY` zapisuje obok aplikacji aktualizację każdej platformy i jej podpisany manifest.',
     Platforms: 'Platformy',

@@ -59,6 +59,10 @@ export default {
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Chương trình ovr-platform-util của Meta, theo đường dẫn hoặc theo tên trong PATH (meta-horizon-store).',
     "The key that signs an app's updates (updater).": 'Khóa ký các bản cập nhật của một ứng dụng (updater).',
+    'The ID of the access key to the bucket that page updates go to (updater).':
+        'ID của khóa truy cập vào bucket chứa các bản cập nhật trang (updater).',
+    'The secret of that access key (updater).':
+        'Phần bí mật của khóa truy cập đó (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'Keystore của khóa ký ứng dụng Android cho cửa hàng (android-key).',
     "The key's name in it (android-key).": 'Tên khóa bên trong nó (android-key).',

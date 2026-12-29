@@ -10,8 +10,8 @@ export default {
     Use: 'Uso',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` baixa a versão que `updater.check` encontrou, instala-a assim que a assinatura dela é válida e então fecha o app e abre o novo.',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        'Com `pageUrl` ao lado de `publicKey`, um app de uma loja recebe uma página nova sem uma versão nova lá. `npx crossbind updater build` cria essa atualização, e a página a mantém com `updater.ready()`. [O guia](/guide/updates/#page-updates) tem os passos.',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        'Com `pageUrl` ao lado de `publicKey`, um app de uma loja recebe uma página nova sem uma versão nova lá. `npx crossbind updater build` cria essa atualização, `npx crossbind updater upload` a envia para o bucket do Cloudflare R2 que `uploadTo` informa, e a página a mantém com `updater.ready()`. [O guia](/guide/updates/#page-updates) tem os passos.',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater` cria o par de chaves; uma compilação com a chave privada em `CROSSBIND_UPDATER_PRIVATE_KEY` grava ao lado do app a atualização de cada plataforma e o manifesto assinado dela.',
     Platforms: 'Plataformas',

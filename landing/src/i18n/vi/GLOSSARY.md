@@ -86,6 +86,7 @@ as it is, in Vietnamese word order.
 
 | English | Vietnamese |
 |---|---|
+| access key (a storage's) | khóa truy cập |
 | action sheet (Apple) | action sheet |
 | addon (Node-API) | addon, the name Node.js gives it: "addon Node-API" |
 | agent (coding) | AI agent; agent alone where the page already said AI agent, or where the English names a kind: "coding agent" |
@@ -109,6 +110,7 @@ as it is, in Vietnamese word order.
 | bridge (generated) | cầu nối: "cầu nối được tạo tự động" |
 | browser | trình duyệt (Microsoft, Vue) |
 | browser engine, web engine | engine trình duyệt, engine web |
+| bucket (R2's) | bucket |
 | budget (an error budget) | sai số cho phép |
 | buffer (memory) | buffer: Microsoft's bộ đệm reads as a cache |
 | build (verb) | build: "build dự án" (Vue) |

@@ -1,5 +1,6 @@
 import { appUpdater, checkProduct as checkUpdate, packageUpdate as makeUpdate, newUpdaterKey } from './src/update.js';
 import { buildPageUpdate } from './src/pageUpdate.js';
+import { uploadPageUpdates } from './src/pageUpload.js';
 
 const SHARED = ['native/version.cpp', 'native/signature.cpp', 'native/monocypher.cpp', 'native/monocypher-ed25519.cpp'];
 // Each of the two has an entry of the extension's, so an app has the code of one: whole updates of a desktop app, or
@@ -54,11 +55,19 @@ export default function updater(parameters) {
                 platform: true,
                 run: (context) => buildPageUpdate(context, parameters),
             },
+            upload: {
+                help: "uploads what updater build made to the Cloudflare R2 bucket behind pageUrl, for the installed apps to take",
+                run: (context) => uploadPageUpdates(context, parameters),
+            },
         },
         name: 'updater',
         contract: 14,
         root: import.meta.dirname,
-        settings: { UPDATER_PRIVATE_KEY: { help: "the key that signs an app's updates", isSecret: true } },
+        settings: {
+            UPDATER_PRIVATE_KEY: { help: "the key that signs an app's updates", isSecret: true },
+            UPDATER_ACCESS_KEY_ID: { help: "the ID of the access key to uploadTo's bucket" },
+            UPDATER_SECRET_ACCESS_KEY: { help: "the secret of the access key to uploadTo's bucket", isSecret: true },
+        },
         // An update is a file the app knows how to install: its own archive, or its setup program.
         ...(parameters && isWhole ? {
             packager: {

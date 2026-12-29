@@ -82,6 +82,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | English | Italian |
 |---|---|
 | accelerator (a menu item's) | scorciatoia da tastiera (f) |
+| access key (a storage's) | chiave di accesso (f) |
 | action sheet (iOS) | action sheet (m), invariable: "finestre di dialogo, action sheet" |
 | addon (Node-API) | addon (m), invariable: un addon Node-API |
 | age rating | classificazione per età (f) |
@@ -107,6 +108,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | branch (Git) | ramo (m), as Microsoft Terminology names it |
 | bridge (generated) | bridge (m), invariable |
 | browser engine, web engine | motore di browser (m); a table's label is Motore web |
+| bucket (R2's) | bucket (m), invariable |
 | budget (an error budget) | margine (m): margine di errore |
 | buffer (memory) | buffer (m), invariable |
 | build (verb) | compilare, for code and for an app's build: "crossbind compila il C++ per ogni piattaforma"; the hero's "Build and ship" is Crea e pubblica |

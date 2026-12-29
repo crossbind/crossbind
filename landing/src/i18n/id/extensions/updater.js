@@ -10,8 +10,8 @@ export default {
     Use: 'Penggunaan',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` mengunduh versi yang ditemukan `updater.check`, menginstalnya setelah tanda tangannya valid, lalu menutup aplikasi dan membuka versi yang baru.',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        'Dengan `pageUrl` di samping `publicKey`, aplikasi dari toko mengambil halaman baru tanpa versi baru di sana. `npx crossbind updater build` membuat pembaruan itu, dan halaman mempertahankannya dengan `updater.ready()`. [Panduan](/guide/updates/#page-updates) memuat langkah-langkahnya.',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        'Dengan `pageUrl` di samping `publicKey`, aplikasi dari toko mengambil halaman baru tanpa versi baru di sana. `npx crossbind updater build` membuat pembaruan itu, `npx crossbind updater upload` mengunggahnya ke bucket Cloudflare R2 yang disebut `uploadTo`, dan halaman mempertahankannya dengan `updater.ready()`. [Panduan](/guide/updates/#page-updates) memuat langkah-langkahnya.',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater` membuat pasangan kunci; build dengan kunci privat di `CROSSBIND_UPDATER_PRIVATE_KEY` menulis pembaruan setiap platform dan manifesnya yang ditandatangani di samping aplikasi.',
     Platforms: 'Platform',

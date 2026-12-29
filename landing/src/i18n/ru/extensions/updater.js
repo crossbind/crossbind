@@ -10,8 +10,8 @@ export default {
     Use: 'Использование',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` скачивает версию, которую нашёл `updater.check`, устанавливает её, если подпись верна, затем закрывает приложение и открывает новое.',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        'С `pageUrl` рядом с `publicKey` приложение из магазина получает новую страницу без новой версии в магазине. `npx crossbind updater build` создаёт это обновление, а страница сохраняет его с помощью `updater.ready()`. Шаги описаны [в руководстве](/guide/updates/#page-updates).',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        'С `pageUrl` рядом с `publicKey` приложение из магазина получает новую страницу без новой версии в магазине. `npx crossbind updater build` создаёт это обновление, `npx crossbind updater upload` загружает его в бакет Cloudflare R2, указанный в `uploadTo`, а страница сохраняет его с помощью `updater.ready()`. Шаги описаны [в руководстве](/guide/updates/#page-updates).',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater` создаёт пару ключей; сборка с закрытым ключом в `CROSSBIND_UPDATER_PRIVATE_KEY` записывает рядом с приложением обновление для каждой платформы и его подписанный манифест.',
     Platforms: 'Платформы',

@@ -96,6 +96,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 |---|---|
 | About panel (macOS) | About 패널 |
 | accelerator (a menu item's) | 바로 가기 키 |
+| access key (a storage's) | 액세스 키 |
 | action sheet (Apple) | 액션 시트 |
 | activity (Android's) | 액티비티 |
 | addon (Node-API) | 애드온: Node-API 애드온 |
@@ -126,6 +127,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | breaking change | 호환성이 깨지는 변경 |
 | bridge (generated) | 브리지: 생성된 브리지 |
 | browser engine, web engine | 브라우저 엔진, 웹 엔진 |
+| bucket (R2's) | 버킷 |
 | budget (an error budget) | 허용 오차 |
 | buffer (memory) | 버퍼; in a title, 메모리: 「포인터와 메모리」 |
 | build (verb) | 빌드하다 |
