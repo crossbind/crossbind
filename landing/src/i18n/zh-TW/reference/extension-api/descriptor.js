@@ -17,8 +17,8 @@ export default {
     '`contract` names the version of this API the extension is written for. This crossbind takes versions `13` to `14`. Name the oldest one that has everything the extension uses, so it builds with as many crossbind versions as it can.':
         '`contract` 寫明擴充功能所針對的此 API 版本。此 crossbind 支援版本 `13` 到 `14`。請寫明包含擴充功能所用全部功能的最舊版本，這樣擴充功能就能用盡可能多的 crossbind 版本建置。',
     'The oldest version this crossbind takes.': '此 crossbind 支援的最舊版本。',
-    'Adds `usePage()` and `nativePart()` to the [native code](/reference/extension-api/native/).':
-        '為[原生程式碼](/reference/extension-api/native/)新增 `usePage()` 和 `nativePart()`。',
+    'Adds `usePage()` and `nativePart()` to the [native code](/reference/extension-api/native/), and `hybridManifests` and `window.hybrid` to the [Android part](/reference/extension-api/mobile/).':
+        '為[原生程式碼](/reference/extension-api/native/)新增 `usePage()` 和 `nativePart()`，並為 [Android 部分](/reference/extension-api/mobile/)新增 `hybridManifests` 和 `window.hybrid`。',
     'On any other version the build stops and says what to update: the extension or crossbind. An extension that also works with versions from before a breaking change lists them, as in `contract: [12, 13]`. To use a newer function only where the host has it, check `#if CROSSBIND_EXTENSION_CONTRACT >= 14` in C++ and `Extension.CONTRACT` in Java. [The contract](/guide/using-extensions/#contract) says which changes raise the version.':
         '遇到其他任何版本時，建置會停止，並說明需要更新擴充功能還是 crossbind。如果擴充功能也能用於破壞性變更之前的版本，請將它們一併列出，例如 `contract: [12, 13]`。若只想在宿主具備某個較新的函式時才使用它，請在 C++ 中檢查 `#if CROSSBIND_EXTENSION_CONTRACT >= 14`，在 Java 中檢查 `Extension.CONTRACT`。哪些變更會提高版本號，請參閱[約定](/guide/using-extensions/#contract)。',
     'Parts and roles': '部分和角色',

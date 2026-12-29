@@ -35,6 +35,7 @@ describe('quest()', () => {
 
     test('a hybrid window needs a separate immersive provider on Android only', () => {
         expect(part({ hybrid: false })).toEqual(part());
+        expect(quest({ hybrid: true }).contract).toBe(14);
         const window = withPart(quest({ hybrid: true, window: { width: 900 } }));
         expect(window.app.android.window).toEqual({ width: 900, height: 640, hybrid: true });
         expect(() => extensionPart([window], 'android')).toThrow(/hybrid: true.*openxr\(\)/);

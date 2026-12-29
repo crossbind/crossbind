@@ -18,8 +18,8 @@ export default {
     '`contract` names the version of this API the extension is written for. This crossbind takes versions `13` to `14`. Name the oldest one that has everything the extension uses, so it builds with as many crossbind versions as it can.':
         '`contract` indica a versão desta API para a qual a extensão foi escrita. Este crossbind aceita as versões de `13` a `14`. Indique a mais antiga que tenha tudo o que a extensão usa, para que ela compile com o maior número possível de versões do crossbind.',
     'The oldest version this crossbind takes.': 'A versão mais antiga que este crossbind aceita.',
-    'Adds `usePage()` and `nativePart()` to the [native code](/reference/extension-api/native/).':
-        'Adiciona `usePage()` e `nativePart()` ao [código nativo](/reference/extension-api/native/).',
+    'Adds `usePage()` and `nativePart()` to the [native code](/reference/extension-api/native/), and `hybridManifests` and `window.hybrid` to the [Android part](/reference/extension-api/mobile/).':
+        'Adiciona `usePage()` e `nativePart()` ao [código nativo](/reference/extension-api/native/), e `hybridManifests` e `window.hybrid` à [parte do Android](/reference/extension-api/mobile/).',
     'On any other version the build stops and says what to update: the extension or crossbind. An extension that also works with versions from before a breaking change lists them, as in `contract: [12, 13]`. To use a newer function only where the host has it, check `#if CROSSBIND_EXTENSION_CONTRACT >= 14` in C++ and `Extension.CONTRACT` in Java. [The contract](/guide/using-extensions/#contract) says which changes raise the version.':
         'Em qualquer outra versão, a compilação para e diz o que atualizar: a extensão ou o crossbind. Uma extensão que também funciona com versões anteriores a uma mudança incompatível lista todas elas, como em `contract: [12, 13]`. Para usar uma função mais nova só onde o host a tem, verifique `#if CROSSBIND_EXTENSION_CONTRACT >= 14` em C++ e `Extension.CONTRACT` em Java. [O contrato](/guide/using-extensions/#contract) explica quais mudanças elevam a versão.',
     'Parts and roles': 'Partes e papéis',

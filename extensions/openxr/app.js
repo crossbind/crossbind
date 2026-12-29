@@ -16,7 +16,7 @@ export default function openxr(requested = {}) {
     const options = { handTracking, passthrough };
     if (Object.hasOwn(requested, 'preview') && requested.preview === true) options.preview = true;
     return {
-        name: 'openxr', contract: 13, root: import.meta.dirname, options,
+        name: 'openxr', contract: 14, root: import.meta.dirname, options,
         gives: { 'app:part': {
             options,
             windows: {
