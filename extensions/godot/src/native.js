@@ -14,6 +14,8 @@ const GODOT_CPP = fileURLToPath(new URL('../third_party/godot-cpp', import.meta.
 const API_DUMPS = path.join(GODOT_CPP, 'gdextension');
 const DATA_SOURCE = 'crossbind-godot-data.cpp';
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+// A debug game on a device is played too, and unoptimized C++ would take the time of its frames. godot-cpp's own debug builds do the same.
+const OPTIMIZED = { CMAKE_C_FLAGS_DEBUG: '-O2', CMAKE_CXX_FLAGS_DEBUG: '-O2' };
 
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const byVersion = (one, other) => (isLower(one, other) ? -1 : isLower(other, one) ? 1 : 0);
@@ -111,7 +113,8 @@ export function buildLibrary(context, androidBundle = false, buildProfile) {
     cmake({
         ...context,
         // The iOS platform's default install step is for standalone libraries. This build stays inside work.
-        toolchain: ios ? { ...toolchain, cmakeBuild: false } : toolchain,
+        toolchain: ios ? { ...toolchain, cmakeBuild: false }
+            : android && buildType === 'debug' ? { ...toolchain, cmake: { ...OPTIMIZED, ...toolchain.cmake } } : toolchain,
         run: noBytecode,
         source: CPP,
         reads: hasOwnOptions ? undefined : [GODOT_CPP, source, ...(profile ? [profile] : [])],
