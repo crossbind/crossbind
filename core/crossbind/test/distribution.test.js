@@ -309,6 +309,14 @@ test('a generated password is displayed once on the terminal and kept for this r
     expect(system.shownOf('PASSWORD')).not.toContain('generated');
 });
 
+test('a new key kept on this machine alone is told of with the command that prints it', async () => {
+    folder();
+    const told = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const signer = { ...provider, keys: { release: { settings: ['PASSWORD'] } } };
+    await machine([signer], { envVars: {}, keychain: new Map(), terminal: null }).saveSettings({ PASSWORD: 'new' });
+    expect(told.mock.calls.flat()).toEqual([expect.stringContaining('crossbind key export release prints it')]);
+});
+
 test('the cache key changes with the password but contains no password', () => {
     folder();
     const envVars = { CROSSBIND_PASSWORD: 'password-one' };
