@@ -1,10 +1,18 @@
 cmake_minimum_required(VERSION 3.28)
 project("${PROJECT_NAME}" C CXX)
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/keep-api.cmake")
+set_api_aside("${CMAKE_CURRENT_BINARY_DIR}/godot-cpp/extension_api.json")
+
 # One GDExtension library: godot-cpp, crossbind's entry and the project's code, which the core's CMake project
 # (CROSSBIND_CMAKE) compiles with the libraries. One tree, so that godot-cpp's generated headers and its public
 # definitions and options reach the project's sources.
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../third_party/godot-cpp" godot-cpp)
+# godot-cpp takes a relative folder from its own.
+cmake_path(ABSOLUTE_PATH GODOTCPP_GDEXTENSION_DIR BASE_DIRECTORY "${godot-cpp_SOURCE_DIR}" OUTPUT_VARIABLE GODOTCPP_INTERFACES)
+keep_api("${CMAKE_CURRENT_BINARY_DIR}/godot-cpp/extension_api.json"
+    "${godot-cpp_SOURCE_DIR}/binding_generator.py;${GODOTCPP_INTERFACES}/gdextension_interface.json"
+    "${GODOTCPP_PRECISION} ${GODOTCPP_GENERATE_TEMPLATE_GET_NODE} ${GODOTCPP_BINDING_HOOK_FILE}")
 add_subdirectory("${CROSSBIND_CMAKE}" crossbind)
 
 # CROSSBIND_GODOT_DATA is the build's: the libraries' data and environment for this machine.
