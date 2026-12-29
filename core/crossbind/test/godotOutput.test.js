@@ -1,3 +1,4 @@
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import upath from 'upath';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -468,6 +469,39 @@ test('trims godot-cpp to the build profile the project names, and builds again w
     extensionOutput().build({ ...context, args: [...context.args, manual] });
     expect(calls.find((argv) => argv[0] === 'cmake').filter((arg) => arg.includes('BUILD_PROFILE'))).toEqual(['-UGODOTCPP_BUILD_PROFILE', manual]);
     for (const buildProfile of [true, '']) expect(() => godot({ buildProfile })).toThrow('crossbind: godot({ buildProfile }) takes the path of a JSON file');
+});
+
+const hasCMake = spawnSync('cmake', ['--version']).status === 0;
+test.runIf(hasCMake)('keeps the time of a trimmed API that is the one before, so that godot-cpp is not compiled again', () => {
+    const [api, generator, interfaces, configured] = ['extension_api.json', 'binding_generator.py', 'gdextension_interface.json', 'configure.cmake'].map((name) => upath.join(root, name));
+    writeFiles(root, { 'configure.cmake': `include("${upath.resolve(import.meta.dirname, '../../../extensions/godot/cpp/keep-api.cmake')}")
+        set_api_aside("\${api}")
+        if(EXISTS "\${api}.new")
+            file(RENAME "\${api}.new" "\${api}")
+        endif()
+        keep_api("\${api}" "\${generator}" "\${options}")` });
+    const configure = (seconds, { content = 'one', by = 'generator', through = 'interface', options = 'single', hasProfile = true } = {}) => {
+        writeFiles(root, { 'binding_generator.py': by, 'gdextension_interface.json': through, ...(hasProfile ? { 'extension_api.json.new': content } : {}) });
+        if (hasProfile) fs.utimesSync(`${api}.new`, seconds, seconds);
+        execFileSync('cmake', [`-Dapi=${api}`, `-Dgenerator=${generator};${interfaces}`, `-Doptions=${options}`, '-P', configured]);
+        if (!hasProfile) return expect(fs.existsSync(api)).toBe(false);
+        expect(fs.readFileSync(api, 'utf8')).toBe(content);
+        return fs.statSync(api).mtimeMs / 1000;
+    };
+    expect(configure(1000.25)).toBe(1000.25);
+    expect(configure(1000.5)).toBe(1000.25);
+    expect(configure(2000)).toBe(1000.25);
+    // Each of these makes other files, and so does what comes back after it.
+    for (const [at, change] of [{ content: 'two' }, { by: 'an update' }, { through: 'an update' }, { options: 'double' }].entries()) {
+        const seconds = 3000 + 1000 * at;
+        expect(configure(seconds, change)).toBe(seconds);
+        expect(configure(seconds + 100, change)).toBe(seconds);
+        expect(configure(seconds + 200)).toBe(seconds + 200);
+        expect(configure(seconds + 300)).toBe(seconds + 200);
+    }
+    configure(8000, { hasProfile: false });
+    expect(configure(9000)).toBe(9000);
+    expect(configure(9100)).toBe(9000);
 });
 
 // lipo's stand-in: the slices' texts, joined.
