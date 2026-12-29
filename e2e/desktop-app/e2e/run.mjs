@@ -13,7 +13,7 @@ import {
 import { UPDATE_PORT, signUpdate } from './updates.mjs';
 import { answerFetch, answerPage } from './endpoint.mjs';
 import { deviceLog } from '../../app-projects/e2e/device-log.mjs';
-import { FOREGROUND_TYPE } from '../../app-projects/e2e/foreground.mjs';
+import { foregroundScript } from '../../app-projects/e2e/foreground.mjs';
 // The app's settings, as its app({ … }) gives them.
 const appSettings = config.extensions.find(({ name }) => name === 'app').options;
 
@@ -145,18 +145,6 @@ public static class Power {
 }
 '@
 [Power]::Sleep((Get-Process -Id APP_PID).MainWindowHandle)
-`;
-// Brings the app's window to the front, with ACTION Click, as its user would, and prints which window was in front, as
-// e2e/app-projects/e2e/foreground.mjs tells.
-const FOREGROUND_SCRIPT = `
-$ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition @'
-using System;
-using System.Text;
-using System.Runtime.InteropServices;
-${FOREGROUND_TYPE}
-'@
-[Foreground]::ACTION((Get-Process -Id APP_PID).MainWindowHandle)
 `;
 // Asks the window whether its user's session may end, as Windows does with WM_QUERYENDSESSION as its user signs out,
 // and prints its answer, 0 for no. A window that takes 5 s to answer fails.
@@ -863,11 +851,10 @@ let isScreenFilled = false;
 // asked, its focus, its visibility and whether the click's activation reached it.
 const FULL_SCREEN = `((stood) => document.documentElement.requestFullscreen().then(() => 'full', (error) => error.message + ' (' + stood + ')'))(
     'focus ' + document.hasFocus() + ', ' + document.visibilityState + ', activation ' + navigator.userActivation?.isActive)`;
-// What FOREGROUND_SCRIPT says, doing what action names, or why it could not.
+// What foregroundScript() says, doing what action names, or why it could not.
 function foreground(action) {
     try {
-        const script = FOREGROUND_SCRIPT.replace('ACTION', action).replace('APP_PID', String(app.pid));
-        return execFileSync('powershell', ['-NoProfile', '-Command', script], { encoding: 'utf8', timeout: ASKED_TIMEOUT_MS }).trim();
+        return execFileSync('powershell', ['-NoProfile', '-Command', foregroundScript(action, app.pid)], { encoding: 'utf8', timeout: ASKED_TIMEOUT_MS }).trim();
     } catch (error) {
         return `the window in front is unknown: ${error.message}`;
     }
