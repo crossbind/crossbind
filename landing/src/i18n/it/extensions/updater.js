@@ -10,8 +10,8 @@ export default {
     Use: 'Utilizzo',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` scarica la versione trovata da `updater.check`, la installa quando la sua firma è valida, poi chiude l’app e apre quella nuova.',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        'Con `pageUrl` accanto a `publicKey`, un’app installata da uno store riceve una nuova pagina senza una nuova versione nello store. `npx crossbind updater build` crea quell’aggiornamento, e la pagina lo mantiene con `updater.ready()`. [La guida](/guide/updates/#page-updates) riporta i passaggi.',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        'Con `pageUrl` accanto a `publicKey`, un’app installata da uno store riceve una nuova pagina senza una nuova versione nello store. `npx crossbind updater build` crea quell’aggiornamento, `npx crossbind updater upload` lo carica nel bucket di Cloudflare R2 indicato da `uploadTo`, e la pagina lo mantiene con `updater.ready()`. [La guida](/guide/updates/#page-updates) riporta i passaggi.',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater` crea la coppia di chiavi; una build con la chiave privata in `CROSSBIND_UPDATER_PRIVATE_KEY` scrive accanto all’app l’aggiornamento di ogni piattaforma e il suo manifest firmato.',
     Platforms: 'Piattaforme',

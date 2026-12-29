@@ -41,6 +41,8 @@ export default {
         'Publie la version en attente dans les stores sélectionnés. Le store doit fournir une action de publication. `crossbind release app-store` envoie le build TestFlight le plus récent à App Review. `crossbind release microsoft-store` envoie la soumission en certification.',
     "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
         'Compile et signe une mise à jour de la page de l’app pour une plateforme. Les apps installées la récupèrent depuis la `pageUrl` de `updater()`.',
+    'Upload the updates that `updater build` made to the bucket that `uploadTo` of `updater()` names.':
+        'Envoie les mises à jour créées par `updater build` dans le bucket qu’indique `uploadTo` dans `updater()`.',
     'Prepare a store page. Use `--send` to submit it.':
         'Prépare la page d’un store. Utilisez `--send` pour la soumettre.',
     Options: 'Options',

@@ -51,6 +51,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | English | Chinese (China) |
 |---|---|
 | accelerator (a menu item's) | 快捷键 |
+| access key (a storage's) | 访问密钥 |
 | action sheet (Apple) | 动作面板 |
 | addon (Node-API) | 插件：Node-API 插件 |
 | agent (coding) | 编程智能体；智能体 |
@@ -68,6 +69,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | blob | blob |
 | bridge (generated) | 桥接层 |
 | browser engine, web engine | 浏览器引擎 |
+| bucket (R2's) | 存储桶 |
 | budget (an error budget) | 误差上限 |
 | buffer (memory) | 缓冲区；in a title, 内存：“指针与内存” |
 | build (verb) | 构建 |

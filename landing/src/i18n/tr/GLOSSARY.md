@@ -38,6 +38,7 @@ the term, never in a heading, a table cell or the page's description.
 
 | English | Turkish |
 |---|---|
+| access key (a storage's) | erişim anahtarı |
 | action sheet (Apple) | eylem sayfası |
 | activity (Android) | aktivite |
 | addon (Node-API) | eklenti: Node-API eklentisi |
@@ -60,6 +61,7 @@ the term, never in a heading, a table cell or the page's description.
 | breaking (a change) | geriye uyumsuz |
 | bridge (generated) | köprü |
 | browser engine, web engine | tarayıcı motoru, web motoru |
+| bucket (R2's) | bucket |
 | budget (an error budget) | hata payı |
 | buffer (memory) | bellek bloğu; in a title, bellek: "İşaretçiler ve bellek" |
 | build (verb) | derlemek |

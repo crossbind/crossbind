@@ -40,6 +40,8 @@ export default {
         'Wydaje oczekującą wersję w wybranych sklepach. Sklep musi udostępniać akcję wydania. `crossbind release app-store` wysyła najnowszą kompilację TestFlight do weryfikacji App Review. `crossbind release microsoft-store` wysyła zgłoszenie do certyfikacji.',
     "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
         'Buduje i podpisuje aktualizację strony aplikacji dla jednej platformy. Zainstalowane aplikacje pobierają ją z `pageUrl` w `updater()`.',
+    'Upload the updates that `updater build` made to the bucket that `uploadTo` of `updater()` names.':
+        'Przesyła aktualizacje utworzone przez `updater build` do bucketu, który wskazuje `uploadTo` w `updater()`.',
     'Prepare a store page. Use `--send` to submit it.': 'Przygotowuje stronę w sklepie. Użyj `--send`, aby ją zgłosić.',
     Options: 'Opcje',
     'Choose platforms, separated by commas. `host` selects this machine.':

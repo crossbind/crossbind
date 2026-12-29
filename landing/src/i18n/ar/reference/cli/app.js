@@ -40,6 +40,8 @@ export default {
         'طرح الإصدار المعلّق في المتاجر المختارة. ويجب أن يوفّر المتجر إجراء طرح. ويرسل `crossbind release app-store` أحدث بناء في TestFlight إلى App Review. ويقدّم `crossbind release microsoft-store` الإرسال للاعتماد.',
     "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
         'يبني تحديثًا لصفحة التطبيق لمنصة واحدة ويوقّعه. تحصل عليه التطبيقات المثبّتة من `pageUrl` في `updater()`.',
+    'Upload the updates that `updater build` made to the bucket that `uploadTo` of `updater()` names.':
+        'يرفع التحديثات التي بناها `updater build` إلى الحاوية التي يذكرها `uploadTo` في `updater()`.',
     'Prepare a store page. Use `--send` to submit it.': 'إعداد صفحة المتجر. ويُستخدم `--send` لإرسالها.',
     Options: 'الخيارات',
     'Choose platforms, separated by commas. `host` selects this machine.':

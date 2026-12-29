@@ -40,6 +40,8 @@ export default {
         '在所選的商店中發布待發布的版本。商店必須提供發布動作。`crossbind release app-store` 會把最新的 TestFlight 建置版本送交 App Review。`crossbind release microsoft-store` 會把送審內容送去認證。',
     "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
         '為一個平台建置應用程式頁面的更新並簽署。已安裝的應用程式會從 `updater()` 的 `pageUrl` 取得它。',
+    'Upload the updates that `updater build` made to the bucket that `uploadTo` of `updater()` names.':
+        '把 `updater build` 產生的更新上傳到 `updater()` 的 `uploadTo` 指定的儲存貯體。',
     'Prepare a store page. Use `--send` to submit it.': '準備商店資訊頁。使用 `--send` 送出它。',
     Options: '選項',
     'Choose platforms, separated by commas. `host` selects this machine.': '選擇平台，以逗號分隔。`host` 表示這台機器。',

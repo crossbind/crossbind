@@ -10,8 +10,8 @@ export default {
     Use: 'Cách dùng',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` tải về phiên bản mà `updater.check` tìm thấy, cài đặt nó khi chữ ký hợp lệ, rồi thoát ứng dụng và mở phiên bản mới.',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        'Với `pageUrl` bên cạnh `publicKey`, ứng dụng từ cửa hàng nhận một trang mới mà không cần phiên bản mới ở đó. `npx crossbind updater build` tạo bản cập nhật ấy, và trang giữ lại nó bằng `updater.ready()`. [Hướng dẫn](/guide/updates/#page-updates) có các bước.',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        'Với `pageUrl` bên cạnh `publicKey`, ứng dụng từ cửa hàng nhận một trang mới mà không cần phiên bản mới ở đó. `npx crossbind updater build` tạo bản cập nhật ấy, `npx crossbind updater upload` tải nó lên bucket Cloudflare R2 mà `uploadTo` nêu, và trang giữ lại nó bằng `updater.ready()`. [Hướng dẫn](/guide/updates/#page-updates) có các bước.',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater` tạo cặp khóa; một bản build có khóa riêng trong `CROSSBIND_UPDATER_PRIVATE_KEY` ghi bản cập nhật của từng nền tảng và manifest đã ký của nó bên cạnh ứng dụng.',
     Platforms: 'Nền tảng',

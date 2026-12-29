@@ -60,6 +60,10 @@ export default {
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Metas Programm ovr-platform-util, mit seinem Pfad oder seinem Namen im PATH (meta-horizon-store).',
     "The key that signs an app's updates (updater).": 'Der Schlüssel, der die Updates einer App signiert (updater).',
+    'The ID of the access key to the bucket that page updates go to (updater).':
+        'Die ID des Zugriffsschlüssels für den Bucket, in den Seiten-Updates kommen (updater).',
+    'The secret of that access key (updater).':
+        'Das Geheimnis dieses Zugriffsschlüssels (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'Der Keystore des Schlüssels, der eine Android-App für einen Store signiert (android-key).',
     "The key's name in it (android-key).": 'Der Name des Schlüssels darin (android-key).',

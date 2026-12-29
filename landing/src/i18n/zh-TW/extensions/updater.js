@@ -10,8 +10,8 @@ export default {
     Use: '用法',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` 會下載 `updater.check` 找到的版本，在簽章驗證通過後安裝它，然後結束應用程式並開啟新版本。',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        '在 `publicKey` 旁設定 `pageUrl` 後，從商店安裝的應用程式不需要商店中的新版本就能取得新頁面。`npx crossbind updater build` 製作該更新，頁面用 `updater.ready()` 保留它。步驟請見[指南](/guide/updates/#page-updates)。',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        '在 `publicKey` 旁設定 `pageUrl` 後，從商店安裝的應用程式不需要商店中的新版本就能取得新頁面。`npx crossbind updater build` 製作該更新，`npx crossbind updater upload` 把它上傳到 `uploadTo` 指定的 Cloudflare R2 儲存貯體，頁面用 `updater.ready()` 保留它。步驟請見[指南](/guide/updates/#page-updates)。',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater` 會產生金鑰組；在 `CROSSBIND_UPDATER_PRIVATE_KEY` 中提供私密金鑰進行建置時，會在應用程式旁寫出各平台的更新及其已簽署的資訊清單。',
     Platforms: '平台',

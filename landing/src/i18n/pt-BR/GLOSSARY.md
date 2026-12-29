@@ -76,6 +76,7 @@ log, string, wrapper.
 |---|---|
 | About panel (macOS) | painel Sobre |
 | accelerator (a menu item's) | atalho de teclado: "os atalhos de teclado dos itens de menu" |
+| access key (a storage's) | chave de acesso (f) |
 | action sheet (Apple) | folha de ações |
 | addon (Node-API) | addon (m): "um addon de Node-API" |
 | agent (coding) | agente de programação; agente |
@@ -98,6 +99,7 @@ log, string, wrapper.
 | bounding box | caixa delimitadora |
 | bridge (generated) | ponte |
 | browser engine, web engine | motor de navegador, motor web |
+| bucket (R2's) | bucket (m), buckets |
 | budget (an error budget) | margem de erro |
 | buffer (memory) | buffer (m); in a title, memória: "Ponteiros e memória" |
 | build (verb) | compilar |

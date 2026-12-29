@@ -43,6 +43,8 @@ export default {
                 { name: '`META_HORIZON_STORE_TOKEN`', text: 'Your Meta account\'s token, which its dashboard makes and an upload on a terminal asks for (meta-horizon-store).' },
                 { name: '`OVR_PLATFORM_UTIL`', text: 'Meta\'s ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).' },
                 { name: '`UPDATER_PRIVATE_KEY`', text: 'The key that signs an app\'s updates (updater).' },
+                { name: '`UPDATER_ACCESS_KEY_ID`', text: 'The ID of the access key to the bucket that page updates go to (updater).' },
+                { name: '`UPDATER_SECRET_ACCESS_KEY`', text: 'The secret of that access key (updater).' },
                 { name: '`ANDROID_KEYSTORE`', text: 'The keystore of the key that signs an Android app for a store (android-key).' },
                 { name: '`ANDROID_KEY_ALIAS`', text: 'The key\'s name in it (android-key).' },
                 { name: '`ANDROID_KEYSTORE_PASSWORD`', text: 'Its password (android-key).' },

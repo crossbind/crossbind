@@ -106,6 +106,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 |---|---|
 | ABI, CLI, OS, SBOM, vCPU | ABI (f), CLI (f), OS (m), SBOM (m), vCPU (m), each invariable: « l’ABI de Node-API est stable », « Installez la CLI », « 4 vCPU » |
 | About panel (macOS) | fenêtre « À propos » |
+| access key (a storage's) | clé d’accès (f) |
 | action input (GitHub Actions) | paramètre d’entrée (m), as GitHub’s French docs write it: « le paramètre d’entrée `fork-user` de l’action » |
 | action sheet (Apple) | feuille d’actions (f), feuilles d’actions |
 | addon (Node-API) | addon (m), addons : addon Node-API |
@@ -138,6 +139,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | bounding box | rectangle englobant (m) |
 | bridge (generated) | bridge (m), bridges |
 | browser engine, web engine | moteur de navigateur (m), moteur web (m) |
+| bucket (R2's) | bucket (m), buckets |
 | budget (an error budget) | marge (f) : marge d’erreur |
 | buffer (memory) | tampon (m), as MDN writes it; in a title, mémoire : « Pointeurs et mémoire » |
 | bug, debug | bug (m), bugs ; déboguer, débogage (m), as fr.react.dev and FranceTerme write them; never bogue |

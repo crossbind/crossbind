@@ -85,6 +85,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | English | Russian |
 |---|---|
 | accelerator (a menu item's) | сочетание клавиш |
+| access key (a storage's) | ключ доступа |
 | accessor (a binding's) | метод доступа: "методы доступа" |
 | action sheet (Apple) | action sheet, as Apple names it |
 | activity (Android) | activity (ж.), as Android names it; a trampoline activity: промежуточная activity |
@@ -110,6 +111,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | bootstrapper (Windows) | начальный загрузчик |
 | bridge (generated) | мост: "сгенерированный мост" |
 | browser engine, web engine | браузерный движок, веб-движок |
+| bucket (R2's) | бакет |
 | budget (an error budget) | допустимая погрешность |
 | buffer (memory) | буфер |
 | build (verb) | собирать, собрать |

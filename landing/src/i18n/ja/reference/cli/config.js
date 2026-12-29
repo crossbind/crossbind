@@ -55,6 +55,10 @@ export default {
     "Meta's ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).":
         'Meta の ovr-platform-util プログラム。パスまたは PATH 上の名前で指定します（meta-horizon-store）。',
     "The key that signs an app's updates (updater).": 'アプリの更新に署名する鍵（updater）。',
+    'The ID of the access key to the bucket that page updates go to (updater).':
+        'ページのアップデートを置くバケットのアクセスキーの ID（updater）。',
+    'The secret of that access key (updater).':
+        'そのアクセスキーのシークレット（updater）。',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'ストア向けの Android アプリに署名する鍵のキーストア（android-key）。',
     "The key's name in it (android-key).": 'その中の鍵の名前（android-key）。',

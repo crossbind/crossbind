@@ -10,8 +10,8 @@ export default {
     Use: 'Uso',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` descarga la versión que encontró `updater.check`, la instala una vez que su firma es válida, y después cierra la app y abre la nueva.',
-    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
-        'Con `pageUrl` junto a `publicKey`, una app de una tienda recibe una página nueva sin una versión nueva allí. `npx crossbind updater build` crea esa actualización, y la página la conserva con `updater.ready()`. [La guía](/guide/updates/#page-updates) tiene los pasos.',
+    'With `pageUrl` beside `publicKey`, an app from a store takes a new page without a new version there. `npx crossbind updater build` makes that update, `npx crossbind updater upload` puts it into the Cloudflare R2 bucket `uploadTo` names, and the page keeps it with `updater.ready()`. [The guide](/guide/updates/#page-updates) has the steps.':
+        'Con `pageUrl` junto a `publicKey`, una app de una tienda recibe una página nueva sin una versión nueva allí. `npx crossbind updater build` crea esa actualización, `npx crossbind updater upload` la sube al bucket de Cloudflare R2 que indica `uploadTo`, y la página la conserva con `updater.ready()`. [La guía](/guide/updates/#page-updates) tiene los pasos.',
     "`npx crossbind key create updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
         '`npx crossbind key create updater` crea el par de claves; una compilación con la clave privada en `CROSSBIND_UPDATER_PRIVATE_KEY` escribe junto a la app la actualización de cada plataforma y su manifiesto firmado.',
     Platforms: 'Plataformas',

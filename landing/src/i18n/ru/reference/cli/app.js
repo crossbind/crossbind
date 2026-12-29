@@ -41,6 +41,8 @@ export default {
         'Выпускает ожидающую версию в выбранных магазинах. Магазин должен поддерживать действие выпуска. `crossbind release app-store` отправляет новейшую сборку TestFlight в App Review. `crossbind release microsoft-store` подаёт отправку на сертификацию.',
     "Build and sign an update of the app's page for one platform. Installed apps get it from the `pageUrl` of `updater()`.":
         'Собирает и подписывает обновление страницы приложения для одной платформы. Установленные приложения получают его по `pageUrl` из `updater()`.',
+    'Upload the updates that `updater build` made to the bucket that `uploadTo` of `updater()` names.':
+        'Загружает обновления, созданные `updater build`, в бакет, который указан в `uploadTo` у `updater()`.',
     'Prepare a store page. Use `--send` to submit it.':
         'Готовит страницу в магазине. Используйте `--send`, чтобы отправить её.',
     Options: 'Параметры',

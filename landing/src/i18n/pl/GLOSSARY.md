@@ -97,6 +97,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | English | Polish |
 |---|---|
 | accelerator (a menu item's) | skrót klawiaturowy: "skróty klawiaturowe pozycji menu"; a browser's keyboard shortcuts are skróty klawiaturowe too |
+| access key (a storage's) | klucz dostępu |
 | addon (Node-API) | addon (m), addony: "natywny addon Node-API", as Node.js names it |
 | agent (coding) | agent (m), agenci; agent AI where agent alone could read as a person; a coding agent is agent kodujący |
 | amplification (XML entities) | amplifikacja: "limit amplifikacji", as Polish security writing names an amplification attack |
@@ -119,6 +120,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | blob | Blob, as JavaScript names the object: "obiekt Blob" |
 | breadth first | w kolejności wszerz |
 | bridge (generated) | most (m): "wygenerowany most", as Polish names the bridge pattern (pl.wikipedia: Most (wzorzec projektowy)) |
+| bucket (R2's) | bucket (m), do bucketu, w buckecie |
 | budget (an error budget) | dopuszczalny błąd: "w granicach dopuszczalnego błędu"; a size budget is limit rozmiaru: "mieści się w limicie rozmiaru" |
 | buffer (memory) | bufor (m), bufora: "bufor pamięci" (Microsoft) |
 | build (verb) | budować, zbudować: "zbudować projekt", as Firefox's Polish strings and Polish C++ tooling say it; compile is kompilować |
