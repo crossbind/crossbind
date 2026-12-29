@@ -16,6 +16,8 @@ no `jsi-version.h` is needed.
 
 ## Local patches
 
+- `createArrayBuffer` frees the heap-allocated shared pointer in the external buffer finalizer
+  and retains it locally until Node-API accepts the buffer, including when creation throws.
 - `src/NodeApiJsiRuntime.cpp` includes `<atomic>` and `<utility>`, which GCC and Clang do not
   pull in transitively.
 - `jsiHostFunctionCallback` is declared `NAPI_CDECL` instead of `__cdecl`, so the calling
