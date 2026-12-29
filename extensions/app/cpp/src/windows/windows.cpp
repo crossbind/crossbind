@@ -119,6 +119,13 @@ void holdToLimits(const Win32Window &state, HWND window, MINMAXINFO &limits) {
     }
 }
 
+// Whether the window in front is one of the app's.
+bool isInFront() {
+    DWORD process = 0;
+    GetWindowThreadProcessId(GetForegroundWindow(), &process);
+    return process == GetCurrentProcessId();
+}
+
 // The host's procedure takes a window's messages before webview's, and an extension's subclass before the host's.
 LRESULT CALLBACK hostProcedure(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
     const auto found = made.find(window);
@@ -141,6 +148,10 @@ LRESULT CALLBACK hostProcedure(HWND window, UINT message, WPARAM wParam, LPARAM 
         break;
     case WM_ACTIVATEAPP:
         app::appActivated(wParam != FALSE);
+        break;
+    // All an app that opened behind another hears as it first comes to the front: its thread held the window for active.
+    case WM_NCACTIVATE:
+        if (wParam && isInFront()) app::appActivated(true);
         break;
     case WM_ACTIVATE:
         if (LOWORD(wParam) != WA_INACTIVE) app::windowFocused(state.id);
@@ -300,14 +311,9 @@ void destroyWindow(void *native, void *parent, bool isModal, const std::function
     letGo();
 }
 
-// The extensions hear how the app is once its first window has shown, which may not have taken the foreground, of which
-// WM_ACTIVATEAPP tells.
+// The extensions hear how the app is once its first window has shown, which may not have taken the foreground.
 void runLoop() {
-    onMainThread([] {
-        DWORD process = 0;
-        GetWindowThreadProcessId(GetForegroundWindow(), &process);
-        app::appActivated(process == GetCurrentProcessId());
-    });
+    onMainThread([] { app::appActivated(isInFront()); });
     MSG message;
     while (GetMessageW(&message, nullptr, 0, 0) > 0) {
         TranslateMessage(&message);

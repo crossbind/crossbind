@@ -4,7 +4,7 @@
 // those runners open during a job. Clear stops there, which a read of the screen's pixels needs; Click then clicks a part
 // of the app's window that no other window covers, which Windows answers by bringing the window to the front, as no call
 // of a process in the back can. A C# class for Add-Type, with System, System.Text and System.Runtime.InteropServices in
-// use; for questions.mjs here and e2e/desktop-app/e2e/run.mjs.
+// use.
 export const FOREGROUND_TYPE = String.raw`
 public static class Foreground {
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
@@ -100,4 +100,44 @@ public static class Foreground {
         return string.Format("{0} was in front; after {1}, {2} covers the app's window, which the run did not click", was, done, under == IntPtr.Zero ? "no window" : Describe(under));
     }
 }
+`;
+
+// The PowerShell script that does what action, Clear or Click, names to the main window of the process pid, and prints
+// what it did.
+export const foregroundScript = (action, pid) => `
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+${FOREGROUND_TYPE}
+'@
+[Foreground]::${action}((Get-Process -Id ${pid}).MainWindowHandle)
+`;
+
+// The PowerShell script of a small window in the screen's corner, which takes the front and holds it from an app that
+// opens, until a click on the app.
+export const HOLD_FRONT_SCRIPT = `
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class Holder {
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
+    [DllImport("user32.dll")] static extern bool LockSetForegroundWindow(uint code);
+    public static void Click(int x, int y) {
+        SetCursorPos(x, y);
+        mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
+    }
+    public static void Hold() { LockSetForegroundWindow(1); }
+}
+'@
+$form = New-Object System.Windows.Forms.Form -Property @{ Text = 'in front'; StartPosition = 'Manual'; Left = 0; Top = 0; Width = 300; Height = 200; TopMost = $true }
+$timer = New-Object System.Windows.Forms.Timer -Property @{ Interval = 200 }
+$timer.Add_Tick({ [Holder]::Hold() })
+$form.Add_Shown({ [Holder]::Click(150, 120); $timer.Start(); [Console]::WriteLine('shown') })
+[System.Windows.Forms.Application]::Run($form)
 `;
