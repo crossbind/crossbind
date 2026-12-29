@@ -6,13 +6,14 @@ const JOBS = Math.max(1, os.cpus().length - 1);
 const INSTALL = new URL('../assets/configure/install.sh', import.meta.url);
 
 // A CMake project: a library's with a `prefix`, where it is installed, or an output's, built where it is. CMake's own
-// variables are the platform's and `args` come after them, as CMake takes the last of two.
-export function cmake({ source, prefix, args = [], libType, buildType, toolchain, run }) {
+// variables are the platform's and `args` come after them, as CMake takes the last of two. An output that names every file
+// its project `reads` outside `source` is configured again only where one of them changes.
+export function cmake({ source, prefix, args = [], libType, buildType, toolchain, run, reads }) {
     const isShared = libType === 'shared';
     run(['cmake', source, `-DCMAKE_BUILD_TYPE=${buildType === 'release' ? 'Release' : 'Debug'}`, ...(prefix ? [`-DCMAKE_INSTALL_PREFIX=${prefix}`] : []),
         ...Object.entries(toolchain.cmake ?? {}).map(([key, value]) => `-D${key}=${value}`), ...(prefix ? [`-DBUILD_SHARED_LIBS=${isShared ? 'ON' : 'OFF'}`] : []), ...args,
         ...(prefix ? [`-DCMAKE_PREFIX_PATH=${prefix}`, `-DCMAKE_FIND_ROOT_PATH=${prefix}`, `-DBUILD_TYPE=${isShared ? 'SHARED' : 'STATIC'}`] : []),
-    ]);
+    ], ...(reads ? [{ reads }] : []));
     if (toolchain.cmakeBuild) {
         run(['cmake', '--build', '.', '-j', String(JOBS), '--config', buildType === 'release' ? 'Release' : 'Debug', '--target', 'install'], { isHeavy: true, buildOnly: true });
     } else run(['make', `-j${JOBS}`, ...(prefix ? ['install'] : [])], { isHeavy: true, buildOnly: true });

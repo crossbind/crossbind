@@ -7,6 +7,7 @@ import { EMBIND_ABI_DIR } from '../utils/embindAbi.js';
 import { buildLinkLibArgs } from '../utils/linkLayout.js';
 import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
 import { compilerKey, platformFor, toolchainFor } from '../config/platforms.js';
+import { configureKey, configureOnce } from './configure.js';
 import { fingerprint, hash } from './files.js';
 
 const LINKERS = {
@@ -71,13 +72,16 @@ export function tools(config, target, work, image) {
         const workdir = options.in ?? work;
         const place = { image: options.image === undefined ? image : options.image, mounts: options.mounts };
         const source = argv[0] === 'cmake' && argv[1] && upath.resolve(workdir, argv[1]);
-        if (source && fs.existsSync(source + '/CMakeLists.txt')) resetCMakeCacheForSource(config, workdir, source, target, place);
+        const isProject = source && fs.existsSync(source + '/CMakeLists.txt');
+        if (isProject) resetCMakeCacheForSource(config, workdir, source, target, place);
         const env = { ...toolchain.buildEnv, ...options.env };
         const params = Object.entries(env).flatMap(([key, value]) => ['-e', key + '=' + value]);
-        return execute(config, argv[0], argv.slice(1), null, target, {
+        const step = () => execute(config, argv[0], argv.slice(1), null, target, {
             fromRecipe: true, console: !options.isRead, exclusive: options.isHeavy, workdir, params,
             ...place, secrets: options.secrets, hasNetwork: options.hasNetwork,
         });
+        if (!isProject || !options.reads) return step();
+        configureOnce(workdir, configureKey(config, target, argv, { inputs: env, reads: [source, ...options.reads], image: place.image }), step);
     }
     return { toolchain, run };
 }

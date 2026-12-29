@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import loadConfig from '../src/config/loadConfig.js';
 import { tools } from '../src/build/link.js';
@@ -91,4 +91,54 @@ test('no other step touches a tree', () => {
     for (const argv of [['cmake', '.'], ['cmake', '--build', '.'], ['cmake'], ['make', project(`${root}/command`)]]) {
         expect(hasCacheAtStep(argv)).toBe(true);
     }
+});
+
+// An output names the files its CMake project reads beside its own, as a build profile, and is then configured once for them.
+describe('a configure that names what it reads', () => {
+    let source;
+    let profile;
+    const configures = (args = [], options = {}, step = run) => {
+        execute.mockClear();
+        step(['cmake', source, ...args], { reads: [profile], ...options });
+        return execute.mock.calls.length;
+    };
+    beforeEach(() => {
+        source = project(`${root}/command`);
+        profile = `${root}/profile.json`;
+        writeFiles(root, { 'profile.json': '{}' });
+        execute.mockImplementation(() => { configuredFrom(`${LIVE}/command`); });
+    });
+    afterEach(() => execute.mockReset());
+
+    test('runs once while they, its arguments and its environment stay', () => {
+        expect([configures(), configures()]).toEqual([1, 0]);
+        const change = {
+            'the profile': () => { writeFiles(root, { 'profile.json': '{"enabled_classes":["Node"]}' }); return []; },
+            'its own project': () => { writeFiles(source, { 'part.cmake': 'set(X 1)' }); return []; },
+            'an argument': () => [['-DX=1']],
+            'the environment': () => [['-DX=1'], { env: { X: '1' } }],
+            'another image': () => [['-DX=1'], { env: { X: '1' }, image: 'other' }],
+            'a tree that is gone': () => { fs.rmSync(`${work}/CMakeCache.txt`); return [['-DX=1'], { env: { X: '1' }, image: 'other' }]; },
+        };
+        for (const [name, make] of Object.entries(change)) {
+            const step = make();
+            expect([name, configures(...step), configures(...step)]).toEqual([name, 1, 0]);
+        }
+    });
+
+    test('runs again after it failed', () => {
+        configures();
+        execute.mockImplementationOnce(() => { throw new Error('cmake failed'); });
+        expect(() => configures(['-DX=1'])).toThrow('cmake failed');
+        expect(configures()).toBe(1);
+    });
+
+    test('runs each time where something unseen can change it', async () => {
+        const always = (...step) => [configures(...step), configures(...step)];
+        expect(always([], { reads: undefined })).toEqual([1, 1]);
+        expect(always([], { image: null })).toEqual([1, 1]);
+        expect(always([`-DDEPENDS_CMAKE_PATHS=${root}/own-library`])).toEqual([1, 1]);
+        vi.stubEnv('CROSSBIND_RUNNER', 'local');
+        expect(always()).toEqual([1, 1]);
+    });
 });

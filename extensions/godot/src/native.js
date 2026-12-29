@@ -3,14 +3,15 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cmake } from 'crossbind/kit';
+import { cmake, writeIfChanged } from 'crossbind/kit';
 import { libraryOf } from './platform.js';
 import { isLower } from './facts.js';
 import { projectOf } from './project.js';
 import { pythonFor } from './python.js';
 
 export const CPP = fileURLToPath(new URL('../cpp', import.meta.url));
-const API_DUMPS = fileURLToPath(new URL('../third_party/godot-cpp/gdextension', import.meta.url));
+const GODOT_CPP = fileURLToPath(new URL('../third_party/godot-cpp', import.meta.url));
+const API_DUMPS = path.join(GODOT_CPP, 'gdextension');
 const DATA_SOURCE = 'crossbind-godot-data.cpp';
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -95,7 +96,7 @@ export function buildLibrary(context, androidBundle = false, buildProfile) {
     const api = apiVersionOf(projectOf(project.root).godot);
     const profile = buildProfile && profileOf(project.root, buildProfile);
     fs.mkdirSync(work, { recursive: true });
-    fs.writeFileSync(`${work}/${DATA_SOURCE}`, dataSource(dataOf(data), env));
+    writeIfChanged(`${work}/${DATA_SOURCE}`, dataSource(dataOf(data), env));
     fs.rmSync(`${work}/${library}`, { force: true });
     // CMake runs godot-cpp's binding generator with Python, which would leave a __pycache__ in this package.
     const noBytecode = (argv, options = {}) => run(argv, { ...options, env: { ...options.env, PYTHONDONTWRITEBYTECODE: '1' } });
@@ -105,12 +106,15 @@ export function buildLibrary(context, androidBundle = false, buildProfile) {
         : ios && arch === 'simulator' ? ['-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'] : [];
     // CMake remembers a removed profile. Clear it before explicit project flags so an existing -D still wins.
     const resetProfile = !profile && toolchain.cmake?.GODOTCPP_BUILD_PROFILE === undefined;
+    // An option of godot-cpp's own can name another file, so that build is configured each time.
+    const hasOwnOptions = [...args, ...Object.keys(toolchain.cmake ?? {})].some((arg) => arg.includes('GODOTCPP_'));
     cmake({
         ...context,
         // The iOS platform's default install step is for standalone libraries. This build stays inside work.
         toolchain: ios ? { ...toolchain, cmakeBuild: false } : toolchain,
         run: noBytecode,
         source: CPP,
+        reads: hasOwnOptions ? undefined : [GODOT_CPP, source, ...(profile ? [profile] : [])],
         args: [...(resetProfile ? ['-UGODOTCPP_BUILD_PROFILE'] : []), ...args, ...flags,
             `-DBUILD_TYPE=${ios ? 'STATIC' : 'SHARED'}`, `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${library}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
             `-DGODOTCPP_API_VERSION=${api}`, `-DGODOTCPP_TARGET=template_${buildType}`, `-DGODOTCPP_USE_HOT_RELOAD=${!mobile && buildType === 'debug' ? 'ON' : 'OFF'}`,

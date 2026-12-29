@@ -471,6 +471,41 @@ test('trims godot-cpp to the build profile the project names, and builds again w
     for (const buildProfile of [true, '']) expect(() => godot({ buildProfile })).toThrow('crossbind: godot({ buildProfile }) takes the path of a JSON file');
 });
 
+test('tells what its configure reads, and leaves a data file that says the same', () => {
+    const calls = [];
+    const run = (argv, options) => {
+        calls.push([argv, options]);
+        return argv[0] === 'python3' ? 'Python 3.9.6\n' : '';
+    };
+    const work = upath.join(root, 'work');
+    const context = { project: { root: game }, platform: 'macos', arch: 'arm64', buildType: 'debug', data: {}, env: { LEVEL: '1' }, work, run,
+        source: '/core/cmake', args: ['-DPROJECT_NAME=godot'], toolchain: { cmake: {} } };
+    writeFiles(game, { 'profile.json': '{"enabled_classes":["Node"]}' });
+    const spec = godot({ buildProfile: 'profile.json' }).outputs.godot;
+    const data = upath.join(work, 'crossbind-godot-data.cpp');
+    const build = (env) => {
+        spec.build({ ...context, env });
+        return fs.statSync(data).mtimeMs;
+    };
+
+    build({ LEVEL: '1' });
+    const [, { reads, env }] = calls.find(([argv]) => argv[0] === 'cmake');
+    expect(reads.map(upath.toUnix)).toEqual([expect.stringMatching(/third_party\/godot-cpp$/), '/core/cmake', upath.join(game, 'profile.json')]);
+    expect(env.PYTHONDONTWRITEBYTECODE).toBe('1');
+    expect(calls.find(([argv]) => argv[0] === 'make')[1].reads).toBeUndefined();
+
+    // An option of godot-cpp's own can name a file nobody else knows of.
+    for (const own of [{ args: [...context.args, '-DGODOTCPP_CUSTOM_API_FILE=api.json'] }, { toolchain: { cmake: { GODOTCPP_BUILD_PROFILE: 'manual.json' } } }]) {
+        calls.length = 0;
+        spec.build({ ...context, ...own });
+        expect(calls.find(([argv]) => argv[0] === 'cmake')[1].reads).toBeUndefined();
+    }
+
+    fs.utimesSync(data, 1000, 1000);
+    expect(build({ LEVEL: '1' })).toBe(1000000);
+    expect(build({ LEVEL: '2' })).toBeGreaterThan(1000000);
+});
+
 const hasCMake = spawnSync('cmake', ['--version']).status === 0;
 test.runIf(hasCMake)('keeps the time of a trimmed API that is the one before, so that godot-cpp is not compiled again', () => {
     const [api, generator, interfaces, configured] = ['extension_api.json', 'binding_generator.py', 'gdextension_interface.json', 'configure.cmake'].map((name) => upath.join(root, name));
