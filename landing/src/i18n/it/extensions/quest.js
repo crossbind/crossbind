@@ -1,4 +1,6 @@
 export default {
+    "[Enter VR from a Quest window](/guide/virtual-reality/#hybrid)":
+        "[Entrare in VR da una finestra Quest](/guide/virtual-reality/#hybrid)",
     "quest": "quest",
     "npm": "npm",
     "Source": "Codice sorgente",

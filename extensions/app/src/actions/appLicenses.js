@@ -102,11 +102,11 @@ const APP_PLATFORMS = ['darwin', 'ios', 'android', 'linux', 'win32'];
 // Parts contributing native code to this platform, or to any platform for the combined list.
 function extensionsIn(platform) {
     if (!platform) return [...new Map(APP_PLATFORMS.flatMap((one) => extensionsIn(one)).map((extension) => [extension.name, extension])).values()];
-    const hasCode = (extension) => {
-        const { native, java } = extensionPart([extension], platform);
-        return native.length > 0 || java.length > 0;
-    };
-    return extensionsInApp(platform).filter(hasCode);
+    // Some parts (a window with an immersive activity, for instance) are valid only together.
+    const extensions = extensionsInApp(platform);
+    const { native, java } = extensionPart(extensions, platform);
+    const hasCode = new Set([...native, ...java].map(({ name }) => name));
+    return extensions.filter(({ name }) => hasCode.has(name));
 }
 
 // A row of the code of others an extension carries, by what its licenses list says of it.

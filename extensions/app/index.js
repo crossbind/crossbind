@@ -71,6 +71,7 @@ export default function app(options = {}) {
                     link: { isFlag: true, help: 'with --web --snapshot, print a private browser link for project members' },
                     workspace: { help: 'the workspace ID for --snapshot (or CROSSBIND_WORKSPACE)' },
                     project: { help: 'the project ID for --snapshot (or CROSSBIND_PROJECT)' },
+                    presentation: { help: 'override Lab display detection with window, vr or hybrid' },
                     host: { help: 'the address a device reaches this computer at' },
                     port: { help: 'the port the preview listens on' },
                     remove: { isFlag: true, help: 'remove the uploaded snapshot' },

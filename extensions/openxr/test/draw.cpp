@@ -81,6 +81,22 @@ int main() {
         assert(pixel(center + 4, center) == red);
         renderer.draw(std::make_shared<Scene>(), view, true);
         assert(pixel(center, center) == Pixel{});
+        // Top row red, bottom row transparent. Both the static composition
+        // image and the in-eye projection use the page's top-left origin.
+        Panel panel{{{0, 0, 0, 1}, {0, 0, -1}}, {1, 1}, 1, 2, {255, 0, 0, 255, 0, 255, 0, 0}};
+        renderer.setPanels({panel});
+        renderer.panel(0);
+        assert((pixel(center, edge-1) == Pixel{255, 0, 0, 255}));
+        assert(pixel(center, 0) == Pixel{});
+        renderer.draw(cube, view, false);
+        assert((pixel(center, center + edge/5) == Pixel{255, 0, 0, 255}));
+        assert((pixel(center, center - edge/5) == Pixel{0, 0, 255, 255}));
+        assert((pixel(center, edge-1) == Pixel{0, 0, 255, 255}));
+        panel.pose.orientation = {0, 1, 0, 0};
+        renderer.setPanels({panel});
+        renderer.draw(cube, view, false);
+        assert((pixel(center, center + edge/5) == Pixel{0, 0, 255, 255}));
+        renderer.setPanels({});
         graphics.unbind();
         assert(glGetError() == GL_NO_ERROR);
     }

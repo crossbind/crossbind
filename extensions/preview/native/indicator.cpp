@@ -14,7 +14,6 @@ namespace preview {
 namespace {
 
 const std::string APP_ROLE = "app";
-const std::string PROJECT_ROLE = "project";
 
 // A window's indicator: the preview it is of, and whether that preview ended.
 struct Mark {
@@ -40,19 +39,20 @@ uint64_t windowFor(uint64_t window) {
 
 void pageStarted(const crossbind::Page &page) {
     const uint64_t window = page.windowId();
+    const bool isProject = page.role() == PROJECT_ROLE || page.role() == XR_PROJECT_ROLE;
     bool isEnding = false;
     {
         std::lock_guard<std::mutex> lock(indicatorMutex);
         const auto found = marked.find(window);
         if (found != marked.end() && found->second.isEnding) {
             // A project's page that started before its preview's end and is told after it still shows.
-            if (page.role() != PROJECT_ROLE) {
+            if (!isProject) {
                 marked.erase(found);
                 hideIndicator(window);
             }
         } else if (found != marked.end() && page.role() == APP_ROLE) {
             isEnding = true;
-        } else if (found == marked.end() && shown && page.role() == PROJECT_ROLE) {
+        } else if (found == marked.end() && shown && isProject) {
             marked[window] = {shownPreview, false};
             showIndicator(window, *shown, [] {});
         }

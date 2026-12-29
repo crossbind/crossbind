@@ -1,5 +1,11 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Polish, keyed by its English.
 export default {
+    "VR previews in crossbind Lab":
+        "Podgląd VR w crossbind Lab",
+    "In hybrid builds, **Open in window** blocks `openxr.*` calls. **Open with VR** allows only the verified project to make those calls while its preview is open. After `session.end()` the project can start another session. After pressing Back in VR, reopen the project from Lab to grant access again.":
+        "W wersjach hybrydowych opcja **Otwórz w oknie** blokuje wywołania `openxr.*`. Opcja **Otwórz z VR** zezwala na nie tylko zweryfikowanemu projektowi, dopóki jego podgląd jest otwarty. Po `session.end()` projekt może rozpocząć kolejną sesję. Po naciśnięciu przycisku Wstecz w VR otwórz projekt ponownie w Lab, aby znów przyznać mu dostęp.",
+    "Override Lab detection with `window`, `vr` or `hybrid`.":
+        "Zastąp wykrywanie w Lab trybem `window`, `vr` lub `hybrid`.",
     'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
         'Dodaj tę opcję do `app preview --web --snapshot <id>`, aby uzyskać prywatny link. Odbiorca potrzebuje własnego klucza projektu z uprawnieniem `snapshots:read`. Przeglądarka wyświetla wersję internetową działającą offline w odizolowanym środowisku. Aby użyć lokalnego symulatora, pomiń `--link`.',
     'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':

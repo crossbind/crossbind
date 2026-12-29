@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import upath from 'upath';
 import { describe, expect, test } from 'vitest';
 import quest from '../../../extensions/quest/index.js';
-import { checkedPart } from '../../../extensions/app/src/utils/appExtensions.js';
+import { checkedPart, extensionPart, withPart } from '../../../extensions/app/src/utils/appExtensions.js';
 
 const part = (options) => quest(options).gives['app:part'];
 
@@ -33,14 +33,24 @@ describe('quest()', () => {
         expect(part({ window: { minWidth: 360, minHeight: 500 } }).android.window).toEqual({ width: 1024, height: 640, minWidth: 360, minHeight: 500 });
     });
 
+    test('a hybrid window needs a separate immersive provider on Android only', () => {
+        expect(part({ hybrid: false })).toEqual(part());
+        const window = withPart(quest({ hybrid: true, window: { width: 900 } }));
+        expect(window.app.android.window).toEqual({ width: 900, height: 640, hybrid: true });
+        expect(() => extensionPart([window], 'android')).toThrow(/hybrid: true.*openxr\(\)/);
+        expect(extensionPart([window], 'win32').window).toBeNull();
+    });
+
     test.each([
         [{ window: { width: 1601 } }, 'crossbind: quest({ window: { width } }) 1601 is no size a headset gives a window, which is 320 to 1600 wide.'],
         [{ window: { height: 499 } }, 'crossbind: quest({ window: { height } }) 499 is no size a headset gives a window, which is 500 to 960 high.'],
         [{ window: { minWidth: '360' } }, 'crossbind: quest({ window: { minWidth } }) "360" is no size a headset gives a window, which is 320 to 1600 wide.'],
         [{ window: { maxWidth: 900 } }, 'crossbind: quest({ window }) takes width, height, minWidth and minHeight; maxWidth is none of them.'],
         [{ window: 1024 }, 'crossbind: quest({ window }) takes width, height, minWidth and minHeight.'],
-        [{ width: 1024 }, 'crossbind: quest() takes { window }; width is none of its options.'],
-        [null, 'crossbind: quest() takes { window }.'],
+        [{ hybrid: 'true' }, 'crossbind: quest() expects a boolean for hybrid.'],
+        [{ window: { hybrid: true } }, 'crossbind: quest({ window }) takes width, height, minWidth and minHeight; hybrid is none of them.'],
+        [{ width: 1024 }, 'crossbind: quest() takes { window, hybrid }; width is none of its options.'],
+        [null, 'crossbind: quest() takes { window, hybrid }.'],
     ])('refuses %j', (options, message) => {
         expect(() => quest(options)).toThrow(message);
     });

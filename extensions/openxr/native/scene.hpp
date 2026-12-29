@@ -3,6 +3,7 @@
 #include "openxr/openxr.h"
 
 #include <array>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -23,6 +24,15 @@ struct Object {
 struct Scene {
     std::vector<Object> objects;
     std::string background = "#000000";
+};
+
+// Static UI uses one RGBA image per world-space panel for the session.
+inline constexpr size_t maxPanels = 4;
+struct Panel {
+    XrPosef pose{};
+    XrExtent2Df size{};
+    uint32_t width = 0, height = 0;
+    std::vector<uint8_t> pixels;
 };
 
 // Aim looks along local -Z. A miss has no id.

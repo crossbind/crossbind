@@ -21,8 +21,14 @@ export default {
         "창은 1024 × 640 dp로 열립니다. `quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })`로 다른 크기와 줄일 수 있는 최소 크기를 지정합니다. 창의 너비는 320~1600 dp, 높이는 500~960 dp입니다. Meta VR Glasses는 기본 창을 800 × 500 dp로 열므로 이 크기에서도 페이지를 확인하세요.",
     "On Quest 3, Quest 3S and Meta VR Glasses, `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` gives the page a camera that shows the room. A request that names no direction gets the front camera, which shows the user's avatar.":
         "Quest 3, Quest 3S, Meta VR Glasses에서는 `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })`가 방을 보여 주는 카메라를 페이지에 제공합니다. 방향을 지정하지 않은 요청은 사용자의 아바타를 보여 주는 전면 카메라를 받습니다.",
-    "Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta's store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.":
-        "Quest에는 Google 서비스가 없습니다. `admob`, `firebase-messaging`, `in-app-review`처럼 이를 기반으로 하는 확장 프로그램은 동작하지 않습니다. Meta 스토어가 앱에 허용하지 않는 권한마다 빌드가 경고합니다. 앱에는 창이나 VR 장면 중 하나만 있으므로 `quest()`는 `openxr()`와 함께 쓰지 않습니다.",
+    "On Quest, extensions that depend on Google services, including `admob`, `firebase-messaging` and `in-app-review`, do not work. The build warns about permissions that Meta’s store prohibits.":
+        "Quest에서는 `admob`, `firebase-messaging`, `in-app-review` 등 Google 서비스에 의존하는 확장 프로그램이 작동하지 않습니다. Meta 스토어에서 금지하는 권한을 요청하면 빌드 시 경고가 표시됩니다.",
+    "Enter VR from a Quest window":
+        "Quest 창에서 VR 시작하기",
+    "This Android APK opens in a 2D window. If `XR.isSupported()` succeeds, let the user click a button to call `XR.start()`. Selecting the cube calls `session.end()`. Both that action and the system Back button return to the same window.":
+        "이 Android APK는 2D 창에서 시작합니다. `XR.isSupported()`으로 지원 여부를 확인한 뒤 사용자가 클릭하면 `XR.start()`을 호출하는 버튼을 활성화하세요. 큐브를 선택하면 `session.end()`가 호출됩니다. 이 동작과 시스템 뒤로 가기 버튼 모두 원래 창으로 돌아갑니다.",
+    "On a supported headset with a hybrid build of crossbind Lab, try **Playground → Light grid → Enter VR** even with Projects off. To test your own page, run `npx crossbind app preview` and choose **Open with VR** in [Projects](/reference/cli/app/#lab-xr). Your page still needs to call `XR.start()`.":
+        "지원되는 헤드셋에서 crossbind Lab 하이브리드 빌드를 사용하면 ‘프로젝트’가 꺼져 있어도 **플레이그라운드 → 빛의 격자 → VR 시작**를 체험할 수 있습니다. 내 페이지를 테스트하려면 `npx crossbind app preview`을 실행한 뒤 [프로젝트](/reference/cli/app/#lab-xr)에서 **VR을 켜고 열기**를 선택하세요. 세션을 시작하려면 페이지에서 직접 `XR.start()`을 호출해야 합니다.",
     'To publish the app, follow [Meta Horizon Store](/guide/meta-horizon-store/).':
         '앱을 게시하려면 [Meta Horizon Store](/guide/meta-horizon-store/) 페이지를 따릅니다.',
     "Godot": "Godot",

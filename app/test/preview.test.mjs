@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import preview from '@crossbind/extension-preview';
+import { preview as page } from '@crossbind/extension-preview/page';
 import { ACCOUNT_FUNCTIONS, PROJECTS_FUNCTIONS } from '../e2e/functions.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.resolve('@crossbind/extension-preview')));
@@ -11,6 +12,25 @@ const PRODUCTION = { api: 'https://api.crossbind.dev', snapshots: 'https://snaps
 const STAGING = { api: 'https://api-staging.crossbind.dev', snapshots: 'https://snapshots-staging.crossbind.run' };
 const LOOPBACK = { cloud: 'http://127.0.0.1:8686', snapshots: 'http://127.0.0.1:8687' };
 const ON_THIS_MACHINE = { api: LOOPBACK.cloud, snapshots: LOOPBACK.snapshots };
+
+test('only explicit VR selection changes the opening, and it is not kept for the next one', async context => {
+    const calls = [];
+    globalThis.__crossbind_page_api = { app: (name, options) => calls.push([name, options]) };
+    context.after(() => { delete globalThis.__crossbind_page_api; });
+    await page.open('first');
+    await page.open('next', { immersive: true });
+    await page.open('next', { immersive: false });
+    await page.open('last');
+    for (const immersive of [1, 'true', null, {}, []]) {
+        await assert.rejects(page.open('invalid', { immersive }), TypeError);
+    }
+    assert.deepEqual(calls, [
+        ['preview.open', { session: 'first' }],
+        ['preview.open', { session: 'next', immersive: true }],
+        ['preview.open', { session: 'next' }],
+        ['preview.open', { session: 'last' }],
+    ]);
+});
 
 // The extension as a build takes it, with what its fromApp gives an app of version 1.0.0 in the function's place.
 function declared(options) {

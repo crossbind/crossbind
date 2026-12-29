@@ -11,6 +11,10 @@ vi.mock('./projectFixture.js', () => ({ default: state }));
 const { default: pagePermissions } = await import('../../../extensions/page-permissions/index.js');
 const { default: writeGradleProject } = await import('../../../extensions/app/src/actions/gradleProject.js');
 const { androidVersion, appBuildNumber, publishApp } = await import('../../../extensions/app/src/actions/buildApp.js');
+const { extensionPart } = await import('../../../extensions/app/src/utils/appExtensions.js');
+const { partsFor, partsOf } = await import('../../../extensions/app/src/product/parts.js');
+const { default: quest } = await import('../../../extensions/quest/index.js');
+const { default: openxr } = await import('../../../extensions/openxr/app.js');
 
 function part(root, arch) {
     const dir = path.join(root, `demo-app.android-${arch}`);
@@ -72,6 +76,58 @@ describe("an Android app's Gradle project", () => {
         expect(gradleOf()).toContain("launchMode: 'singleTask', appTheme: '@android:style/Theme.Black.NoTitleBar.Fullscreen'");
         // The one level Meta's store takes for a VR app, which compiles against the app's own all the same.
         expect(gradleOf()).toMatch(/compileSdk 36\n[\s\S]*targetSdk 34\n/);
+    });
+
+    test('a hybrid app starts as a panel and opens OpenXR in its own private task', ({ onTestFinished }) => {
+        const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-'));
+        onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
+        const to = upath.join(root, 'demo-android');
+        const parts = [part(root, 'arm64-v8a')];
+        function build(...extensions) {
+            const config = { platform: 'android', options: {}, app: { fileTypes: [], urlSchemes: [] }, project: {} };
+            const { manifests, java, window, maven, permissions } = extensionPart(partsFor(partsOf(extensions), config), 'android');
+            writeGradleProject(to, {
+                parts, id: 'com.example.demo', label: 'Demo', version: { name: '1', code: 1 },
+                manifests, java, window, maven, extensionPermissions: permissions,
+            });
+            return fs.readFileSync(upath.join(to, 'app/src/main/AndroidManifest.xml'), 'utf8');
+        }
+        const panel = quest({ hybrid: true, window: { width: 900 } });
+        expect(() => build(panel)).toThrow(/hybrid: true.*openxr\(\)/);
+        expect(() => build(quest(), openxr())).toThrow(/immersive OpenXR app has none/);
+        expect(build(quest())).not.toMatch(/ImmersiveActivity|headtracking|metavr|oculus.intent/);
+        const immersive = build(openxr());
+        expect(immersive).not.toMatch(/ImmersiveActivity|metavr|category.2D/);
+        expect(immersive).toContain('android:name="android.hardware.vr.headtracking" android:required="true"');
+        const xml = build(panel, openxr());
+        expect(xml).not.toMatch(/pvr\.|handtracking|HAND_TRACKING/);
+        expect(xml).toContain('metavr:minSdkVersion="69" metavr:targetSdkVersion="207"');
+        expect(xml).toContain('android:name="android.hardware.vr.headtracking" android:required="false"');
+        expect(xml).toContain('android:name="android.hardware.screen.landscape" android:required="false"');
+        expect(xml).not.toContain('android:glEsVersion');
+        for (const name of ['installLocation', 'com.oculus.supportedDevices', 'android.intent.category.LAUNCHER', 'ImmersiveActivity']) {
+            expect(xml.split(name)).toHaveLength(2);
+        }
+        const launcher = xml.match(/<activity android:name="dev\.crossbind\.app\.CrossbindActivity"[\s\S]*?<\/activity>/)[0];
+        expect(launcher).toContain('android:defaultWidth="900dp"');
+        expect(launcher).toContain('android.intent.category.LAUNCHER');
+        expect(launcher).toContain('com.oculus.intent.category.2D');
+        expect(launcher).not.toMatch(/IMMERSIVE_HMD|category.VR|screenOrientation|excludeFromRecents/);
+        const activity = xml.match(/<activity android:name="dev\.crossbind\.extension\.openxr\.ImmersiveActivity"[\s\S]*?<\/activity>/)[0];
+        expect(activity).toContain('android:exported="false"');
+        expect(activity).toContain('android:taskAffinity="${applicationId}.immersive"');
+        expect(activity).toContain('android:screenOrientation="landscape"');
+        expect(activity).toContain('@android:style/Theme.Black.NoTitleBar.Fullscreen');
+        expect(activity).toContain('com.oculus.intent.category.VR');
+        expect(activity).toContain('org.khronos.openxr.intent.category.IMMERSIVE_HMD');
+        expect(activity).not.toMatch(/LAUNCHER|<layout/);
+        const gradle = fs.readFileSync(upath.join(to, 'app/build.gradle'), 'utf8');
+        expect(gradle).toContain('targetSdk 36');
+        expect(gradle).toContain("launchMode: 'standard', appTheme: '@android:style/Theme.DeviceDefault.DayNight'");
+        const hands = build(openxr({ handTracking: true }), panel);
+        expect(hands).toContain('com.oculus.permission.HAND_TRACKING');
+        expect(hands).toContain('android:name="oculus.software.handtracking" android:required="false"');
+        expect(hands.match(/com\.oculus\.supportedDevices/g)).toHaveLength(1);
     });
 
     test("may sit on external storage where an extension's manifest says so, and nowhere else by itself", ({ onTestFinished }) => {

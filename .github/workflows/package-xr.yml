@@ -19,6 +19,8 @@ on:
             - examples/godot-openxr/**
             - examples/web-threejs-vr/**
             - extensions/xr/**
+            - extensions/quest/**
+            - extensions/preview/**
             - extensions/openxr/**
             - extensions/godot/**
             - extensions/app/**

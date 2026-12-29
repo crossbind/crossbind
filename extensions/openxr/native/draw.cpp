@@ -66,8 +66,8 @@ struct Shader {
     ~Shader() { glDeleteShader(name); }
 };
 
-GLuint linkProgram() {
-    const Shader vert(GL_VERTEX_SHADER, vertex), frag(GL_FRAGMENT_SHADER, fragment);
+GLuint linkProgram(const char* vertexSource, const char* fragmentSource) {
+    const Shader vert(GL_VERTEX_SHADER, vertexSource), frag(GL_FRAGMENT_SHADER, fragmentSource);
     const GLuint program = glCreateProgram();
     glAttachShader(program, vert.name);
     glAttachShader(program, frag.name);
@@ -85,7 +85,90 @@ GLuint linkProgram() {
 
 } // namespace
 
-Draw::Draw() : program_(linkProgram()) {
+// Render each static UI image once into a composition swapchain when available.
+// The same shader draws the panel into each eye if the runtime cannot supply a layer.
+struct DrawPanels {
+    struct Image {
+        XrPosef pose;
+        XrExtent2Df size;
+        GLuint texture = 0;
+    };
+    std::vector<Image> images;
+    const GLuint program = linkProgram(R"(
+uniform mat4 camera;
+out vec2 uv;
+void main() {
+    vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+    gl_Position = camera * vec4(2.0 * corner - 1.0, 0.0, 1.0);
+    uv = vec2(corner.x, 1.0 - corner.y);
+}
+)", R"(
+uniform sampler2D imageMap;
+in vec2 uv;
+out vec4 result;
+void main() {
+    vec4 color = texture(imageMap, uv);
+    result = vec4(color.rgb * color.a, color.a);
+}
+)");
+    const GLint camera = glGetUniformLocation(program, "camera");
+    ~DrawPanels() {
+        for (const auto& image : images) glDeleteTextures(1, &image.texture);
+        glDeleteProgram(program);
+    }
+
+    void upload(const Panel& panel) {
+        auto& image = images.emplace_back(Image{panel.pose, panel.size});
+        glGenTextures(1, &image.texture);
+        glBindTexture(GL_TEXTURE_2D, image.texture);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8_ALPHA8, panel.width, panel.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, panel.pixels.data());
+        glBindTexture(GL_TEXTURE_2D, 0);
+        if (glGetError() != GL_NO_ERROR) throw std::runtime_error("OpenXR panel upload failed");
+    }
+
+    void draw(GLuint array, size_t index, const XrView* eye) const {
+        const auto& image = images.at(index);
+        std::array<float, 16> matrix{1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1};
+        if (eye) {
+            matrix = viewProjection(*eye, image.pose);
+            for (int i = 0; i < 4; ++i) {
+                matrix[i] *= image.size.width * 0.5f;
+                matrix[4+i] *= image.size.height * 0.5f;
+            }
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        }
+        glEnable(GL_CULL_FACE);
+        glDisable(GL_DEPTH_TEST);
+        glUseProgram(program);
+        glUniformMatrix4fv(camera, 1, GL_FALSE, matrix.data());
+        glBindVertexArray(array);
+        glBindTexture(GL_TEXTURE_2D, image.texture);
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glBindVertexArray(0);
+        glEnable(GL_DEPTH_TEST);
+        glDisable(GL_CULL_FACE);
+        glDisable(GL_BLEND);
+    }
+};
+
+void Draw::setPanels(const std::vector<Panel>& panels) {
+    panels_.reset();
+    if (panels.empty()) return;
+    panels_ = std::make_shared<DrawPanels>();
+    for (const auto& panel : panels) panels_->upload(panel);
+}
+
+void Draw::panel(size_t index) {
+    panels_->draw(array_, index, nullptr);
+}
+
+Draw::Draw() : program_(linkProgram(vertex, fragment)) {
     camera_ = glGetUniformLocation(program_, "camera");
     glGenVertexArrays(1, &array_);
     glGenBuffers(1, &buffer_);
@@ -133,6 +216,9 @@ void Draw::draw(const std::shared_ptr<const Scene>& scene, const XrView& eye, bo
     for (std::size_t i = 0; i < aims_; ++i) {
         glUniformMatrix4fv(camera_, 1, GL_FALSE, viewProjection(eye, hands_[i]).data());
         glDrawArrays(GL_TRIANGLES, count_, pointerCount_);
+    }
+    if (panels_) {
+        for (size_t i = 0; i < panels_->images.size(); ++i) panels_->draw(array_, i, &eye);
     }
     glBindVertexArray(0);
 }

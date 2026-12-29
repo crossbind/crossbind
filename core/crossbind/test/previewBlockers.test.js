@@ -1,6 +1,8 @@
 import { unavailable } from '../src/page/native.js';
 import { describe, expect, test } from 'vitest';
-import { identityLine, previewBlockers } from '../../../extensions/app/src/utils/previewBlockers.js';
+import { identityLine, previewBlockers, webPreviewBlockers } from '../../../extensions/app/src/utils/previewBlockers.js';
+import openxr from '../../../extensions/openxr/app.js';
+import quest from '../../../extensions/quest/index.js';
 
 const web = { platform: 'wasm', arch: 'wasm32', runtime: 'st', output: 'browser' };
 const project = (more = {}) => ({ unavailable: unavailable(more, web), extensions: [], app: {}, ...more });
@@ -21,6 +23,14 @@ describe('what a preview cannot run', () => {
         const dialog = { name: 'dialog', gives: { 'app:part': { sources: ['dialog.cpp'] } } };
         expect(previewBlockers(project({ extensions: [{ ...dialog, by: 'app' }] }), web)).toEqual([]);
         expect(previewBlockers(project({ extensions: [dialog] }), web)).toEqual([expect.stringContaining('the extension dialog')]);
+    });
+
+    test('Lab carries OpenXR with or without a Quest panel, while the browser simulator cannot supply the runtime', () => {
+        for (const extensions of [[openxr()], [quest({ hybrid: true }), openxr({ handTracking: true })]]) {
+            const native = project({ extensions, target: web });
+            expect(previewBlockers(native, web)).toEqual([]);
+            expect(webPreviewBlockers(native)).toEqual([expect.stringContaining('--web cannot simulate the native extension openxr')]);
+        }
     });
 
     test('stops each extension with native code the crossbind app does not carry, by its name', () => {

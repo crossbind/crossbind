@@ -2,7 +2,7 @@
 // what belongs to the app's identity, which it names and runs.
 
 // The extensions the crossbind app carries beside crossbind's own, which the protocol's number fixes.
-export const CARRIED_EXTENSIONS = ['clipboard', 'preview'];
+export const CARRIED_EXTENSIONS = ['clipboard', 'preview', 'openxr'];
 const WEB_EXTENSIONS = ['clipboard', 'preview', 'native-ui'];
 const PLATFORMS = ['macos', 'ios', 'linux', 'windows', 'android'];
 // What of an extension's app part is native code, or the app's own build, which the crossbind app has instead.

@@ -22,8 +22,14 @@ export default {
         "تُفتح النافذة بحجم 1024 × 640 dp. ويحدّد `quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` حجمًا آخر وأصغر حجم تتقلص إليه. يتراوح عرض النافذة بين 320 و1600 dp وارتفاعها بين 500 و960 dp. اختبر الصفحة أيضًا بحجم 800 × 500 dp، وهو الحجم الذي تفتح به Meta VR Glasses النافذة الافتراضية.",
     "On Quest 3, Quest 3S and Meta VR Glasses, `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` gives the page a camera that shows the room. A request that names no direction gets the front camera, which shows the user's avatar.":
         "على Quest 3 وQuest 3S وMeta VR Glasses، يمنح `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` الصفحةَ كاميرا تُظهر الغرفة. أما الطلب الذي لا يحدّد اتجاهًا فيحصل على الكاميرا الأمامية، وهي تُظهر الصورة الرمزية للمستخدم.",
-    "Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta's store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.":
-        "لا توجد خدمات Google على Quest: الامتدادات المبنية عليها، مثل `admob`, `firebase-messaging` و`in-app-review`، لا تعمل هناك. ويحذّر البناء من كل إذن لا يقبل متجر Meta أي تطبيق يطلبه. للتطبيق إما نافذة وإما مشهد VR، لذلك لا يجتمع `quest()` مع `openxr()`.",
+    "On Quest, extensions that depend on Google services, including `admob`, `firebase-messaging` and `in-app-review`, do not work. The build warns about permissions that Meta’s store prohibits.":
+        "لا تعمل على Quest الإضافات التي تعتمد على خدمات Google، مثل `admob` و`firebase-messaging` و`in-app-review`. عند البناء يظهر تحذير بشأن الأذونات التي يحظرها متجر Meta.",
+    "Enter VR from a Quest window":
+        "الدخول إلى الواقع الافتراضي من نافذة Quest",
+    "This Android APK opens in a 2D window. If `XR.isSupported()` succeeds, let the user click a button to call `XR.start()`. Selecting the cube calls `session.end()`. Both that action and the system Back button return to the same window.":
+        "يفتح تطبيق Android من ملف APK هذا في نافذة ثنائية الأبعاد. إذا أكّد `XR.isSupported()` توفر الدعم، يمكن تفعيل زر يستدعي `XR.start()` عند الضغط عليه. يؤدي اختيار المكعب إلى استدعاء `session.end()`. ويعيد كل من هذا الإجراء وزر الرجوع في النظام المستخدم إلى النافذة نفسها.",
+    "On a supported headset with a hybrid build of crossbind Lab, try **Playground → Light grid → Enter VR** even with Projects off. To test your own page, run `npx crossbind app preview` and choose **Open with VR** in [Projects](/reference/cli/app/#lab-xr). Your page still needs to call `XR.start()`.":
+        "على نظارة مدعومة مزوّدة بنسخة هجينة من crossbind Lab، يمكنك تجربة **حقل التجارب ← شبكة الأضواء ← الدخول إلى الواقع الافتراضي** حتى مع تعطيل قسم «المشاريع». لاختبار صفحتك، يمكنك تشغيل `npx crossbind app preview` واختيار **فتح مع تفعيل الواقع الافتراضي** في قسم [المشاريع](/reference/cli/app/#lab-xr). ويجب أن تستدعي الصفحة نفسها `XR.start()`.",
     'To publish the app, follow [Meta Horizon Store](/guide/meta-horizon-store/).':
         'لنشر التطبيق، يمكن اتباع صفحة [Meta Horizon Store](/guide/meta-horizon-store/).',
     "Godot": "Godot",

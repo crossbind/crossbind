@@ -114,7 +114,59 @@ npx crossbind app open -p android` },
         },
         {
             type: 'p',
-            text: 'Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta\'s store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.',
+            text: 'On Quest, extensions that depend on Google services, including `admob`, `firebase-messaging` and `in-app-review`, do not work. The build warns about permissions that Meta’s store prohibits.',
+        },
+        { type: 'h2', id: 'hybrid', text: 'Enter VR from a Quest window' },
+        {
+            type: 'p',
+            text: 'This Android APK opens in a 2D window. If `XR.isSupported()` succeeds, let the user click a button to call `XR.start()`. Selecting the cube calls `session.end()`. Both that action and the system Back button return to the same window.',
+        },
+        { type: 'code', file: 'shell', code: `npm install @crossbind/extension-app${suffix} @crossbind/extension-xr${suffix} @crossbind/extension-quest${suffix} @crossbind/extension-openxr${suffix}` },
+        { type: 'code', file: 'crossbind.config.js', code: `import app from '@crossbind/extension-app';
+import quest from '@crossbind/extension-quest';
+import openxr from '@crossbind/extension-openxr/app';
+
+export default {
+    output: 'app',
+    platforms: ['android'],
+    arch: ({ platform }) => platform === 'android' ? 'arm64' : 'wasm32',
+    outDir: 'release',
+    extensions: ({ platform }) => [
+        app({ id: 'dev.example.hybrid' }),
+        ...(platform === 'android' ? [
+            quest({ hybrid: true }),
+            openxr(),
+        ] : []),
+    ],
+};` },
+        { type: 'code', file: 'index.html', code: `<button disabled>Enter VR</button>
+<output></output>
+<script type="module" src="./main.js"></script>` },
+        { type: 'code', file: 'main.js', code: `import { device } from '@crossbind/extension-app/page';
+import { XR, Scene, Box } from '@crossbind/extension-xr';
+
+if (!globalThis.__crossbind_page_api) {
+    await import('/crossbind.js');
+    await globalThis.Crossbind.initNative();
+}
+const button = document.querySelector('button');
+button.disabled = device.platform !== 'android' || !await XR.isSupported();
+button.onclick = async () => {
+    button.disabled = true;
+    try {
+        const session = await XR.start();
+        session.onEnd(() => { button.disabled = false; });
+        session.render(new Scene().add(new Box({ onSelect: () => session.end() })));
+    } catch (error) {
+        document.querySelector('output').textContent = error.message;
+        button.disabled = false;
+    }
+};` },
+        { type: 'code', file: 'shell', code: `npx crossbind build -p android
+npx crossbind app open -p android` },
+        {
+            type: 'p',
+            text: 'On a supported headset with a hybrid build of crossbind Lab, try **Playground → Light grid → Enter VR** even with Projects off. To test your own page, run `npx crossbind app preview` and choose **Open with VR** in [Projects](/reference/cli/app/#lab-xr). Your page still needs to call `XR.start()`.',
         },
         {
             type: 'p',

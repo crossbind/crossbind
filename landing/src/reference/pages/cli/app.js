@@ -18,6 +18,9 @@ export default {
                 { name: '`store`', text: 'Prepare a store page. Use `--send` to submit it.' },
             ],
         },
+        { type: 'h2', id: 'lab-xr', text: 'VR previews in crossbind Lab' },
+        { type: 'code', file: 'shell', code: 'npx crossbind app preview --presentation hybrid' },
+        { type: 'p', text: 'In hybrid builds, **Open in window** blocks `openxr.*` calls. **Open with VR** allows only the verified project to make those calls while its preview is open. After `session.end()` the project can start another session. After pressing Back in VR, reopen the project from Lab to grant access again.' },
         { type: 'h2', id: 'options', text: 'Options' },
         {
             type: 'entries',
@@ -29,6 +32,7 @@ export default {
                 { name: '`--device`', text: 'Choose a connected iPhone or iPad by name when several are connected. Use `-a device` for a physical iOS device.' },
                 { name: '`--host`', text: 'Choose the host for the development or preview server.' },
                 { name: '`--port`', text: 'Choose its port.' },
+                { name: '`--presentation <mode>`', text: 'Override Lab detection with `window`, `vr` or `hybrid`.' },
                 { name: '`--web`', text: 'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.' },
                 { name: '`--snapshot <id>`', text: 'With `app preview --web`, open a trusted build from `crossbind cloud previews`. You need `snapshots:read` access. The build must work offline with `index.html` at the root. The CLI serves it from memory on a fresh local port. Omit `--host` and `--port`.' },
                 { name: '`--workspace <id>`, `--project <id>`', text: 'For `--snapshot`, supply both IDs or set `CROSSBIND_WORKSPACE` and `CROSSBIND_PROJECT`.' },

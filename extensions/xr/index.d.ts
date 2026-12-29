@@ -61,6 +61,8 @@ export interface StartOptions {
     handTracking?: boolean;
     passthrough?: boolean;
     canvas?: HTMLCanvasElement;
+    /** Up to four static compositor panels. Unsupported runtimes draw them in the scene. */
+    layers?: readonly import('./layers.js').PanelLayer[];
 }
 type Unsubscribe = () => void;
 export interface Session {
@@ -68,6 +70,8 @@ export interface Session {
     readonly mode: 'immersive-vr' | 'preview';
     readonly canvas: HTMLCanvasElement | null;
     readonly ended: boolean;
+    /** Whether the headset draws the panels itself. */
+    readonly compositionLayers: boolean;
     render(scene: Scene): void;
     onSelect(fn: (event: SelectEvent) => void): Unsubscribe;
     onEnd(fn: () => void): Unsubscribe;

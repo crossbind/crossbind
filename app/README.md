@@ -4,6 +4,8 @@
 for iOS, Android, macOS, Windows and Linux. A crossbind app itself, whose page is React (resolved to Preact, as the
 site's), with Learn and the Playground from `@crossbind/learn` and its samples' WebAssembly among its own files.
 
+[Enter VR from a Quest window](https://crossbind.dev/guide/virtual-reality/#hybrid) · [VR previews in Lab](https://crossbind.dev/reference/cli/app/#lab-xr)
+
 | Area | What it holds |
 | --- | --- |
 | Learn | The tutorial's steps by part, then the app's own part, This device, whose steps show a dialog, write the clipboard, take one picture of the camera, put up a form and a menu of the system's and tap a rhythm once their user allows it; a step with its lesson, its files, Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the device until Reset |
@@ -182,6 +184,13 @@ every rule; a copy of the app that runs beside the run's own fails the run. `--i
 package installed, `--msix` the Windows app its MSIX package installed, and `--shots` keeps a screenshot of each screen
 on macOS, in the Simulator and on the emulator. CI runs it on six platforms (`.github/workflows/test-crossbind-app.yml`).
 `--persistence` measures instead what the next section holds.
+
+For the Android hybrid test, build with `CROSSBIND_APP_E2E=1 CROSSBIND_APP_HYBRID_E2E=1` and Projects enabled.
+Use a fresh phone AVD named `crossbind_lab_hybrid` matching the APK architecture. With `ANDROID_SERIAL` set to that
+emulator, run `node app/e2e/run.mjs --hybrid` from the repository root. The test uses a loopback account and opens
+one snapshot three times to check that a window regains its original permissions after VR access. It also checks
+how a phone handles an unsupported VR request. Add `--manifest` to check just the compiled APK without an emulator.
+The OpenXR package's JVM test covers the activity transitions with a simulated runtime.
 
 With `CROSSBIND_APP_PROJECTS=off` the run takes the test build to be one without Projects and tells the flow so, never
 asking the page. The flow runs each step that is not Projects', of one that is in part the other part, its sign-ins

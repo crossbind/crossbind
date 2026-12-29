@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Brazilian Portuguese, keyed by its English.
 export default {
+    'Open with VR': 'Abrir com RV',
+    'Open in window': 'Abrir em janela',
+    'Allows this project to use headset, controller and hand tracking while in VR.':
+        'Permite que este projeto use o rastreamento do headset, dos controles e das mãos em RV.',
+    'Light grid': 'Grade de luzes',
+    'Select a cube to light up its row and column.': 'Selecione um cubo para iluminar a linha e a coluna dele.',
+    'Enter VR': 'Entrar na RV',
+    'Back to window': 'Voltar à janela',
+    'VR is unavailable. Try again.': 'A RV não está disponível. Tente novamente.',
     Workspace: 'Espaço de trabalho',
     Personal: 'Pessoal',
     Owner: 'Proprietário',

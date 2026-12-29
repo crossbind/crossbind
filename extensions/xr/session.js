@@ -67,6 +67,7 @@ export async function sessionFor(options, start) {
     return {
         backend, mode, canvas: adapter.canvas ?? null,
         get ended() { return ended; },
+        get compositionLayers() { return !ended && adapter.compositionLayers === true; },
         render(next) {
             live();
             if (!(next instanceof Scene)) throw new TypeError('xr: render takes a Scene');

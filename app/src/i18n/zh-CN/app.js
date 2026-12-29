@@ -1,5 +1,13 @@
 // The app's own pages (app/src/) in Chinese (China), keyed by its English.
 export default {
+    'Open with VR': '启用 VR 打开',
+    'Open in window': '在窗口中打开',
+    'Allows this project to use headset, controller and hand tracking while in VR.': '允许此项目在 VR 中使用头显、控制器和手部追踪。',
+    'Light grid': '灯光网格',
+    'Select a cube to light up its row and column.': '选择一个方块，点亮其所在的行和列。',
+    'Enter VR': '进入 VR',
+    'Back to window': '返回窗口',
+    'VR is unavailable. Try again.': 'VR 不可用。请重试。',
     Workspace: '工作区',
     Personal: '个人',
     Owner: '所有者',

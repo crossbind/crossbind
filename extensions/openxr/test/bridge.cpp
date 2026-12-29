@@ -23,7 +23,13 @@ bool crossbind::xr::hasHeadset(const Options& options) {
 
 void crossbind::xr::runSession(const Options& options, const Callbacks& callbacks) {
     if (!options.handTracking) throw std::runtime_error("no headset");
-    callbacks.started();
+    if (!options.panels.empty()) {
+        assert(options.panels.size() == 1);
+        const auto& p = options.panels.front();
+        assert(p.width == 1 && p.height == 1 && p.pixels[2] == 123);
+        assert(p.size.width == 0.4f && p.pose.position.z == -1.5f && p.pose.orientation.y > 0.7f);
+    }
+    callbacks.started(!options.panels.empty());
     std::shared_ptr<const Scene> previous;
     while (!callbacks.stopped()) {
         auto scene = callbacks.scene();
@@ -71,6 +77,23 @@ int main() {
     assert(Request("supported").result().asBool());
     Request("start", Object{{"passthrough", true}}).fails("passthrough");
     Request("start").fails("no headset");
+    {
+        const Object panel{{"id", "status"}, {"size", Array{0.4, 0.2}}, {"position", Array{0, 1, -1.5}},
+            {"rotation", Array{0, 1.5707963, 0}}, {"width", 1}, {"height", 1}, {"pixels", Value::Bytes{0, 0, 123, 255}}};
+        auto options = [](Array panels) { return Object{{"handTracking", true}, {"panels", std::move(panels)}}; };
+        Request("start", options({panel, panel})).fails("unique panel");
+        Request("start", options(Array(5, panel))).fails("four panels");
+        auto bad = panel;
+        bad.back().second = Value::Bytes{0, 0};
+        Request("start", options({bad})).fails("RGBA");
+        std::promise<std::string> ready;
+        Request session("start", options({panel}), 1, [&](Value value) {
+            assert(value["compositionLayers"].asBool());
+            ready.set_value(value["session"].asString());
+        });
+        Request("end", Object{{"session", ready.get_future().get()}}).result();
+        session.result();
+    }
     auto scene = [](const std::string& id, const Array& objects) {
         return Object{{"session", id}, {"scene", Object{{"background", "#012345"}, {"objects", objects}}}};
     };

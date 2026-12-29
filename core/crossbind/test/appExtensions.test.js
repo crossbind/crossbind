@@ -101,7 +101,16 @@ describe('an extension', () => {
     test('adds parts of the platforms an app builds for alone, each of what that platform takes', () => {
         expect(check({ web: {} })).toThrow("crossbind: dialog's app takes sources, includes, defines, files, urlSchemes, fileTypes, links, activityTypes, shortcutItems, licenses and macos, ios, linux, windows, android; web is none of them.");
         expect(check({ linux: { frameworks: ['Gtk'] } })).toThrow("crossbind: dialog's app.linux takes sources, includes, defines, files, libraries, packages, depends; frameworks is none of them.");
-        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, resources, maven, verification, cleartext, strings, window, prohibitedPermissions; entitlements is none of them.");
+        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, hybridManifests, resources, maven, verification, cleartext, strings, window, prohibitedPermissions; entitlements is none of them.");
+    });
+
+    test('takes only local and distinct hybrid manifests', () => {
+        const file = 'android/AndroidManifest.xml';
+        expect(check({ android: { hybridManifests: [file] } })().app.android.hybridManifests.map((one) => upath.normalize(one))).toEqual([file]);
+        for (const hybridManifests of [file, [], [file, file], [file, './' + file], ['../outside.xml'], ['missing.xml']]) {
+            expect(check({ android: { hybridManifests } })).toThrow(/android\.hybridManifests/);
+        }
+        expect(check({ android: { window: { width: 800, height: 600, hybrid: 'true' } } })).toThrow(/android\.window/);
     });
 
     test("carries files and folders of its own, every platform's and each one's, which keep their places, and no link", () => {

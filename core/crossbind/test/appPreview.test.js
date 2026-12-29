@@ -8,7 +8,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 import {
-    appHeaderBlocker, projectIdOf, projectPageApi, qrLines,
+    appHeaderBlocker, previewPresentation, projectIdOf, projectPageApi, qrLines,
 } from '../../../extensions/app/src/actions/appPreview.js';
 import { halfBlocks, qrMatrix } from '../../../extensions/app/src/utils/qrMatrix.js';
 import { linkApp } from './appHostPackage.js';
@@ -102,6 +102,16 @@ function signIn(cloud, token = TOKEN) {
     fs.writeFileSync(file, JSON.stringify({ [cloud.url]: { token, login: ACCOUNT.name } }));
 }
 
+test('Lab detects a window, a VR host and an explicitly hybrid host', () => {
+    const xr = { name: 'openxr' };
+    const quest = { name: 'quest', gives: { 'app:part': { android: { window: { hybrid: true } } } } };
+    expect(previewPresentation({ extensions: [quest] })).toBe('window');
+    expect(previewPresentation({ extensions: [xr] })).toBe('vr');
+    expect(previewPresentation({ extensions: [quest, xr] })).toBe('hybrid');
+    expect(previewPresentation({ extensions: [xr] }, 'window')).toBe('window');
+    expect(() => previewPresentation({}, 'immersive')).toThrow(/--presentation/);
+});
+
 test('a local preview prints its address before compiling and withdraws the session if compilation fails', async () => {
     pageProject(`compileFlags() { console.log('COMPILING'); throw new Error('failed native build'); }`);
     fs.mkdirSync(upath.join(dir, 'src/native'), { recursive: true });
@@ -149,6 +159,8 @@ inner.listen(Number(args[args.indexOf('--port') + 1]), args[args.indexOf('--host
         expect(reply.status).toBe(403);
         const { key } = cloud.calls[1].body;
         expect(key).toMatch(/^[A-Za-z0-9_-]{43}$/);
+        const proof = await (await fetch(reply.url + '__crossbind/session?challenge=' + Buffer.alloc(32).toString('base64url'))).json();
+        expect(JSON.parse(Buffer.from(proof.session, 'base64url')).presentation).toBe('window');
         const page = await fetch(reply.url, { headers: { 'x-crossbind-preview': gateToken(key) } });
         expect(await page.text()).toContain('<head><script src="/__crossbind/preview.js"></script></head>');
         const { status, stdout, stderr } = await result;
@@ -280,6 +292,7 @@ fs.writeFileSync(record, JSON.stringify({ dir: process.cwd() + '/out' }));
             expect(cloud.calls.map(({ authorization }) => authorization)).toEqual(Array(3).fill(`Bearer ${TOKEN}`));
             expect(cloud.calls[1].body).toEqual({ project: { id: projectIdOf('demo', dir), name: 'demo' }, protocol: 1 });
             expect([put.length, tar.status]).toEqual([String(put.body.length), 0]);
+            expect(JSON.parse(fs.readFileSync(upath.join(dir, 'unpacked/crossbind-lab.json')))).toEqual({ version: 1, presentation: 'window' });
             expect(['index.html', 'assets/app.js'].map((name) => fs.readFileSync(upath.join(dir, 'unpacked', name), 'utf8'))).toEqual(['<!doctype html><title>demo</title>', 'console.log(1);']);
         } finally {
             cloud.close();

@@ -89,6 +89,21 @@ test("a phone's own sheet shows the same lines, and removes a snapshot alone", (
     assert.deepEqual(text(openRows({ ...base, source: 'snapshot', version: 4, opened: null }).content)[1], ['From', 'snapshot v4']);
 });
 
+test('VR is a separate choice on a headset only, never a preference supplied by a project', () => {
+    const sheet = { ...DEV, account: ACCOUNT, immersive: true, canUseVR: true };
+    const choices = (content) => content.filter(row => row.type === 'button').map(({ id, label }) => [id, label]);
+    assert.deepEqual(choices(openRows(sheet).content), [['open', 'Open']]);
+    const { content } = openRows(sheet, true);
+    assert.deepEqual(choices(content), [['open', 'Open in window'], ['open-vr', 'Open with VR']]);
+    assert.ok(content.some(row => row.type === 'text' && row.text.includes('hand tracking')));
+    assert.deepEqual(choices(openRows({ ...SNAPSHOT, account: ACCOUNT }, true).content).map(([id]) => id), ['open', 'open-vr', 'remove']);
+    assert.deepEqual(choices(openRows(sheet, false).content), [['open', 'Open']]);
+    assert.deepEqual(choices(openRows({ ...sheet, presentation: 'window' }, true).content), [['open', 'Open']]);
+    assert.deepEqual(choices(openRows({ ...sheet, presentation: 'vr' }, true).content), [['open-vr', 'Open with VR']]);
+    assert.deepEqual(choices(openRows({ ...sheet, presentation: 'vr' }, false).content), [['open', 'Open']]);
+    assert.deepEqual(choices(openRows({ ...sheet, presentation: 'hybrid' }, true).content), choices(content));
+});
+
 test("a bench compiles with the account signed in, through the extension's compile, and not at all signed out", () => {
     const compile = () => Promise.resolve({ status: 200 });
     assert.deepEqual(compilingOf(ACCOUNT, compile), { canCompile: true, compile });

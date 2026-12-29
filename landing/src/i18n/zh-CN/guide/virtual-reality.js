@@ -21,8 +21,14 @@ export default {
         "窗口以 1024 × 640 dp 打开。`quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` 可设置其他尺寸以及窗口能缩到的最小尺寸。窗口宽 320 到 1600 dp，高 500 到 960 dp。也请在 800 × 500 dp 下检查页面，Meta VR Glasses 会以该尺寸打开默认窗口。",
     "On Quest 3, Quest 3S and Meta VR Glasses, `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` gives the page a camera that shows the room. A request that names no direction gets the front camera, which shows the user's avatar.":
         "在 Quest 3、Quest 3S 和 Meta VR Glasses 上，`navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` 会为页面提供显示房间的摄像头。未指定方向的请求会得到前置摄像头，它显示的是用户的虚拟形象。",
-    "Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta's store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.":
-        "Quest 没有 Google 服务：依赖这些服务的扩展（例如 `admob`, `firebase-messaging` 和 `in-app-review`）在其上无法工作。对于 Meta 商店不接受任何应用使用的权限，构建会逐一发出警告。应用要么有窗口，要么有 VR 场景，因此 `quest()` 不能与 `openxr()` 一起使用。",
+    "On Quest, extensions that depend on Google services, including `admob`, `firebase-messaging` and `in-app-review`, do not work. The build warns about permissions that Meta’s store prohibits.":
+        "Quest 不支持依赖 Google 服务的扩展，例如 `admob`、`firebase-messaging` 和 `in-app-review`。构建时，如果应用申请了 Meta 商店禁止的权限，系统会发出警告。",
+    "Enter VR from a Quest window":
+        "从 Quest 窗口进入 VR",
+    "This Android APK opens in a 2D window. If `XR.isSupported()` succeeds, let the user click a button to call `XR.start()`. Selecting the cube calls `session.end()`. Both that action and the system Back button return to the same window.":
+        "这个 Android APK 启动时会打开一个 2D 窗口。用 `XR.isSupported()` 确认设备支持 VR 后，启用按钮，让用户点击按钮调用 `XR.start()`。选择立方体会调用 `session.end()`。选择立方体或按系统返回键都能回到原来的窗口。",
+    "On a supported headset with a hybrid build of crossbind Lab, try **Playground → Light grid → Enter VR** even with Projects off. To test your own page, run `npx crossbind app preview` and choose **Open with VR** in [Projects](/reference/cli/app/#lab-xr). Your page still needs to call `XR.start()`.":
+        "在支持 VR 且安装了 crossbind Lab 混合版本的头显上，即使关闭了“项目”，也能体验**演练场 → 灯光网格 → 进入 VR**。要测试自己的页面，请运行 `npx crossbind app preview`，然后在[项目](/reference/cli/app/#lab-xr)中选择**启用 VR 打开**。页面仍需自行调用 `XR.start()`。",
     'To publish the app, follow [Meta Horizon Store](/guide/meta-horizon-store/).':
         '要发布应用，请按照 [Meta Horizon Store](/guide/meta-horizon-store/) 页面操作。',
     "Godot": "Godot",

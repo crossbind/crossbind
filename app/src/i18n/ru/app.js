@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in Russian, keyed by its English.
 export default {
+    'Open with VR': 'Открыть с поддержкой VR',
+    'Open in window': 'Открыть в окне',
+    'Allows this project to use headset, controller and hand tracking while in VR.':
+        'Разрешает этому проекту отслеживать положение шлема, контроллеров и рук в режиме VR.',
+    'Light grid': 'Световая сетка',
+    'Select a cube to light up its row and column.': 'Выберите куб, чтобы подсветить его строку и столбец.',
+    'Enter VR': 'Войти в VR',
+    'Back to window': 'Вернуться в окно',
+    'VR is unavailable. Try again.': 'VR недоступна. Попробуйте ещё раз.',
     Workspace: 'Рабочее пространство',
     Personal: 'Личное',
     Owner: 'Владелец',

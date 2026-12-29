@@ -28,9 +28,14 @@ export const preview = {
     sessions: async (workspace) => invoke('preview.sessions', workspace === undefined ? {} : { workspace }),
     // The Open sheet's lines of a session, once its source proved it is that session; onMessage gets { waiting, reason }
     // while iOS or macOS has yet to let the app on the local network. It rejects with what to tell its user.
-    check: async (session, { onMessage, signal, workspace } = {}) => invoke('preview.check', { session, ...(workspace && { workspace }) }, { onMessage, signal }),
-    // Serves the session check() answered last and gives { url }, which the page goes to.
-    open: async (session) => invoke('preview.open', { session }),
+    check: async (session, { onMessage, signal, workspace, includePresentation } = {}) => invoke('preview.check', {
+        session, ...(workspace && { workspace }), ...(includePresentation === true && { includePresentation: true }),
+    }, { onMessage, signal }),
+    // Only the user's choice on this opening can give the checked project OpenXR access.
+    open: async (session, { immersive = false } = {}) => {
+        if (typeof immersive !== 'boolean') throw new TypeError('crossbind: immersive must be a boolean.');
+        return invoke('preview.open', immersive ? { session, immersive } : { session });
+    },
     close: async () => invoke('preview.close'),
     // The playground's compile, signed in: { status, ...what crossbind cloud answered }. One whose token the cloud no
     // longer takes signs the device out, and rejects with the words to sign in.

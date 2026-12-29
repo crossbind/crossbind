@@ -331,6 +331,9 @@ export default function writeGradleProject(to, {
     const immersive = extensionPermissions.includes('org.khronos.openxr.permission.OPENXR')
         && added.some((part) => /<uses-feature\b(?=[^>]*android:name=["']android\.hardware\.vr\.headtracking["'])[^>]*android:required=["']true["']/.test(part.manifest));
     if (immersive && window) throw new Error(`crossbind: ${window.owner} gives the app a window, and an immersive OpenXR app has none: list one of them in crossbind.config.js.`);
+    if (window?.hybrid && !extensionPermissions.includes('org.khronos.openxr.permission.OPENXR')) {
+        throw new Error('crossbind: quest({ hybrid: true }) needs openxr() from @crossbind/extension-openxr/app in crossbind.config.js.');
+    }
     // An app whose extensions ask Maven for libraries checks every file Gradle resolves, which it then resolves online.
     const verification = maven.length > 0 ? mergedVerification(
         fs.readFileSync(path.join(resolveAppHostRoot(), 'android-verification-metadata.xml'), 'utf8'),
@@ -355,6 +358,12 @@ export default function writeGradleProject(to, {
                 '                <category android:name="org.khronos.openxr.intent.category.IMMERSIVE_HMD" />',
                 '                <category android:name="com.oculus.intent.category.VR" />',
             ].join('\n'));
+    } else if (window?.hybrid) {
+        text = text.replace('<category android:name="android.intent.category.LAUNCHER" />', [
+            '$&',
+            '                <category android:name="android.intent.category.DEFAULT" />',
+            '                <category android:name="com.oculus.intent.category.2D" />',
+        ].join('\n'));
     }
     if (added.some((part) => part.isMovable)) text = text.replace('<manifest ', `$&${INSTALL_LOCATION}="auto" `);
     // Both AARs claim the same two application attributes. Preserve both sets of exclusions

@@ -23,16 +23,19 @@ function checkedWindow(window) {
 
 // An Android app in a window on Meta's headsets: extensions: [app(), quest()].
 export default function quest(options = {}) {
-    if (!isObject(options)) throw new Error('crossbind: quest() takes { window }.');
-    const unknown = Object.keys(options).find((key) => key !== 'window');
-    if (unknown) throw new Error(`crossbind: quest() takes { window }; ${unknown} is none of its options.`);
+    if (!isObject(options)) throw new Error('crossbind: quest() takes { window, hybrid }.');
+    const unknown = Object.keys(options).find((key) => key !== 'window' && key !== 'hybrid');
+    if (unknown) throw new Error(`crossbind: quest() takes { window, hybrid }; ${unknown} is none of its options.`);
+    if (Object.hasOwn(options, 'hybrid') && typeof options.hybrid !== 'boolean') throw new Error('crossbind: quest() expects a boolean for hybrid.');
+    const window = checkedWindow(options.window ?? {});
+    if (Object.hasOwn(options, 'hybrid') && options.hybrid === true) window.hybrid = true;
     return {
         name: 'quest',
         contract: 13,
         root: import.meta.dirname,
         gives: {
             'app:part': {
-                android: { manifest: 'AndroidManifest.xml', window: checkedWindow(options.window ?? {}), prohibitedPermissions },
+                android: { manifest: 'AndroidManifest.xml', window, prohibitedPermissions },
             },
         },
     };

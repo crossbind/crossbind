@@ -6,6 +6,7 @@ import googlePlay from '@crossbind/extension-google-play';
 import metaHorizonStore from '@crossbind/extension-meta-horizon-store';
 import microsoftStore from '@crossbind/extension-microsoft-store';
 import nativeUI from '@crossbind/extension-native-ui';
+import openxr from '@crossbind/extension-openxr/app';
 import preview from '@crossbind/extension-preview';
 import quest from '@crossbind/extension-quest';
 import snap from '@crossbind/extension-snap';
@@ -30,7 +31,7 @@ export default {
     platforms: ['host'],
     outDir: 'release',
     without: ['dmg', 'nsis', 'zip'],
-    extensions: [
+    extensions: ({ platform }) => [
         msix(),
         // Learn's camera step and the projects it opens; the user connects each.
         snap({ plugs: ['camera', 'audio-record'] }),
@@ -64,7 +65,11 @@ export default {
         clipboard(),
         // The page keeps no history of its own, and a preview's window never goes back to the app's page.
         nativeUI({ historySwipe: false }),
-        // Lab in a window on Meta's headsets; the same APK runs on phones.
-        quest(),
+        // The same APK opens a panel on Quest and the usual page on phones.
+        // Entering VR is an explicit action in the panel.
+        ...(platform === 'android' ? [
+            quest({ hybrid: true }),
+            openxr({ handTracking: true, passthrough: true, preview: HAS_PROJECTS }),
+        ] : []),
     ],
 };

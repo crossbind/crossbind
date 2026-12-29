@@ -1,5 +1,11 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Korean, keyed by its English.
 export default {
+    "VR previews in crossbind Lab":
+        "crossbind Lab의 VR 미리보기",
+    "In hybrid builds, **Open in window** blocks `openxr.*` calls. **Open with VR** allows only the verified project to make those calls while its preview is open. After `session.end()` the project can start another session. After pressing Back in VR, reopen the project from Lab to grant access again.":
+        "하이브리드 빌드에서 **창에서 열기** 옵션은 `openxr.*` 호출을 차단합니다. **VR을 켜고 열기** 옵션은 미리보기가 열려 있는 동안 검증된 프로젝트에만 호출을 허용합니다. `session.end()` 이후에는 프로젝트가 새 세션을 시작할 수 있습니다. VR에서 뒤로 가기를 눌렀다면 Lab에서 프로젝트를 다시 열어 접근 권한을 부여하세요.",
+    "Override Lab detection with `window`, `vr` or `hybrid`.":
+        "`window`, `vr` 또는 `hybrid`로 Lab 자동 감지를 재정의합니다.",
     'Add this option to `app preview --web --snapshot <id>` to print a private browser link. The recipient needs their own project key with `snapshots:read` permission. The browser displays the offline web build in a sandbox. For the local simulator, omit `--link`.':
         '`app preview --web --snapshot <id>` 명령에 이 옵션을 추가하면 비공개 링크가 표시됩니다. 받는 사람은 `snapshots:read` 권한이 있는 본인의 프로젝트 키가 필요합니다. 브라우저는 오프라인 웹 빌드를 격리된 환경에서 표시합니다. 로컬 시뮬레이터를 사용하려면 `--link` 옵션을 생략하세요.',
     'Use `crossbind app preview --web` or `crossbind app dev --web` to simulate native controls in a browser without signing in. It uses the web build on 127.0.0.1 and excludes `--cloud` and `--remove`. Check appearance and system features with `app dev`.':

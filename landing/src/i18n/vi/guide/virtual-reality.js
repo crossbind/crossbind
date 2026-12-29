@@ -21,8 +21,14 @@ export default {
         "Cửa sổ mở ở 1024 × 640 dp. `quest({ window: { width: 800, height: 600, minWidth: 360, minHeight: 500 } })` đặt kích thước khác và kích thước nhỏ nhất mà cửa sổ thu lại được. Cửa sổ rộng từ 320 đến 1600 dp và cao từ 500 đến 960 dp. Hãy kiểm tra trang cả ở 800 × 500 dp, kích thước mà Meta VR Glasses mở cửa sổ mặc định.",
     "On Quest 3, Quest 3S and Meta VR Glasses, `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` gives the page a camera that shows the room. A request that names no direction gets the front camera, which shows the user's avatar.":
         "Trên Quest 3, Quest 3S và Meta VR Glasses, `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })` cho trang một camera hiển thị căn phòng. Yêu cầu không nêu hướng sẽ nhận camera trước, camera này hiển thị avatar của người dùng.",
-    "Quest has no Google services: extensions built on them, such as `admob`, `firebase-messaging` and `in-app-review`, do not work there. The build warns of each permission Meta's store takes no app with. An app has either a window or a VR scene, so `quest()` does not go with `openxr()`.":
-        "Quest không có dịch vụ của Google: các phần mở rộng dựa vào chúng, như `admob`, `firebase-messaging` và `in-app-review`, không hoạt động ở đó. Bản build cảnh báo về mỗi quyền khiến cửa hàng của Meta không nhận ứng dụng. Một ứng dụng có cửa sổ hoặc cảnh VR, nên `quest()` không dùng cùng `openxr()`.",
+    "On Quest, extensions that depend on Google services, including `admob`, `firebase-messaging` and `in-app-review`, do not work. The build warns about permissions that Meta’s store prohibits.":
+        "Trên Quest, các phần mở rộng phụ thuộc vào dịch vụ của Google như `admob`, `firebase-messaging` và `in-app-review` không hoạt động. Quá trình dựng sẽ cảnh báo về các quyền mà cửa hàng Meta cấm.",
+    "Enter VR from a Quest window":
+        "Vào VR từ cửa sổ trên Quest",
+    "This Android APK opens in a 2D window. If `XR.isSupported()` succeeds, let the user click a button to call `XR.start()`. Selecting the cube calls `session.end()`. Both that action and the system Back button return to the same window.":
+        "Ứng dụng Android trong tệp APK này mở trong cửa sổ 2D. Nếu `XR.isSupported()` xác nhận có hỗ trợ, hãy bật nút để người dùng nhấn và gọi `XR.start()`. Khi người dùng chọn khối lập phương, ứng dụng gọi `session.end()`. Thao tác này và nút Quay lại của hệ thống đều đưa người dùng về cùng cửa sổ.",
+    "On a supported headset with a hybrid build of crossbind Lab, try **Playground → Light grid → Enter VR** even with Projects off. To test your own page, run `npx crossbind app preview` and choose **Open with VR** in [Projects](/reference/cli/app/#lab-xr). Your page still needs to call `XR.start()`.":
+        "Trên kính được hỗ trợ có cài bản dựng kết hợp của crossbind Lab, hãy thử **Playground → Lưới đèn → Vào VR** ngay cả khi mục “Dự án” bị tắt. Để thử trang của bạn, hãy chạy `npx crossbind app preview` rồi chọn **Mở với VR** trong mục [Dự án](/reference/cli/app/#lab-xr). Trang của bạn vẫn phải tự gọi `XR.start()`.",
     'To publish the app, follow [Meta Horizon Store](/guide/meta-horizon-store/).':
         'Để phát hành ứng dụng, hãy làm theo trang [Meta Horizon Store](/guide/meta-horizon-store/).',
     "Godot": "Godot",

@@ -1,5 +1,14 @@
 // The app's own pages (app/src/) in French, keyed by its English.
 export default {
+    'Open with VR': 'Ouvrir avec la VR',
+    'Open in window': 'Ouvrir dans une fenêtre',
+    'Allows this project to use headset, controller and hand tracking while in VR.':
+        'Autorise ce projet à utiliser le suivi du casque, des manettes et des mains en VR.',
+    'Light grid': 'Grille lumineuse',
+    'Select a cube to light up its row and column.': 'Sélectionnez un cube pour éclairer sa ligne et sa colonne.',
+    'Enter VR': 'Passer en VR',
+    'Back to window': 'Revenir à la fenêtre',
+    'VR is unavailable. Try again.': 'La VR est indisponible. Réessayez.',
     Workspace: 'Espace de travail',
     Personal: 'Personnel',
     Owner: 'Propriétaire',

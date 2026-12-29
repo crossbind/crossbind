@@ -1,11 +1,12 @@
 #pragma once
 
+#include "scene.hpp"
+
 #include <functional>
 #include <memory>
 #include <string>
 
 namespace crossbind::xr {
-struct Scene;
 
 struct Options {
     bool handTracking = false;
@@ -13,12 +14,13 @@ struct Options {
     void* vm = nullptr;
     void* activity = nullptr;
     std::string files;
+    std::vector<Panel> panels;
 };
 
 struct Callbacks {
     std::function<bool()> stopped;
     std::function<std::shared_ptr<const Scene>()> scene;
-    std::function<void()> started;
+    std::function<void(bool compositionLayers)> started;
     std::function<void(std::string)> select;
 };
 

@@ -1,4 +1,6 @@
 export default {
+    "On Android, `quest()` opens a window and `openxr()` starts in VR. To [combine them](/guide/virtual-reality/#hybrid), use `quest({ hybrid: true })` with `openxr()`. Only the Lab host uses `openxr({ preview: true })` to allow calls from the `project-xr` role.":
+        "على Android، يفتح `quest()` نافذة ويبدأ `openxr()` في وضع الواقع الافتراضي. [للجمع بين الوضعين](/guide/virtual-reality/#hybrid)، يمكن استخدام `quest({ hybrid: true })` مع `openxr()`. وحده تطبيق Lab المضيف يستخدم `openxr({ preview: true })` للسماح بالاستدعاءات من الدور `project-xr`.",
     "@crossbind/extension-xr": "@crossbind/extension-xr",
     "JavaScript and React scenes for WebXR and OpenXR.": "مشاهد JavaScript وReact لمنصتَي WebXR وOpenXR.",
     "XR.start()": "XR.start()",

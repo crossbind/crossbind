@@ -9,6 +9,7 @@
     "files": ["*.js", "*.d.ts"],
     "exports": {
         ".": { "types": "./index.d.ts", "default": "./index.js" },
+        "./layers": { "types": "./layers.d.ts", "default": "./layers.js" },
         "./react": { "types": "./react.d.ts", "default": "./react.js" }
     },
     "scripts": { "test": "node --test test/*.test.js" },
