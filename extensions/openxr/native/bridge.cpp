@@ -263,7 +263,8 @@ std::vector<Panel> readPanels(const Value& input) {
         panel.width = dimension(item["width"]);
         panel.height = dimension(item["height"]);
         const auto& bytes = item["pixels"].asBytes();
-        if ((pixels += panel.width * panel.height) > 4194304 || bytes.size() != panel.width * panel.height * 4)
+        const auto area = size_t{panel.width} * panel.height;
+        if ((pixels += area) > 4194304 || bytes.size() != area * 4)
             invalid("expected RGBA panels with up to 4194304 pixels in total");
         const auto& size = item["size"].asArray();
         if (size.size() != 2) invalid("expected width and height in metres for a panel");
