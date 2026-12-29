@@ -119,6 +119,17 @@ describe("the id of an app's native part", () => {
         expect(await idOf({ 'crossbind.config.mjs': configOf().replace('CAMERA', 'RECORD_AUDIO') }, { platform: 'android' })).not.toBe(android);
     });
 
+    test("is another with the content of an extension's hybrid manifest", async () => {
+        const manifest = (label) => ({
+            'acme/hybrid.xml': `<manifest>${label}</manifest>`,
+            'crossbind.config.mjs': configOf().replace('android: {', "android: { hybridManifests: ['hybrid.xml'],"),
+        });
+        const id = await idOf(manifest('one'), { platform: 'android' });
+
+        expect(await idOf(manifest('one'), { platform: 'android' })).toBe(id);
+        expect(await idOf(manifest('two'), { platform: 'android' })).not.toBe(id);
+    });
+
     test('is one with an id an extension draws anew for each build, as Crashlytics does', async () => {
         const config = { 'crossbind.config.mjs': configOf().replace("permissions: ['android.permission.CAMERA']", "strings: { build_id: 'b' + Math.random().toString(36).slice(2) }") };
 

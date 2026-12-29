@@ -11,8 +11,8 @@ const API_PLATFORMS = { darwin: 'macos', win32: 'windows' };
 const LOOKS = ['name', 'icon'];
 
 // The files and folders a part names that are no source of its own: what the app carries, and what Gradle and Xcode take.
-const carriedBy = (part, platform) => [part, part[platform] ?? {}].flatMap(({ files, java, resources, manifest, verification, targets }) => [
-    files, java, resources, manifest, verification, targets?.map((target) => target.resources),
+const carriedBy = (part, platform) => [part, part[platform] ?? {}].flatMap(({ files, java, resources, manifest, hybridManifests, verification, targets }) => [
+    files, java, resources, manifest, hybridManifests, verification, targets?.map((target) => target.resources),
 ].flat(2)).filter(Boolean);
 
 const without = (value, keys) => Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key)));

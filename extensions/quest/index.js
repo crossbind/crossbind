@@ -31,7 +31,7 @@ export default function quest(options = {}) {
     if (Object.hasOwn(options, 'hybrid') && options.hybrid === true) window.hybrid = true;
     return {
         name: 'quest',
-        contract: 13,
+        contract: window.hybrid ? 14 : 13,
         root: import.meta.dirname,
         gives: {
             'app:part': {
