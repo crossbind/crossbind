@@ -1,7 +1,7 @@
 // The app's part: Godot's engine for Android, which opens games made with crossbind godot preview.
 import { ENGINE, ENGINE_MINOR } from './src/engine.js';
 
-const VENDORS = '4.3.0';
+const VENDORS = '5.2.1';
 const GODOT = 'https://github.com/godotengine/godot';
 const PLUGIN = 'https://github.com/GodotVR/godot_openxr_vendors';
 // vr: false opens games flat, for a device without a headset's features. preview: true lets a preview opened in VR open its game.
