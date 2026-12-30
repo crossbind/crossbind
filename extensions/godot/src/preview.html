@@ -29,13 +29,17 @@ async function open(invoke) {
     play.hidden = true;
     try {
         tell('Getting the game…');
-        const [pack, settings, actions] = await Promise.all([
-            got('game.pck').then(async (response) => new Uint8Array(await response.arrayBuffer())),
+        for (let part = 0; part < GAME.parts; part += 1) {
+            tell(`Getting the game… ${Math.round((100 * part) / GAME.parts)}%`);
+            const bytes = new Uint8Array(await (await got(`game.pck.${part}`)).arrayBuffer());
+            await invoke('godot.part', { engine: GAME.engine, part, bytes });
+        }
+        const [settings, actions] = await Promise.all([
             got('game.cfg').then((response) => response.text()),
             GAME.hasActions ? got('openxr_action_map.tres').then((response) => response.text()) : null,
         ]);
         tell('Opening…');
-        await invoke('godot.play', { engine: GAME.engine, pack, settings, ...(actions && { actions }) });
+        await invoke('godot.play', { engine: GAME.engine, settings, ...(actions && { actions }) });
         tell('Play opens the game again. If it did not show, Report says why.');
         report.hidden = false;
     } catch (error) {

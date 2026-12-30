@@ -10,7 +10,7 @@ const part = (options) => godot(options).gives['app:part'];
 test('is an Android part with files of its own, whose games are of its engine', () => {
     const { app } = withPart(godot());
 
-    expect(app.android.maven).toEqual([`org.godotengine:godot:${ENGINE}.stable`, 'org.godotengine:godot-openxr-vendors-meta:4.3.0-stable', 'androidx.fragment:fragment:1.8.6']);
+    expect(app.android.maven).toEqual([`org.godotengine:godot:${ENGINE}.stable`, 'org.godotengine:godot-openxr-vendors-meta:5.2.1-stable', 'androidx.fragment:fragment:1.8.6']);
     expect(part().options).toEqual({ vr: true, preview: false, engine: ENGINE_MINOR });
     expect(part({ vr: false, preview: true }).options).toEqual({ vr: false, preview: true, engine: ENGINE_MINOR });
 });

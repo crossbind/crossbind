@@ -26,6 +26,7 @@ public final class Games implements Extension {
     static final String TAG = "crossbind.godot";
     static final String VR = "vr";
     private static final String PROCESS = ":game";
+    private static final String PACK = "game.pck";
     private static final String HEADSET = "android.hardware.vr.headtracking";
     private static final int LOG_LINES = 300;
 
@@ -33,12 +34,26 @@ public final class Games implements Extension {
     public void call(ExtensionHost host, String function, JSONObject options, Call call) {
         Activity activity = host.activity();
         switch (function) {
+            case "part" -> part(activity, options, call);
             case "play" -> play(activity, options, call);
             case "report" -> inBackground(call, () -> call.resolve(report(activity)));
             default -> call.reject("crossbind: godot has no Java function " + function);
         }
     }
 
+    // The first part of a game's pack takes the last game's place, and each other one goes to its end.
+    private static void part(Activity activity, JSONObject options, Call call) {
+        boolean isFirst = options.optInt("part") == 0;
+        if (isFirst) endGame(activity);
+        inBackground(call, () -> {
+            try (FileOutputStream out = new FileOutputStream(new File(folderOf(activity), PACK), !isFirst)) {
+                out.write((byte[]) options.opt("bytes"));
+            }
+            call.resolve(null);
+        });
+    }
+
+    // Without a game's settings the engine opens the scene it starts with, which it does where there is no pack.
     private static void play(Activity activity, JSONObject options, Call call) {
         boolean isVR = options.optBoolean(VR);
         if (isVR && !activity.getPackageManager().hasSystemFeature(HEADSET)) {
@@ -47,9 +62,8 @@ public final class Games implements Extension {
         }
         endGame(activity);
         inBackground(call, () -> {
-            File folder = new File(activity.getFilesDir(), "godot");
-            if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("cannot make " + folder);
-            write(new File(folder, "game.pck"), (byte[]) options.opt("pack"));
+            File folder = folderOf(activity);
+            if (options.isNull("settings")) write(new File(folder, PACK), null);
             write(new File(folder, "game.cfg"), bytesOf(options, "settings"));
             write(new File(folder, "openxr_action_map.tres"), bytesOf(options, "actions"));
             activity.runOnUiThread(() -> {
@@ -62,6 +76,12 @@ public final class Games implements Extension {
                 }
             });
         });
+    }
+
+    private static File folderOf(Context context) throws IOException {
+        File folder = new File(context.getFilesDir(), "godot");
+        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("cannot make " + folder);
+        return folder;
     }
 
     private interface Work {
