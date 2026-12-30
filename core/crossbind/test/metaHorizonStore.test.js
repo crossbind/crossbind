@@ -5,6 +5,7 @@ import {
     afterEach, beforeEach, expect, test,
 } from 'vitest';
 import metaHorizonStore from '../../../extensions/meta-horizon-store/index.js';
+import { checkExtensions } from '../src/publish/plan.js';
 
 const APP = { appId: '1234567890123456', ageGroup: 'TEENS_AND_ADULTS' };
 const TOKEN = 'FRL-secret-token';
@@ -58,6 +59,9 @@ const called = (command) => calls.filter((one) => one.command === command);
 test('takes an Android app as an APK signed with the release key', () => {
     const { takes, canStage } = metaHorizonStore(APP).publisher;
     expect(takes.android).toMatchObject({ form: 'apk', needs: { id: {}, isSigned: { is: true } } });
+    // Meta refuses a VR app that targets a later Android, and a headset runs arm64 alone.
+    expect(takes.android).toMatchObject({ arch: ['arm64'], needs: { targetSystem: { is: '34', isOptional: true } } });
+    expect(() => checkExtensions([metaHorizonStore(APP)])).not.toThrow();
     expect(Object.keys(takes)).toEqual(['android']);
     expect(canStage).toBeFalsy();
 });

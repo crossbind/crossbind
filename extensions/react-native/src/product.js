@@ -93,6 +93,7 @@ export default {
         } : {
             id: `applicationId in ${GRADLE}`,
             isSigned: `signingConfig of the release build in ${GRADLE}, or this machine's key with crossbind key create android`,
+            targetSystem: 'targetSdkVersion in android/build.gradle',
         }),
         ask: { isSigned: askForKey },
         facts: (context) => (context.platform === 'ios' ? iosFacts(context) : androidFacts(context)),

@@ -83,12 +83,13 @@ describe("an Android app's Gradle project", () => {
         onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
         const to = upath.join(root, 'demo-android');
         const parts = [part(root, 'arm64-v8a')];
+        let targetSystem;
         function build(...extensions) {
             const config = { platform: 'android', options: {}, app: { fileTypes: [], urlSchemes: [] }, project: {} };
             const { manifests, java, window, maven, permissions } = extensionPart(partsFor(partsOf(extensions), config), 'android');
             writeGradleProject(to, {
                 parts, id: 'com.example.demo', label: 'Demo', version: { name: '1', code: 1 },
-                manifests, java, window, maven, extensionPermissions: permissions,
+                manifests, java, window, maven, extensionPermissions: permissions, targetSystem,
             });
             return fs.readFileSync(upath.join(to, 'app/src/main/AndroidManifest.xml'), 'utf8');
         }
@@ -104,7 +105,8 @@ describe("an Android app's Gradle project", () => {
         expect(xml).toContain('metavr:minSdkVersion="69" metavr:targetSdkVersion="207"');
         expect(xml).toContain('android:name="android.hardware.vr.headtracking" android:required="false"');
         expect(xml).toContain('android:name="android.hardware.screen.landscape" android:required="false"');
-        expect(xml).not.toContain('android:glEsVersion');
+        // Meta's store asks for the graphics version of any app that opens VR.
+        expect(xml).toContain('<uses-feature android:glEsVersion="0x00030000" android:required="true" />');
         for (const name of ['installLocation', 'com.oculus.supportedDevices', 'android.intent.category.LAUNCHER', 'ImmersiveActivity']) {
             expect(xml.split(name)).toHaveLength(2);
         }
@@ -122,7 +124,11 @@ describe("an Android app's Gradle project", () => {
         expect(activity).toContain('org.khronos.openxr.intent.category.IMMERSIVE_HMD');
         expect(activity).not.toMatch(/LAUNCHER|<layout/);
         const gradle = fs.readFileSync(upath.join(to, 'app/build.gradle'), 'utf8');
+        // Google Play asks for the newest level, and Meta's store for an older one, which the upload to it names.
         expect(gradle).toContain('targetSdk 36');
+        targetSystem = '34';
+        build(panel, openxr());
+        expect(fs.readFileSync(upath.join(to, 'app/build.gradle'), 'utf8')).toMatch(/compileSdk 36\n[\s\S]*targetSdk 34\n/);
         expect(gradle).toContain("launchMode: 'standard', appTheme: '@android:style/Theme.DeviceDefault.DayNight'");
         const hands = build(openxr({ handTracking: true }), panel);
         expect(hands).toContain('com.oculus.permission.HAND_TRACKING');
@@ -727,6 +733,25 @@ describe("an Android app's Gradle project", () => {
         state.config.app = { window: { backgroundColor: 'red' } };
         expect(() => publishApp(android, { to: upath.join(os.tmpdir(), 'crossbind-android-color') })).toThrow('app({ window: { backgroundColor } }) "red" is no color');
         state.config.app = {};
+    });
+
+    test('targets the Android level a store asks for, and the newest one else', ({ onTestFinished }) => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-')));
+        const { paths } = state.config;
+        onTestFinished(() => {
+            state.config.paths = paths;
+            fs.rmSync(root, { recursive: true, force: true });
+        });
+        const { arch, dir } = part(root, 'x86_64');
+        state.config.paths = { build: root };
+        const android = { platform: 'android', arch, buildType: 'debug' };
+        const levelFor = (needs) => {
+            const to = publishApp(android, { to: upath.join(root, 'demo-android'), group: [{ arch, appName: upath.basename(upath.normalize(dir)) }], needs });
+            return fs.readFileSync(upath.join(to, 'app/build.gradle'), 'utf8').match(/targetSdk (\d+)/)[1];
+        };
+        expect(levelFor({ targetSystem: '34' })).toBe('34');
+        expect(levelFor({})).toBe('36');
+        expect(levelFor()).toBe('36');
     });
 
     test("warns of a permission an extension's store takes no app with, and builds the app", ({ onTestFinished }) => {

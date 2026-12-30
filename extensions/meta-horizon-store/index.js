@@ -56,7 +56,7 @@ export default function metaHorizonStore(options = {}) {
 
     return {
         name: 'meta-horizon-store',
-        contract: 13,
+        contract: 14,
         root: import.meta.dirname,
         options: {},
         settings: {
@@ -68,9 +68,11 @@ export default function metaHorizonStore(options = {}) {
             takes: {
                 android: {
                     form: 'apk',
+                    arch: ['arm64'],
                     needs: {
                         id: { why: 'the Meta Horizon Store keeps the package name of the first build for good' },
                         isSigned: { is: true, why: 'the Meta Horizon Store takes APKs signed with a release key alone, and each update with the same one' },
+                        targetSystem: { is: '34', isOptional: true, why: 'the Meta Horizon Store takes a VR app that targets Android SDK 34 at most' },
                     },
                 },
             },

@@ -324,6 +324,7 @@ ${libraries.map((library) => `    implementation '${library}'\n`).join('')}}
 export default function writeGradleProject(to, {
     parts, id, label, version, icons = null, urlSchemes = [], fileTypes = [], links = [], shortcutItems = [], background = null, darkBackground = null,
     permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], assets = [], maven = [], cleartext = false, strings = {}, languages = [], window = null,
+    targetSystem,
 }) {
     const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the Android app ${name} is built, so there is no Gradle project to write.`);
@@ -476,7 +477,7 @@ ${exclusions}
         id, label, version, abis: parts.map(({ arch }) => arch), icon: icons ? '@mipmap/ic_launcher' : '@android:drawable/sym_def_app_icon',
         launchMode: immersive || urlSchemes.length + fileTypes.length + links.length + shortcutItems.length > 0 ? 'singleTask' : 'standard',
         theme: immersive ? '@android:style/Theme.Black.NoTitleBar.Fullscreen' : background ? '@style/CrossbindBackground' : DAY_NIGHT,
-        targetSdk: immersive ? IMMERSIVE_TARGET_SDK : TARGET_SDK, libraries,
+        targetSdk: targetSystem ?? (immersive ? IMMERSIVE_TARGET_SDK : TARGET_SDK), libraries,
     }));
     return to;
 }

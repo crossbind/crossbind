@@ -52,6 +52,7 @@ export function facts({ platform, needs, settings, buildType }, given) {
         update: needs.update === false ? undefined : updaters[0]?.update,
         isSandboxed: isMac ? options.macos?.sandbox : undefined,
         minimumSystem: isMac ? options.macos?.minimumVersion : undefined,
+        targetSystem: isAndroid ? needs.targetSystem : undefined,
         isSigned: signed[platform]?.(),
         nativePart: buildType === 'release' ? nativePartId(platform) : undefined,
     };

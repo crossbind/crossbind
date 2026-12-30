@@ -891,6 +891,8 @@ test('offers an arm64 APK and a bundle, reads Android facts from the selected pr
     expect(() => facts('gradle_build/export_format=2')).toThrow('Export APK or Export AAB');
     expect(() => facts('', { forms: ['aab'] })).toThrow('Use Gradle Build');
     expect(facts('gradle_build/use_gradle_build=true', { forms: ['aab'] }).isSigned).toBe(true);
+    expect(facts('gradle_build/use_gradle_build=true', { needs: { targetSystem: '34' } }).targetSystem).toBe('34');
+    expect(facts('gradle_build/target_sdk="34"').targetSystem).toBeUndefined();
 });
 
 test('takes the format a store asks for over the preset\'s, and signs for it', () => {
@@ -905,6 +907,11 @@ test('takes the format a store asks for over the preset\'s, and signs for it', (
     expect(over(bundled, { forms: ['apk'] })).toEqual(['apk', { 'gradle_build/export_format': 0 }]);
     expect(over({ ...gradle, 'package/signed': false }, { forms: ['aab'], number: 7, needs: { isSigned: true } }))
         .toEqual(['aab', { 'version/code': 7, 'gradle_build/export_format': 1, 'package/signed': true }]);
+    // Only a Gradle build takes another level than its template's.
+    const needs = { targetSystem: '34' };
+    expect(over(gradle, { needs })).toEqual(['apk', { 'gradle_build/target_sdk': '34' }]);
+    expect(over({ ...gradle, 'gradle_build/target_sdk': '34' }, { needs })).toEqual(['apk', {}]);
+    expect(over({}, { needs })).toEqual(['apk', {}]);
 });
 
 test("a release is signed with Godot's own key, else with crossbind's upload key", () => {

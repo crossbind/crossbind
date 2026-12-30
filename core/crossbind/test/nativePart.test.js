@@ -71,6 +71,13 @@ describe("the id of an app's native part", () => {
         expect(await idFor({}, 'debug')).toBeUndefined();
     });
 
+    test('comes with the Android level a store asks for, among what the app says of itself', async () => {
+        const levelFor = (needs) => idOf({ 'crossbind.config.mjs': configOf({ app: "id: 'org.example.notes'" }) }, { platform: 'android', idIn: (platform) => facts({ platform, needs, settings: {}, buildType: 'release' }, { id: 'org.example.notes' }).targetSystem });
+
+        expect(await levelFor({ targetSystem: '34' })).toBe('34');
+        expect(await levelFor({})).toBeUndefined();
+    });
+
     test('is one for two checkouts of one commit, with either line end and with what a system leaves behind', async () => {
         const id = await idOf();
 
