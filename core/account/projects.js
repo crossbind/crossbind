@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { cloudCredentials, cloudUrl, issuerFor, DEFAULT_CLOUD_URL } from './credentials.js';
-import { archiveLength, archiveStream, readSnapshot, webBuildFiles } from './snapshotArchive.js';
+import {
+    archiveLength, archiveParts, archiveStream, readSnapshot, webBuildFiles,
+} from './snapshotArchive.js';
+import { MAX_BYTES } from './snapshotFiles.js';
 
 const part = (value, label) => {
     if (typeof value !== 'string' || !/^[\w-]{1,128}$/.test(value)) throw new Error(`crossbind: supply a valid ${label}.`);
@@ -101,11 +104,25 @@ export async function cloudClient({ system, env = process.env, fetcher = fetch, 
             return readSnapshot(response);
         },
         async upload(id, pid, directory) {
-            const files = await webBuildFiles(directory);
-            return send(project(id, pid) + '/snapshots', {
-                method: 'PUT', duplex: 'half', body: archiveStream(files),
-                headers: { 'content-type': 'application/x-tar', 'content-length': String(archiveLength(files)) },
-            });
+            const files = webBuildFiles(directory);
+            const snapshots = project(id, pid) + '/snapshots';
+            const type = { 'content-type': 'application/x-tar' };
+            const bytes = archiveLength(files);
+            if (files.reduce((total, { size }) => total + size, 0) <= MAX_BYTES) {
+                return send(snapshots, {
+                    method: 'PUT', duplex: 'half', body: archiveStream(files), headers: { ...type, 'content-length': String(bytes) },
+                });
+            }
+            const { partBytes, ...upload } = await send(snapshots + '/parts', post({ bytes }));
+            const etags = [];
+            for await (const body of archiveParts(files, partBytes)) {
+                const query = new URLSearchParams({ ...upload, part: etags.length + 1 });
+                const { etag } = await send(`${snapshots}/parts?${query}`, {
+                    method: 'PUT', body, headers: { ...type, 'content-length': String(body.length) },
+                });
+                etags.push(etag);
+            }
+            return send(snapshots + '/parts', post({ ...upload, etags }));
         },
     };
 }

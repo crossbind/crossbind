@@ -36,7 +36,7 @@ export function ustarHeader(path, size) {
 
 // The cloud's file and byte ceilings, plus room for a header and padding per file.
 const MAX_FILES = 500;
-const MAX_BYTES = 50 * 1024 * 1024;
+export const MAX_BYTES = 50 * 1024 * 1024;
 export const MAX_ARCHIVE = MAX_BYTES + (2 * MAX_FILES + 2) * BLOCK;
 
 // Keep workspace downloads in memory. Only accept the regular-file records archiveStream
