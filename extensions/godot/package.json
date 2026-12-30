@@ -8,10 +8,13 @@
     "type": "module",
     "exports": {
         ".": "./index.js",
+        "./app": "./app.js",
         "./imported": "./src/imported.js"
     },
     "files": [
         "index.js",
+        "app.js",
+        "app",
         "src",
         "addons",
         "cpp",

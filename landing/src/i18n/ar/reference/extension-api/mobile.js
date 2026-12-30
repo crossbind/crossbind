@@ -1,5 +1,7 @@
 // The reference's "Android and iOS app extensions" page (src/reference/pages/extension-api/mobile.js) in Arabic, keyed by its English.
 export default {
+    '`assets` is a folder of files that go into the APK\'s assets, as those of `resources` go into its resources. The app\'s own files are in `app/` there, so the folder holds no `app/`.':
+        '`assets` مجلد تنتقل ملفاته إلى أصول (assets) ملف APK، كما تنتقل ملفات `resources` إلى موارده. ملفات التطبيق نفسه موجودة هناك في `app/`، لذلك لا يحتوي المجلد على `app/`.',
     "The optional `android.window.hybrid` boolean keeps the window as the launcher when set to `true`. Exactly one OpenXR part must then provide `android.hybridManifests`, a nonempty list of distinct paths relative to the extension root. These files replace that part’s `android.manifest` in hybrid builds.":
         "إذا ضُبط الحقل المنطقي الاختياري `android.window.hybrid` على `true`، يظل التطبيق يفتح في نافذة عند تشغيله. عندئذٍ يجب أن يوفّر مكوّن OpenXR واحد فقط الحقل `android.hybridManifests`، وهو قائمة غير فارغة من مسارات فريدة نسبةً إلى جذر الإضافة. في النسخ الهجينة تحلّ هذه الملفات محلّ `android.manifest` الخاص بهذا المكوّن.",
     'Android and iOS app extensions': 'Android وملحقات تطبيقات iOS',

@@ -285,7 +285,9 @@ android {
     packaging {
         jniLibs {
             // Hermes brings fbjni, and with it an older libc++_shared.so; the module's is the NDK's it was built with.
-            pickFirsts += ['**/libc++_shared.so']
+            pickFirsts += ['**/libc++_shared.so']${libraries.length > 1 ? `
+            // Two of these libraries may each bring OpenXR's loader, with the same functions: either one does.
+            pickFirsts += ['**/libopenxr_loader.so']` : ''}
             // The libraries come stripped, and stripping them again would take an NDK of the plugin's own.
             keepDebugSymbols += ['**/*.so']
         }
@@ -321,7 +323,7 @@ ${libraries.map((library) => `    implementation '${library}'\n`).join('')}}
 // class in it the activity calls.
 export default function writeGradleProject(to, {
     parts, id, label, version, icons = null, urlSchemes = [], fileTypes = [], links = [], shortcutItems = [], background = null, darkBackground = null,
-    permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], maven = [], cleartext = false, strings = {}, languages = [], window = null,
+    permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], assets = [], maven = [], cleartext = false, strings = {}, languages = [], window = null,
 }) {
     const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the Android app ${name} is built, so there is no Gradle project to write.`);
@@ -457,16 +459,19 @@ ${exclusions}
         fs.writeFileSync(path.join(main, 'res', 'xml', 'shortcuts.xml'), shortcutsXml(shortcutItems, id, icons ? '@mipmap/ic_launcher' : null));
         fs.writeFileSync(path.join(main, 'res', 'values', 'shortcuts.xml'), shortcutLabels(shortcutItems));
     }
-    // An extension's resources join the app's, of which they replace none.
-    resources.forEach(({ name: extension, dir }) => {
+    // An extension's resources and assets join the app's, of which they replace none.
+    const join = (what, into) => ({ name: extension, dir }) => {
         fs.readdirSync(dir, { recursive: true }).forEach((file) => {
-            const into = path.join(main, 'res', file);
-            if (fs.existsSync(into) && !fs.statSync(into).isDirectory()) {
-                throw new Error(`crossbind: the extension ${extension} has ${file} in its resources, which the app's Gradle project has already.`);
+            if (fs.statSync(path.join(into, file), { throwIfNoEntry: false })?.isFile()) {
+                throw new Error(`crossbind: the extension ${extension} has ${file} in its ${what}, which the app's Gradle project has already.`);
             }
         });
-        fs.cpSync(dir, path.join(main, 'res'), { recursive: true });
-    });
+        fs.cpSync(dir, into, { recursive: true });
+    };
+    resources.forEach(join('resources', path.join(main, 'res')));
+    const taker = assets.find(({ dir }) => fs.existsSync(path.join(dir, 'app')));
+    if (taker) throw new Error(`crossbind: the extension ${taker.name} has app/ in its assets, which is the app's own.`);
+    assets.forEach(join('assets', path.join(main, 'assets')));
     fs.writeFileSync(path.join(to, 'app', 'build.gradle'), buildGradle({
         id, label, version, abis: parts.map(({ arch }) => arch), icon: icons ? '@mipmap/ic_launcher' : '@android:drawable/sym_def_app_icon',
         launchMode: immersive || urlSchemes.length + fileTypes.length + links.length + shortcutItems.length > 0 ? 'singleTask' : 'standard',

@@ -192,6 +192,9 @@ importers:
       '@crossbind/extension-clipboard':
         specifier: workspace:^
         version: link:../extensions/clipboard
+      '@crossbind/extension-godot':
+        specifier: workspace:^
+        version: link:../extensions/godot
       '@crossbind/extension-google-play':
         specifier: workspace:^
         version: link:../extensions/google-play

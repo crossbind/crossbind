@@ -1,0 +1,35 @@
+; The project the app's engine starts with. A game's own settings go over these, and its files over this project's.
+config_version=5
+
+[application]
+
+config/name="crossbind"
+run/main_scene="res://crossbind_lab/start.tscn"
+config/project_settings_override="user://godot/game.cfg"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+boot_splash/bg_color=Color(0.06, 0.09, 0.16, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+CrossbindLab="*res://crossbind_lab/boot.gd"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2
+
+[xr]
+
+openxr/enabled=true
+openxr/reference_space=2
+openxr/foveation_level=3
+openxr/foveation_dynamic=true
+openxr/startup_alert=false
+openxr/extensions/hand_tracking=true
+shaders/enabled=true

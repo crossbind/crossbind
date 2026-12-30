@@ -13,14 +13,14 @@ const COMPILED = ['sources', 'includes', 'defines'];
 // compiles with and the files it carries: the frameworks an Apple host links, the libraries another links, an Apple
 // app's entitlements, Info.plist keys and their texts by language, an iOS app's reasons for Apple's required reason API and the targets of Apple's
 // app extensions it adds, and of an Android app the folder of its Java with the class in it the app calls, the
-// permissions it asks for, a manifest of its own, the resources the app takes, whether the app sends plain http, the
+// permissions it asks for, a manifest of its own, the resources and the assets the app takes, whether the app sends plain http, the
 // window it opens in where the system shows apps in windows, and the permissions its store takes no app with.
 const PLATFORM_PARTS = {
     macos: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'localizedPlist'],
     ios: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'localizedPlist', 'privacy', 'targets', 'swiftPackages', 'xcodeSources'],
     linux: [...COMPILED, 'files', 'libraries', 'packages', 'depends'],
     windows: [...COMPILED, 'files', 'libraries'],
-    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'hybridManifests', 'resources', 'maven', 'verification', 'cleartext', 'strings', 'window', 'prohibitedPermissions'],
+    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'hybridManifests', 'resources', 'assets', 'maven', 'verification', 'cleartext', 'strings', 'window', 'prohibitedPermissions'],
 };
 // An Android permission, as its manifest names it.
 const PERMISSION = /^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)+$/;
@@ -288,7 +288,7 @@ function checkedPlatform(where, root, platform, part) {
         if (!allowed.includes(key)) throw new Error(`crossbind: ${where} takes ${allowed.join(', ')}; ${key} is none of them.`);
         if (COMPILED.includes(key)) return [key, checkedCompiled(at, root, key, value, ['macos', 'ios'].includes(platform) ? APPLE_SOURCE : SOURCE)];
         if (key === 'files') return [key, checkedFiles(at, root, value)];
-        if (key === 'java' || key === 'resources') return [key, ownPath(at, root, value, true)];
+        if (['java', 'resources', 'assets'].includes(key)) return [key, ownPath(at, root, value, true)];
         if (key === 'manifest') return [key, ownPath(at, root, value)];
         if (key === 'hybridManifests') {
             const files = Array.isArray(value) ? value.map((file) => path.normalize(ownPath(at, root, file))) : [];
@@ -455,6 +455,8 @@ export function extensionPart(extensions, platform) {
     if (window?.hybrid && owned('hybridManifests').length !== 1) {
         throw new Error('crossbind: quest({ hybrid: true }) needs one openxr() from @crossbind/extension-openxr/app in crossbind.config.js.');
     }
+    const foldersOf = (field) => extensions.filter((extension) => own(extension)[field])
+        .map((extension) => ({ name: extension.name, dir: path.join(extension.root, own(extension)[field]) }));
     return {
         native: native.map(({ name, options, roles, given }) => ({ name, options: options ?? null, roles: roles ?? [], given: given ?? [] })),
         roots: native.map(({ root }) => root),
@@ -504,8 +506,8 @@ export function extensionPart(extensions, platform) {
             const files = window?.hybrid && hybridManifests ? hybridManifests : manifest ? [manifest] : [];
             return files.map((file) => ({ name: extension.name, file: path.join(extension.root, file) }));
         }),
-        resources: extensions.filter((extension) => own(extension).resources)
-            .map((extension) => ({ name: extension.name, dir: path.join(extension.root, own(extension).resources) })),
+        resources: foldersOf('resources'),
+        assets: foldersOf('assets'),
         // The files each carries, which the app keeps in ext/<name>/.
         files: extensions.filter((extension) => both(extension, 'files').length > 0)
             .map((extension) => ({ name: extension.name, root: extension.root, paths: both(extension, 'files') })),

@@ -96,7 +96,7 @@ export async function previewFiles(dev = false) {
             'process.env.CROSSBIND_PLATFORM': 'globalThis.__crossbind_preview_platform',
             __APP_VERSION__: JSON.stringify(version('app')),
             __CROSSBIND_VERSION__: JSON.stringify(version('core/crossbind')),
-            __APP_PROJECTS__: false, __APP_E2E__: false, __APP_XR__: false, __APP_HYBRID_E2E__: false,
+            __APP_PROJECTS__: false, __APP_E2E__: false, __APP_XR__: false, __APP_HYBRID_E2E__: false, __APP_GODOT__: false,
             'globalThis.__crossbind_site_samples': samples,
             'import.meta.env.CROSSBIND_LOCAL_SAMPLES': samples,
             'process.env.CROSSBIND_SITE_DEMO': 'true',

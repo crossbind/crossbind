@@ -13,7 +13,7 @@ describe('quest()', () => {
         expect(Object.keys(part())).toEqual(['android']);
         expect(part().android.window).toEqual({ width: 1024, height: 640 });
         const manifest = fs.readFileSync(upath.join(root, part().android.manifest), 'utf8');
-        expect(manifest).toContain('<meta-data android:name="com.oculus.supportedDevices" android:value="quest2|questpro|quest3|quest3s|vrglasses" />');
+        expect(manifest).toContain('<meta-data android:name="com.oculus.supportedDevices" android:value="quest2|questpro|quest3|quest3s|vrglasses" tools:replace="android:value" />');
         expect(manifest).toMatch(/<manifest [^>]*android:installLocation="auto"/);
         expect(manifest).not.toContain('headtracking');
     });

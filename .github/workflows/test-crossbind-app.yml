@@ -27,6 +27,7 @@ on:
             - extensions/dmg/**
             - extensions/files/**
             - extensions/github/**
+            - extensions/godot/**
             - extensions/google-play/**
             - extensions/instance/**
             - extensions/openxr/**
@@ -97,6 +98,7 @@ on:
             - extensions/dmg/**
             - extensions/files/**
             - extensions/github/**
+            - extensions/godot/**
             - extensions/google-play/**
             - extensions/instance/**
             - extensions/openxr/**

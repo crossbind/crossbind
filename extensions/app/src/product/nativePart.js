@@ -14,8 +14,8 @@ const LOOKS = ['name', 'icon'];
 const ANY_VERSION = { name: 'app', version: '0.0.0', appleVersion: '0.0.0', versionCode: 1, buildNumber: '1' };
 
 // The files and folders a part names that are no source of its own: what the app carries, and what Gradle and Xcode take.
-const carriedBy = (part, platform) => [part, part[platform] ?? {}].flatMap(({ files, java, resources, manifest, hybridManifests, verification, targets }) => [
-    files, java, resources, manifest, hybridManifests, verification, targets?.map((target) => target.resources),
+const carriedBy = (part, platform) => [part, part[platform] ?? {}].flatMap(({ files, java, resources, assets, manifest, hybridManifests, verification, targets }) => [
+    files, java, resources, assets, manifest, hybridManifests, verification, targets?.map((target) => target.resources),
 ].flat(2)).filter(Boolean);
 
 const replaced = (object, values) => Object.defineProperties({}, {

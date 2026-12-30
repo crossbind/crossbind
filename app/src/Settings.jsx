@@ -3,6 +3,7 @@ import { licenses } from 'crossbind/licenses';
 import { LANGUAGES } from '@crossbind/learn/src/i18n/languages.js';
 import { preview } from '@crossbind/extension-preview/page';
 import { msg, rich, t } from './i18n/index.js';
+import GodotCheck from './GodotCheck.jsx';
 import { APP_NAME } from './name.js';
 import { usePages } from './pages.js';
 import { IN_APP } from './phone.js';
@@ -271,6 +272,7 @@ export default function Settings({
                     </div>
                 </>
             )}
+            {__APP_GODOT__ && <GodotCheck />}
             <div class="label">{t('About')}</div>
             <div class="rows">
                 <div class="about">
