@@ -84,8 +84,10 @@ public final class Harness extends Activity implements ExtensionHost {
         send("handTracking", 1); expect("no");
         send("passthrough", 1); expect("no");
         extension.onPause(this);
+        // What a Quest 3 declares of these: neither head tracking nor passthrough.
+        packages.features.clear();
+        packages.features.add("oculus.hardware.standalone_vr");
         packages.features.add("oculus.software.handtracking");
-        packages.features.add("com.oculus.feature.PASSTHROUGH");
         extension.onResume(this);
         send("handTracking", 1); expect("yes");
         send("passthrough", 1); expect("yes");
