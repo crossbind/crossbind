@@ -46,6 +46,8 @@ async function open(invoke) {
 
 try {
     const { invoke } = await import('/__crossbind/app.js');
+    // An app without the engine refuses this, and so does one that opened the page without VR.
+    await invoke('godot.report');
     play.onclick = () => open(invoke);
     report.onclick = async () => {
         log.textContent = await invoke('godot.report').catch((error) => error.message);

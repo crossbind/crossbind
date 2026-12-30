@@ -102,6 +102,37 @@ Other="*uid://unknown1"
         expect(settings).toContain('[crossbind]\n\nmain_scene="res://main.tscn"\n');
     });
 
+    // The page's script against an app that answers its calls so: what the page then says, and what it got.
+    const openPage = async (invoke) => {
+        const elements = {};
+        const document = { getElementById: (id) => (elements[id] ??= { hidden: true, textContent: '' }) };
+        const got = [];
+        const fetch = async (file) => {
+            got.push(file);
+            return { ok: true, text: async () => 'text', arrayBuffer: async () => new ArrayBuffer(1) };
+        };
+        const script = /<script type="module">([^]*)<\/script>/.exec(read('index.html'))[1].replace("import('/__crossbind/app.js')", 'app()');
+        const run = new (async () => {}).constructor('app', 'document', 'fetch', 'sessionStorage', script);
+        await run(async () => ({ invoke }), document, fetch, { getItem: () => null, setItem: () => {} });
+        return { says: elements.say.textContent, canPlay: elements.play.hidden === false, got };
+    };
+
+    test('gives the game to the engine from its page', async () => {
+        preview();
+        const called = [];
+        const page = await openPage(async (name, options) => { called.push([name, options?.engine]); });
+
+        expect(called.at(-1)).toEqual(['godot.play', '4.6']);
+        expect(page).toEqual({ says: 'Play opens the game again. If it did not show, Report says why.', canPlay: true, got: ['game.pck', 'game.cfg'] });
+    });
+
+    test('sends its user to a headset, without getting the game, where the app does not let the page play', async () => {
+        preview();
+        const page = await openPage(async (name) => { throw new Error(`crossbind: a page of the role project does not reach ${name}`); });
+
+        expect(page).toEqual({ says: 'Open this game in the crossbind app on a headset.', canPlay: false, got: [] });
+    });
+
     test('leaves nothing of the last preview', () => {
         writeFiles(project, { 'dist/preview/old.txt': '' });
         preview();
