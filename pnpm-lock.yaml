@@ -348,7 +348,7 @@ importers:
         version: 8.0.0
       glob:
         specifier: ^15.0.0
-        version: 15.0.18
+        version: 15.0.20
       log-update:
         specifier: ^8.0.0
         version: 8.0.0
@@ -9984,8 +9984,8 @@ importers:
         specifier: 0.8.4
         version: 0.8.4
       node-forge:
-        specifier: 1.5.0
-        version: 1.5.0
+        specifier: 1.6.0
+        version: 1.6.0
     devDependencies:
       esbuild:
         specifier: ^0.28.2
@@ -15911,8 +15911,8 @@ packages:
   glob-to-regexp@0.4.1:
     resolution: {integrity: sha512-lkX1HJXwyMcprw/5YUZc2s7DrpAiHB21/V+E1rHUrVNokkvB6bqMzT0VfV6/86ZNabt1k14YOIaT7nDvOX3Iiw==}
 
-  glob@15.0.18:
-    resolution: {integrity: sha512-H51vLx+XGHSwcERb13Q1eH43CDH/I9JvoP1w08Bpzz93O1S/EhtEA/ru7xIxWVT+UBcn8WWLA6KN4VV47eGLxA==}
+  glob@15.0.20:
+    resolution: {integrity: sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==}
     engines: {node: 20 || >=22}
 
   glob@7.2.3:
@@ -17134,8 +17134,8 @@ packages:
   node-api-version@0.2.1:
     resolution: {integrity: sha512-2xP/IGGMmmSQpI1+O/k72jF/ykvZ89JeuKX3TLJAYPDVLUalrshrLHkeVcCCZqG/eEa635cr8IBYzgnDvM2O8Q==}
 
-  node-forge@1.5.0:
-    resolution: {integrity: sha512-tgu4P1sZf7VLoFb6MYApMTG1R2wEItBN7GFtY180fgwO7ePGH7yIzRK97YsRiRJJZZTwEFOHnz+naCvz8DJgMQ==}
+  node-forge@1.6.0:
+    resolution: {integrity: sha512-MB+160A8MGJsG0/G+C7SGrCWEsgVwEjEREP5IVhzAQjXZjOkxAffAI3PkS7ZzWgwR3goxvSmh+AC7udl/1T0dA==}
     engines: {node: '>= 6.13.0'}
 
   node-gyp@12.4.0:
@@ -26070,7 +26070,7 @@ snapshots:
 
   glob-to-regexp@0.4.1: {}
 
-  glob@15.0.18:
+  glob@15.0.20:
     dependencies:
       minimatch: 11.0.10
       path-scurry: 4.1.8
@@ -27508,7 +27508,7 @@ snapshots:
     dependencies:
       semver: 7.8.6
 
-  node-forge@1.5.0: {}
+  node-forge@1.6.0: {}
 
   node-gyp@12.4.0:
     dependencies:
@@ -28364,7 +28364,7 @@ snapshots:
 
   rimraf@6.1.6:
     dependencies:
-      glob: 15.0.18
+      glob: 15.0.20
       package-json-from-dist: 1.0.1
 
   roarr@2.15.4:
