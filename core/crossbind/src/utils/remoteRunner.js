@@ -60,10 +60,21 @@ export function baseMount(config, extra = {}) {
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// A preload is `file@/target`, but pnpm's folders and scoped packages have an @ in their own names: a path is cut
+// at an @ only when nothing exists at it whole, and never down to the folder an @name is in.
+function existingPath(base, candidate) {
+    if (fs.existsSync(candidate)) return candidate;
+    for (let at = candidate.lastIndexOf('@'); at > base.length; at = candidate.lastIndexOf('@', at - 1)) {
+        const file = candidate.slice(0, at);
+        if (!file.endsWith('/') && fs.existsSync(file)) return file;
+    }
+    return null;
+}
+
 // Paths a command line names below the base (a source the link adds, an include folder, a preload file)
 // travel even when no configured folder holds them. The base itself is never one: it would send everything.
 export function referencedPaths(base, values) {
-    const pattern = new RegExp(`${escapeRegExp(base)}(?:/[^@=;:,'"\\s]*)?`, 'g');
+    const pattern = new RegExp(`${escapeRegExp(base)}(?:/[^=;:,'"\\s]*)?`, 'g');
     const found = values.flatMap((value) => String(value).match(pattern) ?? []);
-    return [...new Set(found)].filter((candidate) => candidate !== base && fs.existsSync(candidate));
+    return [...new Set(found.map((candidate) => existingPath(base, candidate)))].filter((file) => file && file !== base);
 }
