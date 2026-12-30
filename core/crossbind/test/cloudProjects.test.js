@@ -1,5 +1,9 @@
+import fs from 'node:fs';
+import upath from 'upath';
 import { expect, test } from 'vitest';
 import { cloudClient } from '@crossbind/core-account';
+import { archiveStream, webBuildFiles } from '../../account/snapshotArchive.js';
+import { makeRoot, writeFiles } from './libraryTree.js';
 
 const key = 'cbk_' + 'a'.repeat(43);
 const url = 'https://api.crossbind.dev';
@@ -78,4 +82,59 @@ test('an Actions identity is exchanged for a scoped token and is never passed to
     expect(calls[2].options.headers.authorization).toBe('Bearer cbo_' + 'b'.repeat(43));
     expect(calls.every((call) => call.options.redirect === 'error')).toBe(true);
     await expect(cloudClient({ env: { ...ci, ACTIONS_ID_TOKEN_REQUEST_URL: 'https://elsewhere.test' } })).rejects.toThrow('GitHub Actions');
+});
+
+const MB = 2 ** 20;
+const snapshots = `${url}/v1/workspaces/personal/projects/demo/snapshots`;
+const buildOf = (size) => {
+    const root = makeRoot();
+    writeFiles(root, { 'index.html': 'play' });
+    fs.writeFileSync(upath.join(root, 'game.pck.0'), Buffer.alloc(size, 'game'));
+    return root;
+};
+
+test('a build past one request goes up in the parts the cloud asks for, in order, as one archive', async () => {
+    const root = buildOf(52 * MB);
+    const whole = Buffer.from(await new Response(archiveStream(webBuildFiles(root))).arrayBuffer());
+    const sent = [];
+    const bodies = [];
+    const client = await cloudClient({ env, fetcher: async (address, { method, body, headers }) => {
+        const { origin, pathname, searchParams } = new URL(address);
+        sent.push([method, origin + pathname, Object.fromEntries(searchParams)]);
+        expect(headers.authorization).toBe(`Bearer ${key}`);
+        if (method === 'PUT') {
+            expect(headers['content-length']).toBe(String(body.length));
+            bodies.push(Buffer.from(body));
+            return Response.json({ etag: `etag ${searchParams.get('part')}` });
+        }
+        const asked = JSON.parse(body);
+        sent.push(asked);
+        return Response.json(asked.bytes ? { upload: 'one', uploadId: 'a+/=', partBytes: 20 * MB } : { id: 'shared' });
+    } });
+
+    expect(await client.upload(undefined, undefined, root)).toEqual({ id: 'shared' });
+
+    const part = (number) => ['PUT', `${snapshots}/parts`, { upload: 'one', uploadId: 'a+/=', part: String(number) }];
+    expect(sent).toEqual([
+        ['POST', `${snapshots}/parts`, {}], { bytes: whole.length }, part(1), part(2), part(3),
+        ['POST', `${snapshots}/parts`, {}], { upload: 'one', uploadId: 'a+/=', etags: ['etag 1', 'etag 2', 'etag 3'] },
+    ]);
+    expect(bodies.map(({ length }) => length)).toEqual([20 * MB, 20 * MB, whole.length - 40 * MB]);
+    expect(Buffer.concat(bodies).equals(whole)).toBe(true);
+    fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('a build one request holds goes up in one, and a refused large one stops before its parts', async () => {
+    const [small, large] = [buildOf(50 * MB - 4), buildOf(50 * MB)];
+    const sent = [];
+    const client = await cloudClient({ env, fetcher: async (address, { method }) => {
+        sent.push([method, address]);
+        return method === 'PUT' ? Response.json({ id: 'shared' }) : Response.json({ error: 'A snapshot holds 50 MB at most.' }, { status: 413 });
+    } });
+
+    await client.upload(undefined, undefined, small);
+    await expect(client.upload(undefined, undefined, large)).rejects.toThrow('413 (A snapshot holds 50 MB at most.)');
+
+    expect(sent).toEqual([['PUT', snapshots], ['POST', `${snapshots}/parts`]]);
+    [small, large].forEach((root) => fs.rmSync(root, { recursive: true, force: true }));
 });

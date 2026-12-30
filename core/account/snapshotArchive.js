@@ -49,3 +49,23 @@ export function archiveStream(files) {
         yield Buffer.alloc(2 * BLOCK);
     }()));
 }
+
+// The same archive in parts of `size` bytes, the last of what is left, each held whole while it is sent.
+export async function* archiveParts(files, size) {
+    let left = archiveLength(files);
+    let part = Buffer.alloc(Math.min(size, left));
+    let filled = 0;
+    for await (const chunk of archiveStream(files)) {
+        for (let at = 0; at < chunk.length;) {
+            const taken = Math.min(chunk.length - at, part.length - filled);
+            part.set(chunk.subarray(at, at + taken), filled);
+            [at, filled] = [at + taken, filled + taken];
+            if (filled === part.length) {
+                yield part;
+                left -= filled;
+                part = Buffer.alloc(Math.min(size, left));
+                filled = 0;
+            }
+        }
+    }
+}
