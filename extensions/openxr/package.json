@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-openxr",
-    "version": "2.0.0-beta.94",
+    "version": "2.0.0-beta.96",
     "description": "crossbind extension: OpenXR for Godot exports and native Android and Windows apps.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/openxr#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
