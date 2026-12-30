@@ -3,6 +3,47 @@
 <!-- release-notes:start -->
 <!-- Generated from releases/crossbind/<version>.md by scripts/release/render-changelog.mjs. Edit the note, then run `pnpm changelog`. -->
 
+## 2.0.0-beta.96
+
+An app from a store can take a new page from your own server, without a new version in the store. Godot games show your edits while they run, and a Quest app can enter VR from its window.
+
+### Highlights
+
+- An app from the App Store, Google Play or another store can now take a new page from your own server, without a new version in the store. `crossbind updater build` makes and signs the update, and `crossbind updater upload` puts it into a Cloudflare R2 bucket. If the new page does not work, the app goes back to the one before. [The guide](https://crossbind.dev/guide/updates/#page-updates) has the steps.
+- `crossbind godot dev -p android` keeps a Godot game open on an Android device and shows each edit as you save it. Scripts, materials, shaders and textures change while the game goes on. After an edit in the C++ the game opens again, without another install.
+- `quest({ hybrid: true })` with `openxr()` builds one Android app that opens in a window on Quest and [enters VR from a button](https://crossbind.dev/guide/virtual-reality/#hybrid).
+- `XR.start({ layers })` shows up to four still panels in VR, with text in any script.
+- Extension contract 14 lets an extension show another page in place of the app's own. Extensions written for contract 13 still build.
+
+### Breaking changes
+
+None.
+
+### Migration notes
+
+- To take this release in an existing project, run `npm update` or `pnpm update`.
+- pnpm 11 and 12 skip a release that is less than a day old. To take this one sooner, list `crossbind` and `'@crossbind/*'` under `minimumReleaseAgeExclude` in the project's `pnpm-workspace.yaml`.
+- If your project pins exact versions, update `crossbind` and its `@crossbind/*` packages together. Extensions such as `app()` and `updater()` now use contract 14, which an older crossbind does not take.
+
+### Fixes
+
+- In a Windows app, `fetch()` now fails when the server cuts its answer short. Before, the app got a part of the file as if it were all of it.
+- A Windows app that opened behind another window now hears that it came to the front, so `onActive` and the page's `active` event run.
+- With `godot({ buildProfile })`, an edit in a game's C++ no longer compiles all of godot-cpp again.
+- In a native VR app, `startSimulation()` now follows the headset's frames.
+- A Node.js addon no longer keeps a small block of memory for each array buffer it hands to JavaScript. The ready-made Node.js packages get this fix in a later release.
+- `crossbind key create` now names the command that prints a key for your backup, `crossbind key export`.
+- An upload to the Meta Horizon Store now holds arm64 code alone, which makes it smaller.
+
+### Known limitations
+
+- Entering VR from a window and `crossbind godot dev` have run on Android emulators, but not on a real headset yet. Page updates have run on a real iPhone, but not on a real Android phone or in an app from a desktop store.
+- `@crossbind/extension-meta-horizon-store` has sent one app and its updates so far, from a Mac. An upload from Windows or Linux has not been tried.
+- In a WebAssembly build without threads that is linked with `-sJSPI`, a third call that waits for the same Rust `RwLock`, `Once`, `OnceLock` or `LazyLock` ends the module.
+- In single-threaded WebAssembly, GDAL keeps a file it reads through `/vsicurl_streaming/` in memory as a whole.
+- In an Expo app with a Conan package, `expo export -p android` stops until you have built the app for Android once.
+- A project with the `godot` output and PROJ or GDAL still stops when one build is for both macOS and Linux.
+
 ## 2.0.0-beta.95
 
 A new package sends a Quest app to the Meta Horizon Store, to private testers first and then to Meta's review.
