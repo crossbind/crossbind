@@ -4,6 +4,7 @@ import {
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import upath from 'upath';
 import {
     remoteRoots, baseMount, referencedPaths, REMOTE_EXCLUDE_RULES,
 } from '../src/utils/remoteRunner.js';
@@ -83,6 +84,56 @@ describe('referencedPaths', () => {
 
         expect(found.sort()).toEqual([`${base}/adapters/web.cpp`, `${base}/data/proj.db`, `${base}/include`]);
         fs.rmSync(base, { recursive: true, force: true });
+    });
+});
+
+describe('a path with an @ in a folder name', () => {
+    const PNPM = 'node_modules/.pnpm/@acme+page@1.0.0_crossbind@2.0.0/node_modules/@acme/page';
+    const NPM = 'node_modules/@acme/page';
+    const withPackage = (folder, check) => {
+        const base = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-at-')));
+        ['package.json', 'page.cpp', 'data/proj.db'].forEach((rel) => {
+            fs.mkdirSync(upath.dirname(upath.join(base, folder, rel)), { recursive: true });
+            fs.writeFileSync(upath.join(base, folder, rel), 'x');
+        });
+        try {
+            check(base);
+        } finally {
+            fs.rmSync(base, { recursive: true, force: true });
+        }
+    };
+
+    test.each([['pnpm', PNPM], ['npm', NPM]])('is found whole in the layout of %s, in a preload too', (_, folder) => {
+        withPackage(folder, (base) => {
+            const found = referencedPaths(base, ['-c', `${base}/${folder}/page.cpp`, '--preload-file', `${base}/${folder}/data/proj.db@/crossbind/proj.db`]);
+
+            expect(found.sort()).toEqual([`${base}/${folder}/data/proj.db`, `${base}/${folder}/page.cpp`]);
+        });
+    });
+
+    test.each([['pnpm', PNPM], ['npm', NPM]])('sends the package alone in the layout of %s', (_, folder) => {
+        withPackage(folder, (base) => {
+            const project = { paths: { base, native: [], header: [], cache: `${base}/.crossbind`, output: `${base}/dist`, cli: '/elsewhere/src' }, allDependencies: [] };
+
+            const { inputRoots } = remoteRoots(project, { extraInputs: referencedPaths(base, [`${base}/${folder}/page.cpp`]) });
+
+            expect([...inputRoots].sort()).toEqual(['.crossbind', 'dist', folder]);
+        });
+    });
+
+    test.each([['pnpm', PNPM], ['npm', NPM]])('never stands for the folder above it in the layout of %s when the file is not there yet', (_, folder) => {
+        withPackage(folder, (base) => {
+            expect(referencedPaths(base, [`-o${base}/${folder}/not-yet.o`])).toEqual([]);
+        });
+    });
+
+    test('is not cut inside the base', () => {
+        withPackage('node_modules/page', (parent) => {
+            const base = `${parent}/node_modules/page@work`;
+            fs.mkdirSync(base);
+
+            expect(referencedPaths(base, [`-o${base}/not-yet.o`])).toEqual([]);
+        });
     });
 });
 
