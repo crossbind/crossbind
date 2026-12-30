@@ -8,3 +8,12 @@ export function projectsOf(value = '') {
 }
 
 export const HAS_PROJECTS = projectsOf(process.env.CROSSBIND_APP_PROJECTS);
+
+// Whether an Android build carries Godot's engine, for the games of its Projects on a headset: CROSSBIND_APP_GODOT=1, a
+// build for Meta's alpha channel alone, about 25 MB larger to download. Unset is a build without it.
+export function godotOf(value = '') {
+    if (value === '' || value === '1') return value === '1';
+    throw new Error(`crossbind app: CROSSBIND_APP_GODOT is 1 for a build with Godot's engine, or unset for one without, not ${JSON.stringify(value)}.`);
+}
+
+export const HAS_GODOT = godotOf(process.env.CROSSBIND_APP_GODOT);

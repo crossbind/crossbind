@@ -1,5 +1,7 @@
 // The reference's "Android and iOS app extensions" page (src/reference/pages/extension-api/mobile.js) in Japanese, keyed by its English.
 export default {
+    '`assets` is a folder of files that go into the APK\'s assets, as those of `resources` go into its resources. The app\'s own files are in `app/` there, so the folder holds no `app/`.':
+        '`assets` は、中のファイルが APK のアセットに入るフォルダーです。`resources` のファイルが APK のリソースに入るのと同じです。アプリ自身のファイルはアセットの `app/` にあるため、このフォルダーに `app/` は置けません。',
     "The optional `android.window.hybrid` boolean keeps the window as the launcher when set to `true`. Exactly one OpenXR part must then provide `android.hybridManifests`, a nonempty list of distinct paths relative to the extension root. These files replace that part’s `android.manifest` in hybrid builds.":
         "任意のブール値 `android.window.hybrid` を `true` にすると、引き続きウィンドウで起動します。この場合、OpenXR コンポーネントのうち 1 つだけが `android.hybridManifests` を指定する必要があります。拡張機能のルートからの相対パスを重複なく 1 つ以上指定します。ハイブリッドビルドではこれらのファイルがそのコンポーネントの `android.manifest` に代わって使われます。",
     'Android and iOS app extensions': 'Android と、iOS の App Extension',

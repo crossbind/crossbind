@@ -74,6 +74,10 @@ public final class ClipboardExtension implements Extension {
             type: 'p',
             text: '`window` opens the app at that size, in dp, where the system shows apps in windows, as a headset does: `{ width: 1024, height: 640, minWidth: 360, minHeight: 500 }`, the last two optional. One extension of an app gives it. `prohibitedPermissions` lists the Android permissions the extension\'s store takes no app with: the build warns of each one that `app({ permissions })` or an extension asks for.',
         },
+        {
+            type: 'p',
+            text: '`assets` is a folder of files that go into the APK\'s assets, as those of `resources` go into its resources. The app\'s own files are in `app/` there, so the folder holds no `app/`.',
+        },
 
         { type: 'p', text: 'The optional `android.window.hybrid` boolean keeps the window as the launcher when set to `true`. Exactly one OpenXR part must then provide `android.hybridManifests`, a nonempty list of distinct paths relative to the extension root. These files replace that part’s `android.manifest` in hybrid builds.' },
 

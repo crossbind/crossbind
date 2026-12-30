@@ -101,7 +101,7 @@ describe('an extension', () => {
     test('adds parts of the platforms an app builds for alone, each of what that platform takes', () => {
         expect(check({ web: {} })).toThrow("crossbind: dialog's app takes sources, includes, defines, files, urlSchemes, fileTypes, links, activityTypes, shortcutItems, licenses and macos, ios, linux, windows, android; web is none of them.");
         expect(check({ linux: { frameworks: ['Gtk'] } })).toThrow("crossbind: dialog's app.linux takes sources, includes, defines, files, libraries, packages, depends; frameworks is none of them.");
-        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, hybridManifests, resources, maven, verification, cleartext, strings, window, prohibitedPermissions; entitlements is none of them.");
+        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, hybridManifests, resources, assets, maven, verification, cleartext, strings, window, prohibitedPermissions; entitlements is none of them.");
     });
 
     test('takes only local and distinct hybrid manifests', () => {
@@ -334,6 +334,8 @@ describe('an extension', () => {
         }
         expect(check({ android: { manifest: 'android/res' } })).toThrow("crossbind: dialog's app.android.manifest names android/res, which is no file of the extension's.");
         expect(check({ android: { resources: 'android/AndroidManifest.xml' } })).toThrow("crossbind: dialog's app.android.resources names android/AndroidManifest.xml, which is no folder of the extension's.");
+        expect(check({ android: { assets: 'android/res' } })()).toMatchObject({ app: { android: { assets: 'android/res' } } });
+        expect(check({ android: { assets: 'android/AndroidManifest.xml' } })).toThrow("crossbind: dialog's app.android.assets names android/AndroidManifest.xml, which is no folder of the extension's.");
     });
 
     test('asks an Android app for plain http to any address with true or false', () => {
@@ -873,7 +875,7 @@ describe("an Apple app's Info.plist and an iOS app's privacy reasons", () => {
             root: '/ext/share',
             app: {
                 ios: { plist: { NSContactsUsageDescription: 'To pick' }, privacy: { userDefaults: ['CA92.1'] } },
-                android: { permissions: ['android.permission.READ_CONTACTS'], manifest: 'android/AndroidManifest.xml', resources: 'android/res' },
+                android: { permissions: ['android.permission.READ_CONTACTS'], manifest: 'android/AndroidManifest.xml', resources: 'android/res', assets: 'android/assets' },
             },
         };
         const ios = extensionPart([share], 'ios');
@@ -886,6 +888,7 @@ describe("an Apple app's Info.plist and an iOS app's privacy reasons", () => {
             permissions: ['android.permission.READ_CONTACTS'],
             manifests: [{ name: 'share', file: path.join('/ext/share', 'android/AndroidManifest.xml') }],
             resources: [{ name: 'share', dir: path.join('/ext/share', 'android/res') }],
+            assets: [{ name: 'share', dir: expect.stringMatching(/^[\\/]ext[\\/]share[\\/]android[\\/]assets$/) }],
         });
     });
 });

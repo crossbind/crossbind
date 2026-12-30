@@ -636,6 +636,25 @@ describe("an Android app's Gradle project", () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
+    test("puts its extensions' assets beside the app's, and replaces none", () => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-')));
+        const to = upath.join(root, 'demo-app-android');
+        const write = (name, file) => {
+            fs.mkdirSync(upath.dirname(upath.join(root, name, file)), { recursive: true });
+            fs.writeFileSync(upath.join(root, name, file), name);
+            return { name, dir: upath.join(root, name) };
+        };
+        const made = (assets) => writeGradleProject(to, {
+            parts: [part(root, 'x86_64')], id: 'com.example.demo', label: 'Demo', version: { name: '1.0.0', code: 1 }, assets,
+        });
+        const engine = write('engine', '.engine/list.cfg');
+        made([engine]);
+        expect(fs.readFileSync(upath.join(to, 'app', 'src', 'main', 'assets', '.engine', 'list.cfg'), 'utf8')).toBe('engine');
+        expect(() => made([engine, write('other', '.engine/list.cfg')])).toThrow(/the extension other has \.engine[\\/]list\.cfg in its assets, which the app's Gradle project has already\./);
+        expect(() => made([write('taker', 'app/page/index.html')])).toThrow("crossbind: the extension taker has app/ in its assets, which is the app's own.");
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
     test('takes the Java alone of folders that hold a manifest and resources too, as two extensions of that layout have', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-gradle-'));
         const to = path.join(root, 'demo-app-android');

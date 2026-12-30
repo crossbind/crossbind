@@ -4,7 +4,7 @@ import preact from '@preact/preset-vite';
 import crossbind from 'crossbind';
 import { defineConfig } from 'vite';
 import { sandboxPage } from '../tooling/learn/vite.js';
-import { HAS_PROJECTS } from './projects-switch.mjs';
+import { HAS_GODOT, HAS_PROJECTS } from './projects-switch.mjs';
 import { sampleLicenses, samplesProblem, withSampleLicenses } from './scripts/samples.mjs';
 
 const versionOf = (file) => JSON.parse(readFileSync(file, 'utf8')).version;
@@ -43,5 +43,6 @@ export default defineConfig({
         __APP_XR__: JSON.stringify(android),
         __APP_HYBRID_E2E__: JSON.stringify(android && testing && process.env.CROSSBIND_APP_HYBRID_E2E === '1'),
         __APP_PROJECTS__: JSON.stringify(HAS_PROJECTS),
+        __APP_GODOT__: JSON.stringify(android && HAS_GODOT),
     },
 });

@@ -124,6 +124,15 @@ pnpm --filter @crossbind/app declared dist/crossbind.app   # what a built Apple 
 executable, where Xcode keeps them. It installs and opens nothing, and its answer is whether the app is one without Projects, whatever it was
 built as.
 
+### With Godot
+
+`CROSSBIND_APP_GODOT=1 CROSSBIND_PLATFORM=android pnpm --filter @crossbind/app build` makes an Android build that
+carries Godot's engine (`@crossbind/extension-godot/app`), about 25 MB larger to download. It is for Meta's alpha channel alone: a game's
+scripts run with the app's own rights, so it opens only games of people its user trusts. `crossbind godot preview` in a
+game's project writes the preview to upload with `crossbind cloud upload`, and Settings has a scene that enters VR without
+any project, and a report of the last game's end. A test build (`CROSSBIND_APP_E2E=1`) opens games flat, as an emulator
+has no headset.
+
 ## Page updates
 
 Between two versions in the stores the app takes a new page of its own (`@crossbind/extension-updater`'s `pageUrl`): a

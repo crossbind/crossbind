@@ -28,10 +28,11 @@ const extensions = config.extensions({ platform: process.env.CROSSBIND_APP_PLATF
 const part = name => extensions.find(extension => extension.name === name);
 console.log(JSON.stringify({ app: part('app').options, extensions: extensions.map(({ name }) => name),
     xrPreview: !!part('openxr')?.options.preview,
+    godot: part('godot')?.options,
     updates: part('updater')?.gives['app:part'].update,
     cloud: part('preview').gives['app:part'].options({ app: { version: '1.0.0' } }) }));`;
     const {
-        CROSSBIND_APP_E2E, CROSSBIND_APP_PLATFORM, CROSSBIND_APP_PROJECTS, ...inherited
+        CROSSBIND_APP_E2E, CROSSBIND_APP_GODOT, CROSSBIND_APP_PLATFORM, CROSSBIND_APP_PROJECTS, ...inherited
     } = process.env;
     return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], {
         cwd: APP, env: { ...inherited, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
@@ -45,6 +46,17 @@ test('immersive project previews are available only on Android with Projects ena
     assert.equal(restricted.xrPreview, false);
     assert.ok(restricted.extensions.includes('openxr'));
     assert.equal(configIn({ CROSSBIND_APP_PLATFORM: 'windows' }).xrPreview, false);
+});
+
+test("Godot's engine is only in an Android build that asks for it, whose previews open games in VR", () => {
+    const android = { CROSSBIND_APP_PLATFORM: 'android' };
+    assert.equal(configIn(android).godot, undefined);
+    assert.equal(configIn({ ...android, CROSSBIND_APP_GODOT: '' }).godot, undefined);
+    assert.deepEqual(configIn({ ...android, CROSSBIND_APP_GODOT: '1' }).godot, { vr: true, preview: true });
+    assert.deepEqual(configIn({ ...android, CROSSBIND_APP_GODOT: '1', CROSSBIND_APP_E2E: '1' }).godot, { vr: false, preview: true });
+    assert.deepEqual(configIn({ ...android, CROSSBIND_APP_GODOT: '1', CROSSBIND_APP_PROJECTS: 'off' }).godot, { vr: true, preview: false });
+    assert.equal(configIn({ CROSSBIND_APP_PLATFORM: 'windows', CROSSBIND_APP_GODOT: '1' }).godot, undefined);
+    assert.throws(() => configIn({ ...android, CROSSBIND_APP_GODOT: 'on' }), (error) => error.stderr.includes('CROSSBIND_APP_GODOT is 1 for a build with'));
 });
 
 test('the hybrid probe is enabled only in a dedicated Android test build', () => {

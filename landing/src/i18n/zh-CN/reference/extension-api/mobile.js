@@ -1,5 +1,7 @@
 // The reference's "Android and iOS app extensions" page (src/reference/pages/extension-api/mobile.js) in Chinese (China), keyed by its English.
 export default {
+    '`assets` is a folder of files that go into the APK\'s assets, as those of `resources` go into its resources. The app\'s own files are in `app/` there, so the folder holds no `app/`.':
+        '`assets` 是一个文件夹，其中的文件会放入 APK 的 assets，正如 `resources` 中的文件会放入 APK 的资源。应用自身的文件位于 assets 的 `app/` 中，因此该文件夹不能包含 `app/`。',
     "The optional `android.window.hybrid` boolean keeps the window as the launcher when set to `true`. Exactly one OpenXR part must then provide `android.hybridManifests`, a nonempty list of distinct paths relative to the extension root. These files replace that part’s `android.manifest` in hybrid builds.":
         "将可选布尔值 `android.window.hybrid` 设为 `true` 后，应用仍会在窗口中启动。此时必须有且仅有一个 OpenXR 组件提供 `android.hybridManifests`，其中包含至少一个相对于扩展根目录的文件路径，且路径不得重复。构建混合版本时，这些文件会替换该组件的 `android.manifest`。",
     'Android and iOS app extensions': 'Android 与 iOS 应用扩展',

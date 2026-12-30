@@ -2,6 +2,7 @@ import msix from '@crossbind/extension-msix';
 import app from '@crossbind/extension-app';
 import appStore from '@crossbind/extension-app-store';
 import clipboard from '@crossbind/extension-clipboard';
+import godot from '@crossbind/extension-godot/app';
 import googlePlay from '@crossbind/extension-google-play';
 import metaHorizonStore from '@crossbind/extension-meta-horizon-store';
 import microsoftStore from '@crossbind/extension-microsoft-store';
@@ -13,7 +14,7 @@ import snap from '@crossbind/extension-snap';
 import snapStore from '@crossbind/extension-snap-store';
 import updater from '@crossbind/extension-updater';
 import { TEST_CLOUD, TEST_ID, TEST_UPDATES } from './e2e/test-build.mjs';
-import { HAS_PROJECTS } from './projects-switch.mjs';
+import { HAS_GODOT, HAS_PROJECTS } from './projects-switch.mjs';
 import { APP_NAME } from './src/name.js';
 import { CODES, systemText } from './system-texts.mjs';
 
@@ -74,6 +75,8 @@ export default {
         ...(platform === 'android' ? [
             quest({ hybrid: true }),
             openxr({ handTracking: true, passthrough: true, preview: HAS_PROJECTS }),
+            // A test build opens games flat, as an emulator has no headset.
+            ...(HAS_GODOT ? [godot({ preview: HAS_PROJECTS, vr: !isTestBuild })] : []),
         ] : []),
     ],
 };

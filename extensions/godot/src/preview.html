@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%NAME%</title>
+<style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; padding: 48px 32px; font: 18px/1.5 system-ui, sans-serif; background: light-dark(#fff, #101828); }
+    button { min-height: 48px; margin: 0 8px 8px 0; padding: 0 24px; font: inherit; }
+    pre { max-height: 50vh; overflow: auto; font-size: 13px; white-space: pre-wrap; user-select: text; }
+</style>
+<h1>%NAME%</h1>
+<p id="say" role="status">Getting the game…</p>
+<button id="play" hidden>Play</button>
+<button id="report" hidden>Report</button>
+<button id="copy" hidden>Copy</button>
+<pre id="log"></pre>
+<script type="module">
+const GAME = %GAME%;
+const [say, play, report, copy, log] = ['say', 'play', 'report', 'copy', 'log'].map((id) => document.getElementById(id));
+const tell = (text) => { say.textContent = text; };
+const got = async (file) => {
+    const response = await fetch(file);
+    if (!response.ok) throw new Error(`${file} did not load: ${response.status}.`);
+    return response;
+};
+
+async function open(invoke) {
+    play.hidden = true;
+    try {
+        tell('Getting the game…');
+        const [pack, settings, actions] = await Promise.all([
+            got('game.pck').then(async (response) => new Uint8Array(await response.arrayBuffer())),
+            got('game.cfg').then((response) => response.text()),
+            GAME.hasActions ? got('openxr_action_map.tres').then((response) => response.text()) : null,
+        ]);
+        tell('Opening…');
+        await invoke('godot.play', { engine: GAME.engine, pack, settings, ...(actions && { actions }) });
+        tell('Play opens the game again. If it did not show, Report says why.');
+        report.hidden = false;
+    } catch (error) {
+        tell(error.message);
+    }
+    play.hidden = false;
+}
+
+try {
+    const { invoke } = await import('/__crossbind/app.js');
+    play.onclick = () => open(invoke);
+    report.onclick = async () => {
+        log.textContent = await invoke('godot.report').catch((error) => error.message);
+        copy.hidden = false;
+    };
+    copy.onclick = () => navigator.clipboard.writeText(log.textContent).catch((error) => tell(error.message));
+    // Only once: a page the system loads again after a game does not send its user back into it.
+    if (sessionStorage.getItem('opened')) {
+        tell('Play opens the game.');
+        play.hidden = false;
+        report.hidden = false;
+    } else {
+        sessionStorage.setItem('opened', 'yes');
+        await open(invoke);
+    }
+} catch {
+    tell('Open this game in the crossbind app on a headset.');
+}
+</script>
+</html>

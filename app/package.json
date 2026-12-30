@@ -26,6 +26,7 @@
         "@crossbind/extension-app-store": "workspace:^",
         "@crossbind/extension-msix": "workspace:^",
         "@crossbind/extension-clipboard": "workspace:^",
+        "@crossbind/extension-godot": "workspace:^",
         "@crossbind/extension-google-play": "workspace:^",
         "@crossbind/extension-meta-horizon-store": "workspace:^",
         "@crossbind/extension-microsoft-store": "workspace:^",

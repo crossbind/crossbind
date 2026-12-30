@@ -18,6 +18,8 @@ import { CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT, TEST_ID } from './test-build.mjs'
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
 const panel = 'dev.crossbind.app.CrossbindActivity';
 const immersive = 'dev.crossbind.extension.openxr.ImmersiveActivity';
+// In a build with CROSSBIND_APP_GODOT=1 alone.
+const game = 'dev.crossbind.extension.godot.GameActivity';
 const launcher = 'android.intent.category.LAUNCHER';
 const windowCategory = 'com.oculus.intent.category.2D';
 const vr = 'com.oculus.intent.category.VR';
@@ -80,22 +82,25 @@ function manifest(file, checkOnly) {
     }
     named('meta-data', 'com.oculus.supportedDevices');
     const front = named('activity', panel);
-    const privateTask = named('activity', immersive);
+    const own = { [immersive]: '.immersive', ...(nodes.some(node => node.attrs.name === game) && { [game]: '.game' }) };
     assert.equal(front.attrs.exported, 'true');
     assert.notEqual(front.attrs.resizeableActivity, 'false');
     assert.notEqual(front.attrs.excludeFromRecents, 'true');
     assert.ok(front.children.some(node => node.tag === 'layout' && node.attrs.defaultWidth && node.attrs.defaultHeight));
-    assert.equal(privateTask.attrs.exported, 'false');
-    assert.equal(privateTask.attrs.taskAffinity, packageName + '.immersive');
-    assert.equal(privateTask.attrs.excludeFromRecents, 'true');
-    assert.equal(privateTask.attrs.resizeableActivity, 'false');
+    for (const [name, affinity] of Object.entries(own)) {
+        const { attrs } = named('activity', name);
+        assert.equal(attrs.exported, 'false', name);
+        assert.equal(attrs.taskAffinity, packageName + affinity);
+        assert.equal(attrs.excludeFromRecents, 'true', name);
+        assert.equal(attrs.resizeableActivity, 'false', name);
+    }
     const components = nodes.filter(node => ['activity', 'activity-alias'].includes(node.tag));
-    assert.ok(!components.some(node => node.attrs.targetActivity === immersive && node.attrs.exported !== 'false'));
-    for (const [category, owner] of [[launcher, panel], [windowCategory, panel], [vr, immersive], [hmd, immersive]]) {
+    assert.ok(!components.some(node => own[node.attrs.targetActivity] && node.attrs.exported !== 'false'));
+    for (const [category, owners] of [[launcher, [panel]], [windowCategory, [panel]], [vr, Object.keys(own)], [hmd, Object.keys(own)]]) {
         const found = components.flatMap(node => node.children.filter(child => child.tag === 'intent-filter'
             && child.children.some(item => item.tag === 'action' && item.attrs.name === main)
             && child.children.some(item => item.tag === 'category' && item.attrs.name === category)).map(() => node.attrs.name));
-        assert.deepEqual(found, [owner], category);
+        assert.deepEqual(found.sort(), owners.sort(), category);
     }
     console.log('PASS compiled Lab manifest: one 2D launcher, private immersive task, optional XR features.');
 }
