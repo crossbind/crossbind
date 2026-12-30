@@ -27,6 +27,8 @@ test('starts with a project of its engine, which reads the game its Java writes'
     expect(boot('crossbind_lab/boot.gd')).toContain('"user://godot/game.pck"');
     const java = read('app/android/java/dev/crossbind/extension/godot/Games.java');
     for (const name of ['"godot"', '"game.pck"', '"game.cfg"', '"openxr_action_map.tres"']) expect(java).toContain(name);
+    // What a Quest declares, and what another headset does.
+    for (const name of ['"oculus.hardware.standalone_vr"', '"android.hardware.vr.headtracking"']) expect(java).toContain(name);
 });
 
 test('takes vr and preview alone, each true or false', () => {

@@ -76,7 +76,8 @@ function manifest(file, checkOnly) {
     for (const name of ['android.hardware.vr.headtracking', 'android.hardware.screen.landscape', 'oculus.software.handtracking', 'com.oculus.feature.PASSTHROUGH']) {
         assert.equal(named('uses-feature', name).attrs.required, 'false', name);
     }
-    assert.ok(!nodes.some(node => node.tag === 'uses-feature' && node.attrs.glEsVersion && node.attrs.required !== 'false'));
+    // Meta's store takes no app with VR that names no graphics version.
+    assert.deepEqual(nodes.filter(node => node.tag === 'uses-feature' && node.attrs.glEsVersion).map(node => Number(node.attrs.glEsVersion)), [0x30000]);
     for (const permission of ['org.khronos.openxr.permission.OPENXR', 'org.khronos.openxr.permission.OPENXR_SYSTEM', 'com.oculus.permission.HAND_TRACKING']) {
         named('uses-permission', permission);
     }
@@ -140,7 +141,7 @@ async function test(apk) {
     assert.equal(adb('emu', 'avd', 'name').split(/\r?\n/)[0], 'crossbind_lab_hybrid');
     assert.equal(shell('getprop', 'ro.kernel.qemu'), '1');
     assert.equal(shell('getprop', 'sys.boot_completed'), '1');
-    assert.doesNotMatch(shell('pm', 'list', 'features'), /feature:android\.hardware\.vr\.headtracking/);
+    assert.doesNotMatch(shell('pm', 'list', 'features'), /feature:(android\.hardware\.vr\.headtracking|oculus\.hardware\.standalone_vr)/);
     assert.equal(shell('pm', 'list', 'packages', TEST_ID), '', 'The test requires a fresh emulator.');
     const previous = process.env.CROSSBIND_PREVIOUS_APK;
     const preserveSession = process.env.CROSSBIND_PREVIOUS_APK_SESSION === '1';

@@ -30,10 +30,12 @@ public final class OpenXR implements Extension {
         boolean hybrid = hybrid(panel);
         if (hybrid) ImmersiveActivity.panelResumed(panel);
         PackageManager packages = panel.getPackageManager();
+        // A Quest declares neither head tracking nor passthrough, which every one with minSdk's Android has.
+        boolean quest = packages.hasSystemFeature("oculus.hardware.standalone_vr");
         resume(panel, hybrid ? ImmersiveActivity.class : null,
-            hybrid && packages.hasSystemFeature("android.hardware.vr.headtracking"),
+            hybrid && (quest || packages.hasSystemFeature("android.hardware.vr.headtracking")),
             hybrid && packages.hasSystemFeature("oculus.software.handtracking"),
-            hybrid && packages.hasSystemFeature("com.oculus.feature.PASSTHROUGH"));
+            hybrid && (quest || packages.hasSystemFeature("com.oculus.feature.PASSTHROUGH")));
     }
 
     @Override

@@ -27,7 +27,8 @@ public final class Games implements Extension {
     static final String VR = "vr";
     private static final String PROCESS = ":game";
     private static final String PACK = "game.pck";
-    private static final String HEADSET = "android.hardware.vr.headtracking";
+    // A Quest declares the second alone.
+    private static final List<String> HEADSET = List.of("android.hardware.vr.headtracking", "oculus.hardware.standalone_vr");
     private static final int LOG_LINES = 300;
 
     @Override
@@ -56,7 +57,7 @@ public final class Games implements Extension {
     // Without a game's settings the engine opens the scene it starts with, which it does where there is no pack.
     private static void play(Activity activity, JSONObject options, Call call) {
         boolean isVR = options.optBoolean(VR);
-        if (isVR && !activity.getPackageManager().hasSystemFeature(HEADSET)) {
+        if (isVR && HEADSET.stream().noneMatch(activity.getPackageManager()::hasSystemFeature)) {
             call.reject("crossbind: a Godot game opens in VR, on a headset with head tracking.");
             return;
         }
