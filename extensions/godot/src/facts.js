@@ -107,6 +107,7 @@ export function androidExport({ preset, archs, number, forms, needs = {} }) {
         ...(number != null && number !== (options['version/code'] ?? 1) && { 'version/code': number }),
         ...(format !== (options['gradle_build/export_format'] ?? 0) && { 'gradle_build/export_format': format }),
         ...(needs.isSigned && options['package/signed'] === false && { 'package/signed': true }),
+        ...(needs.targetSystem && options['gradle_build/use_gradle_build'] && options['gradle_build/target_sdk'] !== needs.targetSystem && { 'gradle_build/target_sdk': needs.targetSystem }),
     };
 }
 
@@ -121,6 +122,8 @@ export function androidFacts({ project, preset, settings, buildType, name, ...as
         version: options['version/name'] || versionOf(project.version),
         number: options['version/code'] ?? 1,
         isSigned: (options['package/signed'] ?? true) && hasKey({ project, preset, settings, buildType }),
+        // The stock template keeps its own level, whatever the preset says.
+        targetSystem: (options['gradle_build/use_gradle_build'] && options['gradle_build/target_sdk']) || undefined,
         icon: fileOf(project.root, options['launcher_icons/main_192x192'] || project.icon),
     };
 }
@@ -156,4 +159,5 @@ export const macosSetIn = {
 export const androidSetIn = {
     id: "package/unique_name in the project's Android export preset, in Godot's Project > Export",
     isSigned: "keystore/release in the project's Android export preset, or this machine's key with crossbind key create android",
+    targetSystem: "gradle_build/target_sdk in the project's Android export preset, with Use Gradle Build",
 };

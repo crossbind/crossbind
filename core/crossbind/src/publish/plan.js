@@ -3,11 +3,11 @@ import { byPlatform, takenBy, inWords, packagersFor } from './packagers.js';
 
 const MAX_NUMBER = 2100000000;
 const NEED = ['why', 'is', 'atLeast', 'isOptional'];
-const TERMS = ['form', 'beside', 'needs', 'numbered'];
+const TERMS = ['form', 'beside', 'needs', 'numbered', 'arch'];
 export const PACKAGER = ['from', 'makes', 'needs', 'inputs', 'check', 'make', 'bundled'];
 export const PUBLISHER = ['store', 'takes', 'options', 'check', 'upload', 'release', 'canStage', 'send', 'state', 'guide'];
 // What a store or a packager may ask of what it gets. A word means the same to whoever says it and whoever reads it.
-export const FACTS = ['id', 'name', 'version', 'number', 'team', 'icon', 'category', 'encryption', 'languages', 'urlSchemes', 'fileTypes', 'depends', 'executable', 'update', 'isSandboxed', 'isSigned', 'minimumSystem', 'privacy', 'nativePart',
+export const FACTS = ['id', 'name', 'version', 'number', 'team', 'icon', 'category', 'encryption', 'languages', 'urlSchemes', 'fileTypes', 'depends', 'executable', 'update', 'isSandboxed', 'isSigned', 'minimumSystem', 'targetSystem', 'privacy', 'nativePart',
     'description', 'license', 'author', 'homepage', 'repository'];
 export const OF_PACKAGE = ['version', 'description', 'license', 'author', 'homepage', 'repository'];
 
@@ -87,7 +87,7 @@ export function planFor(group, store, { isAsking = false, without = [] } = {}) {
     const own = takes?.any && formsIn(takes.any);
     const terms = !store ? {} : own ? own[platform] && { ...takes.any, form: own[platform] } : takes[platform] ?? takes.any;
     if (!terms) return { why: titleOf(store) + ' does not take files for ' + platform };
-    const { form, beside = [], needs = {} } = terms;
+    const { form, beside = [], needs = {}, arch } = terms;
     const gives = byPlatform(output.forms, platform);
     const found = packagersFor(config.extensions, gives, platform, {
         form: form && { form, by: titleOf(store) }, of: output.name, isFor: isFor(output), isAsking, without,
@@ -99,7 +99,7 @@ export function planFor(group, store, { isAsking = false, without = [] } = {}) {
     }
     const asIs = form ? [form, ...beside].filter(one => gives.includes(one)) : [];
     const forms = [...new Set([...startOf(gives, packagers, platform), ...asIs])];
-    const chosen = jobs.filter(job => output.runsOn({ ...job, forms, given: output.given }));
+    const chosen = jobs.filter(job => (!arch || arch.includes(job.arch)) && output.runsOn({ ...job, forms, given: output.given }));
     if (!chosen.length) return { why: output.name + ' cannot make ' + forms.join(', ') + ' for the selected machines' };
     return { ...group, jobs: chosen, store, form, beside, packagers, forms, terms: needs };
 }

@@ -4,7 +4,8 @@
     <metavr:uses-metavr-sdk xmlns:metavr="http://schemas.meta.com/metavr-sdk"
         metavr:minSdkVersion="69" metavr:targetSdkVersion="207" />
     <uses-feature android:name="android.hardware.vr.headtracking" android:required="false" android:version="1" />
-    <!-- The panel needs neither landscape support nor the immersive renderer's GLES version. -->
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+    <!-- The panel needs no landscape support. -->
     <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
     <uses-feature android:name="com.oculus.feature.PASSTHROUGH" android:required="false" />
     <application>

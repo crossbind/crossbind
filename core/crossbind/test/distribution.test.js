@@ -37,6 +37,15 @@ test('follows a chain in dependency order and stops at the requested form', () =
     expect(planFor(group('linux'), store({ linux: { form: 'app' } })).packagers).toEqual([]);
 });
 
+test('a store that names machines gets the files of those alone', () => {
+    const jobs = ['arm64', 'x64'].map(arch => ({ platform: 'android', output: 'shell', arch }));
+    const phones = store({ android: { form: 'app', arch: ['arm64'] } });
+    checkExtensions([phones]);
+    expect(planFor({ ...group('android'), jobs }, phones).jobs).toEqual([jobs[0]]);
+    expect(planFor({ ...group('android'), jobs: [jobs[1]] }, phones).why).toMatch(/selected machines/);
+    expect(planFor({ ...group('android'), jobs }, store({ android: { form: 'app' } })).jobs).toEqual(jobs);
+});
+
 test('does not pack a debug build', () => {
     expect(planFor({ ...group('linux'), buildType: 'debug' }).packagers).toEqual([]);
 });

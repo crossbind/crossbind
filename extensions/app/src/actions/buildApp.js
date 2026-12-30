@@ -412,7 +412,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
         const extensions = extensionsOf('android');
         writeGradleProject(to, {
             ...options, java: extensions.java, extensionPermissions: extensions.permissions, manifests: extensions.manifests, resources: extensions.resources, assets: extensions.assets, maven: extensions.maven,
-            cleartext: extensions.cleartext, strings: extensions.strings, window: extensions.window,
+            cleartext: extensions.cleartext, strings: extensions.strings, window: extensions.window, targetSystem: needs?.targetSystem,
         });
         prohibitedLines(extensions.prohibited, [['app({ permissions })', androidPermissions(options.permissions)], ...extensions.permissionOwners]).forEach((line) => console.warn(line));
     } else if (path.resolve(to) !== path.resolve(built)) {
