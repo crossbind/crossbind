@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { hasKey } from './androidSigner.js';
-import { cpuOf, GODOT_ARCHS } from './platform.js';
+import { ANDROID_ABIS, cpuOf, GODOT_ARCHS } from './platform.js';
 import { cpuIn } from './project.js';
 
 const MINIMUMS = { arm64: 'application/min_macos_version_arm64', x64: 'application/min_macos_version_x86_64' };
@@ -90,9 +90,10 @@ export const formOf = ({ preset, forms = [] }) => FORMATS.find((form) => forms.i
 // The options crossbind sets over the preset's.
 export function androidExport({ preset, archs, number, forms, needs = {} }) {
     const { options } = preset;
-    if (archs.length !== 1 || archs[0] !== 'arm64' || options['architectures/arm64-v8a'] === false
-        || ['armeabi-v7a', 'x86', 'x86_64'].some((abi) => options[`architectures/${abi}`])) {
-        throw new Error(`crossbind: select only arm64-v8a in Godot's Android export preset ${preset.name}.`);
+    const abis = archs.map((arch) => ANDROID_ABIS[arch]);
+    if (['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'].some((abi) => (options[`architectures/${abi}`] ?? abi === 'arm64-v8a') !== abis.includes(abi))) {
+        const forTv = options['architectures/armeabi-v7a'] && !archs.includes('arm') ? ", or for a TV that runs 32-bit code alone set arch: ['arm64', 'arm'] in crossbind.config.js" : '';
+        throw new Error(`crossbind: select only ${abis.join(' and ')} in Godot's Android export preset ${preset.name}${forTv}.`);
     }
     if (options['apk_expansion/enable']) {
         throw new Error(`crossbind: export without APK expansion in Godot's Android export preset ${preset.name}.`);

@@ -14,13 +14,14 @@ const COMPILED = ['sources', 'includes', 'defines'];
 // app's entitlements, Info.plist keys and their texts by language, an iOS app's reasons for Apple's required reason API and the targets of Apple's
 // app extensions it adds, and of an Android app the folder of its Java with the class in it the app calls, the
 // permissions it asks for, a manifest of its own, the resources and the assets the app takes, whether the app sends plain http, the
-// window it opens in where the system shows apps in windows, and the permissions its store takes no app with.
+// window it opens in where the system shows apps in windows, the permissions its store takes no app with, and the banner a
+// TV shows the app by, or false where a TV's package leaves the extension out.
 const PLATFORM_PARTS = {
     macos: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'localizedPlist'],
     ios: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'localizedPlist', 'privacy', 'targets', 'swiftPackages', 'xcodeSources'],
     linux: [...COMPILED, 'files', 'libraries', 'packages', 'depends'],
     windows: [...COMPILED, 'files', 'libraries'],
-    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'hybridManifests', 'resources', 'assets', 'maven', 'verification', 'cleartext', 'strings', 'window', 'prohibitedPermissions'],
+    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'hybridManifests', 'resources', 'assets', 'maven', 'verification', 'cleartext', 'strings', 'window', 'prohibitedPermissions', 'tv'],
 };
 // An Android permission, as its manifest names it.
 const PERMISSION = /^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)+$/;
@@ -280,6 +281,11 @@ function checkedSwiftPackages(where, packages) {
     });
 }
 
+function checkedTv(where, tv) {
+    if (tv === false || (isObject(tv) && typeof tv.banner === 'string' && tv.banner && Object.keys(tv).length === 1)) return tv;
+    throw new Error(`crossbind: ${where} takes the project's banner a TV shows the app by, as { banner: 'banner.png' }, or false, which leaves the extension out of a TV's package.`);
+}
+
 function checkedPlatform(where, root, platform, part) {
     if (!isObject(part)) throw new Error(`crossbind: ${where} is no object.`);
     const allowed = PLATFORM_PARTS[platform];
@@ -316,6 +322,7 @@ function checkedPlatform(where, root, platform, part) {
             }
             return [key, value];
         }
+        if (key === 'tv') return [key, checkedTv(at, value)];
         if (key === 'maven') return [key, checkedMaven(at, value)];
         if (key === 'verification') return [key, ownPath(at, root, value)];
         if (key === 'cleartext') {
@@ -450,6 +457,8 @@ export function extensionPart(extensions, platform) {
         const names = extensions.filter((extension) => own(extension).window).map(({ name }) => name);
         throw new Error(`crossbind: the extensions ${names.join(' and ')} both give the Android app its window: list one of them in crossbind.config.js.`);
     }
+    const tvs = owned('tv');
+    if (tvs.length > 1) throw new Error(`crossbind: ${tvs[0][0]} and ${tvs[1][0]} both give the app its banner on a TV: list one of them in crossbind.config.js.`);
     const window = windows.length > 0 ? { owner: windows[0][0], ...windows[0][1] } : null;
     // A hybrid app keeps the window's launcher. The immersive part supplies a separate activity instead.
     if (window?.hybrid && owned('hybridManifests').length !== 1) {
@@ -499,6 +508,7 @@ export function extensionPart(extensions, platform) {
         permissionOwners: owned('permissions'),
         prohibited: owned('prohibitedPermissions'),
         window,
+        tv: tvs[0]?.[1] ?? null,
         // Whether an Android app's extension asks for plain http to any address.
         cleartext: extensions.some((extension) => own(extension).cleartext === true),
         manifests: extensions.flatMap((extension) => {

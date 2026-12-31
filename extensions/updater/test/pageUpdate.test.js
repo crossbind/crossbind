@@ -147,12 +147,12 @@ describe('crossbind updater build', () => {
         answer = () => null;
     });
 
-    const build = ({ platform = 'ios', parameters = {}, settings = { UPDATER_PRIVATE_KEY: seed }, product = {}, onPage = () => {} } = {}) => updater({ pageUrl: address, publicKey, ...parameters }).commands.build.run({
+    const build = ({ platform = 'ios', parameters = {}, settings = { UPDATER_PRIVATE_KEY: seed }, product = {}, others = {}, onPage = () => {} } = {}) => updater({ pageUrl: address, publicKey, ...parameters }).commands.build.run({
         platform, settings, project: { name: 'notes', root: work }, outDir: path.join(work, 'release'),
         log: (line) => lines.push(line), warn: (line) => lines.push(`warn ${line}`),
         output: async (name) => {
-            assert.equal(name, 'app');
-            return { product: { id: ID, name: 'Notes', version: '1.2.1', nativePart: NATIVE, ...product }, page: async () => { onPage(); return page; } };
+            assert.ok(name === 'app' || Object.hasOwn(others, name), name);
+            return { product: { id: ID, name: 'Notes', version: '1.2.1', nativePart: NATIVE, outputs: ['app', ...Object.keys(others)], ...product, ...others[name] }, page: async () => { onPage(); return page; } };
         },
     });
 
@@ -182,6 +182,15 @@ describe('crossbind updater build', () => {
         await build({ platform: 'android' });
         await build();
         assert.deepEqual(fs.readdirSync(to).filter((name) => name.endsWith('.page-update')), [`notes-android-${NATIVE}.page-update`, LIST]);
+    });
+
+    test("writes one for each package of the app, as an Android TV's has a native part of its own", async () => {
+        const updates = () => fs.readdirSync(to).filter((name) => name.endsWith('.page-update'));
+        const others = { 'android-tv': { nativePart: '0123456789abcdef' } };
+        await build({ platform: 'android', others });
+        assert.deepEqual(updates(), ['notes-android-0123456789abcdef.page-update', `notes-android-${NATIVE}.page-update`]);
+        await build({ platform: 'android' });
+        assert.deepEqual(updates(), [`notes-android-${NATIVE}.page-update`]);
     });
 
     test('names a desktop platform as the address of whole updates does', async () => {

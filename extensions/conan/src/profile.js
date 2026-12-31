@@ -13,7 +13,7 @@ const clangMajorVersion = (clang) => `{{ subprocess.check_output(['${clang}', '-
 const XCODE_CLANG_VERSION = "{{ subprocess.check_output(['xcrun', 'clang', '-dumpversion'], text=True).split('.')[0] }}";
 const CMAKE_VERSION = "{{ subprocess.check_output(['cmake', '--version'], text=True).split()[2] }}";
 
-const ANDROID_ARCHS = { 'arm64-v8a': 'armv8', x86_64: 'x86_64' };
+const ANDROID_ARCHS = { 'arm64-v8a': 'armv8', x86_64: 'x86_64', 'armeabi-v7a': 'armv7' };
 // Node's names for the desktop arches, in Conan's spelling.
 const NODE_ARCHS = { x64: 'x86_64', arm64: 'armv8' };
 

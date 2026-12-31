@@ -30,6 +30,8 @@ export default {
         '把應用程式安裝到已連接的 Android 裝置或模擬器上，並連線到開發伺服器開啟它。crossbind 不會啟動模擬器：請自行啟動一個，或連接一支開啟了 USB 偵錯的手機；連接了多台裝置時，請設定 `ANDROID_SERIAL`。在搭載 Apple 晶片的 Mac 上，它的 amd64 建置映像檔以模擬方式執行，因此修改原生程式碼後，應用程式需要一段時間才能重新開啟。',
     "Writes the app's Gradle project and its release `.apk`, for arm64-v8a and x86_64, and an `.aab` with an upload key.":
         '產生應用程式的 Gradle 專案及其適用於 arm64-v8a 和 x86_64 的發行版 `.apk`；有上傳金鑰時還會產生 `.aab`。',
+    "Writes the app's package for Android TV, once `androidTV({ banner })` of [the Android TV extension](/reference/config/crossbind-config/#android-tv) is among the extensions.":
+        '當擴充套件中包含 [Android TV 擴充套件](/reference/config/crossbind-config/#android-tv)的 `androidTV({ banner })` 時，產生應用程式的 Android TV 安裝套件。',
     "Builds the project that `crossbind build -p ios` or `-p android` wrote and opens the app in the iOS Simulator, on an iPhone or iPad with `-a device`, or on the attached Android device, on its own page with no dev server. The page's console shows in the terminal.":
         '建置 `crossbind build -p ios` 或 `-p android` 產生的專案，然後在 iOS 模擬器、iPhone 或 iPad（使用 `-a device`）或已連接的 Android 裝置上開啟應用程式，使用應用程式自帶的頁面，不啟動開發伺服器。頁面的主控台輸出會顯示在終端機中。',
     "The template has an npm script for each: `npm run dev`, `npm run build:windows`, `npm run dev:android` and so on. macOS apps build with Xcode's command line tools, iOS apps with Xcode. Linux, Windows and Android apps build in crossbind's Docker images on this machine, under the default runner or `RUNNER=docker-exec`; a [remote](/guide/remote-builds/) or local runner cannot build them.":
@@ -43,8 +45,8 @@ export default {
         '頁面從 `@crossbind/extension-app/page` 匯入應用程式本身的函式，應用程式的 C++ 則透過 `<crossbind/extension.h>` 中的 `invoke()` 依名稱呼叫它們：',
     "**Files:** open and message dialogs everywhere, save dialogs on the desktop, the paths of the files dropped on a desktop window, as the event `drop`, and the app's own data, cache and log folders.":
         '**檔案：**所有平台上的開啟對話框和訊息對話框、桌面上的儲存對話框、拖放到桌面視窗上的檔案路徑（透過 `drop` 事件），以及應用程式自己的資料、快取和日誌資料夾。',
-    "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop (`device.formFactor`), and the system's version, as the page starts.":
-        '**執行環境：**頁面啟動時，`device` 會告訴頁面它的平台、架構、裝置是手機、平板還是桌上型電腦（`device.formFactor`），以及系統版本。',
+    "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet, a TV or a desktop (`device.formFactor`), and the system's version, as the page starts.":
+        '**執行環境：**頁面啟動時，`device` 會告訴頁面它的平台、架構、裝置是手機、平板、電視還是桌上型電腦（`device.formFactor`），以及系統版本。',
     '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
         '**系統 shell：**在預設瀏覽器中開啟連結、在 `shell({ openPath })` 允許的位置用預設應用程式開啟檔案、在資料夾中顯示檔案、把檔案移到垃圾桶。',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
@@ -98,8 +100,8 @@ export default {
     Limits: '限制',
     "**A page from a build tool:** Vite, Rsbuild, Rspack, webpack, Next.js's static export, Rollup, Rolldown, esbuild or Bun. The app carries its page and runs no server, so a page rendered at each request, as Next.js's dynamic routes, cannot be it: make it client-rendered, with its data from an API. To show a deployed site as it is, add `@crossbind/extension-page-navigation`, list the site's origin in `pageNavigation({ load })` and open it with `location.href`; it reaches none of the app's functions, and a store may turn down an app that only shows a website ([Security](/reference/app/security/)).":
         '**來自建置工具的頁面：**Vite、Rsbuild、Rspack、webpack、Next.js 的靜態匯出、Rollup、Rolldown、esbuild 或 Bun。應用程式附帶自己的頁面，且不執行伺服器，因此每次請求時渲染的頁面（例如 Next.js 的動態路由）不能作為應用程式的頁面：請改為用戶端渲染，從 API 取得資料。若要原樣顯示一個已部署的網站，請加入 `@crossbind/extension-page-navigation`，在 `pageNavigation({ load })` 中列出該網站的來源（origin），並用 `location.href` 開啟它；它無法存取應用程式的任何函式，而且應用程式商店可能會拒絕只顯示網站的應用程式（[安全性](/reference/app/security/)）。',
-    '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later.':
-        '**macOS 11、iOS 15.1 和 Android 13** 或更新版本：iOS 僅支援 arm64，Android 支援 arm64-v8a 和 x86_64，且需要 Android System WebView 116 或更新版本。',
+    '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later. An Android TV app runs from Android 12 on, on 32-bit armeabi-v7a too.':
+        '**macOS 11、iOS 15.1 和 Android 13** 或更新版本：iOS 僅支援 arm64，Android 支援 arm64-v8a 和 x86_64，且需要 Android System WebView 116 或更新版本。Android TV 應用程式可在 Android 12 以上版本執行，也支援 32 位元的 armeabi-v7a。',
     '**Linux** needs a glibc system with WebKitGTK 4.1, release 2.40 or later. **Windows** needs the WebView2 Runtime, which Windows 11 includes.':
         '**Linux** 需要搭載 WebKitGTK 4.1（2.40 或更新版本）的 glibc 系統。**Windows** 需要 WebView2 Runtime，Windows 11 已內建。',
     '**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](/reference/app/limits/) lists what is still unchecked on each platform.':

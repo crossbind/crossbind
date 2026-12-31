@@ -73,7 +73,7 @@ export default {
         { type: 'h2', id: 'android', text: 'Android' },
         {
             type: 'p',
-            text: 'An Android app is a Gradle project crossbind writes anew on every build, with the host prebuilt in it for arm64-v8a and x86_64, so there is nothing in it to edit either.',
+            text: 'An Android app is a Gradle project crossbind writes anew on every build, with the host prebuilt in it for arm64-v8a and x86_64, and in a TV\'s package for armeabi-v7a too, so there is nothing in it to edit either.',
         },
         {
             type: 'code',

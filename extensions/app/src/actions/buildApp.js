@@ -22,12 +22,13 @@ import {
 import writeXcodeProject, { HERMES_SLICES, writeInfoTexts } from './xcodeProject.js';
 import writeGradleProject, { androidPermissions } from './gradleProject.js';
 import { packageAndroidRelease } from './androidGradle.js';
+import { TV_MIN_SDK, TV_OUTPUT, isTv } from '../utils/androidTv.js';
 import { compileSwift, swiftLinkArgs } from './appSwift.js';
 import { unpackPackages } from './linuxPackages.js';
 import { APPLE_SIGNING, appleSigning, notarizeApp } from './appleSigning.js';
 import { windowsSigner } from '@crossbind/extension-windows/signing';
 import { xmlPlist } from '../utils/plist.js';
-import { androidIcons, iosIcon, linuxIcon, macIcon, readAppIcon, windowsIcon } from '../utils/appIcon.js';
+import { androidIcons, iosIcon, linuxIcon, macIcon, readAppIcon, readBanner, windowsIcon } from '../utils/appIcon.js';
 import resolveAppHostRoot, { resolveAppEmbindJsiRoot } from '../utils/resolveAppHost.js';
 import resolveHermes, { HERMES } from '../utils/hermes.js';
 import extensionsInApp from './extensionsInApp.js';
@@ -64,6 +65,7 @@ export function appLayout(target) {
 export function appOutputName(target) {
     const { name } = appConfig().general;
     if (target.platform === 'darwin') return `${name}.app`;
+    if (isTv(target)) return `${name}-${TV_OUTPUT}`;
     if (['ios', 'android'].includes(target.platform)) return `${name}-${target.platform}`;
     return `${name}-${target.platform}-${target.arch}`;
 }
@@ -123,7 +125,8 @@ async function hostInputs(target) {
     assertAppRunner(target);
     const inputs = [host().container.image(host().container.role(target), target.platform === 'android' ? 'linux/amd64' : undefined)];
     if (target.platform === 'android') {
-        return { hermes: `${IMAGE_HERMES}/android`, cmakeArgs: [], inputs };
+        // Linked against the oldest Android it runs on, whose libraries lack what a newer one has.
+        return { hermes: `${IMAGE_HERMES}/android`, cmakeArgs: isTv(target) ? [`-DCROSSBIND_ANDROID_PLATFORM=android-${TV_MIN_SDK}`] : [], inputs };
     }
     if (target.platform === 'win32') {
         return { hermes: `${IMAGE_HERMES}/win32-${target.arch}`, cmakeArgs: ['-DCROSSBIND_WEBVIEW2_INCLUDE=/opt/crossbind/webview2/include'], inputs };
@@ -313,7 +316,7 @@ function warnUnreasonedApis(project, privacy) {
 export function appNamesOf(target, projectName) {
     const suffix = target.buildType === 'debug' ? '.debug' : '';
     return {
-        appName: `${projectName}.${target.platform}-${target.arch}${suffix}${target.platform === 'darwin' ? '.app' : ''}`,
+        appName: `${projectName}.${isTv(target) ? TV_OUTPUT : target.platform}-${target.arch}${suffix}${target.platform === 'darwin' ? '.app' : ''}`,
         appJsName: `${projectName}.app${suffix}.js`,
     };
 }
@@ -411,7 +414,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
         };
         const extensions = extensionsOf('android');
         writeGradleProject(to, {
-            ...options, java: extensions.java, extensionPermissions: extensions.permissions, manifests: extensions.manifests, resources: extensions.resources, assets: extensions.assets, maven: extensions.maven,
+            ...options, banner: isTv(target) ? readBanner(extensions.tv.banner, appConfig().paths.project) : null, java: extensions.java, extensionPermissions: extensions.permissions, manifests: extensions.manifests, resources: extensions.resources, assets: extensions.assets, maven: extensions.maven,
             cleartext: extensions.cleartext, strings: extensions.strings, window: extensions.window, targetSystem: needs?.targetSystem,
         });
         prohibitedLines(extensions.prohibited, [['app({ permissions })', androidPermissions(options.permissions)], ...extensions.permissionOwners]).forEach((line) => console.warn(line));
@@ -539,7 +542,7 @@ export default async function buildApp(target, { bridges = [], force = false, na
         return false;
     }
 
-    const platformPrefix = `App-${buildType}`;
+    const platformPrefix = `App${isTv(target) ? 'Tv' : ''}-${buildType}`;
     const workDir = `${build}/${platformPrefix}/${target.path}`;
     const { name } = appConfig().general;
     // An Android app's activity loads its host by this one name.

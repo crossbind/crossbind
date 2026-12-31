@@ -1,7 +1,7 @@
 export default function back() {
     return {
         name: 'back',
-        contract: 13,
+        contract: 15,
         root: import.meta.dirname,
         gives: {
             'app:part': {

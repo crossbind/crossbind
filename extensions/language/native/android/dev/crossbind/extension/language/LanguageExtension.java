@@ -1,6 +1,7 @@
 package dev.crossbind.extension.language;
 
 import android.app.LocaleManager;
+import android.os.Build;
 import android.os.LocaleList;
 
 import dev.crossbind.app.Extension;
@@ -16,6 +17,11 @@ import org.json.JSONObject;
 public final class LanguageExtension implements Extension {
     @Override
     public void call(ExtensionHost host, String function, JSONObject options, Call call) {
+        // Android 12 has no setting of an app's language: the page keeps the choice itself.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            call.resolve(new JSONObject());
+            return;
+        }
         LocaleManager manager = host.activity().getSystemService(LocaleManager.class);
         if ("choose".equals(function)) manager.setApplicationLocales(LocaleList.forLanguageTags(options.optString("language")));
         List<String> chosen = tagsOf(manager.getApplicationLocales());

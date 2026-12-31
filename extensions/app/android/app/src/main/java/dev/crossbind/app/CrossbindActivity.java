@@ -45,8 +45,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.TextView;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 
 import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebMessagePortCompat;
@@ -282,12 +280,7 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     private Set<String> listed;
     // Back walks the page's history first, as in a browser; with none left, the system's own back leaves the app. While
     // the keyboard shows in the window, Back takes it down and does nothing else.
-    private final OnBackInvokedCallback back = () -> {
-        WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();
-        if (insets == null || !insets.isVisible(WindowInsets.Type.ime())) webView.goBack();
-        else getWindow().getInsetsController().hide(WindowInsets.Type.ime());
-    };
-    private boolean isBackTaken;
+    private BackHolder back;
     // A served origin ended: once the app's own page is the one the WebView shows, its history holds that page alone,
     // back and forward, so that Back leaves the app as before, however the origin's page went.
     private boolean forgetsHistory;
@@ -1075,16 +1068,33 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     // The callback is taken only while the page has history to go back to, so the system's back animates leaving.
     private void matchBack() {
         boolean canGoBack = webView.canGoBack();
-        if (canGoBack == isBackTaken) return;
-        OnBackInvokedDispatcher dispatcher = getOnBackInvokedDispatcher();
-        if (canGoBack) dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back);
-        else dispatcher.unregisterOnBackInvokedCallback(back);
-        isBackTaken = canGoBack;
+        if (canGoBack == (back != null)) return;
+        if (canGoBack) back = BackHolder.hold(this, BackHolder.PRIORITY_DEFAULT, this::goBack);
+        else releaseBack();
+    }
+
+    private void goBack() {
+        WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();
+        if (insets == null || !insets.isVisible(WindowInsets.Type.ime())) webView.goBack();
+        else getWindow().getInsetsController().hide(WindowInsets.Type.ime());
+    }
+
+    private void releaseBack() {
+        if (back != null) back.release();
+        back = null;
+    }
+
+    // Android 12's Back. A newer Android tells who holds it.
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (!BackHolder.isTaken(this)) super.onBackPressed();
     }
 
     @Override
     protected void onDestroy() {
         tellExtensions((extension) -> extension.onDestroy(this));
+        BackHolder.releaseAll(this);
         // A download page-downloads heard of that waits for its picker, or its answer, ends with the activity.
         for (Download pending : downloads) {
             if (pending.frame != null) finished(pending, "the app's activity went away", "");
@@ -1127,18 +1137,19 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
                 + "}";
     }
 
-    // Where the app runs, as crossbind/app's device reads it from the page's start: a ChromeOS device a desktop, and one
-    // whose screen's shorter side has TABLET_WIDTH_DP a tablet, as the activity starts.
+    // Where the app runs, as crossbind/app's device reads it from the page's start: a ChromeOS device a desktop, an
+    // Android TV a tv, and one whose screen's shorter side has TABLET_WIDTH_DP a tablet, as the activity starts.
     private String deviceJson() {
         String arch = System.getProperty("os.arch", "");
         boolean isDesktop = getPackageManager().hasSystemFeature(PackageManager.FEATURE_PC);
+        boolean isTv = getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK);
         boolean isTablet = getResources().getConfiguration().smallestScreenWidthDp >= TABLET_WIDTH_DP;
         try {
             JSONObject os = new JSONObject().put("name", "Android").put("version", Build.VERSION.RELEASE).put("apiLevel", Build.VERSION.SDK_INT);
             return new JSONObject()
                     .put("platform", "android")
-                    .put("arch", "aarch64".equals(arch) ? "arm64" : "x86_64".equals(arch) ? "x64" : arch)
-                    .put("formFactor", isDesktop ? "desktop" : isTablet ? "tablet" : "phone")
+                    .put("arch", "aarch64".equals(arch) ? "arm64" : "x86_64".equals(arch) ? "x64" : arch.startsWith("arm") ? "arm" : arch)
+                    .put("formFactor", isDesktop ? "desktop" : isTv ? "tv" : isTablet ? "tablet" : "phone")
                     .put("os", os)
                     .put("isVirtual", Build.HARDWARE.equals("ranchu") || Build.HARDWARE.equals("goldfish"))
                     .toString();
@@ -1355,8 +1366,7 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
             view.destroy();
             webView = null;
             // Its history went with it, so Back is the system's own until then.
-            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
-            isBackTaken = false;
+            releaseBack();
             isRendererGone = true;
             return true;
         }
@@ -1663,7 +1673,7 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
         File stamp = new File(dir, ".installed");
         try {
             String install = String.valueOf(getPackageManager()
-                    .getPackageInfo(getPackageName(), PackageManager.PackageInfoFlags.of(0)).lastUpdateTime);
+                    .getPackageInfo(getPackageName(), 0).lastUpdateTime);
             if (stamp.exists() && install.equals(new String(Files.readAllBytes(stamp.toPath()), StandardCharsets.UTF_8))) return dir;
             delete(dir);
             copyAssets("app", dir);

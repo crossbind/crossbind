@@ -55,6 +55,9 @@ export function extensionsInStore(extensions) {
     });
 }
 
+// The extensions of a TV's package, without those for a device it is not, as a headset.
+export const extensionsOnTv = (extensions) => extensions.filter(({ gives }) => gives?.['app:part']?.android?.tv !== false);
+
 export function partsOf(extensions) {
     const parts = extensions.map(withPart).filter(item => item.gives?.['app:part']).map(({ name, root, by, app, gives }) => {
         checkPartName(name, root);

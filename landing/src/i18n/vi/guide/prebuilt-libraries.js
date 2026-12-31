@@ -17,8 +17,8 @@ export default {
         'Recipe, metadata giấy phép, tên file header và những gì cấu hình của bạn khai báo. Được cài cùng mọi biến thể.',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         'Thư viện wasm32, `st` và `mt`, cho trình duyệt, Node.js và edge.',
-    'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        'Thư viện arm64-v8a và x86_64, cho [Ứng dụng](/guide/apps/) và [React Native](/guide/react-native/).',
+    'arm64-v8a and x86_64 libraries, and armeabi-v7a ones for TVs, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Thư viện arm64-v8a và x86_64, cùng thư viện armeabi-v7a cho TV, cho [Ứng dụng](/guide/apps/) và [React Native](/guide/react-native/).',
     'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         'Thư viện cho thiết bị và simulator, cho [Ứng dụng](/guide/apps/) và [React Native](/guide/react-native/).',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':

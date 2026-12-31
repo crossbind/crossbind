@@ -144,11 +144,23 @@ export function archiveOf(config, target) {
 // A library's own Source build is named after its first archive; any other project's after the project.
 export const sourceArchiveName = (config, target) => (config.library && Object.keys(archiveOf(config, target).libs)[0]) || config.general.name;
 
+// The processors a library's package holds files for on the target's platform.
+function builtArchs(config, { platform }) {
+    const dir = `${config.paths.output}/prebuilt`;
+    if (!fs.existsSync(dir)) return [];
+    const found = fs.readdirSync(dir).map((name) => name.match(/^(.+)-(?:st|mt)-(?:release|debug)$/)?.[1]).filter((name) => name?.startsWith(`${platform}-`));
+    return [...new Set(found.map((name) => name.slice(platform.length + 1)))];
+}
+
 export function checkArchive(config, target) {
     const { libs } = archiveOf(config, target);
     for (const file of Object.values(libs)) {
         if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
-            throw new Error(`crossbind: ${config.general.name} is missing ${file}. Build ${config.package.name} for ${targetPathOf(target)} first.`);
+            const others = builtArchs(config, target);
+            const what = others.length && !others.includes(target.arch)
+                ? `has no build for ${target.arch}, only for ${others.join(' and ')}: it is missing ${file}`
+                : `is missing ${file}`;
+            throw new Error(`crossbind: ${config.general.name} ${what}. Build ${config.package.name} for ${targetPathOf(target)} first.`);
         }
     }
 }

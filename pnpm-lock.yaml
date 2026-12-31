@@ -183,6 +183,9 @@ importers:
         specifier: 11.3.0
         version: 11.3.0(preact-render-to-string@6.8.4)
     devDependencies:
+      '@crossbind/extension-android-tv':
+        specifier: workspace:^
+        version: link:../extensions/android-tv
       '@crossbind/extension-app':
         specifier: workspace:^
         version: link:../extensions/app
@@ -1066,6 +1069,9 @@ importers:
       '@crossbind/extension-activities':
         specifier: workspace:^
         version: link:../../extensions/activities
+      '@crossbind/extension-android-tv':
+        specifier: workspace:^
+        version: link:../../extensions/android-tv
       '@crossbind/extension-app':
         specifier: workspace:^
         version: link:../../extensions/app
@@ -3127,6 +3133,9 @@ importers:
 
   extensions/android-tv:
     dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
       '@crossbind/extension-app':
         specifier: workspace:^
         version: link:../app

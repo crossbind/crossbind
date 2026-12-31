@@ -30,6 +30,8 @@ export default {
         '接続した Android デバイスかエミュレーターにアプリをインストールし、開発サーバーで開きます。crossbind はエミュレーターを起動しません。エミュレーターを起動するか、USB デバッグを有効にしたスマートフォンを接続してください。複数接続している場合は `ANDROID_SERIAL` を設定します。Apple シリコンの Mac では amd64 のビルドイメージがエミュレーションで動くので、ネイティブコードを編集した後、アプリが再び開くまでしばらくかかります。',
     "Writes the app's Gradle project and its release `.apk`, for arm64-v8a and x86_64, and an `.aab` with an upload key.":
         'アプリの Gradle プロジェクトと、arm64-v8a と x86_64 向けのリリース用 `.apk` を書き出し、アップロード鍵があれば `.aab` も書き出します。',
+    "Writes the app's package for Android TV, once `androidTV({ banner })` of [the Android TV extension](/reference/config/crossbind-config/#android-tv) is among the extensions.":
+        '[Android TV 拡張機能](/reference/config/crossbind-config/#android-tv)の `androidTV({ banner })` を拡張機能に加えると、アプリの Android TV 向けパッケージを書き出します。',
     "Builds the project that `crossbind build -p ios` or `-p android` wrote and opens the app in the iOS Simulator, on an iPhone or iPad with `-a device`, or on the attached Android device, on its own page with no dev server. The page's console shows in the terminal.":
         '`crossbind build -p ios` または `-p android` が書き出したプロジェクトをビルドし、アプリを iOS シミュレーター、iPhone や iPad（`-a device` を指定）、または接続した Android デバイスで、開発サーバーなしにアプリ自身のページで開きます。ページのコンソールはターミナルに表示されます。',
     "The template has an npm script for each: `npm run dev`, `npm run build:windows`, `npm run dev:android` and so on. macOS apps build with Xcode's command line tools, iOS apps with Xcode. Linux, Windows and Android apps build in crossbind's Docker images on this machine, under the default runner or `RUNNER=docker-exec`; a [remote](/guide/remote-builds/) or local runner cannot build them.":
@@ -43,8 +45,8 @@ export default {
         'ページはアプリ自身の関数を `@crossbind/extension-app/page` からインポートし、アプリの C++ は `<crossbind/extension.h>` の `invoke()` で名前を指定してそれに到達します：',
     "**Files:** open and message dialogs everywhere, save dialogs on the desktop, the paths of the files dropped on a desktop window, as the event `drop`, and the app's own data, cache and log folders.":
         '**ファイル：** どこでも使える開くダイアログとメッセージダイアログ、デスクトップの保存ダイアログ、デスクトップのウィンドウにドロップされたファイルのパス（`drop` イベント）、アプリ自身のデータ、キャッシュ、ログのフォルダー。',
-    "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop (`device.formFactor`), and the system's version, as the page starts.":
-        '**動作環境：** `device` は、ページの起動時に、プラットフォーム、アーキテクチャ、デバイスがスマートフォン、タブレット、デスクトップのどれか（`device.formFactor`）、システムのバージョンをページに伝えます。',
+    "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet, a TV or a desktop (`device.formFactor`), and the system's version, as the page starts.":
+        '**動作環境：** `device` は、ページの起動時に、プラットフォーム、アーキテクチャ、デバイスがスマートフォン、タブレット、テレビ、デスクトップのどれか（`device.formFactor`）、システムのバージョンをページに伝えます。',
     '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
         '**シェル：** 既定のブラウザーでリンクを開く、`shell({ openPath })` が許す場所でファイルを既定のアプリで開く、ファイルをフォルダーで表示する、ファイルをゴミ箱に移す。',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
@@ -100,8 +102,8 @@ export default {
     Limits: '制限',
     "**A page from a build tool:** Vite, Rsbuild, Rspack, webpack, Next.js's static export, Rollup, Rolldown, esbuild or Bun. The app carries its page and runs no server, so a page rendered at each request, as Next.js's dynamic routes, cannot be it: make it client-rendered, with its data from an API. To show a deployed site as it is, add `@crossbind/extension-page-navigation`, list the site's origin in `pageNavigation({ load })` and open it with `location.href`; it reaches none of the app's functions, and a store may turn down an app that only shows a website ([Security](/reference/app/security/)).":
         '**ビルドツールで作ったページ：** Vite、Rsbuild、Rspack、webpack、Next.js の静的エクスポート、Rollup、Rolldown、esbuild、Bun。アプリはページを同梱し、サーバーを動かさないので、Next.js の動的ルートのようにリクエストごとにレンダリングするページは使えません。データを API から取得する、クライアントでレンダリングするページにしてください。デプロイ済みのサイトをそのまま表示するには、`@crossbind/extension-page-navigation` を追加し、`pageNavigation({ load })` にサイトのオリジンを登録して、`location.href` で開きます。そのサイトはアプリの機能に一切アクセスできず、Web サイトを表示するだけのアプリはストアに却下されることがあります（[セキュリティ](/reference/app/security/)）。',
-    '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later.':
-        '**macOS 11、iOS 15.1、Android 13** 以降：iOS は arm64 のみ、Android は arm64-v8a と x86_64 で、Android System WebView 116 以降が必要です。',
+    '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later. An Android TV app runs from Android 12 on, on 32-bit armeabi-v7a too.':
+        '**macOS 11、iOS 15.1、Android 13** 以降：iOS は arm64 のみ、Android は arm64-v8a と x86_64 で、Android System WebView 116 以降が必要です。Android TV アプリは Android 12 以降で動作し、32 ビットの armeabi-v7a にも対応します。',
     '**Linux** needs a glibc system with WebKitGTK 4.1, release 2.40 or later. **Windows** needs the WebView2 Runtime, which Windows 11 includes.':
         '**Linux** には、WebKitGTK 4.1（リリース 2.40 以降）がある glibc のシステムが必要です。**Windows** には WebView2 Runtime が必要で、Windows 11 には含まれています。',
     '**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](/reference/app/limits/) lists what is still unchecked on each platform.':

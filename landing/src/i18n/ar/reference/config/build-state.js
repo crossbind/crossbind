@@ -24,8 +24,8 @@ export default {
     'Choose `wasi-cli` for a command or `wasi-http` for an HTTP component on `wasi`.':
         'على `wasi`، يُختار `wasi-cli` للأمر أو `wasi-http` لمكوّن HTTP.',
     Android: 'Android',
-    'Choose an ABI supported by the platform. React Native requests its native module from Gradle.':
-        'يُختار ABI تدعمه المنصة. ويطلب React Native وحدته الأصلية من Gradle.',
+    'The machines are `arm64`, `x64` and the 32-bit `arm`, which a TV may run alone. A library’s own package builds all three. An app builds `arm` in its package for TVs, and no other output does unless you name it. React Native requests its native module from Gradle.':
+        'الأجهزة هي `arm64` و `x64` و `arm` بنظام 32 بت، وقد لا يشغّل التلفاز سواها. وتبني حزمة المكتبة نفسها الثلاثة كلها. أما التطبيق فيبني `arm` في حزمته الخاصة بالتلفاز، ولا يفعل ذلك أي مخرج آخر ما لم يُذكر اسمها صراحةً. ويطلب React Native وحدته الأصلية من Gradle.',
     'Extension context': 'سياق الملحق',
     'Read the arguments of your extension callback. The [descriptor](/reference/extension-api/descriptor/) determines which callbacks crossbind calls.':
         'تُقرأ وسيطات دالة رد النداء في الملحق. ويحدد [الواصف](/reference/extension-api/descriptor/) دوال رد النداء التي يستدعيها crossbind.',

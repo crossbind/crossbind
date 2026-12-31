@@ -16,8 +16,8 @@ export default {
         '配方、许可证元数据、头文件名称，以及你的配置列出的内容。随每个变体一起安装。',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         'wasm32 库（`st` 和 `mt`），用于浏览器、Node.js 和边缘运行环境。',
-    'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        'arm64-v8a 和 x86_64 库，用于[应用](/guide/apps/)和 [React Native](/guide/react-native/)。',
+    'arm64-v8a and x86_64 libraries, and armeabi-v7a ones for TVs, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'arm64-v8a 和 x86_64 库，以及面向电视的 armeabi-v7a 库，用于[应用](/guide/apps/)和 [React Native](/guide/react-native/)。',
     'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         '真机和模拟器库，用于[应用](/guide/apps/)和 [React Native](/guide/react-native/)。',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':

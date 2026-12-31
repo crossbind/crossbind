@@ -593,9 +593,9 @@ function desktopBytes(platform, arch, library = true) {
         bytes.writeUInt16LE(arch === 'x64' ? 0x8664 : 0xaa64, 68);
         bytes.writeUInt16LE(library ? 0x2002 : 2, 86);
     } else {
-        bytes.write('\x7fELF\x02\x01');
+        bytes.write(arch === 'arm' ? '\x7fELF\x01\x01' : '\x7fELF\x02\x01');
         bytes.writeUInt16LE(library ? 3 : 2, 16);
-        bytes.writeUInt16LE(arch === 'x64' ? 62 : 183, 18);
+        bytes.writeUInt16LE({ x64: 62, arm64: 183, arm: 40 }[arch], 18);
     }
     return bytes;
 }
@@ -886,6 +886,11 @@ test('offers an arm64 APK and a bundle, reads Android facts from the selected pr
     for (const abi of ['arm64-v8a=false', 'x86=true', 'x86_64=true', 'armeabi-v7a=true']) {
         expect(() => facts('architectures/' + abi)).toThrow('select only arm64-v8a');
     }
+    expect(() => facts('architectures/armeabi-v7a=true')).toThrow("arch: ['arm64', 'arm']");
+    const both = { targets: [target, { ...target, arch: 'arm' }] };
+    expect(outputFor(outputs, { ...target, arch: 'arm' })).toBeDefined();
+    expect(facts('architectures/armeabi-v7a=true', both).id).toBe('com.example.crossbindspike');
+    expect(() => facts('', both)).toThrow('select only arm64-v8a and armeabi-v7a');
     expect(() => facts('apk_expansion/enable=true')).toThrow('without APK expansion');
     expect(() => facts('gradle_build/export_format=1')).toThrow('Use Gradle Build');
     expect(() => facts('gradle_build/export_format=2')).toThrow('Export APK or Export AAB');
@@ -1008,6 +1013,30 @@ test.skipIf(isWindows)('exports an Android GDExtension inside a single APK, insp
     expect(Object.values(assemble())[0].name).toBe(name);
     fs.writeFileSync(upath.join(target.work, 'libcrossbind.so'), desktopBytes('android', 'x64'));
     expect(() => libraries({ targets: [target] })).toThrow('android arm64 library');
+});
+
+test.skipIf(isWindows)('a TV game is one package for both processors, checked for the engine and the library of each', () => {
+    const program = fakeGodot();
+    const targets = ['arm64', 'arm'].map(arch => desktopTarget('android', arch, 'debug'));
+    const names = ['libcrossbind.android.debug.arm64.so', 'libcrossbind.android.debug.arm32.so'];
+    writeFiles(game, {
+        'export_presets.cfg': presetText(0, 'TV', 'gradle_build/use_gradle_build=true\narchitectures/armeabi-v7a=true', 'Android'),
+        'android/build/build.gradle': 'installed',
+        'addons/crossbind/bin/crossbind.gdextension': gdextension({ api: '4.7', targets }),
+    });
+    targets.forEach(({ arch }, at) => fs.writeFileSync(upath.join(game, 'addons/crossbind/bin', names[at]), desktopBytes('android', arch)));
+    const calls = [];
+    const context = contextOf(program, calls, { platform: 'android', targets, buildType: 'debug' });
+    const entries = ['AndroidManifest.xml', ...['arm64-v8a', 'armeabi-v7a'].flatMap((abi, at) => [`lib/${abi}/libgodot_android.so`, `lib/${abi}/${names[at]}`])];
+    let missing;
+    context.run = (argv, opts) => {
+        if (argv[0] === 'unzip') return entries.filter((file) => file !== missing).join('\n');
+        if (!argv.includes('--export-debug')) return fakeRun(calls)(argv, opts);
+        fs.writeFileSync(argv.at(-1), 'apk');
+    };
+    const assemble = () => extensionOutput().assemble(context);
+    expect(Object.values(assemble())).toEqual([{ name: 'spike.android.debug.apk', form: 'apk' }]);
+    for (missing of entries) expect(assemble).toThrow(missing);
 });
 
 test.skipIf(isWindows)('exports the bundle a store asks for, signed with the upload key, and inspects it', () => {

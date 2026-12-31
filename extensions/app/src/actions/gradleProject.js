@@ -4,6 +4,7 @@ import { appLinkParts, appConfig, host } from '../crossbind.js';
 import { HERMES } from '../utils/hermes.js';
 import resolveAppHostRoot from '../utils/resolveAppHost.js';
 import { SIGNING } from './androidGradle.js';
+import { TV_MIN_SDK } from '../utils/androidTv.js';
 import { mergedVerification } from './mavenVerification.js';
 
 // The ABIs an Android app builds for: phones and Apple silicon's emulators, and the emulators of x86_64 machines.
@@ -205,6 +206,17 @@ ${items.map(({ title }, index) => `    <string name="crossbind_shortcut_${index}
 </resources>
 `;
 
+// What a TV's own list of apps opens the app by, and what no TV has, which Google Play takes an app that says nothing to need.
+const TV_BANNER = 'crossbind_banner';
+const TV_FEATURES = [
+    '    <uses-feature android:name="android.software.leanback" android:required="true" />',
+    '    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />',
+    '    <uses-feature android:name="android.hardware.faketouch" android:required="false" />',
+];
+const onTv = (manifest) => manifest
+    .replace('<application ', `$&android:banner="@drawable/${TV_BANNER}" `)
+    .replace('<category android:name="android.intent.category.LAUNCHER" />', '$&\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />');
+
 // The class of each extension's Java, which the activity calls by the extension's name, in the extensions' order.
 const extensionsJava = (java) => `// crossbind writes this file from the app's extensions: the class of each one's Java, under its name, and the holder of
 // each of the host's roles it holds.
@@ -234,7 +246,7 @@ final class Extensions {
 }
 `;
 
-const buildGradle = ({ id, label, version, abis, icon, launchMode, theme, targetSdk, libraries = [] }) => `// crossbind writes this project anew on every build: the module comes prebuilt in src/main/jniLibs/, and the app's
+const buildGradle = ({ id, label, version, abis, icon, launchMode, theme, minSdk, targetSdk, libraries = [] }) => `// crossbind writes this project anew on every build: the module comes prebuilt in src/main/jniLibs/, and the app's
 // files are in src/main/assets/app/.
 plugins {
     id 'com.android.application'
@@ -247,7 +259,7 @@ android {
     defaultConfig {
         applicationId ${groovyString(id)}
         // The module's libraries are built against this API level.
-        minSdk ${host().minimum('android')}
+        minSdk ${minSdk}
         targetSdk ${targetSdk}
         versionCode ${version.code}
         versionName ${groovyString(version.name)}
@@ -324,7 +336,7 @@ ${libraries.map((library) => `    implementation '${library}'\n`).join('')}}
 export default function writeGradleProject(to, {
     parts, id, label, version, icons = null, urlSchemes = [], fileTypes = [], links = [], shortcutItems = [], background = null, darkBackground = null,
     permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], assets = [], maven = [], cleartext = false, strings = {}, languages = [], window = null,
-    targetSystem,
+    banner = null, targetSystem,
 }) {
     const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the Android app ${name} is built, so there is no Gradle project to write.`);
@@ -368,6 +380,7 @@ export default function writeGradleProject(to, {
             '                <category android:name="com.oculus.intent.category.2D" />',
         ].join('\n'));
     }
+    if (banner) text = onTv(text);
     if (added.some((part) => part.isMovable)) text = text.replace('<manifest ', `$&${INSTALL_LOCATION}="auto" `);
     // Both AARs claim the same two application attributes. Preserve both sets of exclusions
     // for cloud backup and device transfer when the manifest merger cannot pick one.
@@ -408,7 +421,7 @@ ${exclusions}
     // A replacer, as the extensions' text may hold what a replacement string reads as a pattern, as $&.
     fs.writeFileSync(manifest, text
         .replace(INTERNET, () => [
-            INTERNET, ...usesPermissions(permissions, extensionPermissions), ...own('manifest', '    '),
+            INTERNET, ...usesPermissions(permissions, extensionPermissions), ...(banner ? TV_FEATURES : []), ...own('manifest', '    '),
             ...optionalFeatures(permissions, added.map((part) => part.manifest)),
         ].join('\n'))
         .replace(ACTIVITY_END, () => [
@@ -442,6 +455,10 @@ ${exclusions}
             fs.mkdirSync(path.dirname(path.join(main, 'res', file)), { recursive: true });
             fs.writeFileSync(path.join(main, 'res', file), content);
         });
+    }
+    if (banner) {
+        fs.mkdirSync(path.join(main, 'res', 'drawable-xhdpi'), { recursive: true });
+        fs.copyFileSync(banner, path.join(main, 'res', 'drawable-xhdpi', `${TV_BANNER}.png`));
     }
     fs.mkdirSync(path.join(main, 'res', 'values'), { recursive: true });
     fs.writeFileSync(path.join(main, 'res', 'values', 'background.xml'), backgroundValues(background));
@@ -477,6 +494,7 @@ ${exclusions}
         id, label, version, abis: parts.map(({ arch }) => arch), icon: icons ? '@mipmap/ic_launcher' : '@android:drawable/sym_def_app_icon',
         launchMode: immersive || urlSchemes.length + fileTypes.length + links.length + shortcutItems.length > 0 ? 'singleTask' : 'standard',
         theme: immersive ? '@android:style/Theme.Black.NoTitleBar.Fullscreen' : background ? '@style/CrossbindBackground' : DAY_NIGHT,
+        minSdk: banner ? TV_MIN_SDK : host().minimum('android'),
         targetSdk: targetSystem ?? (immersive ? IMMERSIVE_TARGET_SDK : TARGET_SDK), libraries,
     }));
     return to;

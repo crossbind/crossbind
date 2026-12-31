@@ -84,6 +84,19 @@ What the page takes from the system on a phone is `@crossbind/extension-native-u
 - A run that ends taps the phone, once where it is done and otherwise where it went wrong, and its output comes into
   view.
 
+## On an Android TV
+
+A TV has a package of its own, `-o android-tv`: without the headset's parts, for Android 12 and later, and for 32-bit code
+too, as Google Play asks of a TV app. The TV lists it by `tv-banner.png`, and its remote walks the page
+(`takeArrows()` of `@crossbind/extension-android-tv/page`):
+
+- An arrow key moves the focus to the nearest control that way, or scrolls the text there is to read first.
+- A field the arrows reach takes no typing until OK, which opens the keyboard. Back closes it, and the arrows walk on.
+
+```bash
+npx crossbind build -p android -o android-tv
+```
+
 ## Build
 
 ```bash

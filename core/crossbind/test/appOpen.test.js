@@ -11,7 +11,7 @@ import state from './projectFixture.js';
 // The phones' own steps, stood in for: what each builds, the id the build carries, the device it opens on and the app
 // it opens, which ends when the test ends it.
 const calls = [];
-const phone = { id: 'dev.demo' };
+const phone = { id: 'dev.demo', isTv: false };
 function opened(device) {
     const child = new EventEmitter();
     child.exitCode = null;
@@ -65,9 +65,9 @@ vi.mock('../../../extensions/app/src/actions/androidGradle.js', async (original)
 vi.mock('../../../extensions/android/applicationIdOf.js', () => ({ default: vi.fn(() => phone.id) }));
 vi.mock('../../../extensions/app/src/actions/androidDevice.js', async (original) => ({
     ...await original(),
-    attachedDevice: vi.fn(() => {
+    attachedDevice: vi.fn(({ hasTv = false } = {}) => {
         calls.push('device');
-        return { serial: 'emulator-5554', abi: 'arm64-v8a' };
+        return { serial: 'emulator-5554', abi: 'arm64-v8a', ...(hasTv && phone.isTv && { isTv: true }) };
     }),
     removeFromDevice: vi.fn((serial, id) => calls.push(`remove ${id} from ${serial}`)),
     default: vi.fn((file, options) => {
@@ -100,6 +100,7 @@ beforeEach(() => {
     state.config = { general: { name: 'demo' }, paths: { output: dir } };
     calls.length = 0;
     phone.id = 'dev.demo';
+    phone.isTv = false;
     app = undefined;
     vi.stubEnv('CI', 'true');
 });
@@ -170,6 +171,26 @@ describe('crossbind app open', () => {
         expect(calls).toEqual([`build ${dir}/demo-android`, 'device', `open ${apk} on emulator-5554`]);
         expect(openOnDevice.mock.calls.at(-1)[1].env).toEqual({ CROSSBIND_APP_CONSOLE: '1' });
         expect(JSON.parse(fs.readFileSync(json, 'utf8'))).toEqual({ id: 'dev.demo', device: 'emulator-5554', file: apk });
+    });
+
+    test("opens the TV's package on a TV, where the app has one", async () => {
+        for (const name of ['demo-android', 'demo-android-tv']) fs.mkdirSync(upath.join(dir, name));
+        const opened = async () => {
+            calls.length = 0;
+            await ended(open(command('android')));
+            return calls.find((call) => call.startsWith('build'));
+        };
+        phone.isTv = true;
+        expect(await opened()).toBe(`build ${dir}/demo-android`);
+
+        state.config.extensions = [{ name: 'android-tv', gives: { 'app:part': { android: { tv: { banner: 'banner.png' } } } } }];
+        expect(await opened()).toBe(`build ${dir}/demo-android-tv`);
+        phone.isTv = false;
+        expect(await opened()).toBe(`build ${dir}/demo-android`);
+
+        phone.isTv = true;
+        fs.rmSync(upath.join(dir, 'demo-android-tv'), { recursive: true });
+        await expect(open(command('android'))).rejects.toThrow('run crossbind build -p android -o android-tv first.');
     });
 
     test('opens an app it built before again, without a build', async () => {

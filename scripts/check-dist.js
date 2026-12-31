@@ -9,7 +9,7 @@
  *   2. Checks the expected prebuilt targets exist:
  *        wasm    → wasm-wasm32-mt-release, wasm-wasm32-st-release
  *        ios     → ios-iphoneos-mt-release, ios-iphonesimulator-mt-release
- *        android → android-arm64-v8a-mt-release, android-x86_64-mt-release
+ *        android → android-arm64-v8a-mt-release, android-x86_64-mt-release, android-armeabi-v7a-mt-release
  *        darwin  → darwin-arm64-mt-release, darwin-x64-mt-release
  *        linux   → linux-arm64-mt-release, linux-x64-mt-release
  *        linuxmusl → linuxmusl-arm64-mt-release, linuxmusl-x64-mt-release
@@ -36,7 +36,7 @@ const QUIET = process.argv.includes('--quiet');
 const PLATFORM_TARGETS = {
     wasm: ['wasm-wasm32-mt-release', 'wasm-wasm32-st-release'],
     ios: ['ios-iphoneos-mt-release', 'ios-iphonesimulator-mt-release'],
-    android: ['android-arm64-v8a-mt-release', 'android-x86_64-mt-release'],
+    android: ['android-arm64-v8a-mt-release', 'android-x86_64-mt-release', 'android-armeabi-v7a-mt-release'],
     darwin: ['darwin-arm64-mt-release', 'darwin-x64-mt-release'],
     linux: ['linux-arm64-mt-release', 'linux-x64-mt-release'],
     linuxmusl: ['linuxmusl-arm64-mt-release', 'linuxmusl-x64-mt-release'],

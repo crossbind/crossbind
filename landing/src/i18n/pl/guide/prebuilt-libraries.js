@@ -17,8 +17,8 @@ export default {
         'Przepis, metadane licencji, nazwa plików nagłówkowych i to, co ma na liście Twoja konfiguracja. Instalowany z każdym wariantem.',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         'Biblioteki wasm32, `st` i `mt`, dla przeglądarki, środowiska Node.js i edge.',
-    'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        'Biblioteki arm64-v8a i x86_64 dla [aplikacji](/guide/apps/) i frameworka [React Native](/guide/react-native/).',
+    'arm64-v8a and x86_64 libraries, and armeabi-v7a ones for TVs, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Biblioteki arm64-v8a i x86_64 oraz armeabi-v7a dla telewizorów, dla [aplikacji](/guide/apps/) i frameworka [React Native](/guide/react-native/).',
     'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         'Biblioteki dla urządzeń i symulatora, dla [aplikacji](/guide/apps/) i frameworka [React Native](/guide/react-native/).',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':

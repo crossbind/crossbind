@@ -93,15 +93,20 @@ export async function buildPageUpdate({ platform, project, settings, outDir, out
     const { product, page } = await output('app');
     const { privateKey, version } = signingFor({ project, settings, product: { ...product, update } });
     if (!product.id) throw new Error("crossbind: an update's signature covers the app's id: set app({ id }) in crossbind.config.js.");
+    const packages = [{ product, page }];
+    for (const other of (product.outputs ?? []).filter((one) => one !== 'app')) packages.push(await output(other));
     const name = HOST_PLATFORMS[platform] ?? platform;
-    const target = `${name}-${product.nativePart}`;
-    const address = addressOf(update.pageUrl, target);
     const to = path.join(outDir, 'updates');
-    const built = await page();
+    const pages = [];
+    for (const one of packages) pages.push(await one.page());
     dropEarlier(to, name);
-    writePageUpdate({ page: built, to, name: fileOf(address), id: product.id, target, version, privateKey });
-    log(`crossbind: ${product.name} ${version}'s page for ${platform} is in ${path.relative(project.root, to) || to}. ${update.uploadTo
-        ? `crossbind updater upload puts it at ${address}.`
-        : `Upload the files there first and ${fileOf(address)} last, to where ${address} is.`}`);
-    await warnOfAddress(address, version, warn);
+    for (const [index, { product: { nativePart } }] of packages.entries()) {
+        const target = `${name}-${nativePart}`;
+        const address = addressOf(update.pageUrl, target);
+        writePageUpdate({ page: pages[index], to, name: fileOf(address), id: product.id, target, version, privateKey });
+        log(`crossbind: ${product.name} ${version}'s page for ${platform} is in ${path.relative(project.root, to) || to}. ${update.uploadTo
+            ? `crossbind updater upload puts it at ${address}.`
+            : `Upload the files there first and ${fileOf(address)} last, to where ${address} is.`}`);
+        await warnOfAddress(address, version, warn);
+    }
 }

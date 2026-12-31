@@ -17,7 +17,7 @@ export function outputsOf(extensions = []) {
                     throw new Error(`crossbind: ${name} needs runsOn and build or assemble.`);
                 }
                 for (const key of Object.keys(spec)) if (!fields.has(key)) throw new Error(`crossbind: unknown field ${name}.${key}.`);
-                if (spec.optIn !== undefined && typeof spec.optIn !== 'function') throw new Error(`crossbind: ${name}.optIn must be a function.`);
+                if (![undefined, false].includes(spec.optIn) && typeof spec.optIn !== 'function') throw new Error(`crossbind: ${name}.optIn must be a function, or false.`);
                 if (spec.native !== undefined && (spec.native !== false || !spec.product || spec.binding || spec.compiles)) {
                     throw new Error(`crossbind: ${name}.native can only be false on a product without binding or compiles.`);
                 }

@@ -1,6 +1,6 @@
 import { planFor } from '../publish/plan.js';
 import { outputsOf, outputFor } from './outputs.js';
-import { jobsFor, resolvePlatform } from './targets.js';
+import { isOptional, jobsFor, resolvePlatform } from './targets.js';
 
 export const list = (value) => (Array.isArray(value) ? value : [value]);
 function catalog(extensions, byPlatform) {
@@ -62,7 +62,7 @@ function madeBy({ output, platforms, buildType = ['release'], threading, arch },
                 const request = [entry.threading, entry.buildType].join('/');
                 if (!chosen.has(request)) chosen.set(request, machinesFor(choices, arch, entry));
                 const machines = chosen.get(request);
-                if (machines ? !machines.includes(job.arch) : job.machine.optIn || (name && job.optIn)) continue;
+                if (machines ? !machines.includes(job.arch) : name ? job.optIn : isOptional(entry)) continue;
                 const key = [job.arch, job.threading, job.buildType].join('/');
                 if (seen.has(key)) continue;
                 seen.add(key);

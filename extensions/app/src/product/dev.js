@@ -1,9 +1,11 @@
 // crossbind app dev: the app on this computer, in the Simulator or on a phone, on the page its tool serves.
+import { appConfig } from '../crossbind.js';
 import { appLayout } from '../actions/buildApp.js';
 import openOnDevice, { attachedDevice } from '../actions/androidDevice.js';
 import { buildApk } from '../actions/androidGradle.js';
 import openInSimulator, { buildForSimulator } from '../actions/iosSimulator.js';
 import openOnIosDevice, { buildForIosDevice, connectedIosDevice, iosDevServer, iosDeviceAppEnv, teamOfPhone } from '../actions/iosDevice.js';
+import { TV_OUTPUT, hasTvPackage } from '../utils/androidTv.js';
 
 const STOP_MS = 5000;
 // The terminal's input stays the page's server's, as simctl, devicectl and adb would hand it to the device.
@@ -50,12 +52,15 @@ const simulator = () => ({
     prepare: ({ file }) => buildForSimulator(file, 'Debug'),
     open: ({ file, url }) => held(openInSimulator(file, { env: pageAt(url), stdio, show: process.env.CI !== 'true' })),
 });
-const ABIS = { 'arm64-v8a': 'arm64', x86_64: 'x64' };
-const android = () => ({
-    arch: ABIS[attachedDevice().abi], form: 'project',
-    prepare: ({ file, run }) => buildApk(file, run),
-    open: ({ file, url }) => held(openOnDevice(file, { env: pageAt(url), stdio })),
-});
+const ABIS = { 'arm64-v8a': 'arm64', x86_64: 'x64', 'armeabi-v7a': 'arm' };
+const android = () => {
+    const { serial, abi, isTv } = attachedDevice({ hasTv: hasTvPackage(appConfig()) });
+    return {
+        arch: ABIS[abi], form: 'project', ...(isTv && { output: TV_OUTPUT }),
+        prepare: ({ file, run }) => buildApk(file, run),
+        open: ({ file, url }) => held(openOnDevice(file, { env: pageAt(url), stdio, serial })),
+    };
+};
 const desktop = ({ platform, start }) => ({
     arch: process.arch, form: 'app',
     open: ({ file, url }) => start([`${file}/${appLayout({ platform: ({ macos: 'darwin', windows: 'win32' })[platform] ?? platform }).executable}`], { env: pageAt(url) }),
@@ -74,7 +79,7 @@ export default async function open(context) {
     const way = ({ ios: isPhone ? iphone : simulator, android }[platform] ?? desktop)(context);
     console.log('To preview in a browser, switch to crossbind app dev --web.');
     return dev({
-        output: 'app', platform, arch: way.arch === 'device' ? 'device' : arch ?? way.arch, form: way.form, port, host: way.host ?? host,
+        output: way.output ?? 'app', platform, arch: way.arch === 'device' ? 'device' : arch ?? way.arch, form: way.form, port, host: way.host ?? host,
         ...(way.prepare ? { prepare: way.prepare } : {}),
         open: way.open,
     });

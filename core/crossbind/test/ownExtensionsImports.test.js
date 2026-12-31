@@ -46,7 +46,7 @@ describe("crossbind's own extensions", () => {
         const entry = extensionEntry(JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8')));
         const { default: descriptor } = await import(pathToFileURL(upath.join(dir, entry)).href);
         const extension = descriptor();
-        expect(extension.contract).toEqual(13);
+        expect(extension.contract).toEqual(name === 'back' ? 15 : 13);
         const named = [
             `without: ['${name}']`,
         ];

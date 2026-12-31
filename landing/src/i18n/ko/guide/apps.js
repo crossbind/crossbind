@@ -30,6 +30,8 @@ export default {
         '연결된 Android 기기나 에뮬레이터에 앱을 설치하고 개발 서버로 엽니다. crossbind는 에뮬레이터를 시작하지 않습니다. 에뮬레이터를 시작하거나 USB 디버깅을 켠 휴대폰을 연결하세요. 여러 대가 연결되어 있으면 `ANDROID_SERIAL`을 설정하세요. Apple 실리콘 Mac에서는 amd64 빌드 이미지가 에뮬레이션으로 실행되므로, 네이티브 코드를 수정한 뒤 앱이 다시 열리기까지 시간이 걸립니다.',
     "Writes the app's Gradle project and its release `.apk`, for arm64-v8a and x86_64, and an `.aab` with an upload key.":
         'arm64-v8a와 x86_64용으로 앱의 Gradle 프로젝트와 릴리스 `.apk`를 작성하고, 업로드 키가 있으면 `.aab`도 작성합니다.',
+    "Writes the app's package for Android TV, once `androidTV({ banner })` of [the Android TV extension](/reference/config/crossbind-config/#android-tv) is among the extensions.":
+        '[Android TV 확장](/reference/config/crossbind-config/#android-tv)의 `androidTV({ banner })`가 확장 목록에 있으면 앱의 Android TV용 패키지를 작성합니다.',
     "Builds the project that `crossbind build -p ios` or `-p android` wrote and opens the app in the iOS Simulator, on an iPhone or iPad with `-a device`, or on the attached Android device, on its own page with no dev server. The page's console shows in the terminal.":
         '`crossbind build -p ios` 또는 `-p android`가 작성한 프로젝트를 빌드하고, 개발 서버 없이 앱 자체 페이지로 iOS 시뮬레이터, iPhone이나 iPad(`-a device` 사용) 또는 연결된 Android 기기에서 앱을 엽니다. 페이지의 콘솔은 터미널에 표시됩니다.',
     "The template has an npm script for each: `npm run dev`, `npm run build:windows`, `npm run dev:android` and so on. macOS apps build with Xcode's command line tools, iOS apps with Xcode. Linux, Windows and Android apps build in crossbind's Docker images on this machine, under the default runner or `RUNNER=docker-exec`; a [remote](/guide/remote-builds/) or local runner cannot build them.":
@@ -43,8 +45,8 @@ export default {
         '페이지는 `@crossbind/extension-app/page`에서 앱 자체의 함수를 가져오고, 앱의 C++는 `<crossbind/extension.h>`의 `invoke()`로 이름을 통해 그 함수에 닿습니다.',
     "**Files:** open and message dialogs everywhere, save dialogs on the desktop, the paths of the files dropped on a desktop window, as the event `drop`, and the app's own data, cache and log folders.":
         '**파일:** 모든 곳에서 열기 및 메시지 대화 상자, 데스크톱에서 저장 대화 상자, 데스크톱 창에 끌어다 놓은 파일의 경로(`drop` 이벤트), 그리고 앱 자체의 데이터, 캐시, 로그 폴더.',
-    "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop (`device.formFactor`), and the system's version, as the page starts.":
-        '**실행되는 곳:** `device`는 페이지가 시작될 때 플랫폼, 아키텍처, 기기가 휴대폰인지 태블릿인지 데스크톱인지(`device.formFactor`), 그리고 시스템의 버전을 페이지에 알려 줍니다.',
+    "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet, a TV or a desktop (`device.formFactor`), and the system's version, as the page starts.":
+        '**실행되는 곳:** `device`는 페이지가 시작될 때 플랫폼, 아키텍처, 기기가 휴대폰인지 태블릿인지 TV인지 데스크톱인지(`device.formFactor`), 그리고 시스템의 버전을 페이지에 알려 줍니다.',
     '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
         '**셸:** 기본 브라우저에서 링크 열기, `shell({ openPath })`가 허용하는 곳에서 기본 앱으로 파일 열기, 폴더에서 파일 보기, 휴지통으로 옮기기.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
@@ -99,8 +101,8 @@ export default {
     Limits: '제한',
     "**A page from a build tool:** Vite, Rsbuild, Rspack, webpack, Next.js's static export, Rollup, Rolldown, esbuild or Bun. The app carries its page and runs no server, so a page rendered at each request, as Next.js's dynamic routes, cannot be it: make it client-rendered, with its data from an API. To show a deployed site as it is, add `@crossbind/extension-page-navigation`, list the site's origin in `pageNavigation({ load })` and open it with `location.href`; it reaches none of the app's functions, and a store may turn down an app that only shows a website ([Security](/reference/app/security/)).":
         '**빌드 도구로 만든 페이지:** Vite, Rsbuild, Rspack, webpack, Next.js의 정적 내보내기, Rollup, Rolldown, esbuild, Bun. 앱은 페이지를 포함하고 서버를 실행하지 않으므로, Next.js의 동적 라우트처럼 요청마다 렌더링되는 페이지는 쓸 수 없습니다. 데이터를 API에서 가져오는 클라이언트 렌더링 페이지로 만드세요. 배포된 사이트를 그대로 보여 주려면 `@crossbind/extension-page-navigation`을 추가하고, `pageNavigation({ load })`에 사이트의 출처를 나열한 뒤 `location.href`로 여세요. 그 사이트는 앱의 함수에 전혀 닿지 않으며, 웹사이트만 보여 주는 앱은 스토어에서 거절될 수 있습니다([보안](/reference/app/security/)).',
-    '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later.':
-        '**macOS 11, iOS 15.1, Android 13** 이상. iOS는 arm64만, Android는 arm64-v8a와 x86_64에서 Android System WebView 116 이상이 필요합니다.',
+    '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later. An Android TV app runs from Android 12 on, on 32-bit armeabi-v7a too.':
+        '**macOS 11, iOS 15.1, Android 13** 이상. iOS는 arm64만, Android는 arm64-v8a와 x86_64에서 Android System WebView 116 이상이 필요합니다. Android TV 앱은 Android 12부터, 32비트 armeabi-v7a에서도 실행됩니다.',
     '**Linux** needs a glibc system with WebKitGTK 4.1, release 2.40 or later. **Windows** needs the WebView2 Runtime, which Windows 11 includes.':
         '**Linux**에는 WebKitGTK 4.1(릴리스 2.40 이상)이 있는 glibc 시스템이 필요합니다. **Windows**에는 WebView2 Runtime이 필요하며, Windows 11에는 포함되어 있습니다.',
     '**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](/reference/app/limits/) lists what is still unchecked on each platform.':

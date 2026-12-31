@@ -9,7 +9,8 @@ import extensionsInApp from '../actions/extensionsInApp.js';
 import { resolveHermesDsym } from '../utils/hermes.js';
 import { archiveIosApp, addDsyms } from './iosArchive.js';
 import { nativePartId } from './nativePart.js';
-import { extensionsInStore } from './parts.js';
+import { extensionsInStore, extensionsOnTv } from './parts.js';
+import { TV_OUTPUT, hasTvPackage, isTv } from '../utils/androidTv.js';
 
 const CATEGORIES = { macos: 'darwin', linux: 'linux' };
 
@@ -22,12 +23,13 @@ function meeting(options, needs) {
     return { ...options, macos };
 }
 
-export function facts({ platform, needs, settings, buildType }, given) {
+export function facts({ platform, needs, settings, buildType }, given, output) {
     const options = meeting(given, needs);
+    const config = appConfig();
+    if (isTv({ output })) config.extensions = extensionsOnTv(config.extensions);
     const parts = extensionsInApp(platform);
     const updaters = parts.filter(part => part.update);
     if (updaters.length > 1) throw new Error('crossbind: only one app part can provide updates on ' + platform);
-    const config = appConfig();
     const isAndroid = platform === 'android';
     const isMac = platform === 'macos';
     const signed = {
@@ -55,6 +57,8 @@ export function facts({ platform, needs, settings, buildType }, given) {
         targetSystem: isAndroid ? needs.targetSystem : undefined,
         isSigned: signed[platform]?.(),
         nativePart: buildType === 'release' ? nativePartId(platform) : undefined,
+        // The app's packages on this platform, each of which has a native part of its own.
+        outputs: isAndroid && hasTvPackage(config) ? ['app', TV_OUTPUT] : ['app'],
     };
 }
 
@@ -63,6 +67,7 @@ export async function assemble(context, options) {
     const { needs, product, host: { targets, bridges } } = context;
     const config = appConfig();
     config.app = meeting(options, needs);
+    if (targets.some(({ output }) => isTv({ output }))) config.extensions = extensionsOnTv(config.extensions);
     if (needs.update === false) config.extensions = extensionsInStore(config.extensions);
     const selected = targets.map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
     selected.forEach(assertAppRunner);

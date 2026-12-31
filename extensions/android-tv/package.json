@@ -7,10 +7,16 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        ".": "./index.js"
+        ".": "./index.js",
+        "./page": {
+            "types": "./page.d.ts",
+            "default": "./page.js"
+        }
     },
     "files": [
-        "index.js"
+        "index.js",
+        "page.d.ts",
+        "page.js"
     ],
     "crossbind": {
         "category": "integrations"
@@ -19,6 +25,7 @@
         "test": "node --test test/*.test.js"
     },
     "dependencies": {
+        "@crossbind/core-app-page": "workspace:^",
         "@crossbind/extension-app": "workspace:^"
     },
     "peerDependencies": {

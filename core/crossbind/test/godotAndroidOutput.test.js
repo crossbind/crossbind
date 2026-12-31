@@ -66,16 +66,18 @@ function run(argv, options = {}) {
     return '';
 }
 
-function fixture(buildType = 'debug') {
-    const targets = ['arm64', 'x64'].map(arch => ({ platform, arch, buildType, files: { 'libcrossbind.so': {} } }));
+const ELF = { arm64: [2, 183], x64: [2, 62], arm: [1, 40] };
+
+function fixture(buildType = 'debug', archs = ['arm64', 'x64']) {
+    const targets = archs.map(arch => ({ platform, arch, buildType, files: { 'libcrossbind.so': {} } }));
     writeFiles(game, { [`${bin}/crossbind.gdextension`]: gdextension({ api: '4.6', targets }) });
     for (const target of targets) {
         const elf = Buffer.alloc(64);
         elf.writeUInt32BE(0x7f454c46);
-        elf[4] = 2;
+        elf[4] = ELF[target.arch][0];
         elf[5] = 1;
         elf.writeUInt16LE(3, 16);
-        elf.writeUInt16LE(target.arch === 'arm64' ? 183 : 62, 18);
+        elf.writeUInt16LE(ELF[target.arch][1], 18);
         fs.writeFileSync(upath.join(game, bin, libraryNameOf(target)), elf);
     }
     return {
@@ -188,7 +190,7 @@ test('Godot advertises the Android phone ABIs and only counts a release upload k
     const context = fixture('release');
     expect(output.forms.android).toEqual(expect.arrayContaining(['apk', 'aab']));
     expect(output.runsOn({ platform, arch: 'x64' })).toBe(true);
-    expect(output.runsOn({ platform, arch: 'arm' })).toBe(false);
+    expect(output.runsOn({ platform, arch: 'arm' })).toBe(true);
     expect(output.product.facts(context)).toMatchObject({ id: 'com.example.game', version: '3.1', number: 12, isSigned: false });
     expect(output.product.facts({ ...context, settings: signed() }).isSigned).toBe(true);
     expect(output.product.facts({ ...fixture(), settings: signed() }).isSigned).toBe(false);
@@ -208,6 +210,20 @@ test('debug signs a single APK using a test key and asks the plugin for exactly 
     const expected = JSON.parse(fs.readFileSync(upath.join(context.work, 'export/expected.json')));
     expect(expected.abis).toEqual(['arm64-v8a']);
     expect(Object.keys(expected.files)).toContain('lib/arm64-v8a/libcrossbind.android.debug.arm64.so');
+});
+
+test('a TV game holds the 32-bit library beside the 64-bit one where the build asks for it', async () => {
+    const context = fixture('debug', ['arm64', 'arm']);
+    await output.assemble(context);
+    const call = calls.find(({ argv }) => argv.includes('--export-debug'));
+    expect(JSON.parse(call.options.env.CROSSBIND_GODOT_OVERRIDES)).toMatchObject({
+        'architectures/arm64-v8a': true, 'architectures/armeabi-v7a': true, 'architectures/x86_64': false,
+    });
+    const expected = JSON.parse(fs.readFileSync(upath.join(context.work, 'export/expected.json')));
+    expect(expected.abis).toEqual(['arm64-v8a', 'armeabi-v7a']);
+    expect(Object.keys(expected.files)).toContain('lib/armeabi-v7a/libcrossbind.android.debug.arm32.so');
+    fs.copyFileSync(upath.join(game, bin, libraryNameOf(context.targets[0])), upath.join(game, bin, libraryNameOf(context.targets[1])));
+    await expect(output.assemble(context)).rejects.toThrow('android arm library');
 });
 
 test('release makes an APK and AAB with credentials passed by secret environment alone', async () => {

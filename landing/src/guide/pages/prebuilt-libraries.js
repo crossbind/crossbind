@@ -57,7 +57,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
             items: [
                 { name: '`@crossbind/extension-gdal`', text: 'The recipe, the license metadata, the header name and what your config lists. Installed with every variant.' },
                 { name: '`-wasm`', text: 'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.' },
-                { name: '`-android`', text: 'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).' },
+                { name: '`-android`', text: 'arm64-v8a and x86_64 libraries, and armeabi-v7a ones for TVs, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).' },
                 { name: '`-ios`', text: 'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).' },
                 {
                     name: '`-darwin`, `-linux`, `-linuxmusl`, `-win32`',

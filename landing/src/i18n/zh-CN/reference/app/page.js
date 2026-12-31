@@ -29,8 +29,8 @@ export default {
     'The platform the app is built for: `macos`, `windows`, `linux`, `ios` or `android`.':
         '应用构建所针对的平台：`macos`、`windows`、`linux`、`ios` 或 `android`。',
     "The arch the app's process runs as: `arm64` or `x64`.": '应用进程运行时的架构：`arm64` 或 `x64`。',
-    "What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen's shorter side has 600dp, as Android's own `sw600dp` resources take it; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.":
-        '应用启动时，设备对用户而言是什么：`phone`；`tablet`，即 iPad，或屏幕短边达到 600dp 的 Android 设备（与 Android 自己的 `sw600dp` 资源的判断方式相同）；或 `desktop`，即电脑、Chromebook，或运行 iPhone 或 iPad 应用的 Mac。',
+    "What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen's shorter side has 600dp, as Android's own `sw600dp` resources take it; `tv`, an Android TV or Google TV; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.":
+        '应用启动时，设备对用户而言是什么：`phone`；`tablet`，即 iPad，或屏幕短边达到 600dp 的 Android 设备（与 Android 自己的 `sw600dp` 资源的判断方式相同）；`tv`，即 Android TV 或 Google TV；或 `desktop`，即电脑、Chromebook，或运行 iPhone 或 iPad 应用的 Mac。',
     "`{ name, version }` of the system, as its maker numbers it: `iOS` or `iPadOS` and `18.4`, `Android` and `15` with `apiLevel` `35`, `macOS` and `26.1`, `Windows` and `10.0.26100`, or a Linux distribution's from `/etc/os-release`, as `Ubuntu` and `24.04`, else `Linux` and the kernel's release.":
         '系统的 `{ name, version }`，按其厂商的编号方式给出：`iOS` 或 `iPadOS` 与 `18.4`，`Android` 与 `15`（`apiLevel` 为 `35`），`macOS` 与 `26.1`，`Windows` 与 `10.0.26100`，或者来自 `/etc/os-release` 的 Linux 发行版信息，例如 `Ubuntu` 与 `24.04`，没有时为 `Linux` 与内核的版本号。',
     'Whether the iOS Simulator or an Android emulator runs the app.': '应用是否运行在 iOS Simulator 或 Android 模拟器中。',

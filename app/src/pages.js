@@ -21,6 +21,7 @@ export function usePages({ isShown, again }) {
     const [stack] = useState(IN_APP ? screenStack : browserStack);
     const root = useRef(null);
     const view = () => root.current.closest('.view');
+    const buttons = () => [...root.current.querySelectorAll('button')];
     const shown = (update, top) => () => {
         flushSync(update);
         view().scrollTo(0, top);
@@ -34,7 +35,15 @@ export function usePages({ isShown, again }) {
     }, [again]);
     return {
         root,
-        open: (show, undo) => stack.push(shown(show, 0), shown(undo, view().scrollTop)),
+        open: (show, undo) => {
+            const back = shown(undo, view().scrollTop);
+            // A keyboard and a TV's remote go on from the button that opened the page.
+            const opener = buttons().findIndex((button) => button.matches(':focus-visible'));
+            stack.push(shown(show, 0), () => {
+                back();
+                buttons()[opener]?.focus({ preventScroll: true });
+            });
+        },
         // One page in another's place, whose way back stays the same.
         replace: (show) => IN_APP ? transition(shown(show, 0)) : shown(show, 0)(),
         back: () => stack.back(),

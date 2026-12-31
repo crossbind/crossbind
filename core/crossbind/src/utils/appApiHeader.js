@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import isAppBuild from './appBuild.js';
 import { hostOf, loadedHostRoot, noHost } from './appProject.js';
+import { outputsOf } from '../config/outputs.js';
 import { platformFor } from '../config/platforms.js';
 
 // In a run that builds an app its project's native code compiles against the header, with CROSSBIND_APP defined, on every
@@ -14,7 +15,8 @@ function hostOutput(config, target) {
     if (!host) return;
     const { machine, name: platform, arch } = platformFor(config, target);
     const request = { platform, arch, machine, threading: target.runtime, buildType: target.buildType };
-    const output = Object.values(host.outputs ?? {}).flat().find(item => item.runsOn(request));
+    const output = [...outputsOf(config.extensions).values()].flat()
+        .find(({ extension, given, runsOn }) => extension.name === host.name && runsOn({ forms: [], ...request, given }));
     if (output) return output.compileFlags?.(request) ?? [];
 }
 

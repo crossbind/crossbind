@@ -30,8 +30,8 @@ export default {
     'The platform the app is built for: `macos`, `windows`, `linux`, `ios` or `android`.':
         'アプリのビルド対象のプラットフォーム：`macos`、`windows`、`linux`、`ios`、`android` のいずれか。',
     "The arch the app's process runs as: `arm64` or `x64`.": 'アプリのプロセスが動くアーキテクチャ：`arm64` か `x64`。',
-    "What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen's shorter side has 600dp, as Android's own `sw600dp` resources take it; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.":
-        'アプリの開始時に、ユーザーにとってデバイスが何であるか：`phone`、`tablet`（iPad、または Android 自身の `sw600dp` リソースと同じく、画面の短辺が 600dp ある Android デバイス）、`desktop`（コンピューター、Chromebook、または iPhone や iPad のアプリを実行する Mac）のいずれか。',
+    "What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen's shorter side has 600dp, as Android's own `sw600dp` resources take it; `tv`, an Android TV or Google TV; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.":
+        'アプリの開始時に、ユーザーにとってデバイスが何であるか：`phone`、`tablet`（iPad、または Android 自身の `sw600dp` リソースと同じく、画面の短辺が 600dp ある Android デバイス）、`tv`（Android TV または Google TV）、`desktop`（コンピューター、Chromebook、または iPhone や iPad のアプリを実行する Mac）のいずれか。',
     "`{ name, version }` of the system, as its maker numbers it: `iOS` or `iPadOS` and `18.4`, `Android` and `15` with `apiLevel` `35`, `macOS` and `26.1`, `Windows` and `10.0.26100`, or a Linux distribution's from `/etc/os-release`, as `Ubuntu` and `24.04`, else `Linux` and the kernel's release.":
         'メーカーの番号付けによるシステムの `{ name, version }`：`iOS` か `iPadOS` と `18.4`、`Android` と `15`（`apiLevel` は `35`）、`macOS` と `26.1`、`Windows` と `10.0.26100`、または `Ubuntu` と `24.04` のような `/etc/os-release` の Linux ディストリビューションのもの、なければ `Linux` とカーネルのリリース。',
     'Whether the iOS Simulator or an Android emulator runs the app.': 'アプリを iOS シミュレーターか Android エミュレーターが実行しているかどうか。',

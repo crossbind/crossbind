@@ -7,7 +7,7 @@ import { moduleFile } from '../src/modules.js';
 const manifest = createRequire(import.meta.url).resolve('crossbind/package.json');
 const cli = path.resolve(path.dirname(manifest), JSON.parse(fs.readFileSync(manifest, 'utf8')).bin.crossbind);
 
-export const androidArch = abi => ({ 'arm64-v8a': 'arm64', x86_64: 'x64' })[abi];
+export const androidArch = abi => ({ 'arm64-v8a': 'arm64', x86_64: 'x64', 'armeabi-v7a': 'arm' })[abi];
 
 // Use the same command and output contract as the project's own builds, including its outDir.
 export default function buildModule(platform, arch, configuration) {

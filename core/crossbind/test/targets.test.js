@@ -1,10 +1,12 @@
 import { combinedSettings, settingsReader } from '../src/config/settings.js';
+import androidTV from '../../../extensions/android-tv/index.js';
 import appOutput from '../../../extensions/app/index.js';
 import { jobsFor } from '../src/config/targets.js';
 import { describe, test, expect } from 'vitest';
 import {
     TARGETS, targetPathOf,
 } from '../src/utils/targets.js';
+import { imageRoleFor } from '../src/utils/pullDockerImage.js';
 
 describe('TARGETS', () => {
     test('covers every supported platform', () => {
@@ -30,9 +32,17 @@ describe('TARGETS', () => {
     test('macOS, glibc Linux and Windows build app hosts from the addon targets, and iOS and Android from their SDK and ABI targets', () => {
         const app = jobsFor([appOutput()]).map(job => job.target).filter((t) => t.output === 'app');
         const hosts = TARGETS.filter((t) => (['darwin', 'linux', 'win32'].includes(t.platform) && t.output === 'node-addon')
-            || (['ios', 'android'].includes(t.platform) && !t.output));
+            || (['ios', 'android'].includes(t.platform) && !t.output && t.arch !== 'armeabi-v7a'));
         expect(app.map(targetPathOf).sort()).toEqual(hosts.map(targetPathOf).sort());
         expect([...new Set(app.map((t) => t.platform))].sort()).toEqual(['android', 'darwin', 'ios', 'linux', 'win32']);
+    });
+
+    test("every output of an app's host builds in the image that holds the host's own libraries", () => {
+        const roles = (output) => [...new Set(jobsFor([appOutput(), androidTV({ banner: 'banner.png' })])
+            .filter(({ target }) => target.platform === 'android' && target.output === output).map(({ target }) => imageRoleFor(target)))];
+        expect(roles('app')).toEqual(['android-app']);
+        expect(roles('android-tv')).toEqual(['android-app']);
+        expect(roles(undefined)).toEqual(['android']);
     });
 
     test('every entry carries the four fields the target path is built from', () => {

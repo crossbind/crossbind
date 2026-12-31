@@ -141,8 +141,18 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         '`arm64`을 한 번 선택하면 두 ABI용으로 모두 빌드됩니다. 각 출력은 `dist/`에 테스트용 디버그 키로 서명한 `<name>-<output>.apk` 및 `<name>-<output>.aab` 파일을 생성합니다.',
     'Android TV': 'Android TV',
-    'The [Android TV extension](/extensions/android-tv/) builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.':
-        '[Android TV 확장](/extensions/android-tv/)은 API 31 이상에서 ARMv7과 ARM64용으로 빌드합니다. 매니페스트에서 `android.software.leanback`은 필수로, `android.hardware.touchscreen`은 선택 사항으로 설정하세요. `LEANBACK_LAUNCHER` 카테고리가 있는 활동과 배너를 선언하세요.',
+    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        '[`app()`](/reference/app/)과 함께 쓰면 `androidTV({ banner })`가 앱에 TV 전용 패키지를 더해 줍니다. 배너는 TV가 앱을 표시할 때 쓰는 320 × 180 크기의 PNG입니다.',
+    '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
+        '`crossbind build -p android -o android-tv`는 그 패키지만 빌드합니다. `<name>-android-tv.apk`와, 업로드 키가 있으면 `.aab`입니다. Android 12부터 실행되며, 많은 TV가 유일하게 실행하는 32비트 코드도 담고 있습니다. Google Play는 이를 휴대전화용과 별도로, TV 트랙에서 자체 빌드 번호로 받습니다.',
+    'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':
+        '32비트 코드에서 `std::fstream`은 파일의 2 GiB 너머로 탐색하지 못하고, `std::filesystem::resize_file`도 파일을 그보다 크게 만들지 못합니다. 이는 NDK의 C++ 라이브러리가 지닌 제한입니다. 이런 파일에는 `fopen`과 `fseeko`를 사용하세요.',
+    'In the page, `takeArrows()` from `@crossbind/extension-android-tv/page` has the arrows of the remote move the focus from control to control. On any other device it does nothing.':
+        '페이지에서 `@crossbind/extension-android-tv/page`의 `takeArrows()`를 쓰면 리모컨 화살표로 포커스가 컨트롤 사이를 이동합니다. 다른 기기에서는 아무 일도 하지 않습니다.',
+    'Without `app()`, the extension builds a TV app of your own Android sources. Prepare it once:':
+        '`app()` 없이 쓰면 확장이 여러분의 Android 소스로 TV 앱을 빌드합니다. 한 번만 준비하면 됩니다.',
+    'This one builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.':
+        '이 앱은 API 31 이상에서 ARMv7과 ARM64용으로 빌드됩니다. 매니페스트에서 `android.software.leanback`은 필수로, `android.hardware.touchscreen`은 선택 사항으로 설정하세요. `LEANBACK_LAUNCHER` 카테고리가 있는 활동과 배너를 선언하세요.',
     'Wear OS': 'Wear OS',
     'The [Wear OS extension](/extensions/wear-os/) builds for ARM64 and x64 from API 33. Require `android.hardware.type.watch` in the manifest, declare a `LAUNCHER` activity and set `com.google.android.wearable.standalone` to `true`.':
         '[Wear OS 확장](/extensions/wear-os/)은 API 33 이상에서 ARM64와 x64용으로 빌드합니다. 매니페스트에서 `android.hardware.type.watch`을 필수로 설정하고, `LAUNCHER` 카테고리가 있는 활동을 선언하고, `com.google.android.wearable.standalone`을 `true`로 설정하세요.',
@@ -184,6 +194,8 @@ export default {
         '디버그 빌드와 업로드 키가 없는 릴리스 빌드는 테스트용으로 서명된 APK를 생성합니다. 릴리스용 APK와 AAB를 생성하려면 [업로드 키](/guide/google-play/#upload-key)를 구성하고 `BUNDLETOOL_CLASSPATH`에 bundletool JAR과 해당 종속 항목을 지정합니다.',
     'For an AAB, use Godot 4.6.3 with matching templates. The build requires `targetSdkVersion` of at least 36 and `compileSdkVersion` at least as high.':
         'AAB에는 Godot 4.6.3과 해당 버전의 템플릿을 사용하세요. 빌드에는 36 이상의 `targetSdkVersion`과 그 이상의 `compileSdkVersion`이 필요합니다.',
+    "For a TV, keep `godot()` and set `arch: ['arm64', 'arm']`, since many a TV runs 32-bit code alone. In the preset, select `arm64-v8a` and `armeabi-v7a`, use the Gradle build, set `gradle_build/min_sdk` to `31` and turn on `package/show_in_android_tv`. For Google Play, add a banner and an optional `android.hardware.touchscreen` to the manifest of the project’s Android build template.":
+        "TV용으로는 `godot()`를 그대로 두고 `arch: ['arm64', 'arm']`을 설정하세요. 많은 TV가 32비트 코드만 실행하기 때문입니다. 프리셋에서 `arm64-v8a`와 `armeabi-v7a`를 선택하고, Gradle 빌드를 사용하고, `gradle_build/min_sdk`를 `31`로 설정하고, `package/show_in_android_tv`를 켜세요. Google Play에 올리려면 프로젝트의 Android 빌드 템플릿 매니페스트에 배너와 선택 사항으로 설정한 `android.hardware.touchscreen`을 추가하세요.",
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         '다른 대상을 빌드하려면 `platforms`를 변경합니다. macOS 빌드는 기본적으로 유니버설 빌드입니다. Windows와 Linux에서는 프리셋마다 `binary_format/architecture`으로 CPU 아키텍처를 하나 선택합니다(`x86_64` 또는 `arm64`).',
     'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset. In a project with a preset for each CPU, `-a` picks the preset.':

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { events, language as appLanguage } from '@crossbind/extension-app/page';
 import { directionOf } from '@crossbind/learn/src/i18n/languages.js';
 import { preview } from '@crossbind/extension-preview/page';
+import { takeArrows } from '@crossbind/extension-android-tv/page';
 import Learn from './Learn.jsx';
 import { setLanguage, t } from './i18n/index.js';
 import { nativeWords } from './nativeWords.js';
@@ -212,5 +213,6 @@ async function start() {
 }
 
 followTheme(document.documentElement, matchMedia('(prefers-color-scheme: dark)'));
+if (IN_APP) takeArrows();
 start();
 if (IN_APP && __APP_E2E__ && !__APP_HYBRID_E2E__) import('../e2e/flow.js');

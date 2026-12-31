@@ -55,7 +55,7 @@ export function checkedExtension(extension, root, where) {
 // written for an older one keep building; what breaks one of them raises the oldest too. The reference lists each version
 // (landing/src/reference/pages/extension-api/descriptor.js).
 export const OLDEST_EXTENSION_CONTRACT = 13;
-export const EXTENSION_CONTRACT = 14;
+export const EXTENSION_CONTRACT = 15;
 
 // A package can support several contracts, one of which this crossbind has to take.
 export function checkedContract(extension, where, update) {

@@ -20,7 +20,8 @@ const appSettings = config.extensions.find(({ name }) => name === 'app').options
 // Opens the app `pnpm build` made, whose page runs the conformance suite and logs its summary last, and closes it
 // once the summary is in, or a desktop app once it has opened anew, as its page asks then. With
 // CROSSBIND_APP_PLATFORM=ios the app is an Xcode project, built and opened in the Simulator,
-// and with android a Gradle project, built and opened on the attached device. With --installed a desktop app opens
+// and with android a Gradle project, built and opened on the attached device, with --tv the one for a TV, which
+// `crossbind build -p android -o android-tv` made. With --installed a desktop app opens
 // from where its installer put it: from its disk image on macOS, and on Linux and Windows from where its Debian package
 // or setup program, which the runner ran first, installed it. With --msix a Windows app opens through the alias of the
 // MSIX package the runner installed.
@@ -265,6 +266,7 @@ const root = resolve(import.meta.dirname, '..');
 const { name } = config;
 const id = APP_ID;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
+const phoneProject = `${name}-${platform}${process.argv.includes('--tv') ? '-tv' : ''}`;
 const env = { CROSSBIND_APP_CONSOLE: '1' };
 if (process.platform === 'win32' && !platform) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${DEVTOOLS_PORT}`;
 const address = networkAddress();
@@ -331,7 +333,7 @@ function checkIcon() {
     const app = `${root}/release/${name}`;
     const checks = {
         ios: () => has(`${app}-ios/Assets.xcassets/AppIcon.appiconset/icon.png`),
-        android: () => has(`${app}-android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`),
+        android: () => has(`${root}/release/${phoneProject}/app/src/main/res/mipmap-anydpi/ic_launcher.xml`),
         darwin: () => has(`${app}.app/Contents/Resources/icon.icns`) && has(`${app}.app/Contents/Info.plist`, '<key>CFBundleIconFile</key>'),
         linux: () => has(`${app}-linux-${process.arch}/resources/icon.png`),
         win32: () => has(`${app}-win32-${process.arch}/${name}.exe`, PNG_256),
@@ -459,7 +461,7 @@ function warmPowerShell() {
 
 async function open() {
     if (platform) {
-        const project = `${root}/release/${name}-${platform}`;
+        const project = `${root}/release/${phoneProject}`;
         if (!existsSync(project)) missing(project);
         const { default: openOnPhone } = await import('@crossbind/extension-app/src/actions/openOnPhone.js');
         const opened = await openOnPhone(root, platform, { env });
@@ -581,7 +583,7 @@ const fetchCounts = {};
 function servedPage() {
     const top = join(root, 'release');
     if (existsSync(join(top, 'index.html'))) return top;
-    const carried = { ios: `${name}-ios/app`, android: `${name}-android/app/src/main/assets/app` }[platform]
+    const carried = { ios: `${name}-ios/app`, android: `${phoneProject}/app/src/main/assets/app` }[platform]
         ?? (process.platform === 'darwin' ? `${name}.app/Contents/Resources` : `${name}-${process.platform}-${process.arch}/resources`);
     return join(top, carried, 'page');
 }

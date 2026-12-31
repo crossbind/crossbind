@@ -4,7 +4,7 @@ import path from 'node:path';
 import { KEY, releaseKey } from '@crossbind/extension-android-key/signing';
 import { checkBundleTemplate, packageAndroid, toolsFor } from './androidTools.js';
 import { parseConfig } from './configFile.js';
-import { assertBinary, libraryOf } from './platform.js';
+import { ANDROID_ABIS, assertBinary, libraryOf } from './platform.js';
 import { editorFor, OWN_ADB } from './editor.js';
 import { applyExportOptions, assertPlugin, readRecord } from './export.js';
 import { FOLDER, GDEXTENSION, libraryNameOf, tagOf } from './folder.js';
@@ -12,7 +12,6 @@ import { importProject } from './imported.js';
 import { dataOf } from './native.js';
 import { fileHash, filesOf, ignoreFolders, presetFor, projectOf, stampOf } from './project.js';
 
-const ABIS = { arm64: 'arm64-v8a', x64: 'x86_64' };
 const descriptor = `${FOLDER}/${GDEXTENSION}`;
 const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 export const hideSigning = Object.fromEntries(KEY.map(name => [`CROSSBIND_${name}`, '']));
@@ -39,8 +38,8 @@ export function bundleId(preset, buildType) {
 function optionsFor({ project, preset, archs, buildType, number }) {
     const { options } = preset;
     const id = bundleId(preset, buildType);
-    if (!archs.length || archs.some(arch => !Object.hasOwn(ABIS, arch))) {
-        throw new Error(`crossbind: Godot Android needs arm64 or x64, received ${archs.join(', ')}.`);
+    if (!archs.length || archs.some(arch => !Object.hasOwn(ANDROID_ABIS, arch))) {
+        throw new Error(`crossbind: Godot Android needs arm64, x64 or arm, received ${archs.join(', ')}.`);
     }
     const code = number ?? options['version/code'] ?? 1;
     if (!Number.isInteger(code) || code <= 0 || code > 2100000000) {
@@ -50,8 +49,8 @@ function optionsFor({ project, preset, archs, buildType, number }) {
     const wanted = {
         'package/signed': false,
         'version/code': code, 'version/name': version,
-        'architectures/armeabi-v7a': false, 'architectures/x86': false,
-        ...Object.fromEntries(Object.entries(ABIS).map(([arch, abi]) => [`architectures/${abi}`, archs.includes(arch)])),
+        'architectures/x86': false,
+        ...Object.fromEntries(Object.entries(ANDROID_ABIS).map(([arch, abi]) => [`architectures/${abi}`, archs.includes(arch)])),
     };
     const overrides = Object.fromEntries(Object.entries(wanted).filter(([key, value]) => options[key] !== value));
     return { id, code, version, overrides, wanted };
@@ -67,7 +66,7 @@ export function androidFacts({ project, preset, settings = {}, buildType, ...ask
 
 // Godot may finish an export without the requested GDExtension. Check every ABI, including the files inside the result.
 function expectedFiles({ targets, buildType, data }, project, archs) {
-    const plan = { abis: archs.map(arch => ABIS[arch]), dataFolder: project.dataFolder, extension: null, files: {} };
+    const plan = { abis: archs.map(arch => ANDROID_ABIS[arch]), dataFolder: project.dataFolder, extension: null, files: {} };
     const builds = targets.filter(target => Object.hasOwn(target.files ?? {}, libraryOf('android')));
     if (!builds.length) return plan;
     const file = path.join(project.root, descriptor);
@@ -85,7 +84,7 @@ function expectedFiles({ targets, buildType, data }, project, archs) {
             throw new Error(`crossbind: the ${tag} export needs ${library} in ${descriptor}.`);
         }
         assertBinary(target, source, 'library');
-        plan.files[`lib/${ABIS[arch]}/${name}`] = digest(source);
+        plan.files[`lib/${ANDROID_ABIS[arch]}/${name}`] = digest(source);
     }
     for (const item of dataOf(data ?? {}).files) plan.files[`assets/${FOLDER}/bin/data/${item.path}`] = item.sha256;
     return plan;

@@ -21,6 +21,15 @@ test('only the Android app includes the Quest panel and the optional OpenXR feat
     }
 });
 
+test('only the Android app has a package for TVs, which leaves out what is a headset\'s', () => {
+    const partsOf = platform => Object.fromEntries(config.extensions({ platform }).map(({ name, gives }) => [name, gives?.['app:part']?.android]));
+    const android = partsOf('android');
+    const banner = readFileSync(new URL(android['android-tv'].tv.banner, APP));
+    assert.deepEqual([banner.readUInt32BE(16), banner.readUInt32BE(20)], [320, 180]);
+    assert.deepEqual([android.quest.tv, android.openxr.tv], [false, false]);
+    for (const platform of ['ios', 'macos', 'windows', 'linux']) assert.equal(partsOf(platform)['android-tv'], undefined, platform);
+});
+
 // The config as a build reads it, in a process of its own with the environment given.
 function configIn(env) {
     const script = `import config from './crossbind.config.js';

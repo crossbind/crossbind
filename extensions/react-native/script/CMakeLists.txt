@@ -51,6 +51,11 @@ if(EXISTS "${CROSSBIND_DEPS_STAMP_FILE}")
 endif()
 message("CROSSBIND_DEPS_STAMP = ${CROSSBIND_DEPS_STAMP}")
 
+# As crossbind's 32-bit libraries are built: it sets the size of the off_t in their headers.
+if(ANDROID_ABI STREQUAL "armeabi-v7a")
+    add_compile_definitions(_FILE_OFFSET_BITS=64)
+endif()
+
 file(READ "${CROSSBIND_PARAMS_FILE}.source" CROSSBIND_SOURCE)
 include("${CROSSBIND_SOURCE}/CMakeLists.txt")
 

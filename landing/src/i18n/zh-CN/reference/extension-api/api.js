@@ -7,8 +7,8 @@ export default {
     'Output callbacks': '输出回调函数',
     'The `outputs` map keys are the names selected by `-o`. An output that needs a web page sets `page: true`. The core asks the selected tool for the page before calling `assemble`. A development session serves the page separately.':
         '`outputs` 映射的键就是 `-o` 选择的名称。需要网页的输出会设置 `page: true`。核心在调用 `assemble` 之前向所选的工具请求页面。开发会话会单独提供页面。',
-    'Return `true` from `optIn(target)` to require an explicit `arch` selection. Set `native: false` on an output that handles its own native inputs. This requires `product` and excludes `binding` and `compiles`.':
-        '从 `optIn(target)` 返回 `true` 可要求显式选择 `arch`。对于自行处理原生输入的输出，请设置 `native: false`。该选项要求提供 `product`，且不能与 `binding` 或 `compiles` 同用。',
+    'Return `true` from `optIn(target)` to require an explicit `arch` selection. Set `optIn: false` to also build by default the machines that their platform leaves to an explicit selection, as Android’s 32-bit `arm`. Set `native: false` on an output that handles its own native inputs. This requires `product` and excludes `binding` and `compiles`.':
+        '从 `optIn(target)` 返回 `true` 可要求显式选择 `arch`。设置 `optIn: false` 后，平台留给显式选择的机器（例如 Android 的 32 位 `arm`）也会默认构建。对于自行处理原生输入的输出，请设置 `native: false`。该选项要求提供 `product`，且不能与 `binding` 或 `compiles` 同用。',
     '`build` and `assemble` return a map from produced files to their publication names. A plain name copies files individually into the output directory. Use this for an editable project where Xcode or Gradle adds files. This mode cannot publish symbolic links.':
         '`build` 和 `assemble` 返回从生成的文件到其发布名称的映射。普通名称会把文件逐个复制到输出目录中。可编辑的项目（由 Xcode 或 Gradle 向其中添加文件）请使用这种方式。这种模式无法发布符号链接。',
     'An object such as `{ name, form, arch }` publishes the item as a unit. It preserves symbolic links. An unrelated file in an existing directory prevents replacement. Choose this for a self-contained bundle such as a macOS app.':

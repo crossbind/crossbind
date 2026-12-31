@@ -120,7 +120,7 @@ npm run ios`,
         {
             type: 'ul',
             items: [
-                'ABIs: `arm64-v8a` and `x86_64`, narrowed to the app\'s `reactNativeArchitectures`.',
+                'ABIs: `arm64-v8a` and `x86_64`, narrowed to the app\'s `reactNativeArchitectures`. An app for TVs, on `react-native-tvos`, builds the 32-bit `armeabi-v7a` too, which many a TV runs alone.',
                 'CMake 3.28 or newer, which the extension\'s CMake script requires.',
                 "The app's `ndkVersion` is the NDK crossbind's images build with, or a newer one: crossbind's Android libraries link that NDK's `libc++_shared.so`. On an older one, or with none set, the build stops and names the version to set in `android/build.gradle`; an Expo app's prebuild sets it.",
                 'Your C++ compiles with the app\'s NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind\'s Android image, built against API level 33.',

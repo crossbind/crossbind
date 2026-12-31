@@ -9,6 +9,7 @@ let devices = [];
 let abilist = 'arm64-v8a';
 let installedKey = 'debug';
 let hasApp = true;
+let features = '';
 const calls = [];
 const spawnSync = vi.fn((program, args) => {
     calls.push(args);
@@ -18,6 +19,7 @@ const spawnSync = vi.fn((program, args) => {
     }
     if (args.includes('getprop')) return { status: 0, stdout: `${abilist}\n`, stderr: '' };
     if (args.includes('pidof')) return { status: 0, stdout: '4242\n', stderr: '' };
+    if (args.includes('features')) return { status: 0, stdout: features, stderr: '' };
     if (args.includes('pm')) return hasApp ? { status: 0, stdout: 'package:/data/app/base.apk\n', stderr: '' } : { status: 1, stdout: '', stderr: '' };
     return { status: 0, stdout: '', stderr: '' };
 });
@@ -43,6 +45,7 @@ beforeEach(() => {
     abilist = 'arm64-v8a';
     installedKey = 'debug';
     hasApp = true;
+    features = 'feature:android.hardware.wifi\n';
     calls.length = 0;
 });
 
@@ -125,6 +128,16 @@ describe('the Android device an app runs on', () => {
         abilist = 'armeabi-v7a,armeabi';
 
         expect(() => attachedDevice()).toThrow('runs armeabi-v7a, armeabi, and apps build for arm64-v8a and x86_64');
+    });
+
+    test('is a TV for an app with a package for TVs alone, which runs 32-bit code too', () => {
+        devices = ['living-room'];
+        abilist = 'armeabi-v7a,armeabi';
+        expect(() => attachedDevice({ hasTv: true })).toThrow('and apps build for arm64-v8a and x86_64');
+
+        features = 'feature:android.hardware.wifi\nfeature:android.software.leanback\n';
+        expect(attachedDevice({ hasTv: true })).toEqual({ serial: 'living-room', abi: 'armeabi-v7a', isTv: true });
+        expect(() => attachedDevice()).toThrow('and apps build for arm64-v8a and x86_64');
     });
 });
 

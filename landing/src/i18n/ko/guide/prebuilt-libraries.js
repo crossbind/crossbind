@@ -17,8 +17,8 @@ export default {
         '레시피, 라이선스 메타데이터, 헤더 파일 이름, 설정에 나열하는 것. 모든 변형과 함께 설치됩니다.',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         '브라우저, Node.js, 에지용 wasm32 라이브러리(`st`와 `mt`).',
-    'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        '[앱](/guide/apps/) 및 [React Native](/guide/react-native/)용 arm64-v8a 및 x86_64 라이브러리.',
+    'arm64-v8a and x86_64 libraries, and armeabi-v7a ones for TVs, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        '[앱](/guide/apps/) 및 [React Native](/guide/react-native/)용 arm64-v8a 및 x86_64 라이브러리와 TV용 armeabi-v7a 라이브러리.',
     'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         '[앱](/guide/apps/) 및 [React Native](/guide/react-native/)용 기기 및 시뮬레이터 라이브러리.',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':

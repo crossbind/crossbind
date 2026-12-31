@@ -129,7 +129,7 @@
         ],
         "facts": [
             {
-                "claim": "Reads `device.formFactor` from `@crossbind/extension-app/page`, which is `phone`, `tablet` or `desktop`",
+                "claim": "Reads `device.formFactor` from `@crossbind/extension-app/page`, which is `phone`, `tablet`, `tv` or `desktop`",
                 "doc": "references/reference/app/page.md",
                 "literal": "if (device.formFactor === 'phone') mountPhoneLayout();"
             },

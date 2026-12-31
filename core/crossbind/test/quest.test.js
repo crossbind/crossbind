@@ -9,13 +9,14 @@ const part = (options) => quest(options).gives['app:part'];
 describe('quest()', () => {
     test("opens an Android app in a window of the size Meta asks for, and names Meta's headsets", () => {
         const { name, contract, root } = quest();
-        expect({ name, contract }).toEqual({ name: 'quest', contract: 13 });
+        expect({ name, contract }).toEqual({ name: 'quest', contract: 15 });
         expect(Object.keys(part())).toEqual(['android']);
         expect(part().android.window).toEqual({ width: 1024, height: 640 });
         const manifest = fs.readFileSync(upath.join(root, part().android.manifest), 'utf8');
         expect(manifest).toContain('<meta-data android:name="com.oculus.supportedDevices" android:value="quest2|questpro|quest3|quest3s|vrglasses" tools:replace="android:value" />');
         expect(manifest).toMatch(/<manifest [^>]*android:installLocation="auto"/);
         expect(manifest).not.toContain('headtracking');
+        expect(part().android.tv).toBe(false);
     });
 
     test("is a part the app takes, with full names of the permissions Meta's store refuses", () => {
@@ -35,7 +36,6 @@ describe('quest()', () => {
 
     test('a hybrid window needs a separate immersive provider on Android only', () => {
         expect(part({ hybrid: false })).toEqual(part());
-        expect(quest({ hybrid: true }).contract).toBe(14);
         const window = withPart(quest({ hybrid: true, window: { width: 900 } }));
         expect(window.app.android.window).toEqual({ width: 900, height: 640, hybrid: true });
         expect(() => extensionPart([window], 'android')).toThrow(/hybrid: true.*openxr\(\)/);

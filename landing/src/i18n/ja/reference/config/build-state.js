@@ -24,8 +24,8 @@ export default {
     'Choose `wasi-cli` for a command or `wasi-http` for an HTTP component on `wasi`.':
         '`wasi` では、コマンドには `wasi-cli` を、HTTP コンポーネントには `wasi-http` を選択します。',
     Android: 'Android',
-    'Choose an ABI supported by the platform. React Native requests its native module from Gradle.':
-        'プラットフォームが対応する ABI を選択します。React Native は Gradle からネイティブモジュールを要求します。',
+    'The machines are `arm64`, `x64` and the 32-bit `arm`, which a TV may run alone. A library’s own package builds all three. An app builds `arm` in its package for TVs, and no other output does unless you name it. React Native requests its native module from Gradle.':
+        'マシンは `arm64`、`x64`、32 ビットの `arm` で、テレビによっては最後のものしか実行できません。ライブラリ自身のパッケージは 3 つすべてをビルドします。アプリはテレビ向けパッケージで `arm` をビルドし、ほかの出力は明示的に指定しない限りビルドしません。React Native は Gradle からネイティブモジュールを要求します。',
     'Extension context': '拡張機能のコンテキスト',
     'Read the arguments of your extension callback. The [descriptor](/reference/extension-api/descriptor/) determines which callbacks crossbind calls.':
         '拡張機能のコールバックの引数を読みます。crossbind がどのコールバックを呼び出すかは[記述子](/reference/extension-api/descriptor/)で決まります。',

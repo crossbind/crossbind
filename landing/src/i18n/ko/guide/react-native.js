@@ -35,8 +35,8 @@ export default {
     Android: 'Android',
     'There is no separate step: `npm run android` builds the bridges and your C++ inside Gradle.':
         '별도 단계가 없습니다. `npm run android`가 Gradle 안에서 브리지와 C++ 코드를 빌드합니다.',
-    "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`.":
-        'ABI: `arm64-v8a`와 `x86_64`. 앱의 `reactNativeArchitectures`에 맞춰 좁혀집니다.',
+    "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`. An app for TVs, on `react-native-tvos`, builds the 32-bit `armeabi-v7a` too, which many a TV runs alone.":
+        'ABI: `arm64-v8a`와 `x86_64`. 앱의 `reactNativeArchitectures`에 맞춰 좁혀집니다. `react-native-tvos`를 쓰는 TV용 앱은 많은 TV가 유일하게 실행하는 32비트 `armeabi-v7a`용으로도 빌드됩니다.',
     "CMake 3.28 or newer, which the extension's CMake script requires.": 'CMake 3.28 이상. 확장의 CMake 스크립트가 요구합니다.',
     "The app's `ndkVersion` is the NDK crossbind's images build with, or a newer one: crossbind's Android libraries link that NDK's `libc++_shared.so`. On an older one, or with none set, the build stops and names the version to set in `android/build.gradle`; an Expo app's prebuild sets it.":
         '앱의 `ndkVersion`은 crossbind 이미지가 빌드에 쓰는 NDK이거나 그보다 새 버전이어야 합니다. crossbind의 Android 라이브러리는 그 NDK의 `libc++_shared.so`를 링크합니다. 더 오래된 버전이거나 설정하지 않았다면 빌드가 멈추고 `android/build.gradle`에 설정할 버전을 알려 줍니다. Expo 앱은 prebuild가 이를 설정합니다.',

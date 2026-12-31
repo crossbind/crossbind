@@ -15,11 +15,12 @@ export const imageVariables = Object.fromEntries(imageKeys.map(role => {
 export const imageName = ref => ref.split('@')[0].split('/').pop();
 
 // The image manifest can carry an output-specific variant of a platform's image.
+// An app's outputs build in the image that adds to the platform's what the app's host links, by the host's name.
 export function imageRoleFor(target) {
     const ref = installedPlatforms().get(publicPlatform(target?.platform))?.platform.image;
     if (!ref) return 'web';
     const role = imageName(ref);
-    const variant = role + '-' + target.output;
+    const variant = role + '-' + (target.host ?? target.output);
     return target.output && imageKeys.includes(variant) ? variant : role;
 }
 
