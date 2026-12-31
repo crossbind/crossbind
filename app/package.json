@@ -18,7 +18,7 @@
     "dependencies": {
         "@crossbind/extension-xr": "workspace:^",
         "@crossbind/learn": "workspace:^",
-        "@fontsource/geist-mono": "6.0.1",
+        "@fontsource/geist-mono": "6.0.2",
         "preact": "11.3.0"
     },
     "devDependencies": {
