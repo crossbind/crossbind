@@ -34,7 +34,7 @@ describe("a target's toolchain, as a package source takes it", () => {
             },
             env: {},
             ndk: '/opt/android-sdk/ndk/current',
-            apiLevel: 33,
+            apiLevel: 31,
         });
     });
 

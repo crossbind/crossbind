@@ -14,8 +14,8 @@ export default {
     Platforms: 'Plataformas',
     'iOS asks its user before an app reads what another app copied.':
         'iOS pregunta a su usuario antes de que una app lea lo que copió otra app.',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'Android solo deja leer el portapapeles a la app que está en primer plano, y desde Android 13 avisa a su usuario cuando lo hace.',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'Android solo deja leer el portapapeles a la app que está en primer plano, y avisa a su usuario cuando lo hace.',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         'Windows espera un momento a otra app que tenga el portapapeles, y luego rechaza la llamada.',
 };

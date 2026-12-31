@@ -13,8 +13,8 @@ export default {
         '役割が `project` のページ（拡張機能が配信するオリジンのページ）は、すべてのプラットフォームでクリップボードに書き込めますが、読み取れるのは iOS と Android だけです。この 2 つは読み取りのたびにユーザーに知らせます。ほかのプラットフォームでは、ページの役割を挙げていない関数をすべて拒否するのと同じく、ホストは読み取りを拒否します（[オリジン](/reference/extension-api/routes/#origins)を参照）。',
     Platforms: 'プラットフォーム',
     'iOS asks its user before an app reads what another app copied.': 'iOS は、ほかのアプリがコピーしたものをアプリが読む前に、ユーザーに確認します。',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'Android では、クリップボードを読めるのは前面にあるアプリだけで、Android 13 以降は読み取りのたびにユーザーに知らせます。',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'Android では、クリップボードを読めるのは前面にあるアプリだけで、読み取りのたびにユーザーに知らせます。',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         'Windows では、クリップボードをほかのアプリが保持していると少し待ち、その後拒否されます。',
 };

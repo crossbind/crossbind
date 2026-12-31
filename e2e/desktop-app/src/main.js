@@ -458,7 +458,7 @@ function checkDevice(isDesktop, isAndroid) {
     const isTv = isAndroid && formFactor === 'tv';
     if (!['arm64', 'x64', ...(isTv ? ['arm'] : [])].includes(arch)) throw new Error(`device.arch is ${arch}`);
     if (!(isDesktop ? ['desktop'] : ['phone', 'tablet', 'desktop', ...(isTv ? ['tv'] : [])]).includes(formFactor)) throw new Error(`device.formFactor is ${formFactor} on ${platform}`);
-    if (!os.name || !os.version || (isAndroid && !(os.apiLevel >= (isTv ? 31 : 33)))) throw new Error(`device.os is ${JSON.stringify(os)}`);
+    if (!os.name || !os.version || (isAndroid && !(os.apiLevel >= 31))) throw new Error(`device.os is ${JSON.stringify(os)}`);
     if (typeof isVirtual !== 'boolean' || (isDesktop && isVirtual)) throw new Error(`device.isVirtual is ${isVirtual} on ${platform}`);
     if (!Object.isFrozen(device) || !Object.isFrozen(os)) throw new Error('device can change');
 }

@@ -60,7 +60,7 @@ packaging, and `crossbind build -e app` builds the host alone.
 - macOS, Linux, Windows, iOS and Android first. A Linux app builds against the WebKitGTK 4.1 of Ubuntu 22.04's
   packages and runs on the system's; a Windows app builds against the WebView2 SDK's headers and runs on the system's
   WebView2 Runtime, which webview/webview loads without the SDK's loader; an iOS app needs iOS 15.1, as Hermes does;
-  an Android app needs Android 13, the API level crossbind's Android libraries build against, and System WebView 116,
+  an Android app needs Android 12, the API level crossbind's Android libraries build against, and System WebView 116,
   the first with ArrayBuffer messages.
 
 ## Consequences

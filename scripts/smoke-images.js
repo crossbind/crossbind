@@ -173,9 +173,9 @@ echo "conan create with emcc ok"
 `;
 
 const ANDROID_SCRIPT = `${BASE_SCRIPT}
-test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android33-clang"
+test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android31-clang"
 echo "ndk arm64 clang present"
-test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android33-clang"
+test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android31-clang"
 echo "ndk x86_64 clang present"
 test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi31-clang"
 echo "ndk armv7 clang present"
@@ -183,7 +183,7 @@ test -d ${RUST_TOOL}/toolchain/lib/rustlib/aarch64-linux-android
 test -d ${RUST_TOOL}/toolchain/lib/rustlib/x86_64-linux-android
 test -d ${RUST_TOOL}/toolchain/lib/rustlib/armv7-linux-androideabi
 cd /tmp && printf 'extern "C" int crossbind_probe(){return 7;}\n' > android.cpp
-for pair in aarch64-linux-android:aarch64-linux-android33 x86_64-linux-android:x86_64-linux-android33 armv7-linux-androideabi:armv7a-linux-androideabi31; do
+for pair in aarch64-linux-android:aarch64-linux-android31 x86_64-linux-android:x86_64-linux-android31 armv7-linux-androideabi:armv7a-linux-androideabi31; do
   target="\${pair%%:*}"
   "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/\${pair#*:}-clang++" -c android.cpp -o "\${target}.o"
   printf 'pub extern "C" fn crossbind_rust_probe()->i32{7}\n' > android.rs

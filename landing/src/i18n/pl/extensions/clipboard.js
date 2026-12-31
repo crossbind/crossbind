@@ -14,8 +14,8 @@ export default {
     Platforms: 'Platformy',
     'iOS asks its user before an app reads what another app copied.':
         'iOS pyta użytkownika, zanim aplikacja odczyta to, co skopiowała inna aplikacja.',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'Android pozwala odczytywać schowek tylko aplikacji na pierwszym planie, a od wersji Android 13 informuje użytkownika, gdy któraś to robi.',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'Android pozwala odczytywać schowek tylko aplikacji na pierwszym planie i informuje użytkownika, gdy któraś to robi.',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         'Windows czeka chwilę na inną aplikację, która trzyma schowek, a potem odrzuca żądanie.',
 };

@@ -18,8 +18,8 @@ export default {
     'Let the user choose': 'ترك الاختيار للمستخدم',
     '`language.choose()` keeps a language for this app, and `null` follows the system again. It answers as `read()` does, so the page changes at once.':
         'يحفظ `language.choose()` لغة لهذا التطبيق، ومع `null` يتبع التطبيق النظام من جديد. والإجابة هي نفسها إجابة `read()`، فتتغيّر الصفحة فورًا.',
-    "On iOS, macOS and Android the choice is the system's own setting for the app, so the app and the system's settings always agree. Windows and Linux have no such setting, and the app keeps the choice itself.":
-        'على iOS و macOS و Android يكون الاختيار هو إعداد النظام نفسه للتطبيق، لذا يتطابق التطبيق وإعدادات النظام دائمًا. ولا يوجد إعداد كهذا في Windows و Linux، فيحفظ التطبيق الاختيار بنفسه.',
+    "On iOS, macOS and Android 13 or later the choice is the system's own setting for the app, so the app and the system's settings always agree. Android 12, Windows and Linux have no such setting, and the app keeps the choice itself.":
+        'على iOS و macOS و Android 13 أو أحدث يكون الاختيار هو إعداد النظام نفسه للتطبيق، لذا يتطابق التطبيق وإعدادات النظام دائمًا. ولا يوجد إعداد كهذا في Android 12 و Windows و Linux، فيحفظ التطبيق الاختيار بنفسه.',
     "What the system draws, such as a macOS app's menus, takes the new language when the app next starts. See [the functions](/reference/js/app/#language) and [the settings](/reference/app/window/#settings).":
         'ما يرسمه النظام، مثل قوائم تطبيق macOS، ينتقل إلى اللغة الجديدة عند تشغيل التطبيق في المرة التالية. والتفاصيل في [الدوال](/reference/js/app/#language) و [الإعدادات](/reference/app/window/#settings).',
     'Right-to-left languages': 'اللغات من اليمين إلى اليسار',

@@ -40,8 +40,8 @@ export default {
     "CMake 3.28 or newer, which the extension's CMake script requires.": 'CMake 3.28 以降。拡張機能の CMake スクリプトが必要とします。',
     "The app's `ndkVersion` is the NDK crossbind's images build with, or a newer one: crossbind's Android libraries link that NDK's `libc++_shared.so`. On an older one, or with none set, the build stops and names the version to set in `android/build.gradle`; an Expo app's prebuild sets it.":
         'アプリの `ndkVersion` は、crossbind のイメージがビルドに使う NDK か、それより新しいものにします：crossbind の Android ライブラリは、その NDK の `libc++_shared.so` をリンクします。古いものや未設定の場合、ビルドは停止して、`android/build.gradle` に設定すべきバージョンを示します。Expo のアプリでは prebuild が設定します。',
-    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 33.":
-        'C++ は、アプリの NDK でその `minSdkVersion`（アプリが設定しない場合は 24）向けにコンパイルされます。ビルド済みのライブラリは crossbind の Android イメージから届き、API レベル 33 に対してビルドされています。',
+    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 31.":
+        'C++ は、アプリの NDK でその `minSdkVersion`（アプリが設定しない場合は 24）向けにコンパイルされます。ビルド済みのライブラリは crossbind の Android イメージから届き、API レベル 31 に対してビルドされています。',
     Expo: 'Expo',
     "Expo Go cannot load your C++, so the app needs native projects of its own, which `expo prebuild` generates. Install the same packages as above, add `crossbind` to `app.json`'s plugins and list the React Native extension in `crossbind.config.mjs` before prebuilding; `crossbind add @crossbind/extension-react-native` installs and lists it in one step.":
         'Expo Go は C++ を読み込めないので、アプリには独自のネイティブプロジェクトが必要で、それは `expo prebuild` が生成します。上と同じパッケージをインストールし、`app.json` のプラグインに `crossbind` を追加して、prebuild の前に `crossbind.config.mjs` に React Native の拡張機能を登録します。`crossbind add @crossbind/extension-react-native` は、インストールと登録を 1 回で行います。',

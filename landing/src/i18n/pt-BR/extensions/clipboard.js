@@ -14,8 +14,8 @@ export default {
     Platforms: 'Plataformas',
     'iOS asks its user before an app reads what another app copied.':
         'O iOS pergunta a quem usa o app antes de ele ler o que outro app copiou.',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'O Android só deixa o app em primeiro plano ler a área de transferência e, a partir do Android 13, avisa quem usa o app quando isso acontece.',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'O Android só deixa o app em primeiro plano ler a área de transferência e avisa quem usa o app quando isso acontece.',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         'O Windows espera um momento por outro app que esteja segurando a área de transferência e depois rejeita.',
 };

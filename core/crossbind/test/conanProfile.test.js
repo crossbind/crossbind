@@ -58,7 +58,7 @@ describe('conan host profile for android', () => {
     test('builds static packages with the image NDK for the API level the ports use', () => {
         const profile = hostProfile(android('arm64-v8a'));
         expect(line(profile, 'os')).toBe('Android');
-        expect(line(profile, 'os.api_level')).toBe('33');
+        expect(line(profile, 'os.api_level')).toBe('31');
         expect(line(profile, 'arch')).toBe('armv8');
         expect(line(profile, 'compiler')).toBe('clang');
         expect(line(profile, 'compiler.libcxx')).toBe('c++_static');

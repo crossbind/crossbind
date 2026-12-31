@@ -14,8 +14,8 @@ export default {
     Platforms: 'Nền tảng',
     'iOS asks its user before an app reads what another app copied.':
         'iOS hỏi người dùng trước khi một ứng dụng đọc những gì ứng dụng khác đã sao chép.',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'Android chỉ cho ứng dụng đang ở phía trước đọc clipboard, và từ Android 13 sẽ báo cho người dùng khi có ứng dụng đọc.',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'Android chỉ cho ứng dụng đang ở phía trước đọc clipboard, và sẽ báo cho người dùng khi có ứng dụng đọc.',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         'Windows chờ một lúc nếu ứng dụng khác đang giữ clipboard, rồi reject.',
 };

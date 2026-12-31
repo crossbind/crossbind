@@ -14,8 +14,8 @@ export default {
     Platforms: 'Plattformen',
     'iOS asks its user before an app reads what another app copied.':
         'iOS fragt nach, bevor eine App liest, was eine andere App kopiert hat.',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'Android lässt nur die App im Vordergrund die Zwischenablage lesen und meldet ab Android 13, wenn eine es tut.',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'Android lässt nur die App im Vordergrund die Zwischenablage lesen und meldet, wenn eine es tut.',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         'Windows wartet einen Moment auf eine andere App, die die Zwischenablage hält, und lehnt dann ab.',
 };

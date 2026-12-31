@@ -14,8 +14,8 @@ export default {
     Platforms: 'Платформы',
     'iOS asks its user before an app reads what another app copied.':
         'iOS спрашивает пользователя, прежде чем приложение прочитает то, что скопировало другое приложение.',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'Android разрешает читать буфер обмена только приложению на переднем плане, а начиная с Android 13 сообщает пользователю, когда оно это делает.',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'Android разрешает читать буфер обмена только приложению на переднем плане и сообщает пользователю, когда оно это делает.',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         'Windows немного ждёт, пока другое приложение отпустит буфер обмена, а затем отклоняет вызов.',
 };

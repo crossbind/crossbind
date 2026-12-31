@@ -18,8 +18,8 @@ export default {
     'Let the user choose': '사용자가 고르게 하기',
     '`language.choose()` keeps a language for this app, and `null` follows the system again. It answers as `read()` does, so the page changes at once.':
         '`language.choose()`는 이 앱의 언어를 저장하고, `null`이면 다시 시스템을 따릅니다. `read()`와 같은 값을 반환하므로 페이지가 바로 바뀝니다.',
-    "On iOS, macOS and Android the choice is the system's own setting for the app, so the app and the system's settings always agree. Windows and Linux have no such setting, and the app keeps the choice itself.":
-        'iOS, macOS, Android에서는 이 선택이 시스템에 있는 앱별 설정이므로 앱과 시스템 설정이 늘 일치합니다. Windows와 Linux에는 그런 설정이 없어 앱이 선택을 직접 저장합니다.',
+    "On iOS, macOS and Android 13 or later the choice is the system's own setting for the app, so the app and the system's settings always agree. Android 12, Windows and Linux have no such setting, and the app keeps the choice itself.":
+        'iOS, macOS, Android 13 이상에서는 이 선택이 시스템에 있는 앱별 설정이므로 앱과 시스템 설정이 늘 일치합니다. Android 12, Windows, Linux에는 그런 설정이 없어 앱이 선택을 직접 저장합니다.',
     "What the system draws, such as a macOS app's menus, takes the new language when the app next starts. See [the functions](/reference/js/app/#language) and [the settings](/reference/app/window/#settings).":
         'macOS 앱의 메뉴처럼 시스템이 그리는 것은 앱을 다음에 시작할 때 새 언어로 바뀝니다. [함수](/reference/js/app/#language)와 [설정](/reference/app/window/#settings)을 참고하세요.',
     'Right-to-left languages': '오른쪽에서 왼쪽으로 쓰는 언어',

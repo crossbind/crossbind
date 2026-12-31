@@ -5,8 +5,7 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
+import dev.crossbind.app.BackHolder;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -34,8 +33,8 @@ public final class ImmersiveActivity extends Activity {
     private static Activity resumedPanel;
     private static Launch pending;
     private Launch launch;
-    private boolean foreground, registered;
-    private final OnBackInvokedCallback back = () -> leave(true);
+    private boolean foreground;
+    private BackHolder back;
 
     static void panelResumed(Activity panel) {
         // Back at the window with VR behind it: the user left the session.
@@ -126,8 +125,7 @@ public final class ImmersiveActivity extends Activity {
         }
         launch = pending;
         launch.target = this;
-        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back);
-        registered = true;
+        back = BackHolder.hold(this, BackHolder.PRIORITY_DEFAULT, () -> leave(true));
     }
 
     @Override protected void onResume() {
@@ -138,6 +136,11 @@ public final class ImmersiveActivity extends Activity {
         }
         foreground = true;
         launch.ready.countDown();
+    }
+
+    // Android 12's Back.
+    @Override public void onBackPressed() {
+        leave(true);
     }
 
     private void leave(boolean returnToPanel) {
@@ -155,7 +158,7 @@ public final class ImmersiveActivity extends Activity {
 
     @Override protected void onDestroy() {
         leave(false);
-        if (registered) getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
+        if (back != null) back.release();
         super.onDestroy();
     }
 }

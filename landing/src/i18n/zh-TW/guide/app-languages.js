@@ -18,8 +18,8 @@ export default {
     'Let the user choose': '讓使用者選擇',
     '`language.choose()` keeps a language for this app, and `null` follows the system again. It answers as `read()` does, so the page changes at once.':
         '`language.choose()` 為這個應用程式保存一種語言，傳入 `null` 則重新跟隨系統。它的傳回值與 `read()` 相同，因此頁面會立即改變。',
-    "On iOS, macOS and Android the choice is the system's own setting for the app, so the app and the system's settings always agree. Windows and Linux have no such setting, and the app keeps the choice itself.":
-        '在 iOS、macOS 和 Android 上，這個選擇就是系統為應用程式提供的設定，因此應用程式與系統設定始終一致。Windows 和 Linux 沒有這樣的設定，由應用程式自行保存選擇。',
+    "On iOS, macOS and Android 13 or later the choice is the system's own setting for the app, so the app and the system's settings always agree. Android 12, Windows and Linux have no such setting, and the app keeps the choice itself.":
+        '在 iOS、macOS 和 Android 13 或更新版本上，這個選擇就是系統為應用程式提供的設定，因此應用程式與系統設定始終一致。Android 12、Windows 和 Linux 沒有這樣的設定，由應用程式自行保存選擇。',
     "What the system draws, such as a macOS app's menus, takes the new language when the app next starts. See [the functions](/reference/js/app/#language) and [the settings](/reference/app/window/#settings).":
         '由系統繪製的內容，例如 macOS 應用程式的選單，會在應用程式下次啟動時換成新語言。請參閱[函式](/reference/js/app/#language)和[設定](/reference/app/window/#settings)。',
     'Right-to-left languages': '從右到左書寫的語言',

@@ -1314,9 +1314,9 @@
         ],
         "facts": [
             {
-                "claim": "Says an app needs Android 13 (API 33) or later, so Android 8 cannot run it",
+                "claim": "Says an app needs Android 12 (API 31) or later, so Android 8 cannot run it",
                 "doc": "references/reference/app/limits.md",
-                "literal": "Android 13 (API 33) or later"
+                "literal": "Android 12 (API 31) or later"
             },
             {
                 "claim": "Says an app needs iOS 15.1 or later, so iOS 13 cannot run it",

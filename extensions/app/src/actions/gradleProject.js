@@ -4,7 +4,6 @@ import { appLinkParts, appConfig, host } from '../crossbind.js';
 import { HERMES } from '../utils/hermes.js';
 import resolveAppHostRoot from '../utils/resolveAppHost.js';
 import { SIGNING } from './androidGradle.js';
-import { TV_MIN_SDK } from '../utils/androidTv.js';
 import { mergedVerification } from './mavenVerification.js';
 
 // The ABIs an Android app builds for: phones and Apple silicon's emulators, and the emulators of x86_64 machines.
@@ -494,7 +493,7 @@ ${exclusions}
         id, label, version, abis: parts.map(({ arch }) => arch), icon: icons ? '@mipmap/ic_launcher' : '@android:drawable/sym_def_app_icon',
         launchMode: immersive || urlSchemes.length + fileTypes.length + links.length + shortcutItems.length > 0 ? 'singleTask' : 'standard',
         theme: immersive ? '@android:style/Theme.Black.NoTitleBar.Fullscreen' : background ? '@style/CrossbindBackground' : DAY_NIGHT,
-        minSdk: banner ? TV_MIN_SDK : host().minimum('android'),
+        minSdk: host().minimum('android'),
         targetSdk: targetSystem ?? (immersive ? IMMERSIVE_TARGET_SDK : TARGET_SDK), libraries,
     }));
     return to;

@@ -90,7 +90,7 @@ export default {
             ],
         },
         { type: 'p', text: '`current` is the user\'s choice, else the first of the system\'s preferred languages the app has, a language\'s other region included, as `pt-BR` for a system in European Portuguese, else the app\'s default. Traditional and Simplified Chinese never stand for each other.' },
-        { type: 'p', text: 'The choice is kept in the system\'s own setting for the app: System Settings on macOS, Settings on iOS and Android. Changed there while the app runs, the next `language.read()` answers it. On Windows and Linux it is in the page\'s `localStorage`.' },
+        { type: 'p', text: 'The choice is kept in the system\'s own setting for the app: System Settings on macOS, Settings on iOS and Android 13 or later. Changed there while the app runs, the next `language.read()` answers it. On Android 12 the app keeps it, and on Windows and Linux it is in the page\'s `localStorage`.' },
 
         { type: 'h2', id: 'events-and-callbacks', text: 'Events and callbacks' },
         {

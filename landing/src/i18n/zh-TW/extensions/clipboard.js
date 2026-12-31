@@ -13,8 +13,8 @@ export default {
         '角色為 `project`、來源由某個擴充功能提供的頁面，可以在所有平台上寫入剪貼簿，但只能在 iOS 和 Android 上讀取，而這兩個系統每次讀取都會告知使用者：在其他平台上，宿主會拒絕讓它讀取，就像宿主會拒絕頁面呼叫任何沒有指名該頁面角色的函式一樣（請參閱[來源](/reference/extension-api/routes/#origins)）。',
     Platforms: '平台',
     'iOS asks its user before an app reads what another app copied.': '應用程式要讀取其他應用程式複製的內容之前，iOS 會先詢問使用者。',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'Android 只允許位於前景的應用程式讀取剪貼簿，從 Android 13 起，還會在應用程式讀取時告知使用者。',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'Android 只允許位於前景的應用程式讀取剪貼簿，並會在應用程式讀取時告知使用者。',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         '如果剪貼簿被其他應用程式佔用，Windows 會等待片刻，然後拒絕。',
 };

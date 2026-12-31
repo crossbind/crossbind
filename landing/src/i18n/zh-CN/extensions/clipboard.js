@@ -13,8 +13,8 @@ export default {
         '角色为 `project` 的页面（来自扩展提供的源）在所有平台上都可以写入剪贴板，但只能在 iOS 和 Android 上读取，这两个系统会在每次读取时告知用户：在其他平台上，宿主会拒绝它读取，就像宿主会拒绝页面调用任何没有写明该页面角色的函数一样（参见[源](/reference/extension-api/routes/#origins)）。',
     Platforms: '平台',
     'iOS asks its user before an app reads what another app copied.': '应用读取另一个应用复制的内容之前，iOS 会先询问用户。',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'Android 只允许位于前台的应用读取剪贴板，并且从 Android 13 起，会在应用读取时告知用户。',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'Android 只允许位于前台的应用读取剪贴板，并且会在应用读取时告知用户。',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         '如果另一个应用占用着剪贴板，Windows 会稍等片刻，然后拒绝。',
 };

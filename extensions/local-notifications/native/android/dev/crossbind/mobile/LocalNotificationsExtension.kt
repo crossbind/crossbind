@@ -12,7 +12,6 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 
 class LocalNotificationsExtension : Extension {
     override fun call(host: ExtensionHost, function: String, options: JSONObject, call: Extension.Call) {
@@ -48,8 +47,8 @@ class LocalNotificationsExtension : Extension {
 class LocalNotificationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val id = intent.identifier ?: return
-        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val notifications = context.getSystemService(NotificationManager::class.java)
+        if (!notifications.areNotificationsEnabled()) return
         val channel = "crossbind.reminders"
         notifications.createNotificationChannel(NotificationChannel(channel, "Reminders", NotificationManager.IMPORTANCE_DEFAULT))
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return

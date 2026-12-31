@@ -14,8 +14,8 @@ export default {
     Platforms: 'المنصات',
     'iOS asks its user before an app reads what another app copied.':
         'يسأل iOS مستخدمه قبل أن يقرأ تطبيق ما نسخه تطبيق آخر.',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'لا يسمح Android بقراءة الحافظة إلا للتطبيق الظاهر في الواجهة، وبدءًا من Android 13 يُعلم مستخدمه حين يفعل تطبيق ذلك.',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'لا يسمح Android بقراءة الحافظة إلا للتطبيق الظاهر في الواجهة، ويُعلم مستخدمه حين يفعل تطبيق ذلك.',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         'ينتظر Windows لحظة إذا كان تطبيق آخر يحتجز الحافظة، ثم يفشل الطلب.',
 };

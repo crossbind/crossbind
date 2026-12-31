@@ -25,8 +25,8 @@ export default {
     "An exception thrown inside a package, such as libfmt's `fmt::format_error`, reaches your `catch`. Your sources compile with the defines a recipe declares for its users, such as libcurl's `CURL_STATICLIB` on Windows.":
         'libfmt の `fmt::format_error` のように、パッケージの中で投げられた例外は、`catch` に届きます。ソースは、Windows での libcurl の `CURL_STATICLIB` のように、レシピが利用者向けに宣言する定義付きでコンパイルされます。',
     'React Native and Node.js': 'React Native と Node.js',
-    "The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator, and the `react-native-crossbind` pod links their archives; Metro reads Android's headers for arm64-v8a, so those packages build even for an app that builds x86_64 alone. The native build installs the packages before Metro bundles the bridges, and a Metro server started before that first build picks them up once they are staged.":
-        '同じインポートは、Android と iOS の React Native アプリでも動きます。Android のパッケージは API レベル 33 向けにビルドされます。`minSdkVersion` がそれより低いアプリでは、新しい libc の関数を呼び出すパッケージはリンクに失敗します。iOS のパッケージは iOS 15.1 向けに、デバイスとシミュレーターの両方でビルドされ、`react-native-crossbind` の pod がそのアーカイブをリンクします。Metro は arm64-v8a 向けの Android のヘッダーファイルを読むので、x86_64 だけをビルドするアプリでもそれらのパッケージはビルドされます。ネイティブビルドは Metro がブリッジをバンドルする前にパッケージをインストールし、その最初のビルドより前に起動した Metro サーバーも、パッケージが配置されるとそれを取り込みます。',
+    "The same imports work in a React Native app on Android and iOS. Android packages build for API level 31: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator, and the `react-native-crossbind` pod links their archives; Metro reads Android's headers for arm64-v8a, so those packages build even for an app that builds x86_64 alone. The native build installs the packages before Metro bundles the bridges, and a Metro server started before that first build picks them up once they are staged.":
+        '同じインポートは、Android と iOS の React Native アプリでも動きます。Android のパッケージは API レベル 31 向けにビルドされます。`minSdkVersion` がそれより低いアプリでは、新しい libc の関数を呼び出すパッケージはリンクに失敗します。iOS のパッケージは iOS 15.1 向けに、デバイスとシミュレーターの両方でビルドされ、`react-native-crossbind` の pod がそのアーカイブをリンクします。Metro は arm64-v8a 向けの Android のヘッダーファイルを読むので、x86_64 だけをビルドするアプリでもそれらのパッケージはビルドされます。ネイティブビルドは Metro がブリッジをバンドルする前にパッケージをインストールし、その最初のビルドより前に起動した Metro サーバーも、パッケージが配置されるとそれを取り込みます。',
     'A [Node.js addon](/guide/node/#addon) for macOS, Linux or Windows links the packages for its target, with the system libraries their recipes ask for. Their symbols stay inside the addon, so they never clash with the zlib and OpenSSL that Node.js exports.':
         'macOS、Linux、Windows 向けの [Node.js のアドオン](/guide/node/#addon)は、そのターゲット向けのパッケージを、レシピが求めるシステムライブラリとともにリンクします。それらのシンボルはアドオンの中にとどまるので、Node.js がエクスポートする zlib や OpenSSL と衝突することはありません。',
     'What a build does': 'ビルドの処理',
@@ -41,8 +41,8 @@ export default {
         'イメージの `emcc`、`-fwasm-exceptions -msimd128`、`mt` では `-pthread`、wasm64 では `-sMEMORY64=1`',
     Android: 'Android',
     'in the android image': 'android イメージ内',
-    "its NDK through the NDK's own CMake toolchain, API level 33 and `c++_static`":
-        'NDK 自身の CMake ツールチェーンを通したイメージの NDK、API レベル 33、`c++_static`',
+    "its NDK through the NDK's own CMake toolchain, API level 31 and `c++_static`":
+        'NDK 自身の CMake ツールチェーンを通したイメージの NDK、API レベル 31、`c++_static`',
     iOS: 'iOS',
     'on your Mac': 'お使いの Mac 上',
     'the clang and archive tools of `/Applications/Xcode.app`, arm64, iOS 15.1 and `libc++`':
