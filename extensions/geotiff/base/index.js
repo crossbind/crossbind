@@ -54,7 +54,7 @@ export default (options) => ({
         programs: ({ features }) => (features.tools ? ['listgeo', 'geotifcp', 'applygeo'] : []),
         recipe: {
             source: ({ version }) => `https://download.osgeo.org/geotiff/libgeotiff/libgeotiff-${version}.tar.gz`,
-            sha256: 'c598d04fdf2ba25c4352844dafa81dde3f7fd968daa7ad131228cd91e9d3dc47',
+            sha256: '8307854bb4fe49ae40889229e4648552385b027779d904a0bf9957ba562185ec', // libgeotiff-1.7.5.tar.gz
             edits: ({ features }) => [
                 { files: ['geo_strtod.c'], find: 'double GTIFAtof(const char', replace: 'double GTIFAtof2(const char' },
                 // Its utilities are always built otherwise.
