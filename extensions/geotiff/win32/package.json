@@ -1,7 +1,7 @@
 {
     "name": "@crossbind/extension-geotiff-win32",
     "version": "2.0.0-beta.94",
-    "nativeVersion": "1.7.4",
+    "nativeVersion": "1.7.5",
     "description": "Windows build of the precompiled libgeotiff (GeoTIFF) library, built with crossbind. Use it together with the main package @crossbind/extension-geotiff.",
     "homepage": "https://crossbind.dev/extensions/geotiff/",
     "repository": "https://github.com/crossbind/crossbind.git",

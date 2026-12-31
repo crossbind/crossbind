@@ -125,7 +125,7 @@
       "npm": "@crossbind/extension-geotiff",
       "category": "geo",
       "summary": "GeoTIFF metadata and coordinate-system support",
-      "nativeVersion": "1.7.4",
+      "nativeVersion": "1.7.5",
       "license": "MIT",
       "homepage": "https://crossbind.dev/extensions/geotiff/",
       "targets": [
