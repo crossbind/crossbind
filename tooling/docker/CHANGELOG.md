@@ -6,6 +6,13 @@
 
 - `rust-android` builds for 32-bit ARM too, `armv7-linux-androideabi`: many a TV runs 32-bit code alone.
 
+### Patch Changes
+
+- Updated musl to 1.2.5-r25 in the musl sysroots of `linux`: the rest of the fix for CVE-2026-107891,
+  integer overflows in `regcomp`, and OVE-20261229-0001, memory that forged netlink messages could
+  overwrite in `if_nameindex` and `getifaddrs`. Each new package was verified against the signed
+  APKINDEX, as before.
+
 ## Image family 1.0.28
 
 ### Minor Changes

@@ -3,14 +3,14 @@
 # agree) -> the APKINDEX signature -> the package's control segment (the index's Q1 checksum) ->
 # its data segment (the control segment's datahash).
 # <alpine architecture> <path under the mirror> <SHA-256 of the .apk>
-x86_64 v3.23/main/x86_64/musl-1.2.5-r24.apk d49d703392f1a6d2fe822db1b57e61735063077e1ad846d5f40d79fe507ec727
-x86_64 v3.23/main/x86_64/musl-dev-1.2.5-r24.apk 9a45a27051991319c020abd2e4f300f01b85febd745634d9e71cdbf133363448
+x86_64 v3.23/main/x86_64/musl-1.2.5-r25.apk adfba4e6a8026180c4acbdb154eb1b03b85249e8daf65737d4678bb5cacb0a00
+x86_64 v3.23/main/x86_64/musl-dev-1.2.5-r25.apk 44226ddad722e6a86941d78107c997396894ed48a3cdb8f34e56dfaaab95b52d
 x86_64 v3.23/main/x86_64/linux-headers-6.16.12-r0.apk fc83eea0ee6c438b6ca5fd5ee67a64728a6f23580584b19c522fcbff550af80b
 x86_64 v3.23/main/x86_64/libgcc-15.2.0-r2.apk 4279d14cbf43311312d3a7d43619f4c15ede2e46d5608ba421ed157ded57c700
 x86_64 v3.23/main/x86_64/gcc-15.2.0-r2.apk 039886b6ad6e36a040a18db0ffa898f8ad1d0fc69eadd49d3c77270eafdc5e7e
 x86_64 v3.23/main/x86_64/libatomic-15.2.0-r2.apk 81fe3f7d9935ba883bc84f4622b2738a4e9a646d0ae7c1f944fd4b799bc768f2
-aarch64 v3.23/main/aarch64/musl-1.2.5-r24.apk d7043c549029c98d438e9bc94213b006e5c88540eb58d1f5b0f0d1d56dbf9c98
-aarch64 v3.23/main/aarch64/musl-dev-1.2.5-r24.apk 8e3a2e5b78069ebd1307cb092972de2f95deb0b21b866a788d1ac7d6972db43e
+aarch64 v3.23/main/aarch64/musl-1.2.5-r25.apk 201a82c6ed67d63f2f266a58508ad1f6735da2019f1b63fdd2e5fc26483ec030
+aarch64 v3.23/main/aarch64/musl-dev-1.2.5-r25.apk b4f4a3b34c395938320eda6b0c504c05ab1802592cb825a72d31568cb1096304
 aarch64 v3.23/main/aarch64/linux-headers-6.16.12-r0.apk 955f0df4b10c2bbeda03ba366bf4aef7d5113d35a943e355dc89e006d28b0d66
 aarch64 v3.23/main/aarch64/libgcc-15.2.0-r2.apk eaaafda78fde1c904e1741680ddea91649f051e29a343152c8a4327605704b0f
 aarch64 v3.23/main/aarch64/gcc-15.2.0-r2.apk a06f4242b1e12a2449c1525a0e750c1503774de9e79db34f554b31241783ce48
