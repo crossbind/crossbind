@@ -4,14 +4,14 @@ import { platforms, toolchainFor } from '../src/config/platforms.js';
 
 const { platform } = platforms.get('android');
 
-test('the Android phone still builds only ARM64 and x64 at API 33', () => {
+test('the Android phone builds only ARM64 and x64, at Android 12', () => {
     const phones = Object.entries(platform.machines).filter(([, machine]) => !machine.optIn);
     expect(phones.map(([arch]) => arch)).toEqual(['arm64', 'x64']);
     for (const [arch, triple] of [['arm64-v8a', 'aarch64-linux-android'], ['x86_64', 'x86_64-linux-android']]) {
         const tools = toolchainFor({}, { platform: 'android', arch, runtime: 'mt' });
-        expect(tools.buildEnv.CC.endsWith('/' + triple + '33-clang')).toBe(true);
-        expect(tools.cmake).toMatchObject({ ANDROID_ABI: arch, ANDROID_PLATFORM: 'android-33' });
-        expect(tools.packages.apiLevel).toBe(33);
+        expect(tools.buildEnv.CC.endsWith('/' + triple + '31-clang')).toBe(true);
+        expect(tools.cmake).toMatchObject({ ANDROID_ABI: arch, ANDROID_PLATFORM: 'android-31' });
+        expect(tools.packages.apiLevel).toBe(31);
     }
 });
 

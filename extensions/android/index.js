@@ -10,14 +10,14 @@ const abis = new Map([
 ]);
 // Without it 32-bit code reaches 2 GB into a file. It widens off_t, so what calls a library needs it too.
 const LARGE_FILES = '-D_FILE_OFFSET_BITS=64';
-const machine = (abi, version) => ({ cpu: abis.get(abi).cpu, archInFiles: abi, os: 'android', version });
+const machine = abi => ({ cpu: abis.get(abi).cpu, archInFiles: abi, os: 'android', version: '31' });
 
 export default (options = {}) => ({
     name: 'android', contract: 13, root: import.meta.dirname, options,
     platform: {
-        // Many a TV runs 32-bit code alone, on Android 12, and no phone does: a library's package holds it, and of an app's
-        // outputs those for TVs alone.
-        machines: { arm64: machine('arm64-v8a', '33'), x64: machine('x86_64', '33'), arm: { ...machine('armeabi-v7a', '31'), optIn: ({ output }) => Boolean(output) } },
+        // Many a TV runs 32-bit code alone, and no phone does: a library's package holds it, and of an app's outputs those
+        // for TVs alone.
+        machines: { arm64: machine('arm64-v8a'), x64: machine('x86_64'), arm: { ...machine('armeabi-v7a'), optIn: ({ output }) => Boolean(output) } },
         notices: ({ dir }) => [`if [ -x ${bin}clang ]; then ${bin}clang --version > ${dir}/clang-version.txt; fi`],
         libTypes: ['shared', 'static'],
         image,

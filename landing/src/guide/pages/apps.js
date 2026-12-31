@@ -213,7 +213,7 @@ export default {
             type: 'ul',
             items: [
                 '**A page from a build tool:** Vite, Rsbuild, Rspack, webpack, Next.js\'s static export, Rollup, Rolldown, esbuild or Bun. The app carries its page and runs no server, so a page rendered at each request, as Next.js\'s dynamic routes, cannot be it: make it client-rendered, with its data from an API. To show a deployed site as it is, add `@crossbind/extension-page-navigation`, list the site\'s origin in `pageNavigation({ load })` and open it with `location.href`; it reaches none of the app\'s functions, and a store may turn down an app that only shows a website ([Security](/reference/app/security/)).',
-                '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later. An Android TV app runs from Android 12 on, on 32-bit armeabi-v7a too.',
+                '**macOS 11, iOS 15.1 and Android 12** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later. An Android TV app runs on 32-bit armeabi-v7a too.',
                 '**Linux** needs a glibc system with WebKitGTK 4.1, release 2.40 or later. **Windows** needs the WebView2 Runtime, which Windows 11 includes.',
                 `**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](/reference/app/limits/) lists what is still unchecked on each platform.`,
             ],

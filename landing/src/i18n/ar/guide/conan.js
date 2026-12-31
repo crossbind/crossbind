@@ -25,8 +25,8 @@ export default {
     "An exception thrown inside a package, such as libfmt's `fmt::format_error`, reaches your `catch`. Your sources compile with the defines a recipe declares for its users, such as libcurl's `CURL_STATICLIB` on Windows.":
         'الاستثناء الذي يُرمى داخل حزمة، مثل `fmt::format_error` في libfmt، يصل إلى `catch` لديك. وتُحوَّل مصادرك برمجيًا مع التعريفات (defines) التي تعلنها الوصفة لمستخدميها، مثل `CURL_STATICLIB` في libcurl على Windows.',
     'React Native and Node.js': 'React Native و Node.js',
-    "The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator, and the `react-native-crossbind` pod links their archives; Metro reads Android's headers for arm64-v8a, so those packages build even for an app that builds x86_64 alone. The native build installs the packages before Metro bundles the bridges, and a Metro server started before that first build picks them up once they are staged.":
-        'تعمل عمليات الاستيراد نفسها في تطبيق React Native على Android و iOS. وتُبنى حزم Android لمستوى API 33: ففي تطبيق قيمة `minSdkVersion` فيه أقل، تفشل في الربط الحزمة التي تستدعي دالة libc أحدث. وتُبنى حزم iOS لنظام iOS 15.1، للجهاز والمحاكي، وتربط حزمة CocoaPods المسماة `react-native-crossbind` أرشيفاتها؛ ويقرأ Metro ملفات الرأس الخاصة بنظام Android لمعمارية arm64-v8a، لذا تُبنى تلك الحزم حتى لتطبيق لا يُبنى إلا لمعمارية x86_64. ويثبّت البناء الأصلي الحزم قبل أن يجمّع Metro الجسور، وخادم Metro الذي بدأ قبل ذلك البناء الأول يلتقطها حين تُجهَّز.',
+    "The same imports work in a React Native app on Android and iOS. Android packages build for API level 31: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator, and the `react-native-crossbind` pod links their archives; Metro reads Android's headers for arm64-v8a, so those packages build even for an app that builds x86_64 alone. The native build installs the packages before Metro bundles the bridges, and a Metro server started before that first build picks them up once they are staged.":
+        'تعمل عمليات الاستيراد نفسها في تطبيق React Native على Android و iOS. وتُبنى حزم Android لمستوى API 31: ففي تطبيق قيمة `minSdkVersion` فيه أقل، تفشل في الربط الحزمة التي تستدعي دالة libc أحدث. وتُبنى حزم iOS لنظام iOS 15.1، للجهاز والمحاكي، وتربط حزمة CocoaPods المسماة `react-native-crossbind` أرشيفاتها؛ ويقرأ Metro ملفات الرأس الخاصة بنظام Android لمعمارية arm64-v8a، لذا تُبنى تلك الحزم حتى لتطبيق لا يُبنى إلا لمعمارية x86_64. ويثبّت البناء الأصلي الحزم قبل أن يجمّع Metro الجسور، وخادم Metro الذي بدأ قبل ذلك البناء الأول يلتقطها حين تُجهَّز.',
     'A [Node.js addon](/guide/node/#addon) for macOS, Linux or Windows links the packages for its target, with the system libraries their recipes ask for. Their symbols stay inside the addon, so they never clash with the zlib and OpenSSL that Node.js exports.':
         'تربط [إضافة Node.js](/guide/node/#addon) لنظام macOS أو Linux أو Windows الحزم الخاصة بهدفها، مع مكتبات النظام التي تطلبها وصفاتها. وتبقى رموزها (symbols) داخل الإضافة، فلا تتعارض أبدًا مع zlib و OpenSSL اللتين يصدّرهما Node.js.',
     'What a build does': 'ما يفعله البناء',
@@ -41,8 +41,8 @@ export default {
         '`emcc` الخاص بالصورة، و `-fwasm-exceptions -msimd128`، و `-pthread` مع `mt`، و `-sMEMORY64=1` مع wasm64',
     Android: 'Android',
     'in the android image': 'في صورة android',
-    "its NDK through the NDK's own CMake toolchain, API level 33 and `c++_static`":
-        'حزمة NDK الخاصة بها عبر سلسلة أدوات CMake الخاصة بحزمة NDK، ومستوى API 33، و `c++_static`',
+    "its NDK through the NDK's own CMake toolchain, API level 31 and `c++_static`":
+        'حزمة NDK الخاصة بها عبر سلسلة أدوات CMake الخاصة بحزمة NDK، ومستوى API 31، و `c++_static`',
     iOS: 'iOS',
     'on your Mac': 'على جهاز Mac الخاص بك',
     'the clang and archive tools of `/Applications/Xcode.app`, arm64, iOS 15.1 and `libc++`':

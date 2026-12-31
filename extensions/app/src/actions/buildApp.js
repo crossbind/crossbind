@@ -22,7 +22,7 @@ import {
 import writeXcodeProject, { HERMES_SLICES, writeInfoTexts } from './xcodeProject.js';
 import writeGradleProject, { androidPermissions } from './gradleProject.js';
 import { packageAndroidRelease } from './androidGradle.js';
-import { TV_MIN_SDK, TV_OUTPUT, isTv } from '../utils/androidTv.js';
+import { TV_OUTPUT, isTv } from '../utils/androidTv.js';
 import { compileSwift, swiftLinkArgs } from './appSwift.js';
 import { unpackPackages } from './linuxPackages.js';
 import { APPLE_SIGNING, appleSigning, notarizeApp } from './appleSigning.js';
@@ -125,8 +125,7 @@ async function hostInputs(target) {
     assertAppRunner(target);
     const inputs = [host().container.image(host().container.role(target), target.platform === 'android' ? 'linux/amd64' : undefined)];
     if (target.platform === 'android') {
-        // Linked against the oldest Android it runs on, whose libraries lack what a newer one has.
-        return { hermes: `${IMAGE_HERMES}/android`, cmakeArgs: isTv(target) ? [`-DCROSSBIND_ANDROID_PLATFORM=android-${TV_MIN_SDK}`] : [], inputs };
+        return { hermes: `${IMAGE_HERMES}/android`, cmakeArgs: [], inputs };
     }
     if (target.platform === 'win32') {
         return { hermes: `${IMAGE_HERMES}/win32-${target.arch}`, cmakeArgs: ['-DCROSSBIND_WEBVIEW2_INCLUDE=/opt/crossbind/webview2/include'], inputs };

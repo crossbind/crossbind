@@ -18,8 +18,8 @@ export default {
     'Let the user choose': 'Lasciare scegliere all’utente',
     '`language.choose()` keeps a language for this app, and `null` follows the system again. It answers as `read()` does, so the page changes at once.':
         '`language.choose()` conserva una lingua per questa app, e `null` segue di nuovo il sistema. Risponde come `read()`, quindi la pagina cambia subito.',
-    "On iOS, macOS and Android the choice is the system's own setting for the app, so the app and the system's settings always agree. Windows and Linux have no such setting, and the app keeps the choice itself.":
-        'Su iOS, macOS e Android la scelta è l’impostazione propria del sistema per l’app, quindi l’app e le impostazioni del sistema coincidono sempre. Windows e Linux non hanno un’impostazione simile, e l’app conserva la scelta da sé.',
+    "On iOS, macOS and Android 13 or later the choice is the system's own setting for the app, so the app and the system's settings always agree. Android 12, Windows and Linux have no such setting, and the app keeps the choice itself.":
+        'Su iOS, macOS e Android 13 o versioni successive la scelta è l’impostazione propria del sistema per l’app, quindi l’app e le impostazioni del sistema coincidono sempre. Android 12, Windows e Linux non hanno un’impostazione simile, e l’app conserva la scelta da sé.',
     "What the system draws, such as a macOS app's menus, takes the new language when the app next starts. See [the functions](/reference/js/app/#language) and [the settings](/reference/app/window/#settings).":
         'Ciò che disegna il sistema, come i menu di un’app macOS, prende la nuova lingua al successivo avvio dell’app. Vedi [le funzioni](/reference/js/app/#language) e [le impostazioni](/reference/app/window/#settings).',
     'Right-to-left languages': 'Lingue da destra a sinistra',

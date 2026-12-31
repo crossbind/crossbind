@@ -18,8 +18,8 @@ export default {
     'Let the user choose': 'Cho người dùng chọn',
     '`language.choose()` keeps a language for this app, and `null` follows the system again. It answers as `read()` does, so the page changes at once.':
         '`language.choose()` giữ một ngôn ngữ cho ứng dụng này, còn `null` lại theo hệ thống. Kết quả trả về giống như `read()`, nên trang đổi ngay lập tức.',
-    "On iOS, macOS and Android the choice is the system's own setting for the app, so the app and the system's settings always agree. Windows and Linux have no such setting, and the app keeps the choice itself.":
-        'Trên iOS, macOS và Android, lựa chọn này là cài đặt của chính hệ thống dành cho ứng dụng, nên ứng dụng và phần cài đặt của hệ thống luôn khớp nhau. Windows và Linux không có cài đặt như vậy, nên ứng dụng tự giữ lựa chọn.',
+    "On iOS, macOS and Android 13 or later the choice is the system's own setting for the app, so the app and the system's settings always agree. Android 12, Windows and Linux have no such setting, and the app keeps the choice itself.":
+        'Trên iOS, macOS và Android 13 trở lên, lựa chọn này là cài đặt của chính hệ thống dành cho ứng dụng, nên ứng dụng và phần cài đặt của hệ thống luôn khớp nhau. Android 12, Windows và Linux không có cài đặt như vậy, nên ứng dụng tự giữ lựa chọn.',
     "What the system draws, such as a macOS app's menus, takes the new language when the app next starts. See [the functions](/reference/js/app/#language) and [the settings](/reference/app/window/#settings).":
         'Những gì hệ thống vẽ, như menu của ứng dụng macOS, chuyển sang ngôn ngữ mới vào lần mở ứng dụng tiếp theo. Xem [các hàm](/reference/js/app/#language) và [các cài đặt](/reference/app/window/#settings).',
     'Right-to-left languages': 'Ngôn ngữ viết từ phải sang trái',

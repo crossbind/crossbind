@@ -40,8 +40,8 @@ export default {
     "CMake 3.28 or newer, which the extension's CMake script requires.": 'CMake 3.28 或更新版本，这是扩展的 CMake 脚本所要求的。',
     "The app's `ndkVersion` is the NDK crossbind's images build with, or a newer one: crossbind's Android libraries link that NDK's `libc++_shared.so`. On an older one, or with none set, the build stops and names the version to set in `android/build.gradle`; an Expo app's prebuild sets it.":
         '应用的 `ndkVersion` 要与 crossbind 镜像构建时使用的 NDK 相同或更新：crossbind 的 Android 库会链接该 NDK 的 `libc++_shared.so`。如果版本更旧或没有设置，构建会停止，并给出要在 `android/build.gradle` 中设置的版本；Expo 应用的 prebuild 会设置它。',
-    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 33.":
-        '你的 C++ 使用应用的 NDK，按应用的 `minSdkVersion` 编译；应用未设置时为 24。预编译库来自 crossbind 的 Android 镜像，针对 API 级别 33 构建。',
+    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 31.":
+        '你的 C++ 使用应用的 NDK，按应用的 `minSdkVersion` 编译；应用未设置时为 24。预编译库来自 crossbind 的 Android 镜像，针对 API 级别 31 构建。',
     Expo: 'Expo',
     "Expo Go cannot load your C++, so the app needs native projects of its own, which `expo prebuild` generates. Install the same packages as above, add `crossbind` to `app.json`'s plugins and list the React Native extension in `crossbind.config.mjs` before prebuilding; `crossbind add @crossbind/extension-react-native` installs and lists it in one step.":
         'Expo Go 无法加载你的 C++，因此应用需要自己的原生项目，由 `expo prebuild` 生成。在执行 prebuild 之前，安装与上文相同的包，把 `crossbind` 添加到 `app.json` 的插件中，并在 `crossbind.config.mjs` 中列出 React Native 扩展；`crossbind add @crossbind/extension-react-native` 可以一步完成安装和列出。',

@@ -149,6 +149,12 @@ public final class Harness extends Activity implements ExtensionHost {
         enter(0, "started");
         surface.getOnBackInvokedDispatcher().callback.onBackInvoked();
         expect("done"); returned(true);
+        // Android 12 has no dispatcher and tells the activity.
+        android.os.Build.VERSION.SDK_INT = 32;
+        enter(0, "started");
+        surface.onBackPressed();
+        expect("done"); returned(true);
+        android.os.Build.VERSION.SDK_INT = 34;
         enter(0, "started");
         extension.onDestroy(this);
         expect("done"); returned(false);

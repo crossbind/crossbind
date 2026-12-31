@@ -9,7 +9,7 @@ import dev.crossbind.app.ExtensionHost;
 
 import org.json.JSONObject;
 
-// The system clipboard's text. Android lets the app in front alone read it, and from Android 13 tells its user when one
+// The system clipboard's text. Android lets the app in front alone read it, and tells its user when one
 // does.
 public final class ClipboardExtension implements Extension {
     @Override

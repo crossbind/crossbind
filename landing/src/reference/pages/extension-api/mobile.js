@@ -79,7 +79,7 @@ public final class ClipboardExtension implements Extension {
             text: '`assets` is a folder of files that go into the APK\'s assets, as those of `resources` go into its resources. The app\'s own files are in `app/` there, so the folder holds no `app/`.',
         },
 
-        { type: 'p', text: '`tv` is `{ banner: \'banner.png\' }` in the extension that has the app built for TVs, or `false` in one whose part a TV’s package leaves out, as a headset’s. The Java of an extension that takes Back uses `BackHolder.hold(activity, priority, then)`, and `release()` on what it returns: Android 12, which a TV may run, has no `OnBackInvokedDispatcher`.' },
+        { type: 'p', text: '`tv` is `{ banner: \'banner.png\' }` in the extension that has the app built for TVs, or `false` in one whose part a TV’s package leaves out, as a headset’s. The Java of an extension that takes Back uses `BackHolder.hold(activity, priority, then)`, and `release()` on what it returns: Android 12 has no `OnBackInvokedDispatcher`.' },
         { type: 'p', text: 'The optional `android.window.hybrid` boolean keeps the window as the launcher when set to `true`. Exactly one OpenXR part must then provide `android.hybridManifests`, a nonempty list of distinct paths relative to the extension root. These files replace that part’s `android.manifest` in hybrid builds.' },
 
         { type: 'h2', id: 'ios-app-extensions', text: 'iOS app extensions' },

@@ -41,5 +41,5 @@ every function that does not name the page's role (see
 ## Platforms
 
 - iOS asks its user before an app reads what another app copied.
-- Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.
+- Android lets the app in front alone read the clipboard, and tells its user when one does.
 - Windows waits a moment for another app that holds the clipboard, then rejects.

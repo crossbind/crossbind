@@ -1,8 +1,4 @@
 cmake_minimum_required(VERSION 3.28)
-# The Android release a TV's host is built for, older than its archives are.
-if(CROSSBIND_ANDROID_PLATFORM)
-    set(ANDROID_PLATFORM "${CROSSBIND_ANDROID_PLATFORM}" CACHE STRING "" FORCE)
-endif()
 if(APPLE)
     project(crossbind_app C CXX OBJC OBJCXX)
 else()

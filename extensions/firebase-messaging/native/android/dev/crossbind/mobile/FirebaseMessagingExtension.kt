@@ -4,8 +4,8 @@ import dev.crossbind.app.Extension
 import dev.crossbind.app.ExtensionHost
 import org.json.JSONObject
 import com.google.firebase.messaging.FirebaseMessaging
-import android.content.pm.PackageManager
 import android.Manifest
+import android.app.NotificationManager
 import android.content.Intent
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -33,9 +33,8 @@ class FirebaseMessagingExtension : Extension {
 
     override fun call(host: ExtensionHost, function: String, options: JSONObject, call: Extension.Call) {
         if (function == "requestPermission") {
-            val permission = Manifest.permission.POST_NOTIFICATIONS
-            host.afterAsking(arrayOf(permission)) {
-                call.resolve(host.activity().checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED)
+            host.afterAsking(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) {
+                call.resolve(host.activity().getSystemService(NotificationManager::class.java).areNotificationsEnabled())
             }
             return
         }

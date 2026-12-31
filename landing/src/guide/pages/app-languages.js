@@ -43,7 +43,7 @@ events.on('active', async () => show(await language.read()));` },
         { type: 'p', text: '`language.choose()` keeps a language for this app, and `null` follows the system again. It answers as `read()` does, so the page changes at once.' },
         { type: 'code', file: 'main.js', code: `const select = document.querySelector('select');
 select.onchange = async () => show(await language.choose(select.value || null));` },
-        { type: 'p', text: "On iOS, macOS and Android the choice is the system's own setting for the app, so the app and the system's settings always agree. Windows and Linux have no such setting, and the app keeps the choice itself." },
+        { type: 'p', text: "On iOS, macOS and Android 13 or later the choice is the system's own setting for the app, so the app and the system's settings always agree. Android 12, Windows and Linux have no such setting, and the app keeps the choice itself." },
         { type: 'p', text: "What the system draws, such as a macOS app's menus, takes the new language when the app next starts. See [the functions](/reference/js/app/#language) and [the settings](/reference/app/window/#settings)." },
         { type: 'h2', id: 'right-to-left', text: 'Right-to-left languages' },
         { type: 'p', text: "Set `dir=\"rtl\"` on the page for Arabic, Hebrew or Persian, and write your styles with logical properties, such as `margin-inline-start`." },

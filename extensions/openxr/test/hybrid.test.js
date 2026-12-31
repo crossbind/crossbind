@@ -8,7 +8,11 @@ import { test } from 'node:test';
 const stubs = {
     'org.json.JSONObject': 'class JSONObject {}',
     'android.os.Bundle': 'class Bundle {}',
-    'android.os.Build': 'class Build { public static final String MANUFACTURER = "Oculus"; }',
+    'android.os.Build': `class Build {
+        public static final String MANUFACTURER = "Oculus";
+        public static class VERSION { public static int SDK_INT = 34; }
+        public static class VERSION_CODES { public static final int TIRAMISU = 33; }
+    }`,
     'android.content.ComponentName': 'class ComponentName { public ComponentName(Object panel, Class<?> type) {} }',
     'android.content.pm.PackageManager': `class PackageManager {
         public boolean hybrid;
@@ -55,7 +59,11 @@ const stubs = {
         public boolean removed, returnedHome, finishing, destroyed;
         public android.content.Intent intent;
         public android.content.pm.PackageManager getPackageManager() { return packages; }
-        public android.window.OnBackInvokedDispatcher getOnBackInvokedDispatcher() { return back; }
+        public android.window.OnBackInvokedDispatcher getOnBackInvokedDispatcher() {
+            assert android.os.Build.VERSION.SDK_INT >= 33 : "Android 12 has no dispatcher";
+            return back;
+        }
+        public void onBackPressed() {}
         public android.content.Intent getIntent() { return intent; }
         public void setIntent(android.content.Intent request) { intent = request; }
         public void runOnUiThread(Runnable work) { ui.add(work); }
@@ -96,7 +104,8 @@ test('hybrid Android XR enters only on request and returns to its existing panel
     });
     const run = (cmd, args) => execFileSync(cmd, args, { cwd: import.meta.dirname, timeout: 30000 });
     const xr = '../android/java/dev/crossbind/extension/openxr/';
-    run(join(home, 'bin/javac'), ['-d', directory, ...sources, xr + 'OpenXR.java', xr + 'ImmersiveActivity.java', 'Harness.java']);
+    run(join(home, 'bin/javac'), ['-d', directory, ...sources, xr + 'OpenXR.java', xr + 'ImmersiveActivity.java',
+        '../../app/android/app/src/main/java/dev/crossbind/app/BackHolder.java', 'Harness.java']);
     const library = join(directory, 'hybrid.so');
     run(process.env.CXX || 'clang++', [
         '-std=c++20', '-pthread', '-I../native', '-I../../app/cpp/include', '-I../../app/third_party/jsi/include',

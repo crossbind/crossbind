@@ -32,8 +32,11 @@ final class Words {
     }
 
     static String said(String english, Map<String, String> values) {
-        return PLACE.matcher(words.getOrDefault(english, english))
-                .replaceAll((place) -> Matcher.quoteReplacement(values.getOrDefault(place.group(1), place.group())));
+        Matcher place = PLACE.matcher(words.getOrDefault(english, english));
+        // Android 14 is the first whose replaceAll() takes a function.
+        StringBuffer said = new StringBuffer();
+        while (place.find()) place.appendReplacement(said, Matcher.quoteReplacement(values.getOrDefault(place.group(1), place.group())));
+        return place.appendTail(said).toString();
     }
 
     static String saidList(List<String> items) {

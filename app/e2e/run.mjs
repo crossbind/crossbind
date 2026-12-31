@@ -637,8 +637,8 @@ async function linePrinted(from, pattern, what) {
         await sleep(POLL_MS);
     }
 }
-// The app Android resumes now, by its package.
-const resumedApp = () => /topResumedActivity=\S+ \S+ (\S+)\//.exec(execFileSync(adb, ['shell', 'dumpsys', 'activity', 'activities'], { encoding: 'utf8' }))?.[1] ?? null;
+// The app Android resumes now, by its package. Android 12 names it mResumedActivity.
+const resumedApp = () => /(?:topResumedActivity=|mResumedActivity: )\S+ \S+ (\S+)\//.exec(execFileSync(adb, ['shell', 'dumpsys', 'activity', 'activities'], { encoding: 'utf8' }))?.[1] ?? null;
 // The app resumed in the test build's place within ms, or null: a moment with no activity resumed, between the app's and
 // the next, is no leave.
 async function leftWithin(ms) {

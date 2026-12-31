@@ -773,7 +773,7 @@ describe("an Android app's Gradle project", () => {
 
         const phone = build('app', androidTV({ banner: '320x180.png' }), ...headset);
         expect(upath.basename(phone.to)).toBe('demo-app-android');
-        expect(phone.gradle).toContain('minSdk 33\n');
+        expect(phone.gradle).toContain('minSdk 31\n');
         expect(phone.manifest).toContain('com.oculus.intent.category.2D');
         expect(phone.manifest).not.toMatch(/LEANBACK|leanback|banner/);
         expect(fs.existsSync(upath.join(phone.to, 'app/src/main/res/drawable-xhdpi'))).toBe(false);

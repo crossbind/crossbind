@@ -14,8 +14,8 @@ export default {
     Platforms: 'Platform',
     'iOS asks its user before an app reads what another app copied.':
         'iOS bertanya kepada penggunanya sebelum aplikasi membaca apa yang disalin aplikasi lain.',
-    'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':
-        'Android hanya mengizinkan aplikasi yang berada di depan untuk membaca clipboard, dan sejak Android 13 memberi tahu penggunanya saat ada aplikasi yang melakukannya.',
+    'Android lets the app in front alone read the clipboard, and tells its user when one does.':
+        'Android hanya mengizinkan aplikasi yang berada di depan untuk membaca clipboard, dan memberi tahu penggunanya saat ada aplikasi yang melakukannya.',
     'Windows waits a moment for another app that holds the clipboard, then rejects.':
         'Windows menunggu sebentar jika clipboard sedang dipegang aplikasi lain, lalu menolak panggilan.',
 };
