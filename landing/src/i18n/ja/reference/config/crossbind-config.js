@@ -141,8 +141,8 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         '`arm64` を一度選択すると、両方の ABI 向けにビルドされます。各出力では `dist/` に `<name>-<output>.apk` と `<name>-<output>.aab` が生成され、テスト用のデバッグ鍵で署名されます。',
     'Android TV': 'Android TV',
-    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
-        '[`app()`](/reference/app/) と併せて `androidTV({ banner })` を使うと、アプリにテレビ専用のパッケージが加わります。バナーは 320 × 180 の PNG で、テレビはこれでアプリを表示します。',
+    'Beside [`app()`](/guide/apps/#config), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        '[`app()`](/guide/apps/#config) と併せて `androidTV({ banner })` を使うと、アプリにテレビ専用のパッケージが加わります。バナーは 320 × 180 の PNG で、テレビはこれでアプリを表示します。',
     '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
         '`crossbind build -p android -o android-tv` はそのパッケージだけをビルドします。`<name>-android-tv.apk` と、アップロード鍵があれば `.aab` です。Android 12 以降で動作し、多くのテレビが唯一実行できる 32 ビットのコードも含みます。Google Play はこれをスマートフォン向けとは別に、TV のトラックで、独自のビルド番号で受け付けます。',
     'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':

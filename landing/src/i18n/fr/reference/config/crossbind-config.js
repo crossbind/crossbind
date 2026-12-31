@@ -144,8 +144,8 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         'Sélectionnez `arm64` une seule fois pour compiler pour les deux ABI. Chaque sortie produit `<name>-<output>.apk` et `<name>-<output>.aab` dans `dist/`, signés avec une clé de débogage pour les tests.',
     'Android TV': 'Android TV',
-    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
-        'À côté de [`app()`](/reference/app/), `androidTV({ banner })` donne à l’app un paquet qui lui est propre pour les téléviseurs. La bannière est un PNG de 320 × 180 avec lequel le téléviseur affiche l’app.',
+    'Beside [`app()`](/guide/apps/#config), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        'À côté de [`app()`](/guide/apps/#config), `androidTV({ banner })` donne à l’app un paquet qui lui est propre pour les téléviseurs. La bannière est un PNG de 320 × 180 avec lequel le téléviseur affiche l’app.',
     '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
         '`crossbind build -p android -o android-tv` ne compile que ce paquet : `<name>-android-tv.apk` et, avec une clé d’importation, un `.aab`. Il fonctionne à partir d’Android 12 et contient aussi du code 32 bits, le seul que de nombreux téléviseurs exécutent. Google Play le reçoit séparément de celui du téléphone, sur un canal TV et avec son propre numéro de build.',
     'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':

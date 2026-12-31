@@ -144,8 +144,8 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         'Selecione `arm64` uma única vez para compilar para as duas ABIs. Cada saída gera `<name>-<output>.apk` e `<name>-<output>.aab` em `dist/`, assinados com uma chave de depuração para testes.',
     'Android TV': 'Android TV',
-    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
-        'Ao lado de [`app()`](/reference/app/), `androidTV({ banner })` dá ao app um pacote próprio para TVs. O banner é um PNG de 320 × 180 com o qual a TV mostra o app.',
+    'Beside [`app()`](/guide/apps/#config), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        'Ao lado de [`app()`](/guide/apps/#config), `androidTV({ banner })` dá ao app um pacote próprio para TVs. O banner é um PNG de 320 × 180 com o qual a TV mostra o app.',
     '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
         '`crossbind build -p android -o android-tv` compila só esse pacote: `<name>-android-tv.apk` e, com uma chave de upload, um `.aab`. Ele funciona a partir do Android 12 e também contém código de 32 bits, o único que muitas TVs executam. O Google Play o recebe separado do pacote do celular, em uma faixa de TV e com um número de compilação próprio.',
     'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':

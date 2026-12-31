@@ -497,7 +497,7 @@ export default {
         { type: 'h2', id: 'android-tv', text: 'Android TV' },
         {
             type: 'p',
-            text: 'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.',
+            text: 'Beside [`app()`](/guide/apps/#config), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.',
         },
         {
             type: 'code',

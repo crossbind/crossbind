@@ -143,8 +143,8 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         'Pilih `arm64` sekali untuk membangun aplikasi bagi kedua ABI. Setiap keluaran menghasilkan `<name>-<output>.apk` dan `<name>-<output>.aab` di `dist/` yang ditandatangani dengan kunci debug untuk pengujian.',
     'Android TV': 'Android TV',
-    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
-        'Di samping [`app()`](/reference/app/), `androidTV({ banner })` memberi aplikasi paket tersendiri untuk TV. Banner adalah PNG berukuran 320 × 180 yang dipakai TV untuk menampilkan aplikasi.',
+    'Beside [`app()`](/guide/apps/#config), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        'Di samping [`app()`](/guide/apps/#config), `androidTV({ banner })` memberi aplikasi paket tersendiri untuk TV. Banner adalah PNG berukuran 320 × 180 yang dipakai TV untuk menampilkan aplikasi.',
     '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
         '`crossbind build -p android -o android-tv` hanya membangun paket itu: `<name>-android-tv.apk`, dan `.aab` bila ada kunci unggahan. Paket ini berjalan mulai dari Android 12 dan juga berisi kode 32-bit, satu-satunya yang dijalankan banyak TV. Google Play menerimanya terpisah dari paket ponsel, di jalur TV dan dengan nomor build tersendiri.',
     'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':
