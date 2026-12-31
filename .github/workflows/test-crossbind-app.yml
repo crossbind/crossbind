@@ -19,6 +19,7 @@ on:
             - extensions/activities/**
             - extensions/android/**
             - extensions/android-key/**
+            - extensions/android-tv/**
             - extensions/docker/**
             - extensions/app-store/**
             - extensions/back/**
@@ -90,6 +91,7 @@ on:
             - extensions/activities/**
             - extensions/android/**
             - extensions/android-key/**
+            - extensions/android-tv/**
             - extensions/docker/**
             - extensions/app-store/**
             - extensions/back/**

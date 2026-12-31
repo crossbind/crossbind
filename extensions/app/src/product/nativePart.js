@@ -43,8 +43,8 @@ export function nativePartId(target) {
         name,
         code: code(root),
         carried: carriedBy(part, platform).map((file) => [file, native.contentOf(path.join(root, file))]),
-        // Android's strings hold the ids of services alone, as one of Crashlytics' that is new with each build.
-        part: { ...without(part, [...others, 'licenses']), [platform]: without(part[platform] ?? {}, ['strings']) },
+        // Android's strings hold the ids of services alone, as one of Crashlytics' that is new with each build, and tv a picture.
+        part: { ...without(part, [...others, 'licenses']), [platform]: without(part[platform] ?? {}, ['strings', 'tv']) },
         roles,
         given,
         // Where updates come from is nothing a page counts on.

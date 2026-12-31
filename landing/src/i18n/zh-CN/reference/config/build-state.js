@@ -23,8 +23,8 @@ export default {
     'Choose `wasi-cli` for a command or `wasi-http` for an HTTP component on `wasi`.':
         '在 `wasi` 上，命令选择 `wasi-cli`，HTTP 组件选择 `wasi-http`。',
     Android: 'Android',
-    'Choose an ABI supported by the platform. React Native requests its native module from Gradle.':
-        '选择平台支持的 ABI。React Native 通过 Gradle 请求它的原生模块。',
+    'The machines are `arm64`, `x64` and the 32-bit `arm`, which a TV may run alone. A library’s own package builds all three. An app builds `arm` in its package for TVs, and no other output does unless you name it. React Native requests its native module from Gradle.':
+        '可用的机器有 `arm64`、`x64` 和 32 位的 `arm`，有些电视只能运行最后一种。库自己的包会构建全部三种。应用在其电视安装包中构建 `arm`，其他输出则不会构建它，除非你明确指定。React Native 通过 Gradle 请求它的原生模块。',
     'Extension context': '扩展上下文',
     'Read the arguments of your extension callback. The [descriptor](/reference/extension-api/descriptor/) determines which callbacks crossbind calls.':
         '读取扩展回调函数的参数。[描述符](/reference/extension-api/descriptor/)决定 crossbind 调用哪些回调函数。',

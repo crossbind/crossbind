@@ -47,6 +47,9 @@ function* machinesOf(extensions, byPlatform) {
     }
 }
 
+// A machine only an explicit arch builds: always, or as its platform says for the output, undefined for a library's own package.
+export const isOptional = ({ machine, ...target }) => Boolean(typeof machine.optIn === 'function' ? machine.optIn(target) : machine.optIn);
+
 function jobs(extensions, byPlatform) {
     const defaults = outputsOf(extensions);
     const catalogs = new Map();
@@ -62,11 +65,11 @@ function jobs(extensions, byPlatform) {
             const request = { ...job, output };
             const spec = outputFor(outputs, request);
             if (!spec) continue;
-            // Keep optional machines discoverable. A single output can narrow its own defaults.
-            if (spec.optIn?.(request)) request.optIn = true;
+            // Keep optional machines discoverable. A single output can narrow its own defaults, or with false build every machine.
+            if (spec.optIn !== false && (isOptional(request) || spec.optIn?.(request))) request.optIn = true;
             const target = { ...base, output };
             // The native host links the project and the bridge as archives in the same build.
-            if (spec.extension.host) target.libType = 'static';
+            if (spec.extension.host) Object.assign(target, { libType: 'static', host: spec.extension.name });
             matches.push({ ...request, target });
             if (!spec.product) archiveOnly = false;
         }

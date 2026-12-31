@@ -2,6 +2,7 @@ import './hostFixture.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { PNG } from 'pngjs';
 import upath from 'upath';
 import { describe, expect, test, vi } from 'vitest';
 
@@ -10,11 +11,12 @@ vi.mock('./projectFixture.js', () => ({ default: state }));
 
 const { default: pagePermissions } = await import('../../../extensions/page-permissions/index.js');
 const { default: writeGradleProject } = await import('../../../extensions/app/src/actions/gradleProject.js');
-const { androidVersion, appBuildNumber, publishApp } = await import('../../../extensions/app/src/actions/buildApp.js');
+const { androidVersion, appBuildNumber, appOutputName, publishApp } = await import('../../../extensions/app/src/actions/buildApp.js');
 const { extensionPart } = await import('../../../extensions/app/src/utils/appExtensions.js');
-const { partsFor, partsOf } = await import('../../../extensions/app/src/product/parts.js');
+const { extensionsOnTv, partsFor, partsOf } = await import('../../../extensions/app/src/product/parts.js');
 const { default: quest } = await import('../../../extensions/quest/index.js');
 const { default: openxr } = await import('../../../extensions/openxr/app.js');
+const { default: androidTV } = await import('../../../extensions/android-tv/index.js');
 
 function part(root, arch) {
     const dir = path.join(root, `demo-app.android-${arch}`);
@@ -733,6 +735,51 @@ describe("an Android app's Gradle project", () => {
         state.config.app = { window: { backgroundColor: 'red' } };
         expect(() => publishApp(android, { to: upath.join(os.tmpdir(), 'crossbind-android-color') })).toThrow('app({ window: { backgroundColor } }) "red" is no color');
         state.config.app = {};
+    });
+
+    test("a TV's package takes every TV from Android 12 on, shows the banner in its list and leaves out what no TV has", ({ onTestFinished }) => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-')));
+        const { extensions, paths } = state.config;
+        onTestFinished(() => {
+            Object.assign(state.config, { extensions, paths });
+            fs.rmSync(root, { recursive: true, force: true });
+        });
+        const banner = (width, height) => {
+            const file = `${width}x${height}.png`;
+            fs.writeFileSync(upath.join(root, file), PNG.sync.write(new PNG({ width, height })));
+            return file;
+        };
+        const parts = ['arm64-v8a', 'armeabi-v7a'].map((arch) => part(root, arch));
+        const build = (output, ...given) => {
+            const target = { platform: 'android', arch: 'arm64-v8a', buildType: 'debug', output };
+            Object.assign(state.config, { paths: { build: root, project: root }, extensions: output === 'android-tv' ? extensionsOnTv(given) : given });
+            const to = publishApp(target, { to: upath.join(root, appOutputName(target)), group: parts.map(({ arch, dir }) => ({ arch, appName: path.basename(dir) })) });
+            const read = (file) => fs.readFileSync(upath.join(to, 'app', file), 'utf8');
+            return { to, manifest: read('src/main/AndroidManifest.xml'), gradle: read('build.gradle') };
+        };
+        const headset = [quest({ hybrid: true }), openxr()];
+        const tv = build('android-tv', androidTV({ banner: banner(320, 180) }), ...headset);
+
+        expect(upath.basename(tv.to)).toBe('demo-app-android-tv');
+        expect(tv.gradle).toContain("minSdk 31\n");
+        expect(tv.gradle).toContain("abiFilters 'arm64-v8a', 'armeabi-v7a'");
+        expect(tv.gradle).not.toContain('openxr');
+        expect(tv.manifest).toMatch(/<category android:name="android\.intent\.category\.LAUNCHER" \/>\s*<category android:name="android\.intent\.category\.LEANBACK_LAUNCHER" \/>/);
+        expect(tv.manifest).toContain('<application android:banner="@drawable/crossbind_banner" ');
+        expect(tv.manifest).toContain('<uses-feature android:name="android.software.leanback" android:required="true" />');
+        expect(tv.manifest).toContain('<uses-feature android:name="android.hardware.touchscreen" android:required="false" />');
+        expect(tv.manifest).not.toMatch(/oculus|headtracking|metavr/);
+        expect(fs.readFileSync(upath.join(tv.to, 'app/src/main/res/drawable-xhdpi/crossbind_banner.png'))).toEqual(fs.readFileSync(upath.join(root, '320x180.png')));
+
+        const phone = build('app', androidTV({ banner: '320x180.png' }), ...headset);
+        expect(upath.basename(phone.to)).toBe('demo-app-android');
+        expect(phone.gradle).toContain('minSdk 33\n');
+        expect(phone.manifest).toContain('com.oculus.intent.category.2D');
+        expect(phone.manifest).not.toMatch(/LEANBACK|leanback|banner/);
+        expect(fs.existsSync(upath.join(phone.to, 'app/src/main/res/drawable-xhdpi'))).toBe(false);
+
+        expect(() => build('android-tv', androidTV({ banner: 'none.png' }))).toThrow(/androidTV\(\{ banner \}\) names .*none\.png, which does not exist/);
+        expect(() => build('android-tv', androidTV({ banner: banner(300, 300) }))).toThrow(/300 × 300 pixels.*320 × 180/);
     });
 
     test('targets the Android level a store asks for, and the newest one else', ({ onTestFinished }) => {

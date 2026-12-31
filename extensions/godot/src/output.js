@@ -12,14 +12,14 @@ const defaults = {
     macos: { facts: macosFacts, setIn: macosSetIn, assemble, forms: ['app'] },
     windows: { facts: desktopFacts, assemble, forms: ['app'], machines: ['x64', 'arm64'] },
     linux: { facts: desktopFacts, assemble, forms: ['app'], machines: ['x64', 'arm64'] },
-    android: { facts: exportFacts, setIn: exportSetIn, assemble, forms: ['aab', 'apk'], machines: ['arm64'] },
+    android: { facts: exportFacts, setIn: exportSetIn, assemble, forms: ['aab', 'apk'], machines: ['arm64', 'arm'] },
     ios: { facts: iosFacts, setIn: iosSetIn, assemble: assembleIos, forms: ['xcarchive', 'app'], machines: ['device', 'simulator'] },
 };
 
 const picksMachine = ({ platform, targets }) => ['windows', 'linux'].includes(platform) && targets?.length > 1;
 
 // The stock multi-ABI exporter signs outside Godot. Keep existing APK and Gradle projects on the editor path.
-const bundle = { facts: androidFacts, setIn: androidSetIn, assemble: assembleAndroid, forms: ['apk', 'aab'], machines: ['arm64', 'x64'] };
+const bundle = { facts: androidFacts, setIn: androidSetIn, assemble: assembleAndroid, forms: ['apk', 'aab'], machines: ['arm64', 'x64', 'arm'] };
 
 export default function output({ presets, addonOnly = false, androidBundle = false, buildProfile } = {}, editor = { platform: HOST, arch: process.arch }) {
     if (typeof addonOnly !== 'boolean') throw new Error('crossbind: godot({ addonOnly }) takes a boolean.');

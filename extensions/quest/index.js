@@ -31,11 +31,11 @@ export default function quest(options = {}) {
     if (Object.hasOwn(options, 'hybrid') && options.hybrid === true) window.hybrid = true;
     return {
         name: 'quest',
-        contract: window.hybrid ? 14 : 13,
+        contract: 15,
         root: import.meta.dirname,
         gives: {
             'app:part': {
-                android: { manifest: 'AndroidManifest.xml', window, prohibitedPermissions },
+                android: { manifest: 'AndroidManifest.xml', window, prohibitedPermissions, tv: false },
             },
         },
     };

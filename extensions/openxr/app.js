@@ -16,7 +16,7 @@ export default function openxr(requested = {}) {
     const options = { handTracking, passthrough };
     if (Object.hasOwn(requested, 'preview') && requested.preview === true) options.preview = true;
     return {
-        name: 'openxr', contract: 14, root: import.meta.dirname, options,
+        name: 'openxr', contract: 15, root: import.meta.dirname, options,
         gives: { 'app:part': {
             options,
             windows: {
@@ -36,6 +36,7 @@ export default function openxr(requested = {}) {
                 ],
                 maven: [`org.khronos.openxr:openxr_loader_for_android:${version}`],
                 verification: 'android/verification.xml',
+                tv: false,
             },
             bundled: [{
                 name: 'OpenXR Loader', version, license: 'Apache-2.0', file: 'LICENSE-OpenXR',

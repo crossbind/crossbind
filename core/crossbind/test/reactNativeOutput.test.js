@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import reactNative from '../../../extensions/react-native/index.js';
 import { copyData, installLink, responseLine } from '../../../extensions/react-native/src/modules.js';
+import { androidArch } from '../../../extensions/react-native/script/module.js';
 import autolinking from '../../../extensions/react-native/react-native.config.js';
 import { firstPlatform, jobsFor } from '../src/config/targets.js';
 import { projectIntegrations } from '../src/integration/crossbind.js';
@@ -27,12 +28,13 @@ test.each(['ios', 'android'])('Metro sees the %s module before the app host and 
     expect(firstPlatform([], { CROSSBIND_PLATFORM: platform })).toBe(platform);
     const jobs = jobsFor([extension]).filter(job => job.platform === platform);
     expect(jobs[0].target.output).toBe('react-native-module');
-    expect(jobs.filter(job => job.target.output === 'react-native-module')).toHaveLength(4);
-    expect(jobs.filter(job => job.target.output === 'react-native')).toHaveLength(platform === 'ios' ? 2 : 4);
+    const byDefault = output => jobs.filter(job => job.target.output === output && !job.optIn);
+    expect(byDefault('react-native-module')).toHaveLength(4);
+    expect(byDefault('react-native')).toHaveLength(platform === 'ios' ? 2 : 4);
     expect(jobs.filter(job => job.target.output === 'react-native').every(job => job.arch !== 'simulator')).toBe(true);
 });
 
-test.each(['arm64', 'x64'])('the %s Gradle configure keeps each parameter on one line and uses the app’s own React Native', arch => {
+test.each(['arm64', 'x64', 'arm'])('the %s Gradle configure keeps each parameter on one line and uses the app’s own React Native', arch => {
     writeFiles(root, { 'node_modules/react-native/package.json': { name: 'react-native' } });
     const context = { work: root, project: { root }, arch, platform: 'android', buildType: 'debug', output: 'react-native-module',
         args: ['-DPROJECT_NAME=wrong', '-DGLOB=a b;c', '-DCROSSBIND_LANGUAGE_LIBS=rust.a'] };
@@ -44,6 +46,13 @@ test.each(['arm64', 'x64'])('the %s Gradle configure keeps each parameter on one
         '-DPROJECT_NAME=react-native-crossbind', '-DGLOB=a b;c', '-DCROSSBIND_LANGUAGE_LIBS=rust.a',
         '-DREACT_NATIVE_DIR=' + upath.join(root, 'node_modules/react-native'),
     ]);
+});
+
+test("Gradle's names of the processors are crossbind's machines, a TV's 32-bit one among them, which an app builds where it asks", () => {
+    expect(['arm64-v8a', 'x86_64', 'armeabi-v7a', 'x86'].map(androidArch)).toEqual(['arm64', 'x64', 'arm', undefined]);
+    const jobs = jobsFor([extension]).filter(job => job.platform === 'android' && job.target.output === 'react-native-module');
+    expect([...new Set(jobs.filter(job => !job.optIn).map(job => job.arch))]).toEqual(['arm64', 'x64']);
+    expect(jobs.some(job => job.arch === 'arm')).toBe(true);
 });
 
 test('the module passes the selected output directory to the native project on a cache hit', () => {

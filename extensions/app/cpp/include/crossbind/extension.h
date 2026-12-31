@@ -18,8 +18,8 @@
 #include <TargetConditionals.h>
 #endif
 
-// Extensions supporting several host versions can select native code with #if CROSSBIND_EXTENSION_CONTRACT >= 14.
-#define CROSSBIND_EXTENSION_CONTRACT 14
+// Extensions supporting several host versions can select native code with #if CROSSBIND_EXTENSION_CONTRACT >= 15.
+#define CROSSBIND_EXTENSION_CONTRACT 15
 
 namespace crossbind {
 

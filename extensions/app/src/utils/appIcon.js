@@ -39,6 +39,25 @@ export function readAppIcon(config) {
     return { file, hash: getContentHash(bytes), image: { width: image.width, height: image.height, data: image.data } };
 }
 
+// The size a TV's list of apps shows a banner in, at its one density, xhdpi.
+const BANNER = { width: 320, height: 180 };
+
+// The file a TV's list of apps shows the app by, checked.
+export function readBanner(banner, project) {
+    const file = path.resolve(project, banner);
+    if (!fs.existsSync(file)) throw new Error(`crossbind: androidTV({ banner }) names ${file}, which does not exist.`);
+    let image;
+    try {
+        image = PNG.sync.read(fs.readFileSync(file));
+    } catch (error) {
+        throw new Error(`crossbind: androidTV({ banner }) ${file} is no PNG image: ${error.message}.`, { cause: error });
+    }
+    if (image.width !== BANNER.width || image.height !== BANNER.height) {
+        throw new Error(`crossbind: androidTV({ banner }) ${file} is ${image.width} × ${image.height} pixels, and a TV shows one of ${BANNER.width} × ${BANNER.height}.`);
+    }
+    return file;
+}
+
 function centered(icon, canvas, size) {
     const inner = PNG.sync.read(iconPng(icon.file, size));
     const out = Buffer.alloc(canvas * canvas * 4);

@@ -95,15 +95,21 @@ export function outputOf(bench) {
     return { lines, notice: bench.querySelector('.out .warn')?.textContent ?? null };
 }
 
-// Run pressed and its end awaited: the frame the run made gone, or a notice or a build's log in its place, and Run back.
+// Whether a press of the button does anything.
+export const isOn = (button) => Boolean(button) && !button.disabled && button.ariaDisabled !== 'true';
+
+// Run pressed and its end awaited: the frame the run made gone, or a notice or a build's log in its place, and Run back
+// with the focus, which a keyboard and a TV's remote go on from.
 export async function runOnce() {
     const bench = area().querySelector('.bench');
     const before = frames.length;
     const run = await control('button', 'Run', bench);
     if (run.disabled) throw new Error(`Run is off: ${bench.querySelector('.why')?.textContent ?? 'no reason shown'}`);
+    run.focus();
     run.click();
     await waitFor(() => frames.length > before || bench.querySelector('.out .warn') || bench.querySelector('.out .lines > div > div'), RUN_MS, 'the run');
-    await waitFor(() => !document.querySelector('iframe') && find('button', 'Run', bench)?.disabled === false && !bench.querySelector('.dimline'), RUN_MS, "the run's end");
+    await waitFor(() => !document.querySelector('iframe') && isOn(find('button', 'Run', bench)) && !bench.querySelector('.dimline'), RUN_MS, "the run's end");
+    if (document.activeElement !== find('button', 'Run', bench)) throw new Error('Run lost the focus as it ran');
     return { ...outputOf(bench), frame: frames[before] ?? null };
 }
 // A run the bench stopped at its 20 s runs again, once: CI's Simulator has stood still for that long, where the longest

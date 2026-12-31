@@ -24,8 +24,8 @@ export default {
     'Choose `wasi-cli` for a command or `wasi-http` for an HTTP component on `wasi`.':
         'Chọn `wasi-cli` cho một lệnh hoặc `wasi-http` cho một component HTTP trên `wasi`.',
     Android: 'Android',
-    'Choose an ABI supported by the platform. React Native requests its native module from Gradle.':
-        'Chọn một ABI mà nền tảng hỗ trợ. React Native yêu cầu module native của nó qua Gradle.',
+    'The machines are `arm64`, `x64` and the 32-bit `arm`, which a TV may run alone. A library’s own package builds all three. An app builds `arm` in its package for TVs, and no other output does unless you name it. React Native requests its native module from Gradle.':
+        'Các máy là `arm64`, `x64` và `arm` 32 bit, loại có thể là duy nhất mà một TV chạy được. Gói riêng của một thư viện build cả ba. Một ứng dụng build `arm` trong gói cho TV, và không đầu ra nào khác làm vậy trừ khi bạn nêu tên nó. React Native yêu cầu module native của nó qua Gradle.',
     'Extension context': 'Ngữ cảnh của extension',
     'Read the arguments of your extension callback. The [descriptor](/reference/extension-api/descriptor/) determines which callbacks crossbind calls.':
         'Đọc các đối số của callback trong extension của bạn. [Descriptor](/reference/extension-api/descriptor/) quyết định những callback nào crossbind gọi.',

@@ -9,13 +9,18 @@ const ACTIVITY = 'dev.crossbind.app.CrossbindActivity';
 // adb shell hands the device's shell one line, which splits it again.
 const quoted = (text) => `'${String(text).replace(/'/g, "'\\''")}'`;
 
-// The device an app runs on in development and in tests, and the ABI of it the app builds for.
-export function attachedDevice() {
+const isTelevision = (serial) => adb(['-s', serial, 'shell', 'pm', 'list', 'features']).split(/\s+/).includes('feature:android.software.leanback');
+
+// The device an app runs on in development and in tests, and the ABI of it the app builds for. A TV is one for an app that
+// has a package for TVs, which holds 32-bit code too.
+export function attachedDevice({ hasTv = false } = {}) {
     const serial = attachedSerial();
+    const isTv = hasTv && isTelevision(serial);
+    const built = isTv ? [...ANDROID_ABIS, 'armeabi-v7a'] : ANDROID_ABIS;
     const abis = adb(['-s', serial, 'shell', 'getprop', 'ro.product.cpu.abilist']).trim().split(',');
-    const abi = abis.find((one) => ANDROID_ABIS.includes(one));
-    if (!abi) throw new Error(`crossbind: the Android device ${serial} runs ${abis.join(', ')}, and apps build for ${ANDROID_ABIS.join(' and ')}.`);
-    return { serial, abi };
+    const abi = abis.find((one) => built.includes(one));
+    if (!abi) throw new Error(`crossbind: the Android device ${serial} runs ${abis.join(', ')}, and apps build for ${built.join(' and ')}.`);
+    return { serial, abi, ...(isTv && { isTv }) };
 }
 
 // Removes the app of `id`, with its data, where the device has it.

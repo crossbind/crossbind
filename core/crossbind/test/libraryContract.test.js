@@ -3,7 +3,7 @@ import upath from 'upath';
 import fs from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
-import { archiveOf } from '../src/config/library.js';
+import { archiveOf, checkLibraries } from '../src/config/library.js';
 import loadConfig from '../src/config/loadConfig.js';
 import { prepare } from '../src/config/commands.js';
 import addExtension from '../src/actions/addExtension.js';
@@ -257,6 +257,15 @@ test('a C or C++ library links a shared object on Android unless it asks for its
 
     expect(archive.libType).toBe('shared');
     expect(archive.libs.paper).toMatch(/\/android-arm64-v8a-mt-release\/lib\/libpaper\.so$/);
+});
+
+test('a library with no build for a processor stops the build, and names its package and the processor', async () => {
+    const [paper, target] = await paperOnAndroid("libName: ['paper'], libType: 'static'");
+    writeFiles(paper.paths.output, { 'prebuilt/android-arm64-v8a-mt-release/lib/libpaper.a': '' });
+    const app = { allDependencies: [paper] };
+
+    expect(() => checkLibraries(app, target)).not.toThrow();
+    expect(() => checkLibraries(app, { ...target, arch: 'armeabi-v7a' })).toThrow(/paper has no build for armeabi-v7a/);
 });
 
 test('a library a language builds links the static archive its build stages, on Android too', async () => {

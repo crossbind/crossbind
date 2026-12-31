@@ -55,7 +55,7 @@ export default function preview({ cloud = 'production', snapshots, projects = tr
     };
     return {
         name: 'preview',
-        contract: 13,
+        contract: 15,
         root: import.meta.dirname,
         gives: { 'app:part': {
             ...(projects ? { roles: ['page-permissions', 'page-drops'] } : {}),

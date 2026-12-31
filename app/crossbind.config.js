@@ -1,3 +1,4 @@
+import androidTV from '@crossbind/extension-android-tv';
 import msix from '@crossbind/extension-msix';
 import app from '@crossbind/extension-app';
 import appStore from '@crossbind/extension-app-store';
@@ -70,9 +71,10 @@ export default {
         clipboard(),
         // The page keeps no history of its own, and a preview's window never goes back to the app's page.
         nativeUI({ historySwipe: false }),
-        // The same APK opens a panel on Quest and the usual page on phones.
+        // The same APK opens a panel on Quest and the usual page on phones. A TV has a package of its own, -o android-tv.
         // Entering VR is an explicit action in the panel.
         ...(platform === 'android' ? [
+            androidTV({ banner: 'tv-banner.png' }),
             quest({ hybrid: true }),
             openxr({ handTracking: true, passthrough: true, preview: HAS_PROJECTS }),
             // A test build opens games flat, as an emulator has no headset.

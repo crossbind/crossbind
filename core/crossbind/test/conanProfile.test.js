@@ -71,6 +71,12 @@ describe('conan host profile for android', () => {
         expect(line(hostProfile(android('x86_64')), 'arch')).toBe('x86_64');
     });
 
+    test('a TV\'s 32-bit processor is armv7, for the Android 12 its package opens on', () => {
+        const profile = hostProfile(android('armeabi-v7a'));
+        expect(line(profile, 'arch')).toBe('armv7');
+        expect(line(profile, 'os.api_level')).toBe('31');
+    });
+
     test('the image NDK clang names the compiler version', () => {
         expect(line(hostProfile(android('arm64-v8a')), 'compiler.version')).toContain('/opt/android-sdk/ndk/current/toolchains/llvm/prebuilt/linux-x86_64/bin/clang');
     });

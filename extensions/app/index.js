@@ -7,6 +7,7 @@ import nsis from '@crossbind/extension-nsis';
 import zip from '@crossbind/extension-zip';
 import tarGz from '@crossbind/extension-tar-gz';
 import { builtins } from './src/product/builtins.js';
+import { TV_OUTPUT, hasTvPart } from './src/utils/androidTv.js';
 
 // Where each fact a store asks for is set.
 const SET_IN = {
@@ -28,8 +29,18 @@ export default function app(options = {}) {
     const ask = Object.fromEntries(Object.keys(SET_IN).filter(key => key !== 'category').map(key => [
         key, async context => (await import('./src/product/asks.js'))[key](context, options),
     ]));
+    const output = {
+        compileFlags: ({ platform }) => ['-DCROSSBIND_APP', ...(platform === 'ios' ? ['-g'] : [])],
+        page: { glue: 'js/page.js' },
+        assemble: context => during(context, options, async () => (await import('./src/product/index.js')).assemble(context, options)),
+    };
+    const product = (name) => ({
+        setIn: SET_IN, ask,
+        facts: context => during(context, options, async () => (await import('./src/product/index.js')).facts(context, options, name)),
+    });
+    const androidForms = ['aab', 'apk', 'symbols', 'project'];
     return {
-        name: 'app', contract: 14, root: import.meta.dirname, options,
+        name: 'app', contract: 15, root: import.meta.dirname, options,
         host: async () => (await import('./src/host.js')).default(options),
         doctor: context => during(context, options, async () => (await import('./src/actions/appDoctor.js')).default()),
         opens: ['app:part'],
@@ -83,17 +94,22 @@ export default function app(options = {}) {
         extensions: [androidKey(), dmg(), deb(), nsis(), zip(), tarGz(), ...builtins()],
         outputs: {
             app: {
-                runsOn: ({ machine: { os, variant }, arch, forms = [] }) =>
-                    (['macos', 'ios', 'android', 'windows'].includes(os) && !(forms.includes('xcarchive') && arch === 'simulator'))
+                ...output,
+                // A phone runs 64-bit code alone.
+                runsOn: ({ machine: { os, variant, cpu }, arch, forms = [] }) =>
+                    (['macos', 'ios', 'android', 'windows'].includes(os) && cpu !== 'arm' && !(forms.includes('xcarchive') && arch === 'simulator'))
                     || (os === 'linux' && variant === 'gnu'),
-                compileFlags: ({ platform }) => ['-DCROSSBIND_APP', ...(platform === 'ios' ? ['-g'] : [])],
-                page: { glue: 'js/page.js' },
-                forms: { macos: ['app', 'symbols'], ios: ['xcarchive', 'project'], android: ['aab', 'apk', 'symbols', 'project'], linux: ['app'], windows: ['app'] },
-                product: {
-                    setIn: SET_IN, ask,
-                    facts: context => during(context, options, async () => (await import('./src/product/index.js')).facts(context, options)),
-                },
-                assemble: context => during(context, options, async () => (await import('./src/product/index.js')).assemble(context, options)),
+                forms: { macos: ['app', 'symbols'], ios: ['xcarchive', 'project'], android: androidForms, linux: ['app'], windows: ['app'] },
+                product: product('app'),
+            },
+            // The app as a TV's own package, where androidTV({ banner }) is listed: another bundle of the same app for the store,
+            // for older Androids and for 32-bit code too, which Google Play asks of a TV app.
+            [TV_OUTPUT]: {
+                ...output,
+                runsOn: ({ machine: { os }, given }) => os === 'android' && given['app:part'].some(hasTvPart),
+                optIn: false,
+                forms: { android: androidForms },
+                product: product(TV_OUTPUT),
             },
         },
     };

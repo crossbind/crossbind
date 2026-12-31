@@ -19,9 +19,8 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 
+import dev.crossbind.app.BackHolder;
 import dev.crossbind.app.Extension.Call;
 import dev.crossbind.app.ExtensionHost;
 
@@ -46,7 +45,7 @@ final class Indicator {
     private AlertDialog clearQuestion;
     // Whether the WebView shows the clearing's page, which Back leaves to it.
     private boolean isClearing;
-    private OnBackInvokedCallback back;
+    private BackHolder back;
     // Whether the last Back took the keyboard down and no touch of its user's ended on the page since: the next Back is
     // then the preview's own, so that a page that brings its keyboard back holds no Back by it.
     private boolean isKeyboardTaken;
@@ -82,7 +81,7 @@ final class Indicator {
         ended();
         isClearing = false;
         dropMenus();
-        if (back != null && shownOn != null) shownOn.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
+        if (back != null) back.release();
         back = null;
         if (touched != null) touched.setOnTouchListener(null);
         touched = null;
@@ -185,8 +184,7 @@ final class Indicator {
         shownBy = host;
         host.setOwnBackground(true);
         Window window = activity.getWindow();
-        back = () -> goBack(host, window);
-        activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, back);
+        back = BackHolder.hold(activity, BackHolder.PRIORITY_OVERLAY, () -> goBack(host, window));
         // A touch counts where it ends on the page: one the system cancels, as the Back gesture's at the screen's edge, is
         // none. The page keeps every touch.
         touched = host.webView();

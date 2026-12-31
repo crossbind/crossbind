@@ -27,7 +27,7 @@ export default {
         { type: 'h2', id: 'ios', text: 'iOS' },
         { type: 'p', text: 'Use `device` or `simulator` to distinguish the SDKs.' },
         { type: 'h2', id: 'android', text: 'Android' },
-        { type: 'p', text: 'Choose an ABI supported by the platform. React Native requests its native module from Gradle.' },
+        { type: 'p', text: 'The machines are `arm64`, `x64` and the 32-bit `arm`, which a TV may run alone. A library’s own package builds all three. An app builds `arm` in its package for TVs, and no other output does unless you name it. React Native requests its native module from Gradle.' },
         { type: 'h2', id: 'state-top-level-keys', text: 'Extension context' },
         { type: 'p', text: 'Read the arguments of your extension callback. The [descriptor](/reference/extension-api/descriptor/) determines which callbacks crossbind calls.' },
         { type: 'h2', id: 'state-config-the-resolved-configuration', text: 'Configuration' },

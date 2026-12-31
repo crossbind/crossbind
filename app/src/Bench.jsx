@@ -28,8 +28,9 @@ function showTyped(field, output) {
 
 // Where a project is read, run and answered: its files' tabs, the open file's editor, Run and Reset, why Run is off, and
 // the output. A project runs while the sample's prebuilt module serves it, and one that needs a compile compiles with
-// the account signed in: Run is off while it compiles, the output reads Compiling…, and what is left of the day's
-// compiles stands under the tools from the first answer on. Signed out, Run is off and says why under it, with Sign in.
+// the account signed in: Run is off while it compiles, but not disabled, which would take the focus from it; the output
+// reads Compiling…, and what is left of the day's compiles stands under the tools from the first answer on. Signed out,
+// Run is off and says why under it, with Sign in.
 // A build that failed shows its log alone. Reset shows once a file is edited, and asks in its own row before it discards
 // the edits; while a run or a compile goes, neither Reset, its question nor Packages is offered, and Stop stands in a
 // run's Run. A device step's `question` takes the tools' row while it is up, with Don't Allow and Allow, which
@@ -125,14 +126,14 @@ export default function Bench({
                     <>
                         {runner.phase === 'running'
                             ? <button type="button" class="run" onClick={runner.stop}>{t('Stop')}</button>
-                            : <button type="button" class="run" disabled={!isIdle || !canRun} title={canRun || !IN_APP || SITE_DEMO ? undefined : t(offWords)} onClick={run}>{t('Run')}</button>}
+                            : <button type="button" class="run" disabled={!canRun} aria-disabled={canRun && !isIdle ? 'true' : undefined} title={canRun || !IN_APP || SITE_DEMO ? undefined : t(offWords)} onClick={run}>{t('Run')}</button>}
                         {isEdited && isIdle && <button type="button" class="quiet" onClick={() => setAsking(true)}>{t('Reset')}</button>}
                         {onPackages && isIdle && <button type="button" class="quiet end" onClick={onPackages}>{t('Packages')}</button>}
                     </>
                 )}
             </div>
             {why && <p class="why">{why}</p>}
-            <div ref={output} class="out" role="region" aria-label={t('Output')}>
+            <div ref={output} class="out" tabIndex={-1} role="region" aria-label={t('Output')}>
                 <div class="cap">{t('Output')}</div>
                 <div class="lines">
                     {runner.phase === 'compiling' && <div class="dimline" dir="auto">{t('Compiling…')}</div>}

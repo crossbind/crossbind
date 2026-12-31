@@ -56,7 +56,7 @@ if (device.formFactor === 'phone') mountPhoneLayout();`,
                 { name: '`arch`', text: 'The arch the app\'s process runs as: `arm64` or `x64`.' },
                 {
                     name: '`formFactor`',
-                    text: 'What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen\'s shorter side has 600dp, as Android\'s own `sw600dp` resources take it; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.',
+                    text: 'What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen\'s shorter side has 600dp, as Android\'s own `sw600dp` resources take it; `tv`, an Android TV or Google TV; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.',
                 },
                 {
                     name: '`os`',

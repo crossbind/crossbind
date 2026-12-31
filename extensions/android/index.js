@@ -8,12 +8,16 @@ const abis = new Map([
     ['x86_64', { cpu: 'x86_64', triple: 'x86_64-linux-android' }],
     ['armeabi-v7a', { cpu: 'arm', triple: 'arm-linux-androideabi', clang: 'armv7a-linux-androideabi' }],
 ]);
-const phone = abi => ({ cpu: abis.get(abi).cpu, archInFiles: abi, os: 'android', version: '33' });
+// Without it 32-bit code reaches 2 GB into a file. It widens off_t, so what calls a library needs it too.
+const LARGE_FILES = '-D_FILE_OFFSET_BITS=64';
+const machine = (abi, version) => ({ cpu: abis.get(abi).cpu, archInFiles: abi, os: 'android', version });
 
 export default (options = {}) => ({
     name: 'android', contract: 13, root: import.meta.dirname, options,
     platform: {
-        machines: { arm64: phone('arm64-v8a'), x64: phone('x86_64') },
+        // Many a TV runs 32-bit code alone, on Android 12, and no phone does: a library's package holds it, and of an app's
+        // outputs those for TVs alone.
+        machines: { arm64: machine('arm64-v8a', '33'), x64: machine('x86_64', '33'), arm: { ...machine('armeabi-v7a', '31'), optIn: ({ output }) => Boolean(output) } },
         notices: ({ dir }) => [`if [ -x ${bin}clang ]; then ${bin}clang --version > ${dir}/clang-version.txt; fi`],
         libTypes: ['shared', 'static'],
         image,
@@ -25,13 +29,15 @@ export default (options = {}) => ({
             if (!/^\d+$/.test(machine.version) || apiLevel < 21 || apiLevel > 37) {
                 throw new Error(`crossbind: unsupported Android API level '${machine.version}'. Expected 21 through 37.`);
             }
+            const is32Bit = abi.cpu === 'arm';
             const compiler = bin + (abi.clang ?? abi.triple) + apiLevel;
             return {
                 packages: {
                     ndk, apiLevel, env: {}, flags: threading === 'mt' ? ['-pthread'] : [],
                     compilers: { c: bin + 'clang', cpp: bin + 'clang++' },
                 },
-                triple: abi.triple, compileFlags: ['-pthread'], linkFlags: ['-pthread'],
+                triple: abi.triple,
+                compileFlags: ['-pthread', ...(is32Bit ? [LARGE_FILES] : [])], linkFlags: ['-pthread'],
                 buildEnv: {
                     CC: compiler + '-clang', CXX: compiler + '-clang++', AR: bin + 'llvm-ar', AS: bin + 'llvm-as',
                     LD: bin + 'ld', RANLIB: bin + 'llvm-ranlib', STRIP: bin + 'llvm-strip', NM: bin + 'llvm-nm',
@@ -41,6 +47,8 @@ export default (options = {}) => ({
                     CMAKE_TOOLCHAIN_FILE: ndk + '/build/cmake/android.toolchain.cmake',
                     ANDROID_ABI: machine.archInFiles,
                     ANDROID_PLATFORM: 'android-' + apiLevel, ANDROID_STL: 'c++_shared',
+                    // The NDK's file sets these before CMake reads CFLAGS and CXXFLAGS.
+                    ...(is32Bit ? { CMAKE_C_FLAGS: LARGE_FILES, CMAKE_CXX_FLAGS: LARGE_FILES } : {}),
                 },
             };
         },

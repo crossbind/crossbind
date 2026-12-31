@@ -2,6 +2,7 @@ import reactNative from '../../../extensions/react-native/index.js';
 import appOutput from '../../../extensions/app/index.js';
 import appStore from '../../../extensions/app-store/index.js';
 import googlePlay from '../../../extensions/google-play/index.js';
+import androidTV from '../../../extensions/android-tv/index.js';
 import fs from 'node:fs';
 import cpp from '../../../extensions/cpp/index.js';
 import rust from '../../../extensions/rust/index.js';
@@ -129,6 +130,35 @@ test('keeps threading, build type and machine choices with their own output', as
     const jobs = await prepare(config, { buildType: ['debug'] }, { building: true });
     expect(buildGroups(jobs).map(({ binaries, params }) => [binaries, params.arch, params.runtime, params.buildType]))
         .toEqual([[['browser'], ['wasm64'], ['mt'], ['debug']], [['edge'], ['wasm32'], ['st'], ['debug']]]);
+});
+
+test("Android's 32-bit machine builds for a TV app, for a library's own package, which a TV app may link, and for who names it", () => {
+    const android = { platforms: ['android'] };
+    const archesOf = (...given) => selectJobs(...given).map((job) => job.arch);
+    const television = { ...android, extensions: [appOutput(), androidTV({ banner: 'banner.png' })] };
+
+    expect(archesOf({ ...android, output: 'app', extensions: [appOutput()] })).toEqual(['arm64', 'x64']);
+    expect(archesOf({ ...television, output: 'app' })).toEqual(['arm64', 'x64']);
+    expect(archesOf({ ...television, output: 'android-tv' })).toEqual(['arm64', 'x64', 'arm']);
+    expect(archesOf({ ...television, output: 'android-tv' }, { arch: ['arm'] })).toEqual(['arm']);
+    expect(new Set(archesOf(android, {}, { library: true }))).toEqual(new Set(['arm64', 'x64', 'arm']));
+    expect(new Set(archesOf({ platforms: ['wasm'] }, {}, { library: true }))).toEqual(new Set(['wasm32']));
+    expect(new Set(archesOf({ ...android, arch: ['arm64', 'x64'] }, {}, { library: true }))).toEqual(new Set(['arm64', 'x64']));
+    expect(() => selectJobs({ ...television, output: 'app' }, { arch: ['arm'] })).toThrow(/'arm' on the command line has nothing to do/);
+    expect(() => selectJobs({ ...android, output: 'android-tv', extensions: [appOutput()] })).toThrow(/unknown output 'android-tv'/);
+});
+
+test("an output builds its platform's optional machines by itself with optIn: false alone, not with a function that answers no", () => {
+    const archesOf = (optIn) => {
+        const maker = { name: 'maker', contract: 15, root: import.meta.dirname, outputs: { parts: { runsOn: ({ platform }) => platform === 'android', optIn, build: () => ({}) } } };
+        return selectJobs({ platforms: ['android'], output: 'parts', extensions: [maker] }).map((job) => job.arch);
+    };
+
+    expect(archesOf(undefined)).toEqual(['arm64', 'x64']);
+    expect(archesOf(() => false)).toEqual(['arm64', 'x64']);
+    expect(archesOf(({ arch }) => arch === 'x64')).toEqual(['arm64']);
+    expect(archesOf(false)).toEqual(['arm64', 'x64', 'arm']);
+    expect(() => archesOf(true)).toThrow('parts.optIn must be a function, or false.');
 });
 
 test('a project may pass every variable, a library cannot opt in on its behalf', () => {

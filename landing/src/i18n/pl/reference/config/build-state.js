@@ -24,8 +24,8 @@ export default {
     'Choose `wasi-cli` for a command or `wasi-http` for an HTTP component on `wasi`.':
         'Wybierz `wasi-cli` dla polecenia lub `wasi-http` dla komponentu HTTP w `wasi`.',
     Android: 'Android',
-    'Choose an ABI supported by the platform. React Native requests its native module from Gradle.':
-        'Wybierz ABI obsługiwane przez platformę. React Native żąda swojego modułu natywnego przez narzędzie Gradle.',
+    'The machines are `arm64`, `x64` and the 32-bit `arm`, which a TV may run alone. A library’s own package builds all three. An app builds `arm` in its package for TVs, and no other output does unless you name it. React Native requests its native module from Gradle.':
+        'Maszyny to `arm64`, `x64` i 32-bitowa `arm`, która na telewizorze może być jedyną działającą. Własny pakiet biblioteki buduje wszystkie trzy. Aplikacja buduje `arm` w pakiecie dla telewizorów, a żadne inne wyjście tego nie robi, chyba że ją wskażesz. React Native żąda swojego modułu natywnego przez narzędzie Gradle.',
     'Extension context': 'Kontekst rozszerzenia',
     'Read the arguments of your extension callback. The [descriptor](/reference/extension-api/descriptor/) determines which callbacks crossbind calls.':
         'Odczytaj argumenty wywołania zwrotnego (callback) swojego rozszerzenia. [Deskryptor](/reference/extension-api/descriptor/) określa, które wywołania zwrotne wywołuje crossbind.',

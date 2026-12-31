@@ -32,8 +32,8 @@ export default {
         'Nền tảng mà ứng dụng được build cho: `macos`, `windows`, `linux`, `ios` hoặc `android`.',
     "The arch the app's process runs as: `arm64` or `x64`.":
         'Kiến trúc mà process của ứng dụng chạy: `arm64` hoặc `x64`.',
-    "What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen's shorter side has 600dp, as Android's own `sw600dp` resources take it; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.":
-        'Thiết bị là gì đối với người dùng khi ứng dụng khởi động: `phone`; `tablet`, một iPad hoặc một thiết bị Android có cạnh ngắn của màn hình đạt 600dp, như tài nguyên `sw600dp` của chính Android quy định; hoặc `desktop`, một máy tính, một Chromebook, hoặc một máy Mac chạy ứng dụng iPhone hay iPad.',
+    "What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen's shorter side has 600dp, as Android's own `sw600dp` resources take it; `tv`, an Android TV or Google TV; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.":
+        'Thiết bị là gì đối với người dùng khi ứng dụng khởi động: `phone`; `tablet`, một iPad hoặc một thiết bị Android có cạnh ngắn của màn hình đạt 600dp, như tài nguyên `sw600dp` của chính Android quy định; `tv`, một Android TV hoặc Google TV; hoặc `desktop`, một máy tính, một Chromebook, hoặc một máy Mac chạy ứng dụng iPhone hay iPad.',
     "`{ name, version }` of the system, as its maker numbers it: `iOS` or `iPadOS` and `18.4`, `Android` and `15` with `apiLevel` `35`, `macOS` and `26.1`, `Windows` and `10.0.26100`, or a Linux distribution's from `/etc/os-release`, as `Ubuntu` and `24.04`, else `Linux` and the kernel's release.":
         '`{ name, version }` của hệ điều hành, theo cách đánh số của nhà sản xuất: `iOS` hoặc `iPadOS` và `18.4`, `Android` và `15` với `apiLevel` `35`, `macOS` và `26.1`, `Windows` và `10.0.26100`, hoặc của một bản phân phối Linux từ `/etc/os-release`, như `Ubuntu` và `24.04`, nếu không thì `Linux` và phiên bản kernel.',
     'Whether the iOS Simulator or an Android emulator runs the app.':

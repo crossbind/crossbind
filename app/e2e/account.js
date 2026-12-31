@@ -12,7 +12,7 @@ import {
     canRefresh, isOpenSheetUp, openSheetGone, openSheetUp, pressOpenSheet, readOpenSheet, refreshList, refusalUp, removalAsked,
 } from './open-sheet.js';
 import {
-    area, closePage, control, discardEdits, find, go, nameOf, openStep, pick, pollFor, press, runShown, say, sheet, sleep, toRun, type, waitFor,
+    area, closePage, control, discardEdits, find, go, isOn, nameOf, openStep, pick, pollFor, press, runShown, say, sheet, sleep, toRun, type, waitFor,
 } from './page.js';
 
 const SHEET_MS = 30000;
@@ -296,10 +296,10 @@ async function compiling({ projects: hasProjects }) {
     const bench = area().querySelector('.bench');
     find('button', 'Run', bench).click();
     await waitFor(() => bench.querySelector('.dimline'), SHEET_MS, 'Compiling…');
-    compiled.compiling = { words: textIn(bench, '.dimline'), runOff: find('button', 'Run', bench)?.disabled, packages: Boolean(find('button', 'Packages', bench)) };
+    compiled.compiling = { words: textIn(bench, '.dimline'), runOff: !isOn(find('button', 'Run', bench)), packages: Boolean(find('button', 'Packages', bench)) };
     await shot('pg-compiling');
     await toRun('compiles', { as: 'module' });
-    await waitFor(() => !bench.querySelector('.dimline') && !document.querySelector('iframe') && find('button', 'Run', bench)?.disabled === false, SHEET_MS, "the compile's run");
+    await waitFor(() => !bench.querySelector('.dimline') && !document.querySelector('iframe') && isOn(find('button', 'Run', bench)), SHEET_MS, "the compile's run");
     compiled.module = { lines: textsIn(bench, '.out .lines > div > div'), left: textIn(bench, '.why'), sent: await toRun('compiled') };
     await shot('pg-compiled');
     await toRun('compiles', { as: 'failed' });

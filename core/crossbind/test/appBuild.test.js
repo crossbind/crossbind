@@ -1,3 +1,4 @@
+import androidTV from '../../../extensions/android-tv/index.js';
 import appOutput from '../../../extensions/app/index.js';
 import upath from 'upath';
 import {
@@ -57,6 +58,15 @@ describe("a project's own native code", () => {
 
         expect(compilesAsApp(state.config, { platform: 'darwin', arch: 'arm64' })).toBe(true);
         expect(compilesAsApp(state.config, { platform: 'wasm', arch: 'wasm32' })).toBe(false);
+    });
+
+    test("compiles as an app for a TV's 32-bit code too, where the app has a package for TVs", () => {
+        inProject('app');
+        const television = { platform: 'android', arch: 'armeabi-v7a' };
+        expect(compilesAsApp(state.config, television)).toBe(false);
+
+        state.config.extensions = [appOutput(), androidTV({ banner: 'banner.png' })];
+        expect(compilesAsApp(state.config, television)).toBe(true);
     });
 
     test('compiles for the browser in a run that builds no app', () => {

@@ -140,8 +140,18 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         '选择一次 `arm64` 即可为两种 ABI 构建应用。每个输出都会在 `dist/` 下生成 `<name>-<output>.apk` 和 `<name>-<output>.aab`，使用调试密钥签名，供测试使用。',
     'Android TV': 'Android TV',
-    'The [Android TV extension](/extensions/android-tv/) builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.':
-        '[Android TV 扩展](/extensions/android-tv/)为 API 31 及以上版本的 ARMv7 和 ARM64 设备构建应用。在清单中将 `android.software.leanback` 设为必需，将 `android.hardware.touchscreen` 设为可选。声明一个具有 `LEANBACK_LAUNCHER` 类别的 Activity 和一个横幅。',
+    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        '与 [`app()`](/reference/app/) 一起使用时，`androidTV({ banner })` 会为应用提供单独的电视安装包。横幅是一张 320 × 180 的 PNG，电视用它来展示应用。',
+    '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
+        '`crossbind build -p android -o android-tv` 只构建这个安装包：`<name>-android-tv.apk`，有上传密钥时还会生成 `.aab`。它可在 Android 12 及更高版本上运行，并且包含许多电视唯一能运行的 32 位代码。Google Play 将它与手机安装包分开接收，使用 TV 轨道和单独的构建号。',
+    'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':
+        '在 32 位代码中，`std::fstream` 无法定位到文件中 2 GiB 之后的位置，`std::filesystem::resize_file` 也无法把文件扩大到超过该大小。这是 NDK 的 C++ 库的限制。处理这类文件时，请使用 `fopen` 和 `fseeko`。',
+    'In the page, `takeArrows()` from `@crossbind/extension-android-tv/page` has the arrows of the remote move the focus from control to control. On any other device it does nothing.':
+        '在页面中，`@crossbind/extension-android-tv/page` 的 `takeArrows()` 让遥控器的方向键把焦点从一个控件移到另一个控件。在其他任何设备上，它不执行任何操作。',
+    'Without `app()`, the extension builds a TV app of your own Android sources. Prepare it once:':
+        '不使用 `app()` 时，该扩展会用你自己的 Android 源代码构建电视应用。只需准备一次：',
+    'This one builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.':
+        '此应用面向 API 31 及以上版本的 ARMv7 和 ARM64 设备构建。在清单中将 `android.software.leanback` 设为必需，将 `android.hardware.touchscreen` 设为可选。声明一个具有 `LEANBACK_LAUNCHER` 类别的 Activity 和一个横幅。',
     'Wear OS': 'Wear OS',
     'The [Wear OS extension](/extensions/wear-os/) builds for ARM64 and x64 from API 33. Require `android.hardware.type.watch` in the manifest, declare a `LAUNCHER` activity and set `com.google.android.wearable.standalone` to `true`.':
         '[Wear OS 扩展](/extensions/wear-os/)为 API 33 及以上版本的 ARM64 和 x64 设备构建应用。在清单中将 `android.hardware.type.watch` 设为必需，声明一个具有 `LAUNCHER` 类别的 Activity，并将 `com.google.android.wearable.standalone` 设为 `true`。',
@@ -183,6 +193,8 @@ export default {
         '调试构建和未配置上传密钥的发布构建会生成使用测试签名的 APK。要生成发布用的 APK 和 AAB，请配置[上传密钥](/guide/google-play/#upload-key)，并在 `BUNDLETOOL_CLASSPATH` 中指定 bundletool 的 JAR 文件及其依赖项。',
     'For an AAB, use Godot 4.6.3 with matching templates. The build requires `targetSdkVersion` of at least 36 and `compileSdkVersion` at least as high.':
         '构建 AAB 时，请使用 Godot 4.6.3 及对应的模板。构建要求 `targetSdkVersion` 至少为 36，且 `compileSdkVersion` 不低于该目标版本。',
+    "For a TV, keep `godot()` and set `arch: ['arm64', 'arm']`, since many a TV runs 32-bit code alone. In the preset, select `arm64-v8a` and `armeabi-v7a`, use the Gradle build, set `gradle_build/min_sdk` to `31` and turn on `package/show_in_android_tv`. For Google Play, add a banner and an optional `android.hardware.touchscreen` to the manifest of the project’s Android build template.":
+        "面向电视时，请保留 `godot()` 并设置 `arch: ['arm64', 'arm']`，因为许多电视只能运行 32 位代码。在预设中选择 `arm64-v8a` 和 `armeabi-v7a`，使用 Gradle 构建，将 `gradle_build/min_sdk` 设为 `31`，并启用 `package/show_in_android_tv`。要发布到 Google Play，请在项目的 Android 构建模板的清单中添加横幅，并将 `android.hardware.touchscreen` 声明为可选。",
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         '如需针对其他目标构建，请修改 `platforms`。macOS 默认生成通用构建。在 Windows 和 Linux 上，每个预设通过 `binary_format/architecture` 选择一种 CPU 架构（`x86_64` 或 `arm64`）。',
     'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset. In a project with a preset for each CPU, `-a` picks the preset.':

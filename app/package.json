@@ -22,6 +22,7 @@
         "preact": "11.3.0"
     },
     "devDependencies": {
+        "@crossbind/extension-android-tv": "workspace:^",
         "@crossbind/extension-app": "workspace:^",
         "@crossbind/extension-app-store": "workspace:^",
         "@crossbind/extension-msix": "workspace:^",

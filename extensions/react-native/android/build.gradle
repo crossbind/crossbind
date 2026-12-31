@@ -6,10 +6,19 @@ def crossbindAssetDir = layout.buildDirectory.dir('generated/crossbindAssets')
 def __crossbindAppRoot = new File(rootProject.projectDir, '..').absolutePath
 def __crossbindScriptDir = new File(projectDir, '../script').absolutePath
 
-// crossbind ships Android prebuilts for arm64-v8a and x86_64 only. Build the
-// intersection with the app's reactNativeArchitectures so only the requested
+// Many a TV runs 32-bit code alone, and no phone crossbind builds for does: an app on react-native-tvos, React Native's
+// fork for TVs, builds it too.
+def crossbindIsForTv = false
+for (def dir = new File(__crossbindAppRoot).canonicalFile; dir != null; dir = dir.parentFile) {
+    def manifest = new File(dir, 'node_modules/react-native/package.json')
+    if (!manifest.isFile()) continue
+    crossbindIsForTv = new groovy.json.JsonSlurper().parse(manifest).name == 'react-native-tvos'
+    break
+}
+
+// Build the intersection with the app's reactNativeArchitectures so only the requested
 // supported ABIs are built (never an unsupported one).
-def crossbindAndroidAbis = ['arm64-v8a', 'x86_64']
+def crossbindAndroidAbis = ['arm64-v8a', 'x86_64'] + (crossbindIsForTv ? ['armeabi-v7a'] : [])
 def crossbindAbis = providers.gradleProperty('reactNativeArchitectures')
     .map { value -> (value.split(',') as List).intersect(crossbindAndroidAbis) ?: crossbindAndroidAbis }
     .getOrElse(crossbindAndroidAbis)

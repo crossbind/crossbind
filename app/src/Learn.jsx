@@ -187,7 +187,7 @@ function Step({
             <span class="go">›</span>
         </button>
     );
-    if (isWide) return <div class="step"><div class="read">{crumb}<Lesson step={step} />{onward}</div>{bench}</div>;
+    if (isWide) return <div class="step"><div class="read" tabIndex={-1}>{crumb}<Lesson step={step} />{onward}</div>{bench}</div>;
     return <>{crumb}<Lesson step={step} />{bench}{onward}</>;
 }
 

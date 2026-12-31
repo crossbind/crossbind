@@ -35,8 +35,8 @@ export default {
     Android: 'Android',
     'There is no separate step: `npm run android` builds the bridges and your C++ inside Gradle.':
         'Nie ma osobnego kroku: `npm run android` buduje mosty i Twój kod C++ w ramach Gradle.',
-    "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`.":
-        'ABI: `arm64-v8a` i `x86_64`, zawężone do `reactNativeArchitectures` aplikacji.',
+    "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`. An app for TVs, on `react-native-tvos`, builds the 32-bit `armeabi-v7a` too, which many a TV runs alone.":
+        'ABI: `arm64-v8a` i `x86_64`, zawężone do `reactNativeArchitectures` aplikacji. Aplikacja dla telewizorów, oparta na `react-native-tvos`, jest budowana także dla 32-bitowego `armeabi-v7a`, jedynego, które działa na wielu telewizorach.',
     "CMake 3.28 or newer, which the extension's CMake script requires.":
         'CMake 3.28 lub nowszy, którego wymaga skrypt CMake rozszerzenia.',
     "The app's `ndkVersion` is the NDK crossbind's images build with, or a newer one: crossbind's Android libraries link that NDK's `libc++_shared.so`. On an older one, or with none set, the build stops and names the version to set in `android/build.gradle`; an Expo app's prebuild sets it.":

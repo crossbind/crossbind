@@ -35,6 +35,8 @@ export default (options) => ({
                 '-DZLIB_BUILD_SHARED=OFF', '-DZLIB_BUILD_TESTING=OFF',
                 // It goes into shared libraries there, each of which keeps its copy private.
                 ...(platform === 'android' ? ['-DCMAKE_POSITION_INDEPENDENT_CODE=ON', '-DCMAKE_C_VISIBILITY_PRESET=hidden'] : []),
+                // With off64_t zlib drops _FILE_OFFSET_BITS, and Android then gives its gzseek a smaller off_t than its caller's.
+                ...(platform === 'android' ? ['-DHAVE_OFF64_T=OFF'] : []),
             ],
             build: cmake,
         },

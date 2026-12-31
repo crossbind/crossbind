@@ -143,8 +143,18 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         'يكفي اختيار `arm64` مرة واحدة للبناء لكلتا واجهتَي ABI. يُنتج كل خيار إخراج ملفَّي `<name>-<output>.apk` و `<name>-<output>.aab` في `dist/`، ويُوقَّعان بمفتاح تصحيح الأخطاء للاختبار.',
     'Android TV': 'Android TV',
-    'The [Android TV extension](/extensions/android-tv/) builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.':
-        'تبني [إضافة Android TV](/extensions/android-tv/) التطبيق لمعمارِيَّتَي ARMv7 و ARM64 بدءًا من API 31. في ملف البيان يجب جعل `android.software.leanback` إلزامية و `android.hardware.touchscreen` اختيارية، وتحديد نشاط بفئة `LEANBACK_LAUNCHER` وصورة بانر.',
+    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        'إلى جانب [`app()`](/reference/app/)، يمنح `androidTV({ banner })` التطبيق حزمة خاصة به لأجهزة التلفاز. والبانر صورة PNG بأبعاد 320 × 180 يعرض بها التلفاز التطبيق.',
+    '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
+        'يبني `crossbind build -p android -o android-tv` تلك الحزمة وحدها: `<name>-android-tv.apk`، وملف `.aab` حين يتوفر مفتاح الرفع. وتعمل الحزمة بدءًا من Android 12 وتضم أيضًا شيفرة 32 بت، وهي الوحيدة التي تشغّلها أجهزة تلفاز كثيرة. ويستقبلها Google Play منفصلة عن حزمة الهاتف، على مسار خاص بالتلفاز وبرقم بناء خاص بها.',
+    'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':
+        'في شيفرة 32 بت، لا ينتقل `std::fstream` إلى موضع بعد 2 GiB في الملف، ولا يكبّر `std::filesystem::resize_file` ملفًا إلى أكثر من ذلك، وهو حدّ في مكتبة C++ الخاصة بـ NDK. استخدم `fopen` و`fseeko` لمثل هذه الملفات.',
+    'In the page, `takeArrows()` from `@crossbind/extension-android-tv/page` has the arrows of the remote move the focus from control to control. On any other device it does nothing.':
+        'في الصفحة، تجعل `takeArrows()` من `@crossbind/extension-android-tv/page` أسهم جهاز التحكم تنقل التركيز من عنصر تحكم إلى آخر. ولا تفعل شيئًا على أي جهاز آخر.',
+    'Without `app()`, the extension builds a TV app of your own Android sources. Prepare it once:':
+        'من دون `app()`، تبني الإضافة تطبيق تلفاز من مصادر Android الخاصة بك. ويكفي إعداده مرة واحدة:',
+    'This one builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.':
+        'يُبنى هذا التطبيق لمعمارِيَّتَي ARMv7 و ARM64 بدءًا من API 31. في ملف البيان يجب جعل `android.software.leanback` إلزامية و `android.hardware.touchscreen` اختيارية، وتحديد نشاط بفئة `LEANBACK_LAUNCHER` وصورة بانر.',
     'Wear OS': 'Wear OS',
     'The [Wear OS extension](/extensions/wear-os/) builds for ARM64 and x64 from API 33. Require `android.hardware.type.watch` in the manifest, declare a `LAUNCHER` activity and set `com.google.android.wearable.standalone` to `true`.':
         'تبني [إضافة Wear OS](/extensions/wear-os/) التطبيق لمعمارِيَّتَي ARM64 و x64 بدءًا من API 33. في ملف البيان يجب جعل `android.hardware.type.watch` إلزامية، وتحديد نشاط بفئة `LAUNCHER`، وضبط `com.google.android.wearable.standalone` على `true`.',
@@ -186,6 +196,8 @@ export default {
         'تنتج عمليات بناء نسخ تصحيح الأخطاء ونسخ الإصدار التي تفتقر إلى مفتاح الرفع ملف APK موقّعًا للاختبار. للحصول على ملفّي APK وAAB للإصدار، اضبط [مفتاح الرفع](/guide/google-play/#upload-key) وحدّد في `BUNDLETOOL_CLASSPATH` ملف JAR لأداة bundletool وتبعياتها.',
     'For an AAB, use Godot 4.6.3 with matching templates. The build requires `targetSdkVersion` of at least 36 and `compileSdkVersion` at least as high.':
         'لإنشاء AAB استخدم Godot 4.6.3 مع القوالب المطابقة. يتطلب البناء أن تكون قيمة `targetSdkVersion` على الأقل 36 وأن تكون قيمة `compileSdkVersion` مساوية لها أو أعلى.',
+    "For a TV, keep `godot()` and set `arch: ['arm64', 'arm']`, since many a TV runs 32-bit code alone. In the preset, select `arm64-v8a` and `armeabi-v7a`, use the Gradle build, set `gradle_build/min_sdk` to `31` and turn on `package/show_in_android_tv`. For Google Play, add a banner and an optional `android.hardware.touchscreen` to the manifest of the project’s Android build template.":
+        "للتلفاز، أبقِ `godot()` واضبط `arch: ['arm64', 'arm']`، لأن أجهزة تلفاز كثيرة لا تشغّل إلا شيفرة 32 بت. وفي الإعداد المسبق، اختر `arm64-v8a` و `armeabi-v7a`، واستخدم بناء Gradle، واضبط `gradle_build/min_sdk` على `31`، وفعّل `package/show_in_android_tv`. ومن أجل Google Play، أضف بانر و `android.hardware.touchscreen` اختيارية إلى ملف البيان في قالب بناء Android الخاص بالمشروع.",
     'Change `platforms` for other targets. macOS builds are universal by default. On Windows and Linux, each preset selects one CPU with `binary_format/architecture` (`x86_64` or `arm64`).':
         'عدّل `platforms` لاستهداف منصات أخرى. تكون بنى macOS شاملة افتراضيًا. في Windows وLinux، يحدّد كل إعداد مسبق معمارية معالج واحدة باستخدام `binary_format/architecture` (`x86_64` أو `arm64`).',
     'Linux and Windows default to x64. For ARM64, pass `-a arm64` and set `binary_format/architecture` to `arm64` in the preset. In a project with a preset for each CPU, `-a` picks the preset.':

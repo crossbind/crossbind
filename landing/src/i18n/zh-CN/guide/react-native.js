@@ -35,8 +35,8 @@ export default {
     Android: 'Android',
     'There is no separate step: `npm run android` builds the bridges and your C++ inside Gradle.':
         '没有单独的步骤：`npm run android` 会在 Gradle 中构建桥接层和你的 C++。',
-    "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`.":
-        'ABI：`arm64-v8a` 和 `x86_64`，并按应用的 `reactNativeArchitectures` 缩小范围。',
+    "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`. An app for TVs, on `react-native-tvos`, builds the 32-bit `armeabi-v7a` too, which many a TV runs alone.":
+        'ABI：`arm64-v8a` 和 `x86_64`，并按应用的 `reactNativeArchitectures` 缩小范围。使用 `react-native-tvos` 的电视应用还会构建 32 位的 `armeabi-v7a`，许多电视只能运行它。',
     "CMake 3.28 or newer, which the extension's CMake script requires.": 'CMake 3.28 或更新版本，这是扩展的 CMake 脚本所要求的。',
     "The app's `ndkVersion` is the NDK crossbind's images build with, or a newer one: crossbind's Android libraries link that NDK's `libc++_shared.so`. On an older one, or with none set, the build stops and names the version to set in `android/build.gradle`; an Expo app's prebuild sets it.":
         '应用的 `ndkVersion` 要与 crossbind 镜像构建时使用的 NDK 相同或更新：crossbind 的 Android 库会链接该 NDK 的 `libc++_shared.so`。如果版本更旧或没有设置，构建会停止，并给出要在 `android/build.gradle` 中设置的版本；Expo 应用的 prebuild 会设置它。',

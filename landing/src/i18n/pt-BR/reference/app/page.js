@@ -32,8 +32,8 @@ export default {
         'A plataforma para a qual o app é compilado: `macos`, `windows`, `linux`, `ios` ou `android`.',
     "The arch the app's process runs as: `arm64` or `x64`.":
         'A arquitetura com que o processo do app roda: `arm64` ou `x64`.',
-    "What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen's shorter side has 600dp, as Android's own `sw600dp` resources take it; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.":
-        'O que o dispositivo é para quem usa o app quando o app inicia: `phone`; `tablet`, um iPad ou um dispositivo Android cuja tela tem 600dp no lado menor, como os próprios recursos `sw600dp` do Android o consideram; ou `desktop`, um computador, um Chromebook ou um Mac que roda um app de iPhone ou de iPad.',
+    "What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen's shorter side has 600dp, as Android's own `sw600dp` resources take it; `tv`, an Android TV or Google TV; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.":
+        'O que o dispositivo é para quem usa o app quando o app inicia: `phone`; `tablet`, um iPad ou um dispositivo Android cuja tela tem 600dp no lado menor, como os próprios recursos `sw600dp` do Android o consideram; `tv`, uma Android TV ou Google TV; ou `desktop`, um computador, um Chromebook ou um Mac que roda um app de iPhone ou de iPad.',
     "`{ name, version }` of the system, as its maker numbers it: `iOS` or `iPadOS` and `18.4`, `Android` and `15` with `apiLevel` `35`, `macOS` and `26.1`, `Windows` and `10.0.26100`, or a Linux distribution's from `/etc/os-release`, as `Ubuntu` and `24.04`, else `Linux` and the kernel's release.":
         '`{ name, version }` do sistema, como o fabricante o numera: `iOS` ou `iPadOS` e `18.4`, `Android` e `15` com `apiLevel` `35`, `macOS` e `26.1`, `Windows` e `10.0.26100`, ou os de uma distribuição Linux de `/etc/os-release`, como `Ubuntu` e `24.04`, senão `Linux` e a versão do kernel.',
     'Whether the iOS Simulator or an Android emulator runs the app.':

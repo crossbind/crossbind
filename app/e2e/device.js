@@ -4,7 +4,7 @@
 // the system's clipboard, its dialog, its form and menu and its question for the camera, the flow asks of the run.
 import { IS_PHONE } from '../src/phone.js';
 import {
-    RUN_MS, STATUS_BAR, area, closePage, control, discardEdits, find, frames, go, learnList, nameOf, openStep, outputOf, press, say, sleep, toRun, type, waitFor,
+    RUN_MS, STATUS_BAR, area, closePage, control, discardEdits, find, frames, go, isOn, learnList, nameOf, openStep, outputOf, press, say, sleep, toRun, type, waitFor,
 } from './page.js';
 
 const DIALOG = '6.1 A dialog';
@@ -46,7 +46,7 @@ const toolsShown = () => [...bench().querySelectorAll('.tools button')].map(name
 const lines = () => outputOf(bench()).lines.map((line) => line.text);
 // The run's own frame, which sandbox.js titles; not another a step makes.
 const isRunning = () => Boolean(document.querySelector('iframe[title="Playground sandbox"]'));
-const ended = () => waitFor(() => !isRunning() && find('button', 'Run', bench())?.disabled === false, RUN_MS, "the run's end");
+const ended = () => waitFor(() => !isRunning() && isOn(find('button', 'Run', bench())), RUN_MS, "the run's end");
 // Each step begins with the app's window in front: a page that does not show ends a device step's run, as a phone's
 // app sent to the background does.
 const inFront = () => toRun('front');

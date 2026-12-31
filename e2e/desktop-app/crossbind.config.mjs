@@ -3,6 +3,7 @@ import { conformanceCpp } from '@crossbind/conformance/config.mjs';
 import embindRustDemo from '@crossbind/embind-rust-demo';
 import conformanceRust from '@crossbind/conformance-rust';
 import app from '@crossbind/extension-app';
+import androidTV from '@crossbind/extension-android-tv';
 import clipboard from '@crossbind/extension-clipboard';
 import probe, { probeMirror } from './extensions/probe/crossbind.extension.js';
 import pageDialogs from './extensions/page-dialogs/crossbind.extension.js';
@@ -61,6 +62,8 @@ export default {
                 location: 'To check the page reaches the location',
             },
         }),
+        // crossbind build -p android -o android-tv makes the app's package for TVs, which e2e/run.mjs --tv opens on one.
+        androidTV({ banner: 'tv-banner.png' }),
         // The conformance kit's headers need a prelude and an ignored declaration on every leg.
         cpp({ ...conformanceCpp, headerDir: ['../conformance/native'] }),
         embindRustDemo(),

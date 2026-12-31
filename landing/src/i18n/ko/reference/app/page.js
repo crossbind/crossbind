@@ -30,8 +30,8 @@ export default {
     'The platform the app is built for: `macos`, `windows`, `linux`, `ios` or `android`.':
         '앱을 빌드한 플랫폼: `macos`, `windows`, `linux`, `ios`, `android`.',
     "The arch the app's process runs as: `arm64` or `x64`.": '앱의 프로세스가 실행되는 아키텍처: `arm64` 또는 `x64`.',
-    "What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen's shorter side has 600dp, as Android's own `sw600dp` resources take it; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.":
-        '앱이 시작할 때 사용자에게 기기가 무엇인지: `phone`, `tablet`(iPad 또는 Android 자체 `sw600dp` 리소스 기준처럼 화면의 짧은 변이 600dp인 Android 기기), 또는 `desktop`(컴퓨터, Chromebook, iPhone이나 iPad 앱을 실행하는 Mac).',
+    "What the device is to its user as the app starts: `phone`; `tablet`, an iPad or an Android device whose screen's shorter side has 600dp, as Android's own `sw600dp` resources take it; `tv`, an Android TV or Google TV; or `desktop`, a computer, a Chromebook, or a Mac that runs an iPhone or iPad app.":
+        '앱이 시작할 때 사용자에게 기기가 무엇인지: `phone`, `tablet`(iPad 또는 Android 자체 `sw600dp` 리소스 기준처럼 화면의 짧은 변이 600dp인 Android 기기), `tv`(Android TV 또는 Google TV), 또는 `desktop`(컴퓨터, Chromebook, iPhone이나 iPad 앱을 실행하는 Mac).',
     "`{ name, version }` of the system, as its maker numbers it: `iOS` or `iPadOS` and `18.4`, `Android` and `15` with `apiLevel` `35`, `macOS` and `26.1`, `Windows` and `10.0.26100`, or a Linux distribution's from `/etc/os-release`, as `Ubuntu` and `24.04`, else `Linux` and the kernel's release.":
         '제조사가 붙인 번호대로의 시스템 `{ name, version }`: `iOS` 또는 `iPadOS`와 `18.4`, `Android`와 `15`(`apiLevel` `35`), `macOS`와 `26.1`, `Windows`와 `10.0.26100`, 또는 `/etc/os-release`에서 가져온 Linux 배포판의 값(`Ubuntu`와 `24.04` 등), 없으면 `Linux`와 커널 릴리스.',
     'Whether the iOS Simulator or an Android emulator runs the app.': '앱을 iOS 시뮬레이터나 Android 에뮬레이터가 실행하는지 여부.',

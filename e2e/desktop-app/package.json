@@ -15,6 +15,7 @@
     "dependencies": {
         "@crossbind/conformance": "workspace:^",
         "@crossbind/extension-activities": "workspace:^",
+        "@crossbind/extension-android-tv": "workspace:^",
         "@crossbind/extension-app": "workspace:^",
         "@crossbind/extension-msix": "workspace:^",
         "@crossbind/extension-cargo": "workspace:^",

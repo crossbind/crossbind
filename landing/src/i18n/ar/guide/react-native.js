@@ -35,8 +35,8 @@ export default {
     Android: 'Android',
     'There is no separate step: `npm run android` builds the bridges and your C++ inside Gradle.':
         'لا توجد خطوة منفصلة: يبني `npm run android` الجسور وكود C++\u200e لديك داخل Gradle.',
-    "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`.":
-        'واجهات ABI: `arm64-v8a` و `x86_64`، مضيَّقة إلى `reactNativeArchitectures` الخاصة بالتطبيق.',
+    "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`. An app for TVs, on `react-native-tvos`, builds the 32-bit `armeabi-v7a` too, which many a TV runs alone.":
+        'واجهات ABI: `arm64-v8a` و `x86_64`، مضيَّقة إلى `reactNativeArchitectures` الخاصة بالتطبيق. ويُبنى تطبيق التلفاز المعتمد على `react-native-tvos` لمعمارية `armeabi-v7a` بنظام 32 بت أيضًا، وهي الوحيدة التي تشغّلها أجهزة تلفاز كثيرة.',
     "CMake 3.28 or newer, which the extension's CMake script requires.":
         'CMake 3.28 أو أحدث، كما يتطلب نص CMake البرمجي في الملحق.',
     "The app's `ndkVersion` is the NDK crossbind's images build with, or a newer one: crossbind's Android libraries link that NDK's `libc++_shared.so`. On an older one, or with none set, the build stops and names the version to set in `android/build.gradle`; an Expo app's prebuild sets it.":

@@ -496,13 +496,48 @@ export default {
         },
         { type: 'h2', id: 'android-tv', text: 'Android TV' },
         {
+            type: 'p',
+            text: 'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `import androidTV from '@crossbind/extension-android-tv';
+import app from '@crossbind/extension-app';
+
+export default {
+    platforms: ['android'],
+    output: ['app', 'android-tv'],
+    extensions: [
+        app({ id: 'com.example.app' }),
+        androidTV({ banner: 'tv-banner.png' }),
+    ],
+};`,
+        },
+        {
+            type: 'p',
+            text: '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.',
+        },
+        {
+            type: 'p',
+            text: 'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.',
+        },
+        {
+            type: 'p',
+            text: 'In the page, `takeArrows()` from `@crossbind/extension-android-tv/page` has the arrows of the remote move the focus from control to control. On any other device it does nothing.',
+        },
+        {
+            type: 'p',
+            text: 'Without `app()`, the extension builds a TV app of your own Android sources. Prepare it once:',
+        },
+        {
             type: 'code',
             file: 'shell',
             code: `node --input-type=module -e "import { prepare } from '@crossbind/extension-android-tv'; prepare()"`,
         },
         {
             type: 'p',
-            text: 'The [Android TV extension](/extensions/android-tv/) builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.',
+            text: 'This one builds for ARMv7 and ARM64 from API 31. Require `android.software.leanback` in the manifest, declare a `LEANBACK_LAUNCHER` activity and a banner, and make `android.hardware.touchscreen` optional.',
         },
         {
             type: 'code',
@@ -756,6 +791,10 @@ export default {
         {
             type: 'p',
             text: 'For an AAB, use Godot 4.6.3 with matching templates. The build requires `targetSdkVersion` of at least 36 and `compileSdkVersion` at least as high.',
+        },
+        {
+            type: 'p',
+            text: 'For a TV, keep `godot()` and set `arch: [\'arm64\', \'arm\']`, since many a TV runs 32-bit code alone. In the preset, select `arm64-v8a` and `armeabi-v7a`, use the Gradle build, set `gradle_build/min_sdk` to `31` and turn on `package/show_in_android_tv`. For Google Play, add a banner and an optional `android.hardware.touchscreen` to the manifest of the project’s Android build template.',
         },
         {
             type: 'p',

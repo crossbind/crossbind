@@ -2,6 +2,8 @@ import fs from 'node:fs';
 
 // Apple feature tags select a universal library or an XCFramework. Other tags identify one machine.
 export const GODOT_ARCHS = { arm64: 'arm64', x64: 'x86_64' };
+// Many a TV runs 32-bit code alone.
+export const ANDROID_ABIS = { arm64: 'arm64-v8a', x64: 'x86_64', arm: 'armeabi-v7a' };
 const platforms = {
     android: { name: 'Android', ending: 'so', template: (type) => `android_${type}.apk` },
     ios: { name: 'iOS', ending: 'a', template: () => 'ios.zip' },
@@ -17,6 +19,7 @@ export function platformOf(platform) {
 
 export function cpuOf({ platform, arch }) {
     if (platform === 'macos' || platform === 'ios') return;
+    if (platform === 'android' && arch === 'arm') return 'arm32';
     if (!Object.hasOwn(GODOT_ARCHS, arch)) throw new Error(`crossbind: unsupported Godot architecture ${arch} for ${platform}.`);
     return GODOT_ARCHS[arch];
 }
@@ -36,9 +39,9 @@ function matches({ platform, arch }, file, library) {
     }
     // A position-independent executable is ET_DYN like a shared library, with an entry point.
     const type = bytes.readUInt16LE(16);
-    return (platform === 'linux' || platform === 'android') && bytes.readUInt32BE(0) === 0x7f454c46 && bytes[4] === 2 && bytes[5] === 1
+    return (platform === 'linux' || platform === 'android') && bytes.readUInt32BE(0) === 0x7f454c46 && bytes[4] === (arch === 'arm' ? 1 : 2) && bytes[5] === 1
         && (library ? type === 3 : type === 2 || (type === 3 && bytes.readBigUInt64LE(24) !== 0n))
-        && bytes.readUInt16LE(18) === { x64: 62, arm64: 183 }[arch];
+        && bytes.readUInt16LE(18) === { x64: 62, arm64: 183, arm: 40 }[arch];
 }
 
 export function assertBinary(target, path, kind) {

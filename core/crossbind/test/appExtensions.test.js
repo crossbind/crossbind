@@ -101,7 +101,7 @@ describe('an extension', () => {
     test('adds parts of the platforms an app builds for alone, each of what that platform takes', () => {
         expect(check({ web: {} })).toThrow("crossbind: dialog's app takes sources, includes, defines, files, urlSchemes, fileTypes, links, activityTypes, shortcutItems, licenses and macos, ios, linux, windows, android; web is none of them.");
         expect(check({ linux: { frameworks: ['Gtk'] } })).toThrow("crossbind: dialog's app.linux takes sources, includes, defines, files, libraries, packages, depends; frameworks is none of them.");
-        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, hybridManifests, resources, assets, maven, verification, cleartext, strings, window, prohibitedPermissions; entitlements is none of them.");
+        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, hybridManifests, resources, assets, maven, verification, cleartext, strings, window, prohibitedPermissions, tv; entitlements is none of them.");
     });
 
     test('takes only local and distinct hybrid manifests', () => {
@@ -496,31 +496,31 @@ describe('an extension crossbind.config.js lists', () => {
         const { base, root } = project();
         const extension = { name: 'clipboard', root };
         expect(() => listedExtension(extension, 'extensions[0]', base)).toThrow(
-            "crossbind: extensions[0] names no contract, the version of crossbind's extension contract it is written for, as contract: 14 is for this crossbind: update it to a version written for this crossbind.",
+            "crossbind: extensions[0] names no contract, the version of crossbind's extension contract it is written for, as contract: 15 is for this crossbind: update it to a version written for this crossbind.",
         );
-        for (const contract of [13, 14]) {
+        for (const contract of [13, 14, 15]) {
             expect(listedExtension({ ...extension, contract }, 'extensions[0]', base).name).toBe('clipboard');
         }
-        expect(() => listedExtension({ ...extension, contract: 15 }, 'extensions[0]', base))
-            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 15, newer than this crossbind's 14: update crossbind.");
+        expect(() => listedExtension({ ...extension, contract: 16 }, 'extensions[0]', base))
+            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 16, newer than this crossbind's 15: update crossbind.");
         // A newer contract may give keys this crossbind does not know, and an app part of a new shape.
-        expect(() => listedExtension({ ...extension, contract: 15, hooks: {}, app: { swift: ['a.swift'] } }, 'extensions[0]', base))
-            .toThrow("newer than this crossbind's 14: update crossbind.");
+        expect(() => listedExtension({ ...extension, contract: 16, hooks: {}, app: { swift: ['a.swift'] } }, 'extensions[0]', base))
+            .toThrow("newer than this crossbind's 15: update crossbind.");
         for (const contract of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
             expect(() => listedExtension({ ...extension, contract }, 'extensions[0]', base))
-                .toThrow(`crossbind: extensions[0] is written for crossbind's extension contract ${contract}, older than this crossbind's 13 to 14: update it to a version written for this crossbind.`);
+                .toThrow(`crossbind: extensions[0] is written for crossbind's extension contract ${contract}, older than this crossbind's 13 to 15: update it to a version written for this crossbind.`);
         }
         for (const contract of ['11', [], [11, 11], [0], 11.5]) {
             expect(() => listedExtension({ ...extension, contract }, 'extensions[0]', base))
-                .toThrow(`crossbind: extensions[0]'s contract ${JSON.stringify(contract)} is no version of crossbind's extension contract, as 14 or [14, 15] is.`);
+                .toThrow(`crossbind: extensions[0]'s contract ${JSON.stringify(contract)} is no version of crossbind's extension contract, as 15 or [15, 16] is.`);
         }
         // One written for several builds where this crossbind takes one of them.
-        expect(listedExtension({ ...extension, contract: [14, 15] }, 'extensions[0]', base).name).toBe('clipboard');
+        expect(listedExtension({ ...extension, contract: [15, 16] }, 'extensions[0]', base).name).toBe('clipboard');
         expect(listedExtension({ ...extension, contract: [12, 13] }, 'extensions[0]', base).name).toBe('clipboard');
         expect(() => listedExtension({ ...extension, contract: [9, 10] }, 'extensions[0]', base))
-            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 9 and 10, older than this crossbind's 13 to 14: update it to a version written for this crossbind.");
-        expect(() => listedExtension({ ...extension, contract: [15, 16] }, 'extensions[0]', base))
-            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 15 and 16, newer than this crossbind's 14: update crossbind.");
+            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 9 and 10, older than this crossbind's 13 to 15: update it to a version written for this crossbind.");
+        expect(() => listedExtension({ ...extension, contract: [16, 17] }, 'extensions[0]', base))
+            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 16 and 17, newer than this crossbind's 15: update crossbind.");
         const cleartext = { ...extension, contract: 13, gives: { 'app:part': { android: { cleartext: true } } } };
         expect(withPart(listedExtension(cleartext, 'extensions[0]', base)).app.android.cleartext).toBe(true);
         const headers = { name: 'cpp', root, contract: 13, language: { name: 'cpp', files: ['h'], schemes: [], surface: () => '', link: () => ({}), headers: () => ({ dirs: [], endings: ['h'] }) } };

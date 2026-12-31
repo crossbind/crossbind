@@ -29,9 +29,9 @@ export interface Device {
     /** The platform the app is built for. */
     readonly platform: 'macos' | 'windows' | 'linux' | 'ios' | 'android';
     /** The arch the app's process runs as. */
-    readonly arch: 'arm64' | 'x64';
-    /** What the device is to its user as the app starts: a phone; a tablet, an iPad or an Android device whose screen's shorter side has 600dp; or a desktop, a computer, a Chromebook or a Mac that runs an iOS app. */
-    readonly formFactor: 'phone' | 'tablet' | 'desktop';
+    readonly arch: 'arm64' | 'x64' | 'arm';
+    /** What the device is to its user as the app starts: a phone; a tablet, an iPad or an Android device whose screen's shorter side has 600dp; a tv, an Android TV or Google TV; or a desktop, a computer, a Chromebook or a Mac that runs an iOS app. */
+    readonly formFactor: 'phone' | 'tablet' | 'tv' | 'desktop';
     /** The system's name and version, as its maker numbers it: iOS or iPadOS 18.4, Android 15 with its API level, macOS 26.1, Windows 10.0.26100, or a Linux distribution's, as Ubuntu 24.04, else its kernel's release. */
     readonly os: { readonly name: string; readonly version: string; readonly apiLevel?: number };
     /** Whether the iOS Simulator or an Android emulator runs the app. */

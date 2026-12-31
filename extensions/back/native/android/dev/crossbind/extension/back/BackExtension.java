@@ -2,9 +2,8 @@ package dev.crossbind.extension.back;
 
 import android.view.Window;
 import android.view.WindowInsets;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 
+import dev.crossbind.app.BackHolder;
 import dev.crossbind.app.Extension;
 import dev.crossbind.app.ExtensionHost;
 
@@ -16,7 +15,7 @@ import org.json.JSONObject;
 public final class BackExtension implements Extension {
     // Over the host's own callback, which goes back in the page's history, and the keyboard's, both PRIORITY_DEFAULT,
     // and under a preview's, PRIORITY_OVERLAY.
-    private static final int PRIORITY = OnBackInvokedDispatcher.PRIORITY_DEFAULT + 1;
+    private static final int PRIORITY = BackHolder.PRIORITY_DEFAULT + 1;
 
     @Override
     public void call(ExtensionHost host, String function, JSONObject options, Call call) {
@@ -25,16 +24,14 @@ public final class BackExtension implements Extension {
             return;
         }
         Window window = host.activity().getWindow();
-        OnBackInvokedDispatcher dispatcher = host.activity().getOnBackInvokedDispatcher();
         // While the keyboard shows in the activity's window, Back is the keyboard's, as it is with no taker: it takes
         // the keyboard down, and no listener hears it.
-        OnBackInvokedCallback back = () -> {
+        BackHolder back = BackHolder.hold(host.activity(), PRIORITY, () -> {
             WindowInsets insets = window.getDecorView().getRootWindowInsets();
             if (insets == null || !insets.isVisible(WindowInsets.Type.ime())) call.send("back");
             else window.getInsetsController().hide(WindowInsets.Type.ime());
-        };
-        dispatcher.registerOnBackInvokedCallback(PRIORITY, back);
-        call.onCancel(() -> dispatcher.unregisterOnBackInvokedCallback(back));
+        });
+        call.onCancel(back::release);
         call.send("taken");
     }
 }
