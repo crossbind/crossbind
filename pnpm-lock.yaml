@@ -177,8 +177,8 @@ importers:
         specifier: workspace:^
         version: link:../tooling/learn
       '@fontsource/geist-mono':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       preact:
         specifier: 11.3.0
         version: 11.3.0(preact-render-to-string@6.8.4)
@@ -3281,11 +3281,11 @@ importers:
         specifier: workspace:^
         version: link:../zip
       '@fontsource/geist':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@fontsource/geist-mono':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@rollup/plugin-commonjs':
         specifier: ^29.0.3
         version: 29.1.2(rollup@5.2.1)
@@ -10487,14 +10487,14 @@ importers:
   landing:
     dependencies:
       '@fontsource-variable/readex-pro':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@fontsource/geist':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@fontsource/geist-mono':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       preact:
         specifier: 11.3.0
         version: 11.3.0(preact-render-to-string@6.8.4)
@@ -10546,8 +10546,8 @@ importers:
         specifier: 0.8.4
         version: 0.8.4
       node-forge:
-        specifier: 1.6.0
-        version: 1.6.0
+        specifier: 1.7.0
+        version: 1.7.0
     devDependencies:
       esbuild:
         specifier: ^0.28.2
@@ -11984,14 +11984,14 @@ packages:
     resolution: {integrity: sha512-EbxYllZ7/ozONVZd425cm4XnolfW+AmSFT5aP7Jdno6oc3WrYQcHz2CO20z/2rwWwYgztmV2PXvYH+BQ8YFjqg==}
     hasBin: true
 
-  '@fontsource-variable/readex-pro@6.0.1':
-    resolution: {integrity: sha512-Yv6jxeWwaX9+CeGlmdiZzVLJdXznYYRE1cOk9e+wg6gccNEcbaw0Sh02Ru+y61qaV3JABnk1xUUj4NsA3GwolQ==}
+  '@fontsource-variable/readex-pro@6.0.2':
+    resolution: {integrity: sha512-KjjZhJSc1NyNaTVScTEMWueto5kC+nY4dDjari0bZf5VOYT7yr+1MM+1JIFv/GjCj+zMZ+J4qrjaEOSmYaPFaA==}
 
-  '@fontsource/geist-mono@6.0.1':
-    resolution: {integrity: sha512-WUNAb8cVE25AV5xVRjdBUjre57rjDun0PlblCTf/3b6AuTUuOJmouJVKVmMy6Rk7eedYPpVwW0onJ6PZ1PVvuQ==}
+  '@fontsource/geist-mono@6.0.2':
+    resolution: {integrity: sha512-SRbgnsTvplfbORqJQguWlQmSpMRq5Gobc/sGwUWimwuedLikJ78iJVXFI7D/2AO28TAm422kToaX4bGhTeHgFg==}
 
-  '@fontsource/geist@6.0.1':
-    resolution: {integrity: sha512-h6hGmfEm5lMd8PFJ6+Bc3iR1AydF/LdbhGahs5M9of9eFB/czNxns++zCk+foBsAdkOWTo5+vambtulS179vSg==}
+  '@fontsource/geist@6.0.2':
+    resolution: {integrity: sha512-esgqRsa9lYty4S/TyIVQjZJApB3QKqEw76zMr5pbOyKKRynTCUnbGf6rzzLuw1f1L5NiZXH+PdGlAYrmlJN9Pg==}
 
   '@hapi/hoek@9.3.0':
     resolution: {integrity: sha512-/c6rf4UJlmHlC9b5BaNvzAcFv7HZ2QHaV0D4/HNlBdvFnvQq8RI4kYdhyPCl7Xj+oWvTWQ8ujhqS53LIgAe6KQ==}
@@ -17688,8 +17688,8 @@ packages:
   node-api-version@0.2.1:
     resolution: {integrity: sha512-2xP/IGGMmmSQpI1+O/k72jF/ykvZ89JeuKX3TLJAYPDVLUalrshrLHkeVcCCZqG/eEa635cr8IBYzgnDvM2O8Q==}
 
-  node-forge@1.6.0:
-    resolution: {integrity: sha512-MB+160A8MGJsG0/G+C7SGrCWEsgVwEjEREP5IVhzAQjXZjOkxAffAI3PkS7ZzWgwR3goxvSmh+AC7udl/1T0dA==}
+  node-forge@1.7.0:
+    resolution: {integrity: sha512-eE8X2Vwr9PRJiSjqY5fNwHJDOd5YWiCYv9x72Ur0NnK5NtqfMdgoKePqTZLgz59fOwdEzM/a/S9IK83AXN08XQ==}
     engines: {node: '>= 6.13.0'}
 
   node-gyp@12.4.0:
@@ -21771,11 +21771,11 @@ snapshots:
       chalk: 4.1.2
       js-yaml: 4.3.2
 
-  '@fontsource-variable/readex-pro@6.0.1': {}
+  '@fontsource-variable/readex-pro@6.0.2': {}
 
-  '@fontsource/geist-mono@6.0.1': {}
+  '@fontsource/geist-mono@6.0.2': {}
 
-  '@fontsource/geist@6.0.1': {}
+  '@fontsource/geist@6.0.2': {}
 
   '@hapi/hoek@9.3.0': {}
 
@@ -28066,7 +28066,7 @@ snapshots:
     dependencies:
       semver: 7.8.6
 
-  node-forge@1.6.0: {}
+  node-forge@1.7.0: {}
 
   node-gyp@12.4.0:
     dependencies:
