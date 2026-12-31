@@ -153,6 +153,12 @@ LRESULT CALLBACK hostProcedure(HWND window, UINT message, WPARAM wParam, LPARAM 
     case WM_NCACTIVATE:
         if (wParam && isInFront()) app::appActivated(true);
         break;
+    // Not even that comes at a click once the window in front has closed: the page then takes the focus, or the title bar
+    // the click.
+    case WM_KILLFOCUS:
+    case WM_NCLBUTTONDOWN:
+        if (isInFront()) app::appActivated(true);
+        break;
     case WM_ACTIVATE:
         if (LOWORD(wParam) != WA_INACTIVE) app::windowFocused(state.id);
         break;
