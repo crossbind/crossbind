@@ -140,8 +140,8 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         '选择一次 `arm64` 即可为两种 ABI 构建应用。每个输出都会在 `dist/` 下生成 `<name>-<output>.apk` 和 `<name>-<output>.aab`，使用调试密钥签名，供测试使用。',
     'Android TV': 'Android TV',
-    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
-        '与 [`app()`](/reference/app/) 一起使用时，`androidTV({ banner })` 会为应用提供单独的电视安装包。横幅是一张 320 × 180 的 PNG，电视用它来展示应用。',
+    'Beside [`app()`](/guide/apps/#config), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        '与 [`app()`](/guide/apps/#config) 一起使用时，`androidTV({ banner })` 会为应用提供单独的电视安装包。横幅是一张 320 × 180 的 PNG，电视用它来展示应用。',
     '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
         '`crossbind build -p android -o android-tv` 只构建这个安装包：`<name>-android-tv.apk`，有上传密钥时还会生成 `.aab`。它可在 Android 12 及更高版本上运行，并且包含许多电视唯一能运行的 32 位代码。Google Play 将它与手机安装包分开接收，使用 TV 轨道和单独的构建号。',
     'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':

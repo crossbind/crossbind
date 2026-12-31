@@ -144,8 +144,8 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         'Seleziona `arm64` una sola volta per compilare per entrambe le ABI. Ogni output genera `<name>-<output>.apk` e `<name>-<output>.aab` in `dist/`, firmati con una chiave di debug per i test.',
     'Android TV': 'Android TV',
-    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
-        'Accanto a [`app()`](/reference/app/), `androidTV({ banner })` dà all’app un pacchetto tutto suo per le TV. Il banner è un PNG da 320 × 180 con cui la TV mostra l’app.',
+    'Beside [`app()`](/guide/apps/#config), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        'Accanto a [`app()`](/guide/apps/#config), `androidTV({ banner })` dà all’app un pacchetto tutto suo per le TV. Il banner è un PNG da 320 × 180 con cui la TV mostra l’app.',
     '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
         '`crossbind build -p android -o android-tv` compila solo quel pacchetto: `<name>-android-tv.apk` e, con una chiave di caricamento, un `.aab`. Funziona a partire da Android 12 e contiene anche codice a 32 bit, l’unico che molte TV eseguono. Google Play lo riceve separatamente da quello del telefono, su un canale TV e con un proprio numero di build.',
     'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':

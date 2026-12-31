@@ -143,8 +143,8 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         'Выберите `arm64` один раз для сборки под оба ABI. Для каждого варианта в `dist/` создаются файлы `<name>-<output>.apk` и `<name>-<output>.aab`, подписанные отладочным ключом для тестирования.',
     'Android TV': 'Android TV',
-    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
-        'Вместе с [`app()`](/reference/app/) вызов `androidTV({ banner })` даёт приложению отдельный пакет для телевизоров. Баннер — это PNG размером 320 × 180, которым телевизор показывает приложение.',
+    'Beside [`app()`](/guide/apps/#config), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        'Вместе с [`app()`](/guide/apps/#config) вызов `androidTV({ banner })` даёт приложению отдельный пакет для телевизоров. Баннер — это PNG размером 320 × 180, которым телевизор показывает приложение.',
     '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
         '`crossbind build -p android -o android-tv` собирает только этот пакет: `<name>-android-tv.apk`, а с ключом загрузки ещё и `.aab`. Он работает начиная с Android 12 и содержит также 32-битный код: многие телевизоры выполняют только его. Google Play принимает его отдельно от пакета для телефона, в треке для TV и с собственным номером сборки.',
     'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':

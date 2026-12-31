@@ -145,8 +145,8 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         'Selecciona `arm64` una vez para compilar ambas ABI. Cada salida genera `<name>-<output>.apk` y `<name>-<output>.aab` en `dist/`, firmados con una clave de depuración para las pruebas.',
     'Android TV': 'Android TV',
-    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
-        'Junto a [`app()`](/reference/app/), `androidTV({ banner })` da a la app un paquete propio para televisores. El banner es un PNG de 320 × 180 con el que el televisor muestra la app.',
+    'Beside [`app()`](/guide/apps/#config), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        'Junto a [`app()`](/guide/apps/#config), `androidTV({ banner })` da a la app un paquete propio para televisores. El banner es un PNG de 320 × 180 con el que el televisor muestra la app.',
     '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
         '`crossbind build -p android -o android-tv` compila solo ese paquete: `<name>-android-tv.apk` y, con una clave de subida, un `.aab`. Funciona a partir de Android 12 e incluye también código de 32 bits, lo único que ejecutan muchos televisores. Google Play lo recibe aparte del paquete del teléfono, en un segmento de TV y con su propio número de compilación.',
     'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':

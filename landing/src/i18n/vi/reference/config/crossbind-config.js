@@ -143,8 +143,8 @@ export default {
     'Select `arm64` once to build both ABIs. Each output produces `<name>-<output>.apk` and `<name>-<output>.aab` in `dist/`, signed with a debug key for testing.':
         'Chọn `arm64` một lần để biên dịch cho cả hai ABI. Mỗi đầu ra tạo `<name>-<output>.apk` và `<name>-<output>.aab` trong `dist/`, được ký bằng khóa gỡ lỗi để kiểm thử.',
     'Android TV': 'Android TV',
-    'Beside [`app()`](/reference/app/), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
-        'Bên cạnh [`app()`](/reference/app/), `androidTV({ banner })` cho ứng dụng một gói riêng dành cho TV. Ảnh biểu ngữ là một file PNG 320 × 180 mà TV dùng để hiển thị ứng dụng.',
+    'Beside [`app()`](/guide/apps/#config), `androidTV({ banner })` gives the app a package of its own for TVs. The banner is a PNG of 320 × 180, by which a TV shows the app.':
+        'Bên cạnh [`app()`](/guide/apps/#config), `androidTV({ banner })` cho ứng dụng một gói riêng dành cho TV. Ảnh biểu ngữ là một file PNG 320 × 180 mà TV dùng để hiển thị ứng dụng.',
     '`crossbind build -p android -o android-tv` builds that package alone: `<name>-android-tv.apk`, and an `.aab` with an upload key. It runs from Android 12 on and holds 32-bit code too, which many a TV runs alone. Google Play takes it apart from the phone’s, on a TV track and with a build number of its own.':
         '`crossbind build -p android -o android-tv` chỉ build gói đó: `<name>-android-tv.apk`, và một file `.aab` khi có khóa tải lên. Gói chạy từ Android 12 trở lên và chứa cả mã 32 bit, loại duy nhất mà nhiều TV chạy được. Google Play nhận gói này riêng với gói của điện thoại, trên một kênh TV và với số bản build riêng.',
     'In 32-bit code, `std::fstream` does not seek past 2 GiB in a file and `std::filesystem::resize_file` does not make a file larger than that, a limit of the NDK’s C++ library. Use `fopen` and `fseeko` for such files.':
