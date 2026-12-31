@@ -1,5 +1,5 @@
 {
-    "version": "1.0.28",
+    "version": "1.0.29",
     "registry": "ghcr.io/crossbind",
     "toolchains": {
         "emscripten": "6.0.13",
@@ -9,43 +9,43 @@
     },
     "images": {
         "base": {
-            "index": "sha256:837157bc33412edf3e25e5fef791d63024789750dce3f6f4a578f24548fca7dc",
+            "index": "sha256:2f59b79fcf4b546cee86e74223dbdad28f2b42f75726073cc5abd8ad970eb0c5",
             "platforms": {
-                "linux/arm64": "sha256:17ff3fe2eddac5eeba802db6617be71b8bfde00b17dc7e2d41af5d603c0b0019",
-                "linux/amd64": "sha256:bc106658538e25603cc76ebabd072057304e1266dd9c60a059aadad33eae65ee"
+                "linux/amd64": "sha256:ade2733f2d90cf74b83d8b059a4811ecc3a8a8cd08cfa75557e6cb9b4cfac247",
+                "linux/arm64": "sha256:c99cda8039273e11c1acd1d9f503c11d794407379831047f337b96e365e68993"
             }
         },
         "web": {
-            "index": "sha256:51a6927c267afc1f3f35ac96c557355e0c52d0f895c77b236e90d11fb434a793",
+            "index": "sha256:0b465de3ccd90130852802796fce05f8101fbf7326e221a6655d6e53db49cbca",
             "platforms": {
-                "linux/arm64": "sha256:ee5f5cab3f2fbc7784fe1a9bc7d815a4591b9d7f389a20b72f4ff7b810303dbb",
-                "linux/amd64": "sha256:283a554460d1d1dc70379c8e998a51361502008dd16f448e5032610f638add64"
+                "linux/arm64": "sha256:c297c54156182af7e4169951daee4a417f63cea5d509f424ba7c17797e32b6c0",
+                "linux/amd64": "sha256:3c58412525f25566baba2c15ed53b67411ad2005b3caebe353b22b0d87f19ca9"
             }
         },
         "android": {
-            "index": "sha256:101bd1fc37d992ee98092d524a07a31234575759e71fdd7a380f574426a0f4d8",
+            "index": "sha256:4889a64effa9e7b130f84aeeba643c6de358d9f8be38e5209dacde3501081675",
             "platforms": {
-                "linux/amd64": "sha256:00a7bfd5b2a3adcf2a24ab7d78c54db5ae01fa5e38b876442fc5aabc76aeb875"
+                "linux/amd64": "sha256:1badf1a381aa1a8a5195f23eba1f70289585f115a699baa4b372f7f82085a3a9"
             }
         },
         "android-app": {
-            "index": "sha256:912c60b615f97ba226638e707e3991129ba6478cbde3e940436a64629bb74475",
+            "index": "sha256:cd7c9cf2e10695b3020095b274ef333bdd5d075975c76b8a93c90632cc4a17c1",
             "platforms": {
-                "linux/amd64": "sha256:2af8de10697c6fc30a9fd3f83377ff35307bd999a073874be972cb95af6689c5"
+                "linux/amd64": "sha256:c3df0335b52bb5c421f807e9e9fbe2c724dae00e7a6fa135bb73d845f6a524b0"
             }
         },
         "linux": {
-            "index": "sha256:014c24480418e228bcb210bfe7dee62d8d9ee62dcff132e77f175b78341255b7",
+            "index": "sha256:4951e9da150d7500b5b99d61b85c485ad5909a8979a12899680c9efdcebce96a",
             "platforms": {
-                "linux/amd64": "sha256:ef19322d2d52031c309367668fa0fe2a2169bdd37781554b82dc5aabfaa66469",
-                "linux/arm64": "sha256:b35f424e81e9705498163aaf00b6d893fd29acdc6a877ad613f32b6deb15af86"
+                "linux/arm64": "sha256:4db5e585d299e2a3f4abf883c217919162cd6a9bb445ce13174effcaf2f49e95",
+                "linux/amd64": "sha256:6f238ff2911129eef45420f71955b8311628f5eb3bc9dcc35635c993ab8512ee"
             }
         },
         "windows": {
-            "index": "sha256:dc97611ec3f25e0eccab33256496f23f6781be832049cd50b058bc64469b7ab8",
+            "index": "sha256:60efaf954e42704bb08e746ec3594558401777da6188be35e493300ece07f718",
             "platforms": {
-                "linux/arm64": "sha256:a87273000400ad0e2a67c436a99553f85f76bc36ecce2ab500ecd3751d28121d",
-                "linux/amd64": "sha256:af3950b978d1da1c5b27ae6ac34e917a6fea23f2fd1f80fa323211e2b7728467"
+                "linux/amd64": "sha256:b7cdd8bf71743093eaea218768753cc4a8e4ea79f12a964e69fa2e16e4f5cf54",
+                "linux/arm64": "sha256:90fed6a90325c8e948f565af178af220dad4c31b0c883dba2ed9b0bfe90b3b38"
             }
         }
     }

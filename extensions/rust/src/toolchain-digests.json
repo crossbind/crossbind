@@ -1,5 +1,5 @@
 {
-    "version": "1.0.28",
+    "version": "1.0.29",
     "registry": "ghcr.io/crossbind",
     "toolchains": {
         "rust": "1.101.0"
@@ -9,44 +9,44 @@
     },
     "images": {
         "rust-sysroot": {
-            "index": "sha256:b6b18cc96804f3ecc49bfb773e5b499e985e8fd478f6401a7a6f2bd5d62d5342",
+            "index": "sha256:616027c91bc5c416a9d34a8a6a015cac3893a91e55b9a655adaf08f4c3d36825",
             "platforms": {
-                "linux/amd64": "sha256:6e8c0f41301ebb49da1079e580a71099d9b81a48f39c1c7160906a5fb775c03a",
-                "linux/arm64": "sha256:5efd18892d1f35a52ff8a5b9dbb0d46bef51d31fb25776e28bc31829fbe7c13e"
+                "linux/amd64": "sha256:ddbe3a84e6826a6f8df652050a2dce718a100018f562cd241c3772bb3a58a8e4",
+                "linux/arm64": "sha256:5f8bf2fabd743ff6d8d22f95c88a314117d27dc1d94f9c33af866ddd753efda3"
             }
         },
         "rust": {
-            "index": "sha256:db09d6ffb287a61fbdd1ac33bfa95dc999b184ce2286dea0ab1b1b47bf3a37f5",
+            "index": "sha256:5aa875b11275ddd7bdf8dace04a33142bd2bda893646cffbb1816bf6dab544d8",
             "platforms": {
-                "linux/arm64": "sha256:386865577edbff3d73ca3b0a6084c176e2f82026e0b4023218d685047b761492",
-                "linux/amd64": "sha256:666a455e5e55d5e5500be7460ea48ebe01d097c964a8cf726c642d76f41e06bc"
+                "linux/amd64": "sha256:24f0e9d3128bcc16da7f421f0b034a757903cb57286ae6b3d1587351638b7472",
+                "linux/arm64": "sha256:441838a2eb24248f2e83a9bfd1ca58e1728d80b4793e6befc74797e575be1bb8"
             }
         },
         "rust-web": {
-            "index": "sha256:70905e7a965f4ef2c0468da8aca54748c99f15f18eff241068bab93dcd459538",
+            "index": "sha256:04ada4ac9c978a33fa20247927014c4036411c8744b20a2eb62310c4bf6bdb35",
             "platforms": {
-                "linux/arm64": "sha256:0339deb482f2eee6d60b3b52deac0cc46387039942e42bf1f30b2adb7d305608",
-                "linux/amd64": "sha256:dc15f4bb2d8b5c04c5e659c087cbe520aff8df69923815cde2d85b14a902092c"
+                "linux/amd64": "sha256:ee18dff19af113ea12188d0d6678d01a445bf08d3e1ac9bd0759fdecabc592e6",
+                "linux/arm64": "sha256:3e55013f1db79e6581229b6fd5c1ddf669952486b324539a31c67784d445bb89"
             }
         },
         "rust-android": {
-            "index": "sha256:24dc0f76046822fda45af5a2ef47b61d7c5c794796d91dec3b096ed47f2b89c7",
+            "index": "sha256:b8288bcaec1db87b0b1ea6a797b0d8fcb55056e336447483e059593d24d99c41",
             "platforms": {
-                "linux/amd64": "sha256:832591a38360108b396505386a4fb2c69e635179bce9d1c7f429591db1f9528c"
+                "linux/amd64": "sha256:ec2d0e4612df4cd117058cc5783488a80fa681d70407c923bd7794e5301efd86"
             }
         },
         "rust-linux": {
-            "index": "sha256:a1046261c041d263da2aabbbead854d6672f7c82c439c22a90f134587ca0135b",
+            "index": "sha256:30369d07649dd500d1df8624fd27204808c8ce42830067408c331efc8879c372",
             "platforms": {
-                "linux/amd64": "sha256:b72d7683a5fa8136761edd6d49323fee15565f2fa1e4f121fc3887735278a767",
-                "linux/arm64": "sha256:8a6545f42e5c03714d5c6c7edad973109ed85b034ed5c33eb28f912a1e0d62e6"
+                "linux/arm64": "sha256:9e4d5fcb25a30c4b6340af821ca6246fec66d10688e859d0bd22466187d34e03",
+                "linux/amd64": "sha256:7f9b660b0537b86607ed82c7d5bed16787e9554caf55b692493b6339754098c3"
             }
         },
         "rust-windows": {
-            "index": "sha256:07e41bda8a91a25dcd941fb4634a4798700458ae7d650f6aa2be6f731b9e5e04",
+            "index": "sha256:bf5ad11a90fe97694de02347f5405a8d49d3f8dbeb942afbe414cd9355713cac",
             "platforms": {
-                "linux/amd64": "sha256:3325bffcad7bf06ab9f58095448ea918676734cc50e4027fbc53707f63f0aef0",
-                "linux/arm64": "sha256:b668cb05115d3b7f321394f0c4823900f9e84b2d84fa7c3329077c5485d25d7f"
+                "linux/amd64": "sha256:1eca4e4ee10c7a4a9273fffc6c7c854451f1a5936ba05b069e9398c8e95c3e5a",
+                "linux/arm64": "sha256:bceb4e9a68fcb88a105f2947ca2784db3bbd5fbe3ad493733c8fe9071fbf7c3d"
             }
         }
     }
