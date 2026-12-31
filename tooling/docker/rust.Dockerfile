@@ -53,7 +53,7 @@ EOF
 
 # Stock stable target stds - no bootstrap, unlike the emscripten MT sysroot.
 FROM targets AS android-targets
-RUN crossbind-rust-targets aarch64-linux-android x86_64-linux-android
+RUN crossbind-rust-targets aarch64-linux-android x86_64-linux-android armv7-linux-androideabi
 
 # The stock stable std of every addon target, for Rust packages and app-local Rust; addons link them against the
 # linux image's sysroots.
