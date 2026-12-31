@@ -1,5 +1,11 @@
 # @crossbind/docker
 
+## Image family 1.0.29
+
+### Minor Changes
+
+- `rust-android` builds for 32-bit ARM too, `armv7-linux-androideabi`: many a TV runs 32-bit code alone.
+
 ## Image family 1.0.28
 
 ### Minor Changes

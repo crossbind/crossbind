@@ -177,11 +177,15 @@ test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-andro
 echo "ndk arm64 clang present"
 test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android33-clang"
 echo "ndk x86_64 clang present"
+test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi31-clang"
+echo "ndk armv7 clang present"
 test -d ${RUST_TOOL}/toolchain/lib/rustlib/aarch64-linux-android
 test -d ${RUST_TOOL}/toolchain/lib/rustlib/x86_64-linux-android
+test -d ${RUST_TOOL}/toolchain/lib/rustlib/armv7-linux-androideabi
 cd /tmp && printf 'extern "C" int crossbind_probe(){return 7;}\n' > android.cpp
-for target in aarch64-linux-android x86_64-linux-android; do
-  "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/\${target}33-clang++" -c android.cpp -o "\${target}.o"
+for pair in aarch64-linux-android:aarch64-linux-android33 x86_64-linux-android:x86_64-linux-android33 armv7-linux-androideabi:armv7a-linux-androideabi31; do
+  target="\${pair%%:*}"
+  "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/\${pair#*:}-clang++" -c android.cpp -o "\${target}.o"
   printf 'pub extern "C" fn crossbind_rust_probe()->i32{7}\n' > android.rs
   rustc --target "\${target}" --crate-type staticlib -C panic=abort android.rs -o "lib\${target}.a"
   test -s "\${target}.o"
@@ -210,6 +214,7 @@ hermes=/opt/crossbind/hermes/${ANDROID_HERMES_VERSION}/android
 test -f "$hermes/include/hermes/hermes.h"
 test "$(stat -c %s "$hermes/libs/android.arm64-v8a/libhermesvm.so")" -lt 10000000
 test "$(stat -c %s "$hermes/libs/android.x86_64/libhermesvm.so")" -lt 10000000
+test "$(stat -c %s "$hermes/libs/android.armeabi-v7a/libhermesvm.so")" -lt 10000000
 "$hermes/bin/hermesc" -version > /dev/null
 echo "hermes ${ANDROID_HERMES_VERSION} for the app's host, its libraries stripped"
 cp -R /probe /tmp/probe
