@@ -116,8 +116,8 @@ ${FOREGROUND_TYPE}
 `;
 
 // The PowerShell script of a small window in the screen's corner, which takes the front and holds it from an app that
-// opens, until a click on the app.
-export const HOLD_FRONT_SCRIPT = `
+// opens, until a click on the app or, if it closes on it, an Escape.
+export const holdFrontScript = (closesOnEscape) => `
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -TypeDefinition @'
@@ -138,6 +138,7 @@ public static class Holder {
 $form = New-Object System.Windows.Forms.Form -Property @{ Text = 'in front'; StartPosition = 'Manual'; Left = 0; Top = 0; Width = 300; Height = 200; TopMost = $true }
 $timer = New-Object System.Windows.Forms.Timer -Property @{ Interval = 200 }
 $timer.Add_Tick({ [Holder]::Hold() })
+${closesOnEscape ? "$form.KeyPreview = $true\n$form.Add_KeyDown({ if ($_.KeyCode -eq 'Escape') { $form.Close() } })" : ''}
 $form.Add_Shown({ [Holder]::Click(150, 120); $timer.Start(); [Console]::WriteLine('shown') })
 [System.Windows.Forms.Application]::Run($form)
 `;

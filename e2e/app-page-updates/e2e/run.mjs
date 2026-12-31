@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { newUpdaterKey } from '../../../extensions/updater/src/update.js';
 import { writePageUpdate } from '../../../extensions/updater/src/pageUpdate.js';
-import { foregroundScript, HOLD_FRONT_SCRIPT } from '../../app-projects/e2e/foreground.mjs';
+import { foregroundScript, holdFrontScript } from '../../app-projects/e2e/foreground.mjs';
 import config from '../crossbind.config.mjs';
 import { PORT, privateKey } from './key.mjs';
 
@@ -15,6 +15,7 @@ import { PORT, privateKey } from './key.mjs';
 // CROSSBIND_APP_PLATFORM=ios it opens in the Simulator, and with android on the attached device. The clock over a broken
 // page runs while the app is in front; CROSSBIND_E2E_BEHIND=1 leaves the front to another app and that part out.
 const RUN_TIMEOUT_MS = 45000;
+const CLICK_AGAIN_MS = 5000;
 const phone = process.env.CROSSBIND_APP_PLATFORM;
 const root = path.join(import.meta.dirname, '..');
 const { name } = config;
@@ -120,16 +121,27 @@ async function open(clean) {
 }
 
 // macOS leaves an app a script starts behind the one in front, and so does Windows where another window opened meanwhile.
-function bringToFront(pid) {
+// There a second window opens first, which the click's Escape closes: no window is in front then, and Windows sends the
+// app no message of its own as the click brings it. The click comes again until the run ends, as the page's clock stands
+// still behind the windows that CI's runners open.
+async function bringToFront(child) {
     if (process.platform === 'darwin') execFileSync('open', [bundle]);
     if (process.platform !== 'win32') return;
-    execFile('powershell', ['-NoProfile', '-Command', foregroundScript('Click', pid)], (error, said) => console.log(`crossbind e2e: ${error?.message ?? said.trim()}`));
+    await holdFront(true);
+    while (!child.killed) {
+        await new Promise((done) => {
+            execFile('powershell', ['-NoProfile', '-Command', foregroundScript('Click', child.pid)], (error, said) => {
+                if (!child.killed) console.log(`crossbind e2e: ${error?.message ?? said.trim()}`);
+                setTimeout(done, CLICK_AGAIN_MS);
+            });
+        });
+    }
 }
 
 // On Windows the app opens behind another window, from where the click brings it.
-async function holdFront() {
+async function holdFront(closesOnEscape = false) {
     if (process.platform !== 'win32') return () => {};
-    const holder = spawn('powershell', ['-NoProfile', '-Command', HOLD_FRONT_SCRIPT], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const holder = spawn('powershell', ['-NoProfile', '-Command', holdFrontScript(closesOnEscape)], { stdio: ['ignore', 'pipe', 'inherit'] });
     process.once('exit', () => holder.kill());
     await new Promise((done) => { holder.stdout.once('data', done); holder.once('exit', done); });
     await new Promise((done) => { setTimeout(done, 1000); });
@@ -140,7 +152,7 @@ async function holdFront() {
 async function run(offered, { clean = false, until = /SETTLED/, isInFront = false } = {}) {
     [offers, asked] = [[...offered], []];
     const { child, close } = await open(clean);
-    if (isInFront && !phone) setTimeout(() => bringToFront(child.pid), 2000);
+    if (isInFront && !phone) setTimeout(() => bringToFront(child), 2000);
     let out = '';
     let failure;
     try {
