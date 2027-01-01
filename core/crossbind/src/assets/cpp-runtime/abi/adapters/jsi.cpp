@@ -2,8 +2,8 @@
 //
 // Wraps each raw Rust invoker into a jsi::Function via bounded-dispatch: because every wire kind
 // is integer-class in the invoker's C signature (doubles travel as bit patterns in u64 - see the
-// crate's WireType for f64), uint64-slot casts dispatch correctly on every native ABI with no
-// libffi and no per-arch assembly. (Apple ships libffi as private API on iOS - no header - so
+// crate's WireType for f64), uint64-slot casts dispatch correctly on every 64-bit ABI, and
+// invoker_words.h on a 32-bit one, with no libffi and no per-arch assembly. (Apple ships libffi as private API on iOS - no header - so
 // staying libffi-free is also the App-Store-safe choice.) The only bound is the arity cap below.
 //
 // KEY FINDING (embind.js craftInvokerFunction + getDynCaller): embind builds each invoker call as
@@ -22,6 +22,7 @@
 // Compiled ONLY inside the RN native module (jsi + embind-jsi headers exist there via build_ios.js).
 
 #include <jsi/jsi.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -38,6 +39,7 @@
 #include <emscripten/bind.h>
 #include <crossbind/direct_reads.h>
 #include "../include/crossbind_embind.h"
+#include "invoker_words.h"
 
 namespace jsi = facebook::jsi;
 using emscripten::jsRuntime;
@@ -469,7 +471,8 @@ static uint64_t readArg(jsi::Runtime& rt, const jsi::Value& v, char c, ViewWire&
 
 // Bounded-dispatch: every wire kind is integer-class in the invoker's C signature (pointers and
 // ints natively; doubles as bit patterns in u64 - see WireType for f64), so uint64-slot casts are
-// ABI-correct on every native ABI. No FP registers, no libffi; the only bound is the arity cap.
+// ABI-correct on every 64-bit ABI, and a 32-bit one takes the same slots by words. No FP registers,
+// no libffi; the only bound is the arity cap.
 static jsi::Value callInvoker(jsi::Runtime& rt, const std::string& sig, void* invoker,
                               const jsi::Value* a, size_t count, uint64_t ctx, bool prepend) {
     const char ret = sig[0];
@@ -504,6 +507,9 @@ static jsi::Value callInvoker(jsi::Runtime& rt, const std::string& sig, void* in
     }
 
     uint64_t r = 0;
+#if UINTPTR_MAX == UINT32_MAX
+    r = crossbind::callInvokerWords(invoker, ret, sig.c_str() + 1, s, std::min(total, 8));
+#else
     if (ret == 'v') {
         switch (total) {
             case 0: ((void(*)())invoker)(); break;
@@ -529,6 +535,7 @@ static jsi::Value callInvoker(jsi::Runtime& rt, const std::string& sig, void* in
             default: r = ((uint64_t(*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t))invoker)(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]); break;
         }
     }
+#endif
 
     // Release input storage before allocating a JS result, even on large round trips.
     args.clear();
