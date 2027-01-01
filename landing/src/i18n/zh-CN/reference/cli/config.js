@@ -61,4 +61,8 @@ export default {
     "The key's name in it (android-key).": '密钥在其中的名称（android-key）。',
     'Its password (android-key).': '它的密码（android-key）。',
     "The key's own password, where it has one (android-key).": '密钥自身的密码，如果有的话（android-key）。',
+    "Godot's editor program, such as `/Applications/Godot.app/Contents/MacOS/Godot` (godot).":
+        'Godot 编辑器程序，例如 `/Applications/Godot.app/Contents/MacOS/Godot`（godot）。',
+    'Meta XR Simulator, such as `/Applications/MetaXRSimulator.app` (openxr).':
+        'Meta XR Simulator，例如 `/Applications/MetaXRSimulator.app`（openxr）。',
 };

@@ -23,4 +23,13 @@ export default {
         "Lihat pratinjau bersama atau unggah build web untuk anggota proyek.",
     "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
         "Pilih ruang kerja dan proyek. Untuk CI, setel `CROSSBIND_API_KEY` atau beri alur GitHub Actions izin `id-token: write` dan setel `CROSSBIND_OIDC_GRANT`.",
+    'Limits of an upload': 'Batas unggahan',
+    'At most 50 MB and 500 files, with `index.html` at the root.':
+        'Paling banyak 50 MB dan 500 file, dengan `index.html` di akar.',
+    'Each upload stays for 30 days. Your next upload to the same project replaces it.':
+        'Setiap unggahan disimpan selama 30 hari. Unggahan Anda berikutnya ke proyek yang sama menggantikannya.',
+    'An account keeps ten uploads at a time, those of `crossbind app preview --cloud` included.':
+        'Satu akun menyimpan sepuluh unggahan sekaligus, termasuk yang dari `crossbind app preview --cloud`.',
+    'Every member of the workspace can open them. A viewer cannot upload.':
+        'Setiap anggota ruang kerja dapat membukanya. Anggota yang hanya dapat melihat (viewer) tidak dapat mengunggah.',
 };

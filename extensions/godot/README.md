@@ -44,6 +44,10 @@ frames. Ctrl+C ends the game too.
 material, shader or texture shows while the game goes on. An edited scene starts the current scene over. For edited C++ or
 project settings the game opens anew, without another install. It needs Godot 4.4 or later.
 
+`npx crossbind godot preview` writes a game without C++ as a preview to [share in crossbind Lab on a
+headset](https://crossbind.dev/guide/virtual-reality/#share-godot), with no APK to install.
+[crossbind godot](https://crossbind.dev/reference/cli/godot/) lists every command.
+
 Before it exports, the build writes the project's `addons/crossbind`: crossbind's plugin and, for a game with C++, its
 libraries in `bin/`, which a `.gitignore` there keeps out of git. What crossbind sets over the preset, a build number and
 what a store asks of the app, the plugin gives Godot: commit its files and enable crossbind in Godot's Project > Project

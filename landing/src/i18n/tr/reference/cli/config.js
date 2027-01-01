@@ -69,4 +69,8 @@ export default {
     "The key's name in it (android-key).": 'Dosyadaki anahtarın adı (android-key).',
     'Its password (android-key).': 'Dosyanın parolası (android-key).',
     "The key's own password, where it has one (android-key).": 'Varsa anahtarın kendi parolası (android-key).',
+    "Godot's editor program, such as `/Applications/Godot.app/Contents/MacOS/Godot` (godot).":
+        "Godot'nun editör programı, örneğin `/Applications/Godot.app/Contents/MacOS/Godot` (godot).",
+    'Meta XR Simulator, such as `/Applications/MetaXRSimulator.app` (openxr).':
+        'Meta XR Simulator, örneğin `/Applications/MetaXRSimulator.app` (openxr).',
 };

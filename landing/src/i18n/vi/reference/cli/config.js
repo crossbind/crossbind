@@ -68,4 +68,8 @@ export default {
     "The key's name in it (android-key).": 'Tên khóa bên trong nó (android-key).',
     'Its password (android-key).': 'Mật khẩu của nó (android-key).',
     "The key's own password, where it has one (android-key).": 'Mật khẩu riêng của khóa, nếu có (android-key).',
+    "Godot's editor program, such as `/Applications/Godot.app/Contents/MacOS/Godot` (godot).":
+        'Chương trình soạn thảo của Godot, như `/Applications/Godot.app/Contents/MacOS/Godot` (godot).',
+    'Meta XR Simulator, such as `/Applications/MetaXRSimulator.app` (openxr).':
+        'Meta XR Simulator, như `/Applications/MetaXRSimulator.app` (openxr).',
 };

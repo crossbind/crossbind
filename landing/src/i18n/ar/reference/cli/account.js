@@ -23,4 +23,13 @@ export default {
         "اعرض المعاينات المشتركة أو ارفع بناء ويب لأعضاء المشروع.",
     "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
         "اختر مساحة العمل والمشروع. للتكامل المستمر اضبط `CROSSBIND_API_KEY` أو امنح سير عمل GitHub Actions إذن `id-token: write` واضبط `CROSSBIND_OIDC_GRANT`.",
+    'Limits of an upload': 'حدود الرفع',
+    'At most 50 MB and 500 files, with `index.html` at the root.':
+        '50\u00a0MB و 500 ملف على الأكثر، مع وجود `index.html` في الجذر.',
+    'Each upload stays for 30 days. Your next upload to the same project replaces it.':
+        'يُحفظ كل رفع 30 يومًا. ويحلّ محله رفعك التالي إلى المشروع نفسه.',
+    'An account keeps ten uploads at a time, those of `crossbind app preview --cloud` included.':
+        'يحتفظ الحساب بعشر عمليات رفع في الوقت نفسه، ومنها ما يُرفع عبر `crossbind app preview --cloud`.',
+    'Every member of the workspace can open them. A viewer cannot upload.':
+        'يمكن لجميع أعضاء مساحة العمل فتحها. ولا يمكن الرفع لمن لديهم صلاحية العرض فقط (viewer).',
 };

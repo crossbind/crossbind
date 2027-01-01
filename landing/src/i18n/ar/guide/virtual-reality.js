@@ -51,4 +51,13 @@ export default {
         "لنظارات Android XR، اذكر `androidxr` في `devices`. تطلب Google إصدار Godot 4.6.2 وOpenXR Vendors 5.1 أو أحدث، وتوصي بمحرّك العرض Mobile في Godot. ويرفع crossbind الحد الأدنى لـ SDK في التصدير إلى 34 كما تطلب Google. وفي Play Console، أضف Android XR ضمن Test and release > Advanced settings > Form factors. بعدها يستقبل [Google Play](/guide/google-play/) اللعبة على مسار اختبار خاص بها، ويطرحها الإصدار على Android XR وحده:",
     "For Steam Frame, add a Linux export preset with the architecture `arm64` in Godot. A Linux build without `-a arm64` stays x64:":
         "من أجل Steam Frame، أضِف في Godot إعداد تصدير مسبقًا لنظام Linux بمعمارية `arm64`. ويبقى بناء Linux من دون `-a arm64` بمعمارية x64:",
+    'Share a Godot game': 'مشاركة لعبة Godot',
+    '`godot preview` writes the game as a preview that opens in VR in crossbind Lab. The players install no APK of the game. They need a build of Lab [with Godot in it](https://github.com/crossbind/crossbind/tree/main/app#with-godot), which the stores do not have yet. See [what a preview takes](/reference/cli/godot/#preview) first.':
+        'يكتب `godot preview` اللعبة على هيئة معاينة تُفتح في الواقع الافتراضي داخل crossbind Lab. ولا يثبّت اللاعبون ملف APK للعبة. لكنهم يحتاجون إلى بناء من Lab [يتضمن Godot](https://github.com/crossbind/crossbind/tree/main/app#with-godot)، وهو غير متوفر في المتاجر بعد. ويُرجى الاطلاع أولًا على [ما تتطلبه المعاينة](/reference/cli/godot/#preview).',
+    'Create an organization in [crossbind cloud](https://cloud.crossbind.dev/) and invite the players. `cloud workspaces` lists its ID, and `cloud create` prints the ID of the project:':
+        'يمكنك إنشاء مؤسسة في [crossbind cloud](https://cloud.crossbind.dev/) ودعوة اللاعبين إليها. يعرض `cloud workspaces` معرّفها، ويطبع `cloud create` معرّف المشروع:',
+    'In Lab, each player signs in, chooses the organization in **Projects** and opens the game with **Open with VR**. To send a new version, run the last two commands again.':
+        'في Lab يسجّل اللاعبون الدخول، ويختارون المؤسسة في قسم **المشاريع**، ويفتحون اللعبة عبر **فتح مع تفعيل الواقع الافتراضي**. ولإرسال إصدار جديد، يُشغَّل الأمران الأخيران من جديد.',
+    "A game's scripts run with Lab's own permissions, so open only the games of people you trust. See the [limits of an upload](/reference/cli/account/#uploads).":
+        'تعمل سكربتات اللعبة بأذونات Lab نفسه، لذا يُرجى الاقتصار على فتح ألعاب أشخاص موثوق بهم. وللتفاصيل يمكن الاطلاع على [حدود الرفع](/reference/cli/account/#uploads).',
 };

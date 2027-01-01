@@ -50,4 +50,13 @@ export default {
         "Android XR 헤드셋용으로는 `devices`에 `androidxr`을 지정하세요. Google은 Godot 4.6.2 이상과 OpenXR Vendors 5.1 이상을 요구하고 Godot의 Mobile 렌더러를 권장합니다. crossbind는 Google의 요구에 맞춰 내보내기의 최소 SDK를 34로 올립니다. Play Console의 Test and release > Advanced settings > Form factors에서 Android XR을 추가하세요. 그러면 [Google Play](/guide/google-play/)가 전용 테스트 트랙에서 게임을 받고, 릴리스는 Android XR에만 출시합니다.",
     "For Steam Frame, add a Linux export preset with the architecture `arm64` in Godot. A Linux build without `-a arm64` stays x64:":
         "Steam Frame용으로는 Godot에서 아키텍처가 `arm64`인 Linux 내보내기 프리셋을 추가하세요. `-a arm64` 없는 Linux 빌드는 그대로 x64입니다.",
+    'Share a Godot game': 'Godot 게임 공유하기',
+    '`godot preview` writes the game as a preview that opens in VR in crossbind Lab. The players install no APK of the game. They need a build of Lab [with Godot in it](https://github.com/crossbind/crossbind/tree/main/app#with-godot), which the stores do not have yet. See [what a preview takes](/reference/cli/godot/#preview) first.':
+        '`godot preview`는 crossbind Lab에서 VR로 열리는 미리 보기로 게임을 작성합니다. 플레이어는 게임의 APK를 설치하지 않습니다. 대신 [Godot이 들어 있는](https://github.com/crossbind/crossbind/tree/main/app#with-godot) Lab 빌드가 필요하며, 아직 스토어에는 없습니다. 먼저 [미리 보기에 필요한 것](/reference/cli/godot/#preview)을 확인하세요.',
+    'Create an organization in [crossbind cloud](https://cloud.crossbind.dev/) and invite the players. `cloud workspaces` lists its ID, and `cloud create` prints the ID of the project:':
+        '[crossbind cloud](https://cloud.crossbind.dev/)에서 조직을 만들고 플레이어를 초대하세요. 조직 ID는 `cloud workspaces`가 보여 주고, 프로젝트 ID는 `cloud create`가 출력합니다.',
+    'In Lab, each player signs in, chooses the organization in **Projects** and opens the game with **Open with VR**. To send a new version, run the last two commands again.':
+        '플레이어는 Lab에서 로그인하고 **프로젝트**에서 조직을 선택한 뒤 **VR을 켜고 열기**로 게임을 엽니다. 새 버전을 보내려면 마지막 두 명령을 다시 실행하세요.',
+    "A game's scripts run with Lab's own permissions, so open only the games of people you trust. See the [limits of an upload](/reference/cli/account/#uploads).":
+        '게임의 스크립트는 Lab 자체의 권한으로 실행되므로 신뢰하는 사람의 게임만 여세요. [업로드 제한](/reference/cli/account/#uploads)도 참고하세요.',
 };

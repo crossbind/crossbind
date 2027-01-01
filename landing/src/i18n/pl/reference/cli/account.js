@@ -23,4 +23,13 @@ export default {
         "Wyświetl udostępnione podglądy lub prześlij kompilację webową członkom projektu.",
     "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
         "Wybierz obszar i projekt. Dla CI ustaw `CROSSBIND_API_KEY` lub przyznaj przepływowi GitHub Actions `id-token: write` i ustaw `CROSSBIND_OIDC_GRANT`.",
+    'Limits of an upload': 'Limity przesyłania',
+    'At most 50 MB and 500 files, with `index.html` at the root.':
+        'Najwyżej 50 MB i 500 plików, z `index.html` w katalogu głównym.',
+    'Each upload stays for 30 days. Your next upload to the same project replaces it.':
+        'Każda przesłana kompilacja jest przechowywana przez 30 dni. Zastępuje ją następna, którą prześlesz do tego samego projektu.',
+    'An account keeps ten uploads at a time, those of `crossbind app preview --cloud` included.':
+        'Konto przechowuje jednocześnie dziesięć przesłanych kompilacji, łącznie z tymi z `crossbind app preview --cloud`.',
+    'Every member of the workspace can open them. A viewer cannot upload.':
+        'Może je otworzyć każdy członek obszaru roboczego. Osoba z samym prawem odczytu (viewer) nie może niczego przesłać.',
 };

@@ -8,6 +8,7 @@ import cliConfig from './cli/config.js';
 import cliCreateCrossbind from './cli/create-crossbind.js';
 import cliDocker from './cli/docker.js';
 import cliDoctor from './cli/doctor.js';
+import cliGodot from './cli/godot.js';
 import cliLicenses from './cli/licenses.js';
 import cliRunner from './cli/runner.js';
 import configCrossbindConfig from './config/crossbind-config.js';
@@ -64,6 +65,7 @@ export default {
     '/reference/cli/create-crossbind/': cliCreateCrossbind,
     '/reference/cli/docker/': cliDocker,
     '/reference/cli/doctor/': cliDoctor,
+    '/reference/cli/godot/': cliGodot,
     '/reference/cli/licenses/': cliLicenses,
     '/reference/cli/runner/': cliRunner,
     '/reference/config/crossbind-config/': configCrossbindConfig,

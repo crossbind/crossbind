@@ -70,4 +70,8 @@ export default {
     'Its password (android-key).': 'Su contraseña (android-key).',
     "The key's own password, where it has one (android-key).":
         'La contraseña propia de la clave, si tiene una (android-key).',
+    "Godot's editor program, such as `/Applications/Godot.app/Contents/MacOS/Godot` (godot).":
+        'El programa del editor de Godot, como `/Applications/Godot.app/Contents/MacOS/Godot` (godot).',
+    'Meta XR Simulator, such as `/Applications/MetaXRSimulator.app` (openxr).':
+        'Meta XR Simulator, como `/Applications/MetaXRSimulator.app` (openxr).',
 };

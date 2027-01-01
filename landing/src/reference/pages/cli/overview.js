@@ -19,6 +19,8 @@ export default {
                 { name: '`store`', text: 'Prepare store listings or submit them.' },
                 { name: '`updater`', text: "[Build an update of an app's page](/reference/cli/app/#commands)." },
                 { name: '`key`', text: 'List or create keys supplied by extensions.' },
+                { name: '`godot`', text: '[Run, test or share a Godot game](/reference/cli/godot/).' },
+                { name: '`openxr`', text: '[Open a Godot project in Meta XR Simulator](/reference/cli/godot/#commands).' },
                 { name: '`config`', text: 'Inspect or set [machine settings](/reference/cli/config/).' },
                 { name: '`remote`', text: '[Run a build server](/reference/cli/runner/).' },
                 { name: '`docker-exec`', text: '[Manage reusable containers](/reference/cli/docker/).' },

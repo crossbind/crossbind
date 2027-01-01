@@ -69,4 +69,8 @@ export default {
     'Its password (android-key).': 'كلمة مروره (android-key).',
     "The key's own password, where it has one (android-key).":
         'كلمة مرور المفتاح نفسه، إن كانت له واحدة (android-key).',
+    "Godot's editor program, such as `/Applications/Godot.app/Contents/MacOS/Godot` (godot).":
+        'برنامج محرر Godot، مثل `/Applications/Godot.app/Contents/MacOS/Godot` (godot).',
+    'Meta XR Simulator, such as `/Applications/MetaXRSimulator.app` (openxr).':
+        'برنامج Meta XR Simulator، مثل `/Applications/MetaXRSimulator.app` (openxr).',
 };

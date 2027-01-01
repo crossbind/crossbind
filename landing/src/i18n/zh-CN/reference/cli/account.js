@@ -23,4 +23,10 @@ export default {
         "列出共享预览或为项目成员上传网页构建。",
     "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
         "选择工作区和项目。使用 CI 时，设置 `CROSSBIND_API_KEY`，或向 GitHub Actions 工作流授予 `id-token: write` 并设置 `CROSSBIND_OIDC_GRANT`。",
+    'Limits of an upload': '上传限制',
+    'At most 50 MB and 500 files, with `index.html` at the root.': '最多 50 MB 和 500 个文件，根目录下要有 `index.html`。',
+    'Each upload stays for 30 days. Your next upload to the same project replaces it.': '每次上传保留 30 天。你下一次上传到同一项目时会替换它。',
+    'An account keeps ten uploads at a time, those of `crossbind app preview --cloud` included.':
+        '一个账号最多同时保留十个上传，包括通过 `crossbind app preview --cloud` 上传的。',
+    'Every member of the workspace can open them. A viewer cannot upload.': '工作区的每位成员都可以打开它们。只有查看权限的成员（viewer）不能上传。',
 };

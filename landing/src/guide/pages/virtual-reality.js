@@ -230,5 +230,27 @@ npx crossbind release google-play -p android` },
         },
         { type: 'code', file: 'shell', code: 'npx crossbind build -p linux -a arm64' },
         { type: 'p', text: 'See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.' },
+        { type: 'h2', id: 'share-godot', text: 'Share a Godot game' },
+        {
+            type: 'p',
+            text: '`godot preview` writes the game as a preview that opens in VR in crossbind Lab. The players install no APK of the game. They need a build of Lab [with Godot in it](https://github.com/crossbind/crossbind/tree/main/app#with-godot), which the stores do not have yet. See [what a preview takes](/reference/cli/godot/#preview) first.',
+        },
+        {
+            type: 'p',
+            text: 'Create an organization in [crossbind cloud](https://cloud.crossbind.dev/) and invite the players. `cloud workspaces` lists its ID, and `cloud create` prints the ID of the project:',
+        },
+        { type: 'code', file: 'shell', code: `npx crossbind login
+npx crossbind cloud workspaces
+npx crossbind cloud create "My game" -w <workspace-id>
+npx crossbind godot preview
+npx crossbind cloud upload dist/preview -w <workspace-id> -p <project-id>` },
+        {
+            type: 'p',
+            text: 'In Lab, each player signs in, chooses the organization in **Projects** and opens the game with **Open with VR**. To send a new version, run the last two commands again.',
+        },
+        {
+            type: 'p',
+            text: 'A game\'s scripts run with Lab\'s own permissions, so open only the games of people you trust. See the [limits of an upload](/reference/cli/account/#uploads).',
+        },
     ],
 };

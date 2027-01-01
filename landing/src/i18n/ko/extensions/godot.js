@@ -29,4 +29,6 @@ export default {
     Platforms: '플랫폼',
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         '[Godot 내보내기 옵션](/reference/config/crossbind-config/#godot)을 참고하세요.',
+    '`npx crossbind godot preview` writes a game without C++ as a preview to [share in crossbind Lab on a headset](/guide/virtual-reality/#share-godot), with no APK to install. [crossbind godot](/reference/cli/godot/) lists every command.':
+        '`npx crossbind godot preview`는 C++가 없는 게임을 미리 보기로 작성해, APK를 설치하지 않고 [헤드셋의 crossbind Lab에서 공유](/guide/virtual-reality/#share-godot)할 수 있게 합니다. 모든 명령은 [crossbind godot](/reference/cli/godot/)에 있습니다.',
 };

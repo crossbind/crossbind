@@ -29,4 +29,6 @@ export default {
     Platforms: 'Plataformas',
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         'Consulte as [opções de exportação do Godot](/reference/config/crossbind-config/#godot).',
+    '`npx crossbind godot preview` writes a game without C++ as a preview to [share in crossbind Lab on a headset](/guide/virtual-reality/#share-godot), with no APK to install. [crossbind godot](/reference/cli/godot/) lists every command.':
+        '`npx crossbind godot preview` grava um jogo sem C++ como uma pré-visualização para [compartilhar no crossbind Lab em um headset](/guide/virtual-reality/#share-godot), sem APK para instalar. [crossbind godot](/reference/cli/godot/) lista todos os comandos.',
 };
