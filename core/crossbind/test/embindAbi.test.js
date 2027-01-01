@@ -107,18 +107,25 @@ describe('the flat embind ABI', () => {
         expect(status).toBe(0);
     });
 
-    test.skipIf(spawnSync('c++', ['--version']).status !== 0)('checks typed array lengths and capacities before native copies', { timeout: 60000 }, () => {
-        const dir = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-bounds-'));
-        const bin = upath.join(dir, process.platform === 'win32' ? 'bounds.exe' : 'bounds');
+    test.skipIf(spawnSync('c++', ['--version']).status !== 0).each([
+        ['checks typed array lengths and capacities before native copies', 'viewBounds', '../../embind-jsi/cpp/src'],
+        ['passes arguments to an invoker as 32-bit ARM takes them, a 64-bit one from an even word', 'invokerWords', '../src/assets/cpp-runtime/abi/adapters'],
+    ])('%s', { timeout: 60000 }, (_, name, include) => {
+        const dir = fs.mkdtempSync(upath.join(os.tmpdir(), `crossbind-${name}-`));
+        const bin = upath.join(dir, process.platform === 'win32' ? `${name}.exe` : name);
         try {
-            const build = spawnSync('c++', ['-std=c++17', '-I', upath.join(import.meta.dirname, '../../embind-jsi/cpp/src'),
-                upath.join(import.meta.dirname, 'viewBounds.cpp'), '-o', bin], { encoding: 'utf8' });
+            const build = spawnSync('c++', ['-std=c++17', '-I', upath.join(import.meta.dirname, include),
+                upath.join(import.meta.dirname, `${name}.cpp`), '-o', bin], { encoding: 'utf8' });
             expect(build.status, build.stderr).toBe(0);
             const result = spawnSync(bin, [], { encoding: 'utf8' });
             expect(result.status, result.stderr).toBe(0);
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });
         }
+    });
+
+    test('the native adapter calls an invoker by words where a pointer is 32-bit', () => {
+        expect(read('adapters/jsi.cpp')).toMatch(/#if UINTPTR_MAX == UINT32_MAX\n\s+r = crossbind::callInvokerWords\(/);
     });
 
     // A language whose producer is C or C++ compiles against the header; Rust declares its functions itself.
