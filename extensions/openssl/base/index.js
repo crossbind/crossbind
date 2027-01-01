@@ -2,9 +2,15 @@ import fs from 'node:fs';
 import cpp from '@crossbind/extension-cpp';
 import { copySource, make } from 'crossbind/kit';
 
-// The generic cc target builds without assembly; these have a target of their own that keeps it. wasi-p3 is the one
-// assets/90-wasi.conf adds.
+// The generic gcc target builds without assembly; these have a target of their own that keeps it. wasi-p3 is the one
+// assets/90-wasi.conf adds. Never cc: the NDK's clang 21 compiles its arithmetic without long long wrong. OpenSSL's own
+// android-* look for that clang on PATH, and the Linux ones build the same code.
 const TARGETS = {
+    'android-arm64': 'linux-aarch64',
+    'android-x64': 'linux-x86_64-clang',
+    'android-arm': 'linux-armv4',
+    'ios-device': 'ios64-xcrun',
+    'ios-simulator': 'iossimulator-arm64-xcrun',
     'macos-arm64': 'darwin64-arm64-cc',
     'macos-x64': 'darwin64-x86_64-cc',
     'linux-arm64': 'linux-aarch64',
@@ -83,7 +89,7 @@ export default (options) => ({
                 { files: ['apps/include/log.h'], find: /# *include <syslog\.h>/g, replace: SYSLOG },
             ] : []),
             args: ({ platform, arch, features }) => [
-                TARGETS[`${platform}-${arch}`] ?? 'cc',
+                TARGETS[`${platform}-${arch}`] ?? 'gcc',
                 ...(platform === 'wasi' ? ON_WASI : ELSEWHERE),
                 'no-shared', 'no-tests', 'no-docs',
                 ...(features.tools ? [] : ['no-apps']),

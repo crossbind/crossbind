@@ -68,9 +68,8 @@ export default (options) => ({
                 }] : []),
             ],
             args: ({ libType, threading }) => [...(libType === 'shared' ? ['--disable-rpath'] : []), ...(threading === 'mt' ? ['--enable-threadsafe'] : [])],
-            buildEnv: ({ platform, libType, buildType, features }) => ({
-                // configure adds no -O of its own: -O2 is SQLite's default, and -O3 was no faster.
-                CFLAGS: [...(libType === 'shared' ? ['-fPIE -fPIC'] : []), ...(buildType === 'release' ? ['-O2'] : []), DEFINES].join(' '),
+            buildEnv: ({ platform, libType, features }) => ({
+                CFLAGS: [...(libType === 'shared' ? ['-fPIE -fPIC'] : []), DEFINES].join(' '),
                 ...(libType === 'shared' ? { LDFLAGS: '-pie -Wl,-soname,libsqlite3.so' } : {}),
                 ...(platform === 'wasi' && features.tools ? { LDFLAGS: SHELL_LIBS, LIBS: SHELL_LIBS } : {}),
             }),
