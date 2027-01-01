@@ -11,7 +11,7 @@ const APPLE_AND_ANDROID = '-lstdc++ -lsqlite3 -lm -ltiff -lgeos';
 const PROBE_LIBS = {
     wasm: '-lsqlite3',
     wasi: '-fwasm-exceptions -lc++ -lc++abi -lunwind -lsqlite3',
-    android: APPLE_AND_ANDROID,
+    android: `${APPLE_AND_ANDROID} -llog`,
     ios: APPLE_AND_ANDROID,
     macos: APPLE_AND_ANDROID,
     linux: '-lc++ -lpthread -ldl -lsqlite3 -lm -ltiff -lgeos',
