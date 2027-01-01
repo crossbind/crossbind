@@ -3,6 +3,7 @@ import upath from 'upath';
 import { expect, test } from 'vitest';
 import curl from '../../../extensions/curl/base/index.js';
 import gdal from '../../../extensions/gdal/base/index.js';
+import spatialite from '../../../extensions/spatialite/base/index.js';
 import tiff from '../../../extensions/tiff/base/index.js';
 import webp from '../../../extensions/webp/base/index.js';
 
@@ -26,6 +27,12 @@ test.each(libraries.filter((library) => packagesOf(library).length > 0).map((lib
 );
 
 const argsOf = (library, target) => library().library.recipe.args({ features: {}, deps: {}, libType: 'static', threading: 'mt', ...target });
+
+test('spatialite names the log library its Android code calls', () => {
+    const { buildEnv } = spatialite().library.recipe;
+    expect(buildEnv({ platform: 'android' }).LIBS.split(' ')).toContain('-llog');
+    expect(buildEnv({ platform: 'ios' }).LIBS.split(' ')).not.toContain('-llog');
+});
 
 test('curl connects over IPv6, which an App Store app has to', () => {
     // On wasm the browser connects, over IPv6 too.
