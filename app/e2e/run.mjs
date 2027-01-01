@@ -431,7 +431,7 @@ function declaredWithProjects() {
             'com.apple.security.device.audio-input': true,
             'com.apple.security.device.microphone': true,
             'com.apple.security.personal-information.location': true,
-        } : { 'com.apple.developer.associated-domains': own.links.map((link) => `applinks:${link.split('/')[0]}`) }),
+        } : { 'com.apple.developer.associated-domains': [...new Set(own.links.map((link) => `applinks:${link.split('/')[0]}`))] }),
     };
 }
 function holdDeclared(app) {
