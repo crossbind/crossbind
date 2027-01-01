@@ -37,7 +37,8 @@ export default (options = {}) => ({
                     compilers: { c: bin + 'clang', cpp: bin + 'clang++' },
                 },
                 triple: abi.triple,
-                compileFlags: ['-pthread', ...(is32Bit ? [LARGE_FILES] : [])], linkFlags: ['-pthread'],
+                // The NDK's file gives CMake -g, and configure takes it from here.
+                compileFlags: ['-g', '-pthread', ...(is32Bit ? [LARGE_FILES] : [])], linkFlags: ['-pthread'],
                 buildEnv: {
                     CC: compiler + '-clang', CXX: compiler + '-clang++', AR: bin + 'llvm-ar', AS: bin + 'llvm-as',
                     LD: bin + 'ld', RANLIB: bin + 'llvm-ranlib', STRIP: bin + 'llvm-strip', NM: bin + 'llvm-nm',
