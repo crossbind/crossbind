@@ -876,6 +876,21 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../extensions/cpp
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../extensions/zlib/base
+      '@crossbind/extension-zlib-darwin':
+        specifier: workspace:^
+        version: link:../../extensions/zlib/darwin
+      '@crossbind/extension-zlib-linux':
+        specifier: workspace:^
+        version: link:../../extensions/zlib/linux
+      '@crossbind/extension-zlib-linuxmusl':
+        specifier: workspace:^
+        version: link:../../extensions/zlib/linuxmusl
+      '@crossbind/extension-zlib-win32':
+        specifier: workspace:^
+        version: link:../../extensions/zlib/win32
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind

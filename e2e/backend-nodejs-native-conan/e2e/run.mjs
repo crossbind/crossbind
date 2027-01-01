@@ -21,10 +21,12 @@ const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
 const addonOf = (platform, addonArch = arch) => `${name}.${platform}-${addonArch}.node`;
-const { zlib, libpng, libcurl } = packages;
+const { libpng, libcurl } = packages;
+// Conan builds libpng and libcurl against the zlib of @crossbind/extension-zlib, in place of ConanCenter's.
+const { nativeVersion: zlib } = JSON.parse(readFileSync(resolve(root, '../../extensions/zlib/base/package.json'), 'utf8'));
 const markers = [
     `zlib ${zlib}`, `libpng ${libpng}`, `libcurl ${libcurl.version}`,
-    'crc32: PASS', 'fmt: PASS', 'exceptions: PASS', 'file fetch: PASS',
+    'crc32: PASS', 'png: PASS', 'fmt: PASS', 'exceptions: PASS', 'file fetch: PASS',
 ];
 
 function fail(message) {

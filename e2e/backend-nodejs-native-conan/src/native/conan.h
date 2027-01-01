@@ -20,6 +20,17 @@ public:
         return png_get_libpng_ver(nullptr);
     }
 
+    // The CRC-32 of a grey PNG's pixels, which libpng inflates with zlib.
+    static unsigned int pngPixels(const std::string& file) {
+        png_image image{};
+        image.version = PNG_IMAGE_VERSION;
+        if (!png_image_begin_read_from_file(&image, file.c_str())) return 0;
+        image.format = PNG_FORMAT_GRAY;
+        std::string pixels(PNG_IMAGE_SIZE(image), '\0');
+        if (!png_image_finish_read(&image, nullptr, pixels.data(), 0, nullptr)) return 0;
+        return crc32(pixels);
+    }
+
     static std::string libcurl() {
         return curl_version_info(CURLVERSION_NOW)->version;
     }

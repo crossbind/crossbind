@@ -9,6 +9,7 @@ on:
             - extensions/conan/**
             - core/embind-jsi/**
             - core/embind-napi/**
+            - extensions/zlib/**
             - e2e/backend-nodejs-native-conan/**
             - .nvmrc
             - .github/workflows/test-conan-node-addons.yml
@@ -21,6 +22,7 @@ on:
             - extensions/conan/**
             - core/embind-jsi/**
             - core/embind-napi/**
+            - extensions/zlib/**
             - e2e/backend-nodejs-native-conan/**
             - .nvmrc
             - .github/workflows/test-conan-node-addons.yml
@@ -56,7 +58,7 @@ jobs:
                   cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
-            - name: Build the Linux and Windows addons
+            - name: Build zlib and the Linux and Windows addons
               # The linux and windows images build every Conan package from source: ConanCenter has no
               # binaries for their toolchains.
               run: pnpm run ci:linux:build:conan
