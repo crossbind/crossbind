@@ -8,8 +8,10 @@ export default {
     Options: '옵션',
     '`conan({ … })` takes the packages `conan:` imports, each by its Conan package name:':
         '`conan({ … })`은 `conan:`이 가져오는 패키지를 각각 Conan 패키지 이름으로 받습니다.',
-    'A value is a version, a Conan version range, or `{ version, options }` with options the recipe defines.':
-        '값은 버전, Conan 버전 범위, 또는 레시피가 정의하는 옵션을 담은 `{ version, options }`입니다.',
+    'A value is a version, a Conan version range, or `{ version, options, cmake }`. `options` holds options the recipe defines. `cmake` holds CMake variables for what the recipe has no option for, as in `cmake: { HDF5_ENABLE_THREADS: false }`.':
+        '값은 버전, Conan 버전 범위, 또는 `{ version, options, cmake }`입니다. `options`에는 레시피가 정의하는 옵션을, `cmake`에는 레시피에 옵션이 없는 항목의 CMake 변수를 넣습니다. 예: `cmake: { HDF5_ENABLE_THREADS: false }`.',
+    "Where the project links the zlib port, as `gdal()` and `tiff()` do, packages that require zlib are built against it, at the port's version.":
+        '`gdal()`이나 `tiff()`처럼 프로젝트가 zlib 포트를 링크하면, zlib이 필요한 패키지는 그 포트를 사용해 포트의 버전으로 빌드됩니다.',
     "A library or an extension the project uses may declare packages of its own the same way, as gdal's `jpeg2000` feature declares openjpeg. Each package is installed once: the project's own declaration wins, else the highest version where their options agree, which a line says; options that differ stop the build until the project declares the package.":
         '프로젝트가 쓰는 라이브러리나 확장도 gdal의 `jpeg2000` feature가 openjpeg를 선언하듯 같은 방식으로 자체 패키지를 선언할 수 있습니다. 각 패키지는 한 번만 설치됩니다. 프로젝트 자체의 선언이 우선하고, 없으면 옵션이 일치하는 가장 높은 버전이 쓰이며 이를 한 줄로 알립니다. 옵션이 다르면 프로젝트가 패키지를 선언할 때까지 빌드가 멈춥니다.',
     'An option the recipe does not have stops the build after `conan install`. A default option the recipe drops for a target, as zlib drops `fPIC` on Windows, is skipped there.':

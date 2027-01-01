@@ -8,8 +8,10 @@ export default {
     Options: '选项',
     '`conan({ … })` takes the packages `conan:` imports, each by its Conan package name:':
         '`conan({ … })` 接受 `conan:` 导入的包，每个包都使用其 Conan 包名：',
-    'A value is a version, a Conan version range, or `{ version, options }` with options the recipe defines.':
-        '值可以是版本、Conan 版本范围，或者带有配方所定义选项的 `{ version, options }`。',
+    'A value is a version, a Conan version range, or `{ version, options, cmake }`. `options` holds options the recipe defines. `cmake` holds CMake variables for what the recipe has no option for, as in `cmake: { HDF5_ENABLE_THREADS: false }`.':
+        '值可以是版本、Conan 版本范围，或者 `{ version, options, cmake }`。`options` 填写配方所定义的选项；配方没有对应选项时，用 `cmake` 填写 CMake 变量，例如 `cmake: { HDF5_ENABLE_THREADS: false }`。',
+    "Where the project links the zlib port, as `gdal()` and `tiff()` do, packages that require zlib are built against it, at the port's version.":
+        '如果项目链接了 zlib 的移植版，例如使用 `gdal()` 或 `tiff()`，需要 zlib 的包就会基于该移植版及其版本构建。',
     "A library or an extension the project uses may declare packages of its own the same way, as gdal's `jpeg2000` feature declares openjpeg. Each package is installed once: the project's own declaration wins, else the highest version where their options agree, which a line says; options that differ stop the build until the project declares the package.":
         '项目使用的库或扩展也可以用同样的方式声明它自己的包，例如 gdal 的 `jpeg2000` 功能会声明 openjpeg。每个包只安装一次：以项目自己的声明为准；否则，在各方选项一致时使用最高的版本，并用一行信息说明；选项不同时，构建会停止，直到项目声明该包为止。',
     'An option the recipe does not have stops the build after `conan install`. A default option the recipe drops for a target, as zlib drops `fPIC` on Windows, is skipped there.':

@@ -41,13 +41,13 @@ describe('what a project declares in conan({ … })', () => {
 
     test('refuses a key a package spec does not take, such as a misspelt options', () => {
         expect(() => normalizeConanDependencies({ sqlite3: { version: '3.53.4', option: { enable_fts5: true } } }))
-            .toThrow("crossbind: conan({ … }): sqlite3 takes version and options, not 'option'.");
+            .toThrow("crossbind: conan({ … }): sqlite3 takes version, options and cmake, not 'option'.");
         expect(() => normalizeConanDependencies({ zlib: { version: '1.3.1', '': true } })).toThrow("not ''.");
     });
 
     test('names a misspelt version rather than asking for one', () => {
         expect(() => normalizeConanDependencies({ zlib: { vesion: '1.3.1' } }))
-            .toThrow("crossbind: conan({ … }): zlib takes version and options, not 'vesion'.");
+            .toThrow("crossbind: conan({ … }): zlib takes version, options and cmake, not 'vesion'.");
     });
 
     test('refuses option values that are not plain scalars', () => {
@@ -162,5 +162,30 @@ describe('one Conan package the graph declares more than once', () => {
     test('is refused where the options differ, or a range leaves no highest version', () => {
         expect(() => combineConanDeclarations('zlib', declared('1.3.2', { version: '1.3.2', options: { minizip: true } }))).toThrow('their options differ');
         expect(() => combineConanDeclarations('zlib', declared('1.3.2', '[>=1.3 <2]'))).toThrow('[>=1.3 <2] is no version to take the highest of, as 1.3.2 is');
+    });
+});
+
+describe('the CMake variables of a package', () => {
+    const hdf5 = (cmake) => ({ hdf5: { version: '2.3.0', cmake } });
+
+    test('reach that package alone, and give it an id of its own', () => {
+        const dependencies = normalizeConanDependencies({ ...hdf5({ HDF5_ENABLE_THREADS: false, HDF5_LEVEL: 3 }), zlib: '1.3.2' });
+
+        expect(conanOptionArgs(dependencies)).toEqual([
+            '-c:h', 'hdf5/*:tools.cmake.cmaketoolchain:extra_variables*={"HDF5_ENABLE_THREADS":"OFF","HDF5_LEVEL":"3"}',
+            '-c:h', 'hdf5/*:tools.info.package_id:confs+=["tools.cmake.cmaketoolchain:extra_variables"]',
+        ]);
+    });
+
+    test('are names with plain values', () => {
+        expect(() => normalizeConanDependencies(hdf5(['A']))).toThrow("crossbind: conan({ … }): hdf5's cmake must be an object such as { BUILD_TESTING: false }.");
+        expect(() => normalizeConanDependencies(hdf5({ 'A B': 1 }))).toThrow("crossbind: conan({ … }): hdf5's cmake - 'A B' is not a CMake variable name.");
+        expect(() => normalizeConanDependencies(hdf5({ A: [] }))).toThrow("crossbind: conan({ … }): hdf5's CMake variable A must be a string, number or boolean.");
+    });
+
+    test('must be the same in every declaration', () => {
+        const declarations = [hdf5({ A: true }), hdf5({ A: false })].map(({ hdf5: spec }) => ({ spec, isRoot: false }));
+
+        expect(() => combineConanDeclarations('hdf5', declarations)).toThrow('their CMake variables differ');
     });
 });

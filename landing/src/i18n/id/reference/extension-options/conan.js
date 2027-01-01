@@ -8,8 +8,10 @@ export default {
     Options: 'Opsi',
     '`conan({ … })` takes the packages `conan:` imports, each by its Conan package name:':
         '`conan({ … })` menerima paket yang diimpor `conan:`, masing-masing berdasarkan nama paket Conan miliknya:',
-    'A value is a version, a Conan version range, or `{ version, options }` with options the recipe defines.':
-        'Nilainya berupa versi, rentang versi Conan, atau `{ version, options }` dengan opsi yang didefinisikan resep.',
+    'A value is a version, a Conan version range, or `{ version, options, cmake }`. `options` holds options the recipe defines. `cmake` holds CMake variables for what the recipe has no option for, as in `cmake: { HDF5_ENABLE_THREADS: false }`.':
+        'Nilainya berupa versi, rentang versi Conan, atau `{ version, options, cmake }`. `options` berisi opsi yang didefinisikan resep. `cmake` berisi variabel CMake untuk hal yang tidak punya opsi di resep, seperti `cmake: { HDF5_ENABLE_THREADS: false }`.',
+    "Where the project links the zlib port, as `gdal()` and `tiff()` do, packages that require zlib are built against it, at the port's version.":
+        'Jika proyek menautkan port zlib, seperti yang dilakukan `gdal()` dan `tiff()`, paket yang memerlukan zlib dibangun dengan port itu, pada versi port tersebut.',
     "A library or an extension the project uses may declare packages of its own the same way, as gdal's `jpeg2000` feature declares openjpeg. Each package is installed once: the project's own declaration wins, else the highest version where their options agree, which a line says; options that differ stop the build until the project declares the package.":
         'Pustaka atau ekstensi yang dipakai proyek dapat mendeklarasikan paket miliknya sendiri dengan cara yang sama, seperti fitur `jpeg2000` milik gdal yang mendeklarasikan openjpeg. Setiap paket diinstal sekali: deklarasi milik proyek sendiri yang berlaku, jika tidak ada, versi tertinggi jika opsinya sesuai, yang disebutkan dalam sebuah baris; opsi yang berbeda menghentikan build hingga proyek mendeklarasikan paket tersebut.',
     'An option the recipe does not have stops the build after `conan install`. A default option the recipe drops for a target, as zlib drops `fPIC` on Windows, is skipped there.':

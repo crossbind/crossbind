@@ -182,6 +182,61 @@ describe('the conan package source', () => {
         expect(result.lock).toBe(`${JSON.stringify(LOCK, null, 4)}\n`);
     });
 
+    describe('with libraries the graph links already', () => {
+        const OURS = 'zlib/1.4@crossbind/prebuilt';
+        const libraryOf = (name) => {
+            const dir = upath.join(scratch, 'graph', name);
+            fs.mkdirSync(upath.join(dir, 'include'), { recursive: true });
+            fs.mkdirSync(upath.join(dir, 'lib'), { recursive: true });
+            fs.writeFileSync(upath.join(dir, 'include', `${name}.h`), '/* ours */');
+            fs.writeFileSync(upath.join(dir, 'lib', 'libz.a'), 'our archive');
+            return { name, version: '1.4', dir, libs: ['z'] };
+        };
+        const HDF5 = { hdf5: { version: '2.3.0', options: {} } };
+        const graphWith = (zlib) => {
+            const node = (name, ref, libs, dependencies) => ({ ...GRAPH.graph.nodes[1], name, ref, version: ref.match(/\/([^@#]+)/)[1], dependencies, cpp_info: { root: { includedirs: [], libdirs: [], libs } } });
+            return JSON.stringify({
+                graph: {
+                    root: { 0: 'None' },
+                    nodes: {
+                        0: GRAPH.graph.nodes[0], 1: node('hdf5', 'hdf5/2.3.0#01', ['hdf5'], { 2: { build: false } }), 2: node('zlib', zlib, ['z'], {}),
+                    },
+                },
+            });
+        };
+
+        test('builds the packages against them in place of ConanCenter\'s, and leaves them to the graph', () => {
+            outputs = { 'graph.json': graphWith(`${OURS}#02`), 'resolution.lock': JSON.stringify({ version: '0.5', requires: [`${OURS}#02%1.0`, 'hdf5/2.3.0#01%1.0'] }) };
+
+            const result = install(apiOf(), { dependencies: HDF5, libraries: [libraryOf('zlib')] });
+
+            expect(calls.map(({ command }) => command.slice(0, 3))).toEqual([['conan', 'export-pkg', `${WORK}/libraries/zlib`], ['conan', 'install', '--requires']]);
+            expect(calls.every(({ env }) => env.CONAN_HOME === `${WORK}/home`)).toBe(true);
+            expect(read('host.profile')).toBe(`${hostProfile(toolchainOf())}[replace_requires]\nzlib/*: ${OURS}\n`);
+            expect(read('libraries/zlib/package/lib/libz.a')).toBe('our archive');
+            expect(read('libraries/zlib/package/include/zlib.h')).toBe('/* ours */');
+            expect(result.packages.map(({ name, requires }) => ({ name, requires }))).toEqual([{ name: 'hdf5', requires: [] }]);
+            expect(JSON.parse(result.lock)).toEqual({ version: '0.5', requires: ['hdf5/2.3.0#01%1.0'] });
+        });
+
+        test('a library conan has no name for changes nothing', () => {
+            outputs['graph.json'] = graphWith('zlib/1.4#02');
+
+            const result = install(apiOf(), { dependencies: HDF5, libraries: [libraryOf('paper')] });
+
+            expect(calls).toHaveLength(1);
+            expect(read('host.profile')).toBe(hostProfile(toolchainOf()));
+            expect(result.packages.map(({ name }) => name)).toEqual(['hdf5', 'zlib']);
+        });
+
+        test('a package the project declares itself stays the one it declared', () => {
+            install(apiOf(), { libraries: [libraryOf('zlib')] });
+
+            expect(calls).toHaveLength(1);
+            expect(read('host.profile')).toBe(hostProfile(toolchainOf()));
+        });
+    });
+
     test("the project's lock goes in as the versions to keep", () => {
         install(apiOf(), { lock: '{"version":"0.5"}\n' });
 

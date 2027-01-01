@@ -8,8 +8,10 @@ export default {
     Options: 'Seçenekler',
     '`conan({ … })` takes the packages `conan:` imports, each by its Conan package name:':
         '`conan({ … })`, `conan:` içe aktarmalarının paketlerini, her birini Conan paket adıyla alır:',
-    'A value is a version, a Conan version range, or `{ version, options }` with options the recipe defines.':
-        'Bir değer bir sürüm, bir Conan sürüm aralığı ya da tarifin tanımladığı seçeneklerle `{ version, options }` olur.',
+    'A value is a version, a Conan version range, or `{ version, options, cmake }`. `options` holds options the recipe defines. `cmake` holds CMake variables for what the recipe has no option for, as in `cmake: { HDF5_ENABLE_THREADS: false }`.':
+        'Bir değer bir sürüm, bir Conan sürüm aralığı ya da `{ version, options, cmake }` olur. `options`, tarifin tanımladığı seçenekleri taşır. `cmake` ise tarifte seçeneği olmayan şeyler için CMake değişkenlerini taşır; örneğin `cmake: { HDF5_ENABLE_THREADS: false }`.',
+    "Where the project links the zlib port, as `gdal()` and `tiff()` do, packages that require zlib are built against it, at the port's version.":
+        "Proje crossbind'ın zlib kütüphanesini bağlıyorsa, `gdal()` ve `tiff()` ile olduğu gibi, zlib isteyen paketler onunla ve onun sürümüyle derlenir.",
     "A library or an extension the project uses may declare packages of its own the same way, as gdal's `jpeg2000` feature declares openjpeg. Each package is installed once: the project's own declaration wins, else the highest version where their options agree, which a line says; options that differ stop the build until the project declares the package.":
         "Projenin kullandığı bir kütüphane ya da uzantı kendi paketlerini aynı şekilde bildirebilir; örneğin gdal'ın `jpeg2000` özelliği openjpeg'i bildirir. Her paket bir kez kurulur: projenin kendi bildirimi önceliklidir, yoksa seçeneklerinin uyuştuğu en yüksek sürüm seçilir ve bir satır bunu söyler; farklı seçenekler, proje paketi bildirene kadar derlemeyi durdurur.",
     'An option the recipe does not have stops the build after `conan install`. A default option the recipe drops for a target, as zlib drops `fPIC` on Windows, is skipped there.':

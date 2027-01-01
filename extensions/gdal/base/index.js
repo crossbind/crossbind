@@ -43,7 +43,7 @@ export default (options) => ({
     root: import.meta.dirname,
     ...(options === undefined ? {} : { options }),
     // What its ready packages are built with.
-    features: { curl: true, jpeg2000: false, tools: false },
+    features: { curl: true, hdf5: false, jpeg2000: false, tools: false },
     extensions: ({ features }) => [
         cpp({
             // GDAL's C API; its C++ headers come without a stable ABI.
@@ -65,6 +65,8 @@ export default (options) => ({
         // Resolve z_errmsg from zlib before Apple's linker can pull the private copy from libturbojpeg.
         expat(), geos(), geotiff(), iconv(), zlib(), jpegturbo(), zstd(), lerc(), proj(), spatialite(), sqlite3(), tiff(), webp(),
         ...(features.jpeg2000 ? [conan({ openjpeg: '2.5.3' })] : []),
+        // Its threads need pthread_setcancelstate, which Android has not. GDAL locks its calls itself.
+        ...(features.hdf5 ? [conan({ hdf5: { version: '2.3.0', options: { enable_cxx: false, hl: false }, cmake: { HDF5_ENABLE_THREADS: false } } })] : []),
     ],
     library: {
         passEnv: ['GDAL_*', 'CPL_*', 'OGR_*', 'VSI*'],
@@ -88,7 +90,8 @@ export default (options) => ({
             ...(platform === 'wasi' && { GDAL_CACHEMAX: '64' }),
         }),
         // GDAL reads XML through the libxml2 of Apple's SDKs, and asks Windows for its process's memory.
-        linkFlags: ({ platform }) => ({ macos: ['-lxml2'], ios: ['-lxml2'], windows: ['-lpsapi'] })[platform],
+        // HDF5 reads the clock from winpthreads, which its recipe does not name.
+        linkFlags: ({ platform, features }) => ({ macos: ['-lxml2'], ios: ['-lxml2'], windows: ['-lpsapi', ...(features.hdf5 ? ['-lwinpthread'] : [])] })[platform],
         bundled: [
             { name: 'libpng', version: '1.6.43', license: 'libpng-2.0', files: ['frmts/png/libpng/LICENSE'], notes: 'GDAL internal copy (GDAL_USE_PNG_INTERNAL)' },
             { name: 'giflib', version: '5.2.2', license: 'MIT', files: ['frmts/gif/giflib/COPYING'], notes: 'GDAL internal copy (GDAL_USE_GIF_INTERNAL)' },
@@ -121,7 +124,7 @@ export default (options) => ({
                 // ODBC stays off as on every other platform, although Windows would provide it.
                 ...(platform === 'windows' ? ['-DGDAL_USE_ODBC=OFF'] : []),
                 '-DBUILD_TESTING=OFF', '-DACCEPT_MISSING_SQLITE3_MUTEX_ALLOC=ON', '-DOGR_ENABLE_DRIVER_GPSBABEL=OFF',
-                '-DGDAL_USE_HDF5=OFF', '-DGDAL_USE_HDFS=OFF', '-DGDAL_USE_OPENMP=OFF',
+                `-DGDAL_USE_HDF5=${deps.hdf5 ? 'ON' : 'OFF'}`, '-DGDAL_USE_HDFS=OFF', '-DGDAL_USE_OPENMP=OFF',
                 ...found(deps.sqlite3, ({ dir, libs }) => [`-DSQLite3_INCLUDE_DIR=${dir}/include`, `-DSQLite3_LIBRARY=${libs.sqlite3}`]),
                 ...found(deps.proj, ({ dir, libs }) => [`-DPROJ_INCLUDE_DIR=${dir}/include`, `-DPROJ_LIBRARY_RELEASE=${libs.proj}`]),
                 ...found(deps.tiff, ({ dir, libs }) => [`-DTIFF_INCLUDE_DIR=${dir}/include`, `-DTIFF_LIBRARY_RELEASE=${libs.tiff}`]),
@@ -146,6 +149,11 @@ export default (options) => ({
                     ...(platform === 'windows' ? ['-DCURL_USE_STATIC_LIBS=ON'] : []),
                 ]),
                 ...found(deps.openjpeg, ({ dir, libs }) => ['-DGDAL_USE_OPENJPEG=ON', `-DOPENJPEG_INCLUDE_DIR=${dir}/include/openjpeg-2.5`, `-DOPENJPEG_LIBRARY=${libs.openjp2}`]),
+                ...found(deps.hdf5, ({ dir, libs }) => [
+                    '-DHDF5_NO_FIND_PACKAGE_CONFIG_FILE=ON', '-DHDF5_USE_STATIC_LIBRARIES=ON',
+                    // Its recipe calls it libhdf5 on Windows.
+                    `-DHDF5_C_INCLUDE_DIR=${dir}/include`, `-DHDF5_hdf5_LIBRARY_RELEASE=${Object.values(libs)[0]}`,
+                ]),
                 `-DBUILD_APPS=${features.tools ? 'ON' : 'OFF'}`,
                 // A static archive does not say what it needs: every one of them at the end of the programs' links.
                 ...(features.tools ? [`-DCMAKE_CXX_STANDARD_LIBRARIES=${[...archivesOf(deps), ...(platform === 'wasi' ? ['-lwasi-emulated-signal', '-lwasi-emulated-process-clocks', '-lwasi-emulated-mman', '-lwasi-emulated-getpid'] : [])].join(' ')}`] : []),

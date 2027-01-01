@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
+import upath from 'upath';
 import {
     installedPackages, stagePackage, writeSourceManifest, readSourceManifest, sourceManifestsStamp, sourceTargetName,
 } from '../src/utils/packageSourceStage.js';
@@ -307,6 +308,16 @@ file(WRITE "${scratch}/usage.txt" "\${libs}\\n\${headers}")
         const cmake = fs.readFileSync(path.join(packageDir('zlib'), 'dist/prebuilt/CMakeLists.txt'), 'utf8');
         expect(cmake).toContain('set(CROSSBIND_CONAN_LIBS_darwin-arm64-mt-release "z")');
         expect(cmake).toContain('set(CROSSBIND_CONAN_LIBS_win32-x64-mt-release "zlibstatic")');
+    });
+
+    // hdf5 is libhdf5 on Windows, where CMake looks for a name with and without the prefix.
+    test('a library whose name has the lib prefix already is found under that name', () => {
+        writeStoredPackage('zlib', { 'lib/libzlibstatic.a': 'archive' });
+        stage(zlibWith({ libs: ['libzlibstatic'] }), options('win32-x64-mt-release'));
+
+        const prebuilt = upath.join(packageDir('zlib'), 'dist/prebuilt');
+        expect(fs.readFileSync(upath.join(prebuilt, 'win32-x64-mt-release/lib/liblibzlibstatic.a'), 'utf8')).toBe('archive');
+        expect(fs.readFileSync(upath.join(prebuilt, 'CMakeLists.txt'), 'utf8')).toContain('set(CROSSBIND_CONAN_LIBS_win32-x64-mt-release "libzlibstatic")');
     });
 
     test('a library the recipe declares but did not package fails the staging', () => {
