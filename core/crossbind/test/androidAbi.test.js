@@ -28,8 +28,12 @@ test('32-bit Android reads past 2 GB of a file, in the libraries and in the code
     expect(compileFlags).toContain('-D_FILE_OFFSET_BITS=64');
     // The NDK's toolchain file sets CMake's flags before CMake reads CFLAGS and CXXFLAGS.
     expect([cmake.CMAKE_C_FLAGS, cmake.CMAKE_CXX_FLAGS]).toEqual(['-D_FILE_OFFSET_BITS=64', '-D_FILE_OFFSET_BITS=64']);
-    expect(toolsOf('arm64-v8a').compileFlags).toEqual(['-pthread']);
+    expect(toolsOf('arm64-v8a').compileFlags).not.toContain('-D_FILE_OFFSET_BITS=64');
     expect(toolsOf('arm64-v8a').cmake).not.toHaveProperty('CMAKE_C_FLAGS');
+});
+
+test.each(['arm64-v8a', 'x86_64', 'armeabi-v7a'])("a library that configure builds for %s keeps its lines for a crash report, as the NDK's CMake file has it", (arch) => {
+    expect(toolchainFor({}, { platform: 'android', arch, runtime: 'mt' }).compileFlags).toContain('-g');
 });
 
 test("zlib keeps the size of a file's position that code using it sees on Android", () => {
