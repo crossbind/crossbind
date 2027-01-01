@@ -2,7 +2,7 @@
     "name": "@crossbind/e2e-backend-nodejs-native-conan",
     "version": "0.0.0",
     "private": true,
-    "description": "Conan packages in Node.js addons: zlib, libpng, fmt and libcurl behind one app header, linked into Linux (glibc and musl), Windows and macOS addons.",
+    "description": "Conan packages in Node.js addons: libpng, fmt and libcurl behind one app header, with crossbind's own zlib, linked into Linux (glibc and musl), Windows and macOS addons.",
     "license": "MIT",
     "scripts": {
         "build": "crossbind build -p linux,linuxmusl,windows",
@@ -15,6 +15,11 @@
         "@crossbind/core-embind-napi": "workspace:^",
         "@crossbind/extension-conan": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-zlib": "workspace:^",
+        "@crossbind/extension-zlib-darwin": "workspace:^",
+        "@crossbind/extension-zlib-linux": "workspace:^",
+        "@crossbind/extension-zlib-linuxmusl": "workspace:^",
+        "@crossbind/extension-zlib-win32": "workspace:^",
         "crossbind": "workspace:^"
     }
 }
