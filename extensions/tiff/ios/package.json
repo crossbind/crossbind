@@ -26,7 +26,8 @@
         "@crossbind/extension-zlib-ios": "workspace:^",
         "@crossbind/extension-jpegturbo-ios": "workspace:^",
         "@crossbind/extension-zstd-ios": "workspace:^",
-        "@crossbind/extension-lerc-ios": "workspace:^"
+        "@crossbind/extension-lerc-ios": "workspace:^",
+        "@crossbind/extension-webp-ios": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

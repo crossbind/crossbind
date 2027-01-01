@@ -3424,6 +3424,9 @@ importers:
       '@crossbind/extension-openssl':
         specifier: workspace:^
         version: link:../../openssl/base
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -3463,6 +3466,9 @@ importers:
       '@crossbind/extension-openssl-linux':
         specifier: workspace:^
         version: link:../../openssl/linux
+      '@crossbind/extension-zlib-linux':
+        specifier: workspace:^
+        version: link:../../zlib/linux
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -3476,6 +3482,9 @@ importers:
       '@crossbind/extension-openssl-linuxmusl':
         specifier: workspace:^
         version: link:../../openssl/linuxmusl
+      '@crossbind/extension-zlib-linuxmusl':
+        specifier: workspace:^
+        version: link:../../zlib/linuxmusl
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -3682,6 +3691,9 @@ importers:
       '@crossbind/extension-openssl-wasi':
         specifier: workspace:^
         version: link:../../openssl/wasi
+      '@crossbind/extension-zlib-wasi':
+        specifier: workspace:^
+        version: link:../../zlib/wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -3694,6 +3706,9 @@ importers:
       '@crossbind/extension-openssl-wasi':
         specifier: workspace:^
         version: link:../../openssl/wasi
+      '@crossbind/extension-zlib-wasi':
+        specifier: workspace:^
+        version: link:../../zlib/wasi
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -3720,6 +3735,9 @@ importers:
       '@crossbind/extension-openssl-win32':
         specifier: workspace:^
         version: link:../../openssl/win32
+      '@crossbind/extension-zlib-win32':
+        specifier: workspace:^
+        version: link:../../zlib/win32
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -8484,6 +8502,9 @@ importers:
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-webp-android':
+        specifier: workspace:^
+        version: link:../../webp/android
       '@crossbind/extension-zlib-android':
         specifier: workspace:^
         version: link:../../zlib/android
@@ -8506,6 +8527,9 @@ importers:
       '@crossbind/extension-lerc':
         specifier: workspace:^
         version: link:../../lerc/base
+      '@crossbind/extension-webp':
+        specifier: workspace:^
+        version: link:../../webp/base
       '@crossbind/extension-zlib':
         specifier: workspace:^
         version: link:../../zlib/base
@@ -8528,6 +8552,9 @@ importers:
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-webp-darwin':
+        specifier: workspace:^
+        version: link:../../webp/darwin
       '@crossbind/extension-zlib-darwin':
         specifier: workspace:^
         version: link:../../zlib/darwin
@@ -8550,6 +8577,9 @@ importers:
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-webp-ios':
+        specifier: workspace:^
+        version: link:../../webp/ios
       '@crossbind/extension-zlib-ios':
         specifier: workspace:^
         version: link:../../zlib/ios
@@ -8572,6 +8602,9 @@ importers:
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-webp-linux':
+        specifier: workspace:^
+        version: link:../../webp/linux
       '@crossbind/extension-zlib-linux':
         specifier: workspace:^
         version: link:../../zlib/linux
@@ -8594,6 +8627,9 @@ importers:
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-webp-linuxmusl':
+        specifier: workspace:^
+        version: link:../../webp/linuxmusl
       '@crossbind/extension-zlib-linuxmusl':
         specifier: workspace:^
         version: link:../../zlib/linuxmusl
@@ -8809,6 +8845,9 @@ importers:
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-webp-wasi':
+        specifier: workspace:^
+        version: link:../../webp/wasi
       '@crossbind/extension-zlib-wasi':
         specifier: workspace:^
         version: link:../../zlib/wasi
@@ -8830,6 +8869,9 @@ importers:
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-webp-wasi':
+        specifier: workspace:^
+        version: link:../../webp/wasi
       '@crossbind/extension-zlib-wasi':
         specifier: workspace:^
         version: link:../../zlib/wasi
@@ -8852,6 +8894,9 @@ importers:
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-webp-wasm':
+        specifier: workspace:^
+        version: link:../../webp/wasm
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../zlib/wasm
@@ -8874,6 +8919,9 @@ importers:
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-webp-win32':
+        specifier: workspace:^
+        version: link:../../webp/win32
       '@crossbind/extension-zlib-win32':
         specifier: workspace:^
         version: link:../../zlib/win32

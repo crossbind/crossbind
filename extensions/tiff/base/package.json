@@ -12,7 +12,8 @@
         "@crossbind/extension-jpegturbo": "workspace:^",
         "@crossbind/extension-lerc": "workspace:^",
         "@crossbind/extension-zlib": "workspace:^",
-        "@crossbind/extension-zstd": "workspace:^"
+        "@crossbind/extension-zstd": "workspace:^",
+        "@crossbind/extension-webp": "workspace:^"
     },
     "keywords": [
         "tiff",

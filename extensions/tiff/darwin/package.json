@@ -27,7 +27,8 @@
         "@crossbind/extension-zlib-darwin": "workspace:^",
         "@crossbind/extension-jpegturbo-darwin": "workspace:^",
         "@crossbind/extension-zstd-darwin": "workspace:^",
-        "@crossbind/extension-lerc-darwin": "workspace:^"
+        "@crossbind/extension-lerc-darwin": "workspace:^",
+        "@crossbind/extension-webp-darwin": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

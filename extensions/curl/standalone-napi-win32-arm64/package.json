@@ -4,7 +4,7 @@
     "nativeVersion": "8.24.0",
     "homepage": "https://crossbind.dev/extensions/curl/",
     "repository": "https://github.com/crossbind/crossbind.git",
-    "license": "(Apache-2.0 WITH LLVM-exception) AND (MIT OR NCSA) AND Apache-2.0 AND curl AND LicenseRef-MinGW-w64-runtime AND MIT",
+    "license": "(Apache-2.0 WITH LLVM-exception) AND (MIT OR NCSA) AND Apache-2.0 AND curl AND LicenseRef-MinGW-w64-runtime AND MIT AND Zlib",
     "description": "Windows arm64 addon of @crossbind/extension-curl-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "win32"

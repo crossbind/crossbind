@@ -1,5 +1,6 @@
 import cpp from '@crossbind/extension-cpp';
 import openssl from '@crossbind/extension-openssl';
+import zlib from '@crossbind/extension-zlib';
 import { cmake } from 'crossbind/kit';
 
 // On wasm curl's own engine has no sockets: easy_perform hands every transfer to assets/crossbind_fetch.c, and the multi
@@ -34,13 +35,16 @@ const FETCH_EDITS = [
     ),
 ];
 
+// Android and Apple's systems have a zlib, and on wasm the browser decompresses what fetch gets.
+const WITHOUT_OUR_ZLIB = ['wasm', 'android', 'ios', 'macos'];
+
 export default (options) => ({
     name: 'curl',
     contract: 13,
     root: import.meta.dirname,
     ...(options === undefined ? {} : { options }),
     features: { tools: false },
-    extensions: [
+    extensions: ({ platform }) => [
         cpp({
             // curl/easy.h and its siblings rely on CURL_EXTERN and the types curl/curl.h defines before including them.
             headerPrelude: ['curl/curl.h'],
@@ -50,6 +54,7 @@ export default (options) => ({
             ],
         }),
         openssl(),
+        ...(WITHOUT_OUR_ZLIB.includes(platform) ? [] : [zlib()]),
     ],
     library: {
         passEnv: ['CURL_*'],
@@ -68,8 +73,9 @@ export default (options) => ({
         linkFlags: ({ platform }) => ({
             // Without IndexedDB support the fetch library opens no database while the module starts.
             wasm: ['-s', 'FETCH', '-sFETCH_SUPPORT_INDEXEDDB=0'],
-            // curl compresses with the zlib of the macOS SDK.
-            macos: ['-lz'],
+            // The zlib of the macOS SDK, and what curl asks for the system's proxies once it has IPv6. CMake would collapse a
+            // repeated -framework.
+            macos: ['-lz', '-Wl,-framework,SystemConfiguration', '-Wl,-framework,CoreFoundation'],
             // Winsock, the CNG random source, the certificate store and the adapter list.
             windows: ['-lws2_32', '-lbcrypt', '-ladvapi32', '-lcrypt32', '-liphlpapi'],
         })[platform],
@@ -85,7 +91,7 @@ export default (options) => ({
             } : {}),
             // The typed forms of variadic calls crossbind adds (see the header).
             copyToPackage: { 'include/curl/curl_crossbind.h': 'include/curl/curl_crossbind.h' },
-            args: ({ platform, libType, features, deps: { openssl: tls } }) => [
+            args: ({ platform, libType, features, deps: { openssl: tls, zlib: z } }) => [
                 `-DBUILD_STATIC_LIBS=${libType === 'static' ? 'ON' : 'OFF'}`,
                 // unix-cache.cmake: the SDKs are newer than the systems curl is to run on, so their declarations cannot tell.
                 ...(['ios', 'macos'].includes(platform) ? ['-D_CURL_PREFILL=ON'] : []),
@@ -100,9 +106,12 @@ export default (options) => ({
                     // CMake's FindOpenSSL takes the MinGW libraries from these instead.
                     ...(platform === 'windows' ? [`-DSSL_EAY=${tls.libs.ssl}`, `-DLIB_EAY=${tls.libs.crypto}`] : []),
                 ] : []),
+                ...(z ? [`-DZLIB_INCLUDE_DIR=${z.dir}/include`, `-DZLIB_LIBRARY=${z.libs.z}`, `-DZLIB_LIBRARY_RELEASE=${z.libs.z}`] : []),
+                // The browser makes the wasm build's connections, over IPv6 too.
+                ...(platform === 'wasm' ? ['-DENABLE_IPV6=OFF'] : []),
                 `-DBUILD_CURL_EXE=${features.tools ? 'ON' : 'OFF'}`,
                 '-DBUILD_EXAMPLES=OFF', '-DBUILD_LIBCURL_DOCS=OFF', '-DBUILD_TESTING=OFF', '-DENABLE_CURL_MANUAL=OFF',
-                '-DENABLE_NETRC=OFF', '-DCURL_USE_LIBPSL=OFF', '-DENABLE_IPV6=OFF', '-DENABLE_NTLMWB=OFF',
+                '-DENABLE_NETRC=OFF', '-DCURL_USE_LIBPSL=OFF', '-DENABLE_NTLMWB=OFF',
             ],
             build: cmake,
         },

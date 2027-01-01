@@ -27,7 +27,8 @@
         "@crossbind/extension-zlib-linux": "workspace:^",
         "@crossbind/extension-jpegturbo-linux": "workspace:^",
         "@crossbind/extension-zstd-linux": "workspace:^",
-        "@crossbind/extension-lerc-linux": "workspace:^"
+        "@crossbind/extension-lerc-linux": "workspace:^",
+        "@crossbind/extension-webp-linux": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

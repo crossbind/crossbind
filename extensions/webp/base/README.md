@@ -171,6 +171,7 @@ Setup for every platform: [crossbind.dev/extensions/webp](https://crossbind.dev/
 - libwebp 1.6.0: static libraries for WebAssembly, iOS, macOS, Linux, Windows and WASI, shared libraries for Android.
 - Linked into your code: `libwebp`, the whole encoder and decoder (the simple and advanced APIs, incremental decoding, `WebPPictureRescale` and `WebPPictureCrop`, `WebPPictureDistortion` and `WebPPlaneDistortion`), and `libsharpyuv` for sharp YUV conversion.
 - `libwebpmux` and `libwebpdemux` (`mux.h`, `demux.h`), linked as well: animation (`WebPAnimEncoder*`, `WebPAnimDecoder*`) and ICC, EXIF and XMP chunks (`WebPMux*`, `WebPDemux*`).
+- On WebAssembly, libwebp's SSE2 and SSE4.1 code runs as WebAssembly SIMD, with the same output as its plain C code.
 - On WebAssembly, every file the demo checks is byte for byte what the native `cwebp` 1.6.0 writes from the same pixels and settings.
 
 ## Supported platforms
