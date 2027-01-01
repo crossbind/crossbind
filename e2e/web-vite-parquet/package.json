@@ -1,0 +1,33 @@
+{
+    "name": "@crossbind/e2e-web-vite-parquet",
+    "version": "0.0.0",
+    "private": true,
+    "description": "crossbind Vite playground for GDAL's parquet feature: GeoParquet read and written in the browser",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/e2e/web-vite-parquet#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview --port 4181 --strictPort",
+        "e2e:prod": "playwright test --config playwright.prod.config.cjs",
+        "clear": "rm -rf .crossbind dist"
+    },
+    "devDependencies": {
+        "@crossbind/extension-arrow-wasm": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-gdal": "workspace:^",
+        "@crossbind/extension-gdal-wasm": "workspace:^",
+        "@playwright/test": "^1.63.0",
+        "crossbind": "workspace:^",
+        "vite": "^8.2.1"
+    },
+    "keywords": [
+        "crossbind-sample",
+        "webassembly",
+        "gdal",
+        "parquet",
+        "vite"
+    ]
+}

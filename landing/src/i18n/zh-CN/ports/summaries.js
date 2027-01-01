@@ -1,5 +1,6 @@
 // What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Chinese (China).
 export default {
+    'Columnar data and the Parquet file format': '列式数据与 Parquet 文件格式',
     'HTTP, HTTPS and file-transfer client library': 'HTTP、HTTPS 和文件传输客户端库',
     'Streaming XML parser': '流式 XML 解析器',
     'Raster and vector geospatial data processing': '栅格和矢量地理空间数据处理',

@@ -14,9 +14,13 @@ const flatten = (blocks) =>
 
 const textOf = (block) => block.code ?? block.text ?? (block.rows ?? []).flat().join(' ');
 
-test('every library package the install tabs name is published on the release channel', () => {
+test('every library package the install tabs name is published on the release channel, and a library not on it yet has no tabs', () => {
     for (const page of PORT_PAGES) {
         const install = page.blocks.filter((block) => block.type === 'tabs');
+        if (!page.port.published) {
+            assert.deepEqual(install, [], `${page.title}: install tabs for a library that is not published`);
+            continue;
+        }
         // The tabs also name crossbind's other extensions, as the React Native one; only the library's packages count here.
         const named = (flatten(install).map(textOf).join('\n').match(/@crossbind\/extension-[a-z0-9-]+/g) ?? []).filter((name) => name === page.port.npm || name.startsWith(`${page.port.npm}-`));
         assert.ok(named.length, `${page.title}: the install tabs name no package`);

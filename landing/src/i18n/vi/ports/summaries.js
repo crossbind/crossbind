@@ -1,5 +1,6 @@
 // What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Vietnamese.
 export default {
+    'Columnar data and the Parquet file format': 'Dữ liệu dạng cột và định dạng tệp Parquet',
     'HTTP, HTTPS and file-transfer client library': 'Thư viện client HTTP, HTTPS và truyền file',
     'Streaming XML parser': 'Parser XML dạng streaming',
     'Raster and vector geospatial data processing': 'Xử lý dữ liệu không gian địa lý raster và vector',

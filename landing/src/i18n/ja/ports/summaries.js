@@ -1,5 +1,6 @@
 // What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Japanese.
 export default {
+    'Columnar data and the Parquet file format': 'カラム型データと Parquet ファイル形式',
     'HTTP, HTTPS and file-transfer client library': 'HTTP、HTTPS、ファイル転送のクライアントライブラリ',
     'Streaming XML parser': 'ストリーミング XML パーサー',
     'Raster and vector geospatial data processing': 'ラスターとベクターの地理空間データ処理',

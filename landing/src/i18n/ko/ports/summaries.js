@@ -1,5 +1,6 @@
 // What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Korean.
 export default {
+    'Columnar data and the Parquet file format': '열 지향 데이터와 Parquet 파일 형식',
     'HTTP, HTTPS and file-transfer client library': 'HTTP, HTTPS, 파일 전송 클라이언트 라이브러리',
     'Streaming XML parser': '스트리밍 XML 파서',
     'Raster and vector geospatial data processing': '래스터와 벡터 지리 공간 데이터 처리',

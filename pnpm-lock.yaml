@@ -2372,6 +2372,30 @@ importers:
         specifier: ^8.3.3
         version: 8.4.6(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
+  e2e/web-vite-parquet:
+    devDependencies:
+      '@crossbind/extension-arrow-wasm':
+        specifier: workspace:^
+        version: link:../../extensions/arrow/wasm
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
+      '@crossbind/extension-gdal':
+        specifier: workspace:^
+        version: link:../../extensions/gdal/base
+      '@crossbind/extension-gdal-wasm':
+        specifier: workspace:^
+        version: link:../../extensions/gdal/wasm
+      '@playwright/test':
+        specifier: ^1.63.0
+        version: 1.66.1
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+      vite:
+        specifier: ^8.3.3
+        version: 8.4.6(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
+
   examples/app-extension:
     devDependencies:
       '@crossbind/extension-app':
@@ -3320,6 +3344,150 @@ importers:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
+
+  extensions/arrow/android:
+    dependencies:
+      '@crossbind/extension-arrow':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-android':
+        specifier: workspace:^
+        version: link:../../zlib/android
+      '@crossbind/extension-zstd-android':
+        specifier: workspace:^
+        version: link:../../zstd/android
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/arrow/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../cpp
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
+      '@crossbind/extension-zstd':
+        specifier: workspace:^
+        version: link:../../zstd/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/arrow/darwin:
+    dependencies:
+      '@crossbind/extension-arrow':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-darwin':
+        specifier: workspace:^
+        version: link:../../zlib/darwin
+      '@crossbind/extension-zstd-darwin':
+        specifier: workspace:^
+        version: link:../../zstd/darwin
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/arrow/ios:
+    dependencies:
+      '@crossbind/extension-arrow':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-ios':
+        specifier: workspace:^
+        version: link:../../zlib/ios
+      '@crossbind/extension-zstd-ios':
+        specifier: workspace:^
+        version: link:../../zstd/ios
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/arrow/linux:
+    dependencies:
+      '@crossbind/extension-arrow':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-linux':
+        specifier: workspace:^
+        version: link:../../zlib/linux
+      '@crossbind/extension-zstd-linux':
+        specifier: workspace:^
+        version: link:../../zstd/linux
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/arrow/linuxmusl:
+    dependencies:
+      '@crossbind/extension-arrow':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-linuxmusl':
+        specifier: workspace:^
+        version: link:../../zlib/linuxmusl
+      '@crossbind/extension-zstd-linuxmusl':
+        specifier: workspace:^
+        version: link:../../zstd/linuxmusl
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/arrow/wasi:
+    dependencies:
+      '@crossbind/extension-arrow':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-wasi':
+        specifier: workspace:^
+        version: link:../../zlib/wasi
+      '@crossbind/extension-zstd-wasi':
+        specifier: workspace:^
+        version: link:../../zstd/wasi
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/arrow/wasm:
+    dependencies:
+      '@crossbind/extension-arrow':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-wasm':
+        specifier: workspace:^
+        version: link:../../zlib/wasm
+      '@crossbind/extension-zstd-wasm':
+        specifier: workspace:^
+        version: link:../../zstd/wasm
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/arrow/win32:
+    dependencies:
+      '@crossbind/extension-arrow':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-win32':
+        specifier: workspace:^
+        version: link:../../zlib/win32
+      '@crossbind/extension-zstd-win32':
+        specifier: workspace:^
+        version: link:../../zstd/win32
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/back:
     dependencies:
@@ -4322,6 +4490,9 @@ importers:
 
   extensions/gdal/base:
     dependencies:
+      '@crossbind/extension-arrow':
+        specifier: workspace:^
+        version: link:../../arrow/base
       '@crossbind/extension-conan':
         specifier: workspace:^
         version: link:../../conan

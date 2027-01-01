@@ -1,0 +1,54 @@
+{
+    "name": "@crossbind/extension-arrow",
+    "version": "2.0.0-beta.94",
+    "nativeVersion": "27.0.0",
+    "description": "Apache Arrow and Parquet, compiled with crossbind for JavaScript, WebAssembly and React Native projects.",
+    "homepage": "https://crossbind.dev/extensions/arrow/",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "Apache-2.0",
+    "type": "module",
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-zlib": "workspace:^",
+        "@crossbind/extension-zstd": "workspace:^"
+    },
+    "keywords": [
+        "arrow",
+        "parquet",
+        "apache-arrow",
+        "crossbind",
+        "crossbind-extension",
+        "crossbind-library",
+        "webassembly",
+        "wasm",
+        "android",
+        "ios",
+        "react-native"
+    ],
+    "crossbind": {
+        "upstream": {
+            "name": "Apache Arrow",
+            "cpe": "apache:arrow",
+            "license": {
+                "declared": "Apache-2.0",
+                "selected": null,
+                "files": [
+                    "LICENSE.txt",
+                    "NOTICE.txt"
+                ],
+                "copyright": null
+            }
+        },
+        "category": "database"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    }
+}
