@@ -10,6 +10,9 @@ import {
     normalizeConanDependencies, conanRequires, conanOptionArgs, assertRecipeOptions, combineConanDeclarations,
 } from './src/dependencies.js';
 import { conanPackagesOf } from './src/graph.js';
+import {
+    librariesFor, replacedRequires, withoutOurs, writeLibrary,
+} from './src/libraries.js';
 
 // The JSON graph carries conandata, the source URL and SHA-256 of the license rows, from 2.19 on.
 const MIN_CONAN_VERSION = [2, 19];
@@ -109,7 +112,7 @@ function lockfileText(api) {
     if (typeof lock?.version !== 'string') {
         throw new Error('crossbind: conan wrote no lockfile crossbind can read, so conan.lock is left as it was.');
     }
-    return `${JSON.stringify(lock, null, 4)}\n`;
+    return `${JSON.stringify(withoutOurs(lock), null, 4)}\n`;
 }
 
 // Conan as a crossbind package source: the packages its call declares, conan({ zlib: '1.3.2' }), with those the
@@ -147,21 +150,27 @@ export default function conan(packages) {
                     format: INSTALL_FORMAT, host: hostProfile(toolchain), build: BUILD_PROFILE, conan: api.isLocal ? conanVersion(api) : null,
                 };
             },
-            install(api, { dependencies, toolchain, lock }) {
+            install(api, { dependencies, toolchain, lock, libraries }) {
                 writeHome(api);
                 if (api.isLocal) assertConanVersion(conanVersion(api), toolchain.platform);
                 const file = (...segments) => path.join(api.work.dir, ...segments);
-                fs.writeFileSync(file('host.profile'), hostProfile(toolchain));
+                const ours = librariesFor(libraries, dependencies);
+                fs.writeFileSync(file('host.profile'), hostProfile(toolchain) + replacedRequires(ours));
                 fs.writeFileSync(file('build.profile'), BUILD_PROFILE);
                 const settings = settingsUser(toolchain);
                 if (settings) fs.writeFileSync(file('home', 'settings_user.yml'), settings);
                 if (lock !== null) fs.writeFileSync(file('input.lock'), lock);
+                const profiles = ['-pr:h', api.work.path('host.profile'), '-pr:b', api.work.path('build.profile')];
+                const env = { CONAN_HOME: api.work.path('home') };
+                ours.forEach((library) => {
+                    writeLibrary(file('libraries', library.name), library);
+                    api.run(['conan', 'export-pkg', api.work.path('libraries', library.name), ...profiles], { env });
+                });
                 api.run([
                     'conan', 'install',
                     ...conanRequires(dependencies).flatMap((reference) => ['--requires', reference]),
                     ...conanOptionArgs(dependencies),
-                    '-pr:h', api.work.path('host.profile'),
-                    '-pr:b', api.work.path('build.profile'),
+                    ...profiles,
                     '--output-folder', api.work.path('output'),
                     '--build=missing',
                     '--format=json',
@@ -170,7 +179,7 @@ export default function conan(packages) {
                     // Unless told which lockfile to use, conan takes any conan.lock in its working directory.
                     ...(lock !== null ? ['--lockfile', api.work.path('input.lock'), '--lockfile-partial'] : ['--lockfile=']),
                     '--lockfile-out', api.work.path('resolution.lock'),
-                ], { env: { CONAN_HOME: api.work.path('home') } });
+                ], { env });
 
                 const graph = readJson(api, 'graph.json')?.graph;
                 if (!graph) throw new Error(`crossbind: conan install wrote no graph crossbind can read. Its log is in ${api.logFile}.`);

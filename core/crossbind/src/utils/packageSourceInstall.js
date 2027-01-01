@@ -1,4 +1,5 @@
-import { compilerKey } from '../config/platforms.js';
+import { compilerKey, publicPlatform } from '../config/platforms.js';
+import { archiveOf } from '../config/library.js';
 import fs from 'node:fs';
 import upath from 'upath';
 import withLock from '../kit/lock.js';
@@ -56,6 +57,17 @@ function inputsOf(source, config, target, toolchain) {
     return inputs;
 }
 
+// The libraries the graph links on the target, which a source can build its packages against in place of its own. One
+// the project builds from source is left out: it can need those packages itself, and is built after them.
+const librariesOf = (config, target) => (config.allDependencies ?? [])
+    .filter(({ library }) => library?.platform === publicPlatform(target.platform) && !library.rebuild)
+    .map((dep) => ({ name: dep.general.extension, ...archiveOf(dep, target) }));
+
+// As a source gets them. A missing archive stops the build right after, naming what to build.
+const builtLibraries = (config, target) => librariesOf(config, target)
+    .filter(({ libs }) => Object.values(libs).every((file) => fs.existsSync(file)))
+    .map(({ name, version, dir, libs }) => ({ name, version, dir, libs: Object.keys(libs) }));
+
 // What a staged target was made from. The identity is the image, or the host's compiler where the tool runs on
 // the host (RUNNER=local, and iOS and macOS always): packages build with that compiler, so a new one must restage.
 function stampKey(source, config, target) {
@@ -69,6 +81,7 @@ function stampKey(source, config, target) {
         identity: compilerKey(config, target),
         lock: lockOf(lockFileOf(config, name)),
         inputs: inputsOf(source, config, target, toolchain),
+        libraries: librariesOf(config, target).map(({ name: library, version }) => [library, version]),
     }));
 }
 
@@ -106,7 +119,7 @@ async function installTarget(source, config, stageDir, target) {
             source, config, target, work, logFile,
         });
         const installed = await extensionStep(name, 'install', () => packageSource.install(api, {
-            dependencies: copyOf(dependencies), toolchain: copyOf(toolchain), lock: lockOf(lockFile),
+            dependencies: copyOf(dependencies), toolchain: copyOf(toolchain), lock: lockOf(lockFile), libraries: builtLibraries(config, target),
         }));
         const packages = installedPackages(name, installed?.packages);
         const distCmake = fs.readFileSync(upath.join(config.paths.cli, 'assets', 'cmake', 'dist.cmake'), 'utf8');

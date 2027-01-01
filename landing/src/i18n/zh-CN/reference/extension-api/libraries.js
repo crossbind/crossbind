@@ -29,8 +29,8 @@ export default {
     "A Rust library declares `rust({ crate: '.' })` in its descriptor’s `extensions`. A consumer then sees the crate’s bindings while retaining its own language and build options.":
         "Rust 库在其描述符的 `extensions` 中声明 `rust({ crate: '.' })`。这样，使用该库的项目就能看到 crate 的绑定，同时保留自己的语言和构建选项。",
     'Package sources': '包来源',
-    'Choose one source for each library in a link. The rule includes indirect dependencies. For example, `tiff()` brings the zlib port. Conan’s `libpng` also brings zlib, even when you omit `zlib` from `conan({ … })`.':
-        '在一次链接中，每个库只选择一个来源。这条规则也包括间接依赖。例如，`tiff()` 会带入 zlib 的移植版。Conan 的 `libpng` 也会带入 zlib，即使你在 `conan({ … })` 中省略了 `zlib`。',
+    'Choose one source for each library in a link. The rule includes indirect dependencies. For example, `gdal()` brings the expat port. Conan’s `libkml` also brings expat, even when you omit `expat` from `conan({ … })`. zlib is the exception: Conan’s packages [use the port](/reference/extension-options/conan/#options).':
+        '在一次链接中，每个库只选择一个来源。这条规则也包括间接依赖。例如，`gdal()` 会带入 expat 的移植版。Conan 的 `libkml` 也会带入 expat，即使你在 `conan({ … })` 中省略了 `expat`。zlib 是例外：Conan 的包会[使用移植版](/reference/extension-options/conan/#options)。',
     'Crossbind checks declared names first. After resolving packages, it checks the package and library names for each target before compiling your code. For example, `tiff()` and Conan’s `libtiff` both provide `tiff`. The error names both sources. Keep the port or get the libraries that need to share a dependency from the same package manager. Changing their order cannot select a version.':
         'crossbind 首先检查声明的名称。解析包之后，它会在编译你的代码之前，为每个目标检查包名和库名。例如，`tiff()` 和 Conan 的 `libtiff` 都提供 `tiff`。错误信息会指出这两个来源。请保留移植版，或者从同一个包管理器获取需要共享某个依赖的那些库。改变它们的顺序无法选择版本。',
     'A package source resolves named packages from another package manager. For example, [Conan](/reference/extension-options/conan/) supplies C and C++ libraries. List the source in `extensions` where it is needed. Its package names also appear in the recipe’s `deps`.':

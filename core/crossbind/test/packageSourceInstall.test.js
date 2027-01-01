@@ -440,6 +440,7 @@ describe('installing the packages of any source', () => {
             dependencies: { zlib: '1.3.2' },
             toolchain: targetToolchain(TARGET),
             lock: 'zlib 1.3.1\n',
+            libraries: [],
             name: 'fake',
             isLocal: true,
             logFile: upath.join(stageOf('fake'), 'logs', `${TARGET.path}.log`),
@@ -448,6 +449,61 @@ describe('installing the packages of any source', () => {
         expect(fs.readFileSync(upath.join(project, 'fake.lock'), 'utf8')).toBe('zlib 1.3.2\n');
         expect(fs.readFileSync(stagedArchive(), 'utf8')).toBe('z archive');
         expect(await installPackageSources(config, [TARGET])).toBe(false);
+    });
+
+    const libraryOf = (name, version) => {
+        const output = upath.join(scratch, 'libraries', name);
+        const prebuilt = upath.join(output, 'prebuilt', TARGET.path);
+        fs.mkdirSync(upath.join(prebuilt, 'lib'), { recursive: true });
+        fs.writeFileSync(upath.join(prebuilt, 'lib', 'libz.a'), 'our z archive');
+        return {
+            prebuilt, config: { general: { name, extension: name }, paths: { output }, library: { platform: 'wasm', libName: 'z', version, features: {} } },
+        };
+    };
+
+    test('hands a source the libraries the graph links on the target, without another platform\'s or one not built yet', async () => {
+        const { installPackageSources } = await importFresh();
+        let given;
+        const { prebuilt, config: zlib } = libraryOf('zlib', '1.4');
+        const config = {
+            ...configOf(sourceWith({
+                install(api, { libraries }) {
+                    given = libraries;
+                    return { packages: [zlibOf(api)], lock: null };
+                },
+            })),
+            allDependencies: [
+                zlib,
+                { ...zlib, library: { ...zlib.library, platform: 'android' } },
+                { ...zlib, general: { name: 'gdal', extension: 'gdal' }, library: { ...zlib.library, libName: 'gdal' } },
+            ],
+        };
+
+        await installPackageSources(config, [TARGET]);
+
+        expect(given).toEqual([{ name: 'zlib', version: '1.4', dir: prebuilt, libs: ['z'] }]);
+    });
+
+    test('a library the project builds from source is not handed over, so its first build stages nothing again', async () => {
+        const { installPackageSources } = await importFresh();
+        const install = vi.fn((api) => ({ packages: [zlibOf(api)], lock: null }));
+        const { config: gdal } = libraryOf('gdal', '3.13.4');
+        const built = { ...gdal, library: { ...gdal.library, rebuild: true } };
+        const unbuilt = { ...built, paths: { output: upath.join(scratch, 'not-built-yet') } };
+        const withLibrary = (library) => ({ ...configOf(sourceWith({ install })), allDependencies: [library] });
+        await installPackageSources(withLibrary(unbuilt), [TARGET]);
+
+        expect(await installPackageSources(withLibrary(built), [TARGET])).toBe(false);
+        expect(install.mock.calls[0][1].libraries).toEqual([]);
+    });
+
+    test('packages stage again when a library they can be built against moves to another version', async () => {
+        const { installPackageSources } = await importFresh();
+        const at = (version) => ({ ...configOf(sourceWith({})), allDependencies: [libraryOf('zlib', version).config] });
+        await installPackageSources(at('1.4'), [TARGET]);
+
+        expect(await installPackageSources(at('1.4'), [TARGET])).toBe(false);
+        expect(await installPackageSources(at('1.5'), [TARGET])).toBe(true);
     });
 
     test('an install that gives its packages later is waited for', async () => {

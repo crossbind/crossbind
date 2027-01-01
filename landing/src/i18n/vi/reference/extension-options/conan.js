@@ -8,8 +8,10 @@ export default {
     Options: 'Tùy chọn',
     '`conan({ … })` takes the packages `conan:` imports, each by its Conan package name:':
         '`conan({ … })` nhận các package mà `conan:` import, mỗi package theo tên package Conan của nó:',
-    'A value is a version, a Conan version range, or `{ version, options }` with options the recipe defines.':
-        'Một giá trị là một phiên bản, một khoảng phiên bản Conan hoặc `{ version, options }` với các tùy chọn mà recipe định nghĩa.',
+    'A value is a version, a Conan version range, or `{ version, options, cmake }`. `options` holds options the recipe defines. `cmake` holds CMake variables for what the recipe has no option for, as in `cmake: { HDF5_ENABLE_THREADS: false }`.':
+        'Một giá trị là một phiên bản, một khoảng phiên bản Conan hoặc `{ version, options, cmake }`. `options` chứa các tùy chọn mà recipe định nghĩa. `cmake` chứa các biến CMake cho những gì recipe không có tùy chọn, như `cmake: { HDF5_ENABLE_THREADS: false }`.',
+    "Where the project links the zlib port, as `gdal()` and `tiff()` do, packages that require zlib are built against it, at the port's version.":
+        'Khi dự án link port zlib, như `gdal()` và `tiff()`, các gói cần zlib được build với port đó, theo phiên bản của port.',
     "A library or an extension the project uses may declare packages of its own the same way, as gdal's `jpeg2000` feature declares openjpeg. Each package is installed once: the project's own declaration wins, else the highest version where their options agree, which a line says; options that differ stop the build until the project declares the package.":
         'Một thư viện hoặc một extension mà dự án dùng có thể khai báo package riêng theo cùng cách, như feature `jpeg2000` của gdal khai báo openjpeg. Mỗi package được cài một lần: khai báo riêng của dự án được ưu tiên, nếu không thì phiên bản cao nhất khi các tùy chọn của chúng khớp nhau, điều mà một dòng thông báo nêu ra; các tùy chọn khác nhau sẽ làm dừng bản build cho tới khi dự án khai báo package đó.',
     'An option the recipe does not have stops the build after `conan install`. A default option the recipe drops for a target, as zlib drops `fPIC` on Windows, is skipped there.':

@@ -29,8 +29,8 @@ export default {
     "A Rust library declares `rust({ crate: '.' })` in its descriptor’s `extensions`. A consumer then sees the crate’s bindings while retaining its own language and build options.":
         "Rust 函式庫在其描述元的 `extensions` 中宣告 `rust({ crate: '.' })`。這樣，使用該函式庫的專案就能看到 crate 的綁定，同時保留自己的語言和建置選項。",
     'Package sources': '套件來源',
-    'Choose one source for each library in a link. The rule includes indirect dependencies. For example, `tiff()` brings the zlib port. Conan’s `libpng` also brings zlib, even when you omit `zlib` from `conan({ … })`.':
-        '在一次連結中，每個函式庫只選擇一個來源。這條規則也包括間接依賴套件。例如，`tiff()` 會帶入 zlib 的移植版。Conan 的 `libpng` 也會帶入 zlib，即使你在 `conan({ … })` 中省略了 `zlib`。',
+    'Choose one source for each library in a link. The rule includes indirect dependencies. For example, `gdal()` brings the expat port. Conan’s `libkml` also brings expat, even when you omit `expat` from `conan({ … })`. zlib is the exception: Conan’s packages [use the port](/reference/extension-options/conan/#options).':
+        '在一次連結中，每個函式庫只選擇一個來源。這條規則也包括間接依賴套件。例如，`gdal()` 會帶入 expat 的移植版。Conan 的 `libkml` 也會帶入 expat，即使你在 `conan({ … })` 中省略了 `expat`。zlib 是例外：Conan 的套件會[使用移植版](/reference/extension-options/conan/#options)。',
     'Crossbind checks declared names first. After resolving packages, it checks the package and library names for each target before compiling your code. For example, `tiff()` and Conan’s `libtiff` both provide `tiff`. The error names both sources. Keep the port or get the libraries that need to share a dependency from the same package manager. Changing their order cannot select a version.':
         'crossbind 首先檢查宣告的名稱。解析套件之後，它會在編譯你的程式碼之前，為每個目標檢查套件名稱和函式庫名稱。例如，`tiff()` 和 Conan 的 `libtiff` 都提供 `tiff`。錯誤訊息會指出這兩個來源。請保留移植版，或者從同一個套件管理工具取得需要共用某個依賴套件的那些函式庫。改變它們的順序無法選擇版本。',
     'A package source resolves named packages from another package manager. For example, [Conan](/reference/extension-options/conan/) supplies C and C++ libraries. List the source in `extensions` where it is needed. Its package names also appear in the recipe’s `deps`.':

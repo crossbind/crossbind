@@ -197,7 +197,8 @@ export function stagePackage(source, pkg, {
     pkg.includedirs.map(reported).filter(Boolean).forEach((folder) => copyTree(folder, upath.join(prefix, 'include'), within));
     const libdirs = pkg.libdirs.map(reported).filter(Boolean);
     pkg.libs.forEach((lib) => {
-        const archive = libdirs.map((folder) => within(path.join(folder, `lib${lib}.a`)))
+        const files = [`lib${lib}.a`, ...(lib.startsWith('lib') ? [`${lib}.a`] : [])];
+        const archive = files.flatMap((file) => libdirs.map((folder) => within(path.join(folder, file))))
             .find((file) => file && fs.statSync(file).isFile());
         if (!archive) {
             throw new Error(`crossbind: the ${source} package ${pkg.ref} declares the library ${lib}, but its package has no lib${lib}.a.`);

@@ -119,6 +119,23 @@ describe('the packages of a conan graph', () => {
         expect(curl.defines).toEqual(['CURL_STATICLIB=1', 'X=a b']);
     });
 
+    // Windows finds Shlwapi.lib under any case; its cross toolchain has libshlwapi.a, on a disk that minds it.
+    test('a Windows package gets its system libraries in lower case, as the toolchain names them', () => {
+        const packageOn = (os) => conanPackagesOf({
+            root: { 0: 'None' },
+            nodes: {
+                0: { ref: 'conanfile', context: 'host', dependencies: { 1: {} } },
+                1: {
+                    name: 'hdf5', version: '2.3.0', ref: 'hdf5/2.3.0#0123', context: 'host', dependencies: {}, settings: { os },
+                    cpp_info: { hdf5_c: { libs: ['libhdf5'], system_libs: ['Shlwapi'] } },
+                },
+            },
+        })[0].systemLibs;
+
+        expect(packageOn('Windows')).toEqual(['shlwapi']);
+        expect(packageOn('Linux')).toEqual(['Shlwapi']);
+    });
+
     test('leaves out what conan skipped and test requirements', () => {
         // A header-only requirement of a static library that is already built: the consumer needs none of it.
         const graph = graphOf({

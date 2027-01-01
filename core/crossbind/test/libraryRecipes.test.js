@@ -54,3 +54,21 @@ test('GDAL names every copy in it whose license its own file does not hold', () 
     const names = gdal().library.bundled.map(({ name }) => name);
     expect(names).toEqual(expect.arrayContaining(['json-c', 'fast_float', 'libdivide', 'pmtiles', 'lerc-v1', 'argparse', 'fcstr']));
 });
+
+test('GDAL reads HDF5 where the project asks for it, under the name its recipe gives the library', () => {
+    const conanPackages = (hdf5) => broughtBy({ ...gdal(), features: { hdf5 } }, 'linux').find(({ name }) => name === 'conan')?.packages;
+    expect(conanPackages(false)).toBeUndefined();
+    expect(conanPackages(true)).toHaveProperty('hdf5');
+
+    for (const name of ['hdf5', 'libhdf5']) {
+        const deps = { hdf5: { dir: '/h', libs: { [name]: `/h/lib${name}.a` } } };
+        expect(argsOf(gdal, { platform: 'windows', deps })).toEqual(expect.arrayContaining(['-DGDAL_USE_HDF5=ON', `-DHDF5_hdf5_LIBRARY_RELEASE=/h/lib${name}.a`]));
+    }
+    expect(argsOf(gdal, { platform: 'linux' })).toContain('-DGDAL_USE_HDF5=OFF');
+});
+
+test('GDAL links the clock HDF5 reads on Windows, with HDF5 alone', () => {
+    const flags = (hdf5) => gdal().library.linkFlags({ platform: 'windows', features: { hdf5 } });
+    expect(flags(true)).toContain('-lwinpthread');
+    expect(flags(false)).toEqual(['-lpsapi']);
+});

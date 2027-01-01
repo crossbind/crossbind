@@ -8,8 +8,10 @@ export default {
     Options: 'الخيارات',
     '`conan({ … })` takes the packages `conan:` imports, each by its Conan package name:':
         'يأخذ `conan({ … })` الحزم التي تستوردها استيرادات `conan:`، كلًّا باسم حزمتها في Conan:',
-    'A value is a version, a Conan version range, or `{ version, options }` with options the recipe defines.':
-        'القيمة إصدار، أو نطاق إصدارات Conan، أو `{ version, options }` مع خيارات تعرّفها الوصفة.',
+    'A value is a version, a Conan version range, or `{ version, options, cmake }`. `options` holds options the recipe defines. `cmake` holds CMake variables for what the recipe has no option for, as in `cmake: { HDF5_ENABLE_THREADS: false }`.':
+        'القيمة إصدار، أو نطاق إصدارات Conan، أو `{ version, options, cmake }`. يحمل `options` خيارات تعرّفها الوصفة، ويحمل `cmake` متغيرات CMake لما لا خيار له في الوصفة، مثل `cmake: { HDF5_ENABLE_THREADS: false }`.',
+    "Where the project links the zlib port, as `gdal()` and `tiff()` do, packages that require zlib are built against it, at the port's version.":
+        'حين يربط المشروع مكتبة zlib المنقولة، كما يفعل `gdal()` و `tiff()`، تُبنى الحزم التي تتطلب zlib عليها وبإصدارها.',
     "A library or an extension the project uses may declare packages of its own the same way, as gdal's `jpeg2000` feature declares openjpeg. Each package is installed once: the project's own declaration wins, else the highest version where their options agree, which a line says; options that differ stop the build until the project declares the package.":
         'ويمكن لمكتبة أو ملحق يستخدمه المشروع أن يعلن حزمًا خاصة به بالطريقة نفسها، كما تعلن ميزة `jpeg2000` في gdal حزمة openjpeg. وتُثبَّت كل حزمة مرة واحدة: فإعلان المشروع نفسه هو المعتمد، وإلا فأعلى إصدار حيث تتفق خياراتها، وهو ما يذكره سطر؛ أما الخيارات المختلفة فتوقف البناء حتى يعلن المشروع الحزمة.',
     'An option the recipe does not have stops the build after `conan install`. A default option the recipe drops for a target, as zlib drops `fPIC` on Windows, is skipped there.':

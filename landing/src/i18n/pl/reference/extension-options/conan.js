@@ -8,8 +8,10 @@ export default {
     Options: 'Opcje',
     '`conan({ … })` takes the packages `conan:` imports, each by its Conan package name:':
         '`conan({ … })` przyjmuje pakiety importowane przez `conan:`, każdy pod jego nazwą pakietu Conan:',
-    'A value is a version, a Conan version range, or `{ version, options }` with options the recipe defines.':
-        'Wartość to wersja, zakres wersji Conan lub `{ version, options }` z opcjami zdefiniowanymi przez przepis.',
+    'A value is a version, a Conan version range, or `{ version, options, cmake }`. `options` holds options the recipe defines. `cmake` holds CMake variables for what the recipe has no option for, as in `cmake: { HDF5_ENABLE_THREADS: false }`.':
+        'Wartość to wersja, zakres wersji Conan lub `{ version, options, cmake }`. `options` zawiera opcje zdefiniowane przez przepis. `cmake` zawiera zmienne CMake dla tego, na co przepis nie ma opcji, na przykład `cmake: { HDF5_ENABLE_THREADS: false }`.',
+    "Where the project links the zlib port, as `gdal()` and `tiff()` do, packages that require zlib are built against it, at the port's version.":
+        'Gdy projekt linkuje port biblioteki zlib, jak robią to `gdal()` i `tiff()`, pakiety wymagające zlib są budowane z tym portem i w jego wersji.',
     "A library or an extension the project uses may declare packages of its own the same way, as gdal's `jpeg2000` feature declares openjpeg. Each package is installed once: the project's own declaration wins, else the highest version where their options agree, which a line says; options that differ stop the build until the project declares the package.":
         'Biblioteka lub rozszerzenie używane przez projekt może w ten sam sposób deklarować własne pakiety, tak jak flaga funkcji `jpeg2000` biblioteki gdal deklaruje openjpeg. Każdy pakiet jest instalowany raz: wygrywa deklaracja samego projektu, a w przeciwnym razie najwyższa wersja, gdy ich opcje są zgodne, o czym informuje jeden wiersz; różne opcje zatrzymują budowanie, dopóki projekt nie zadeklaruje pakietu.',
     'An option the recipe does not have stops the build after `conan install`. A default option the recipe drops for a target, as zlib drops `fPIC` on Windows, is skipped there.':
