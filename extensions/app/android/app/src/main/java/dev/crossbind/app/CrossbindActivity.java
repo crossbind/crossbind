@@ -5,7 +5,6 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
 import android.content.res.Configuration;
@@ -44,7 +43,6 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.TextView;
 
 import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebMessagePortCompat;
@@ -480,13 +478,7 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER)
                 || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
                 || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            PackageInfo installed = WebViewCompat.getCurrentWebViewPackage(this);
-            String text = "This app needs Android System WebView 116 or newer. This device has "
-                    + (installed == null ? "none" : installed.versionName) + ".";
-            Log.e(TAG, text);
-            TextView message = new TextView(this);
-            message.setText(text);
-            setContentView(message);
+            OldWebView.show(this);
             return;
         }
         // Any app can start this activity with extras, so a debug app opens a dev server on this device alone, which adb
