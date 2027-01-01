@@ -23,4 +23,13 @@ export default {
         "Liệt kê bản xem trước đã chia sẻ hoặc tải bản dựng web lên cho thành viên dự án.",
     "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
         "Chọn không gian và dự án. Với CI, đặt `CROSSBIND_API_KEY` hoặc cấp `id-token: write` cho quy trình GitHub Actions và đặt `CROSSBIND_OIDC_GRANT`.",
+    'Limits of an upload': 'Giới hạn của một lần tải lên',
+    'At most 50 MB and 500 files, with `index.html` at the root.':
+        'Tối đa 50 MB và 500 tệp, với `index.html` ở thư mục gốc.',
+    'Each upload stays for 30 days. Your next upload to the same project replaces it.':
+        'Mỗi bản tải lên được giữ 30 ngày. Lần tải lên tiếp theo của bạn vào cùng dự án sẽ thay thế nó.',
+    'An account keeps ten uploads at a time, those of `crossbind app preview --cloud` included.':
+        'Một tài khoản giữ cùng lúc mười bản tải lên, tính cả các bản từ `crossbind app preview --cloud`.',
+    'Every member of the workspace can open them. A viewer cannot upload.':
+        'Mọi thành viên của không gian làm việc đều mở được. Thành viên chỉ có quyền xem (viewer) không thể tải lên.',
 };

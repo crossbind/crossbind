@@ -51,4 +51,13 @@ export default {
         "Dla gogli Android XR podaj `androidxr` w `devices`. Google wymaga Godot 4.6.2 i OpenXR Vendors 5.1 lub nowszych oraz zaleca renderer Mobile w Godocie. crossbind podnosi minimalne SDK eksportu do 34, tak jak wymaga Google. W Konsoli Play dodaj Android XR w sekcji Test and release > Advanced settings > Form factors. [Google Play](/guide/google-play/) przyjmuje wtedy grę na osobnej ścieżce testów, a wydanie publikuje ją tylko na Android XR:",
     "For Steam Frame, add a Linux export preset with the architecture `arm64` in Godot. A Linux build without `-a arm64` stays x64:":
         "Dla Steam Frame dodaj w Godocie ustawienie wstępne eksportu dla Linuksa z architekturą `arm64`. Kompilacja dla Linuksa bez `-a arm64` pozostaje x64:",
+    'Share a Godot game': 'Udostępnianie gry na silniku Godot',
+    '`godot preview` writes the game as a preview that opens in VR in crossbind Lab. The players install no APK of the game. They need a build of Lab [with Godot in it](https://github.com/crossbind/crossbind/tree/main/app#with-godot), which the stores do not have yet. See [what a preview takes](/reference/cli/godot/#preview) first.':
+        '`godot preview` zapisuje grę jako podgląd, który otwiera się w VR w crossbind Lab. Gracze nie instalują pliku APK gry. Potrzebują kompilacji Lab [zawierającej Godota](https://github.com/crossbind/crossbind/tree/main/app#with-godot), której nie ma jeszcze w sklepach. Najpierw sprawdź, [czego wymaga podgląd](/reference/cli/godot/#preview).',
+    'Create an organization in [crossbind cloud](https://cloud.crossbind.dev/) and invite the players. `cloud workspaces` lists its ID, and `cloud create` prints the ID of the project:':
+        'Utwórz organizację w [crossbind cloud](https://cloud.crossbind.dev/) i zaproś graczy. `cloud workspaces` pokazuje jej identyfikator, a `cloud create` wypisuje identyfikator projektu:',
+    'In Lab, each player signs in, chooses the organization in **Projects** and opens the game with **Open with VR**. To send a new version, run the last two commands again.':
+        'W Lab każdy gracz loguje się, wybiera organizację w sekcji **Projekty** i otwiera grę przyciskiem **Otwórz z VR**. Aby wysłać nową wersję, uruchom ponownie dwa ostatnie polecenia.',
+    "A game's scripts run with Lab's own permissions, so open only the games of people you trust. See the [limits of an upload](/reference/cli/account/#uploads).":
+        'Skrypty gry działają z uprawnieniami Lab, dlatego otwieraj tylko gry osób, którym ufasz. Zobacz też [limity przesyłania](/reference/cli/account/#uploads).',
 };

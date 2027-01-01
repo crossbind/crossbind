@@ -23,4 +23,13 @@ export default {
         "Paylaşılan önizlemeleri listeleyin veya proje üyeleri için web derlemesi yükleyin.",
     "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
         "Çalışma alanını ve projeyi seçin. CI için `CROSSBIND_API_KEY` ayarlayın veya GitHub Actions iş akışına `id-token: write` izni verip `CROSSBIND_OIDC_GRANT` ayarlayın.",
+    'Limits of an upload': 'Yükleme sınırları',
+    'At most 50 MB and 500 files, with `index.html` at the root.':
+        'En fazla 50 MB ve 500 dosya; kökte `index.html` bulunmalıdır.',
+    'Each upload stays for 30 days. Your next upload to the same project replaces it.':
+        'Her yükleme 30 gün saklanır. Aynı projeye bir sonraki yüklemeniz onun yerini alır.',
+    'An account keeps ten uploads at a time, those of `crossbind app preview --cloud` included.':
+        'Bir hesap aynı anda on yükleme tutar; `crossbind app preview --cloud` ile yapılanlar da buna dahildir.',
+    'Every member of the workspace can open them. A viewer cannot upload.':
+        'Çalışma alanının her üyesi yüklemeleri açabilir. Yalnızca görüntüleme yetkisi olan üye (viewer) yükleme yapamaz.',
 };

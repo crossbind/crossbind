@@ -35,4 +35,8 @@ export default {
     'See cloud usage.': 'Bulut kullanımını gösterir.',
     'Manage the cloud account.': 'Bulut hesabını yönetir.',
     'Manage [cloud projects and builds](/reference/cli/account/).': '[Bulut projelerini ve derlemelerini](/reference/cli/account/) yönetir.',
+    '[Run, test or share a Godot game](/reference/cli/godot/).':
+        '[Bir Godot oyununu çalıştırır, sınar veya paylaşır](/reference/cli/godot/).',
+    '[Open a Godot project in Meta XR Simulator](/reference/cli/godot/#commands).':
+        "[Bir Godot projesini Meta XR Simulator'da açar](/reference/cli/godot/#commands).",
 };

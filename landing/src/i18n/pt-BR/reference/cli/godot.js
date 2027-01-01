@@ -1,0 +1,33 @@
+// The reference's "crossbind godot" page (src/reference/pages/cli/godot.js) in Brazilian Portuguese, keyed by its English.
+export default {
+    'crossbind godot': 'crossbind godot',
+    godot: 'godot',
+    'Run, test and share a Godot game.': 'Execute, teste e compartilhe um jogo do Godot.',
+    'Run, test and share a Godot game. Install [the Godot extension](/extensions/godot/) and run the commands in the folder of `project.godot`. [crossbind build](/reference/cli/build/) exports the game.':
+        'Execute, teste e compartilhe um jogo do Godot. Instale [a extensão do Godot](/extensions/godot/) e execute os comandos na pasta do `project.godot`. O [crossbind build](/reference/cli/build/) exporta o jogo.',
+    Commands: 'Comandos',
+    'Install the last Android build on the attached phone or headset, open it and show its log until the game ends. On a Quest the log includes the frame rate.':
+        'Instala a última compilação para Android no celular ou headset conectado, abre-a e mostra o log até o jogo terminar. Em um Quest, o log também traz a taxa de quadros.',
+    'Install a debug build on the attached phone or headset and show each edit as you save it. It needs Godot 4.4 or later. [The extension](/extensions/godot/) says which edits restart the scene or the game.':
+        'Instala uma compilação de depuração no celular ou headset conectado e mostra cada mudança assim que você a salva. Requer o Godot 4.4 ou mais recente. [A extensão](/extensions/godot/) explica quais mudanças reiniciam a cena ou o jogo.',
+    'Write the game to `dist/preview`, to [share it in crossbind Lab on a headset](/guide/virtual-reality/#share-godot). With `outDir` set, the folder is `preview` in it.':
+        'Grava o jogo em `dist/preview`, para [compartilhá-lo no crossbind Lab em um headset](/guide/virtual-reality/#share-godot). Com `outDir` definido, a pasta é `preview` dentro dele.',
+    "Put a `.gdignore` in `node_modules`, so that Godot's editor does not import the packages in it. A build does it too.":
+        'Coloca um `.gdignore` em `node_modules`, para que o editor do Godot não importe os pacotes que estão lá. Uma compilação também faz isso.',
+    'Open the project in Meta XR Simulator on a Mac with Apple silicon. It comes with `@crossbind/extension-openxr`. Arguments after `--` go to the game.':
+        'Abre o projeto no Meta XR Simulator em um Mac com Apple silicon. O comando vem com `@crossbind/extension-openxr`. Os argumentos depois de `--` vão para o jogo.',
+    Options: 'Opções',
+    'Choose `android`, the only platform of `godot open` and `godot dev`.':
+        'Escolha `android`, a única plataforma de `godot open` e `godot dev`.',
+    'Choose the architecture `godot dev` builds for. The default is `arm64`.':
+        'Escolha a arquitetura para a qual `godot dev` compila. O padrão é `arm64`.',
+    'Play back a recording of the simulator, such as `test/walk.vrs`. The command fails if the game logs an error.':
+        'Reproduz uma gravação do simulador, como `test/walk.vrs`. O comando falha se o jogo registrar um erro.',
+    'What a preview takes': 'O que uma pré-visualização exige',
+    'A project for Godot 4.8 with a main scene and an Android export preset.':
+        'Um projeto para o Godot 4.8 com uma cena principal e um preset de exportação para Android.',
+    'A game without C++ or other GDExtensions. Godot OpenXR Vendors is the exception, as Lab carries it. Run a game with C++ with `godot dev`.':
+        'Um jogo sem C++ nem outras GDExtensions. A exceção é o Godot OpenXR Vendors, que o Lab já inclui. Execute um jogo com C++ com `godot dev`.',
+    "The controllers' actions in `openxr_action_map.tres`, in the project's folder. Lab does not read an action map from another file.":
+        'As ações dos controles em `openxr_action_map.tres`, na pasta do projeto. O Lab não lê um mapa de ações de outro arquivo.',
+};

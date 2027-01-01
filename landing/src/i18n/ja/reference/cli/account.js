@@ -23,4 +23,12 @@ export default {
         "共有プレビューの一覧を表示するか、プロジェクトのメンバー向けにウェブビルドをアップロードします。",
     "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
         "ワークスペースとプロジェクトを選びます。CI では `CROSSBIND_API_KEY` を設定するか、GitHub Actions に `id-token: write` を許可して `CROSSBIND_OIDC_GRANT` を設定します。",
+    'Limits of an upload': 'アップロードの制限',
+    'At most 50 MB and 500 files, with `index.html` at the root.': '最大 50 MB、500 ファイルで、ルートに `index.html` が必要です。',
+    'Each upload stays for 30 days. Your next upload to the same project replaces it.':
+        'アップロードは 30 日間保存されます。同じプロジェクトに次のアップロードをすると置き換わります。',
+    'An account keeps ten uploads at a time, those of `crossbind app preview --cloud` included.':
+        '1 つのアカウントで同時に保存できるアップロードは 10 件で、`crossbind app preview --cloud` によるものも含みます。',
+    'Every member of the workspace can open them. A viewer cannot upload.':
+        'ワークスペースのメンバーなら誰でも開けます。閲覧のみのメンバー（viewer）はアップロードできません。',
 };

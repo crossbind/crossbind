@@ -64,4 +64,8 @@ export default {
     "The key's name in it (android-key).": '그 안에서의 키 이름(android-key).',
     'Its password (android-key).': '그 비밀번호(android-key).',
     "The key's own password, where it has one (android-key).": '키 자체의 비밀번호가 있을 때 그 비밀번호(android-key).',
+    "Godot's editor program, such as `/Applications/Godot.app/Contents/MacOS/Godot` (godot).":
+        'Godot 편집기 프로그램. 예: `/Applications/Godot.app/Contents/MacOS/Godot`(godot).',
+    'Meta XR Simulator, such as `/Applications/MetaXRSimulator.app` (openxr).':
+        'Meta XR Simulator. 예: `/Applications/MetaXRSimulator.app`(openxr).',
 };

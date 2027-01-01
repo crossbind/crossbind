@@ -34,4 +34,8 @@ export default {
     'See cloud usage.': 'Melihat penggunaan cloud.',
     'Manage the cloud account.': 'Mengelola akun cloud.',
     'Manage [cloud projects and builds](/reference/cli/account/).': 'Kelola [proyek dan build cloud](/reference/cli/account/).',
+    '[Run, test or share a Godot game](/reference/cli/godot/).':
+        '[Menjalankan, menguji, atau membagikan game Godot](/reference/cli/godot/).',
+    '[Open a Godot project in Meta XR Simulator](/reference/cli/godot/#commands).':
+        '[Membuka proyek Godot di Meta XR Simulator](/reference/cli/godot/#commands).',
 };

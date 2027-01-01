@@ -29,4 +29,6 @@ export default {
     Platforms: 'プラットフォーム',
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         '[Godot のエクスポートオプション](/reference/config/crossbind-config/#godot)を参照してください。',
+    '`npx crossbind godot preview` writes a game without C++ as a preview to [share in crossbind Lab on a headset](/guide/virtual-reality/#share-godot), with no APK to install. [crossbind godot](/reference/cli/godot/) lists every command.':
+        '`npx crossbind godot preview` は、C++ を含まないゲームをプレビューとして書き出します。APK をインストールせずに[ヘッドセットの crossbind Lab で共有](/guide/virtual-reality/#share-godot)できます。すべてのコマンドは [crossbind godot](/reference/cli/godot/) にあります。',
 };

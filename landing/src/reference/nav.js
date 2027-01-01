@@ -9,6 +9,7 @@ import cliConfig from './pages/cli/config.js';
 import cliCreate from './pages/cli/create-crossbind.js';
 import cliDocker from './pages/cli/docker.js';
 import cliDoctor from './pages/cli/doctor.js';
+import cliGodot from './pages/cli/godot.js';
 import cliLicenses from './pages/cli/licenses.js';
 import cliRunner from './pages/cli/runner.js';
 import crossbindConfig from './pages/config/crossbind-config.js';
@@ -57,7 +58,7 @@ import limits from './pages/extension-api/limits.js';
 // and API by group, at /reference/<group>/<page>/; the CLI's overview is at its group's address, /reference/cli/.
 // Must stay importable from Node with no JSX and no CSS: vite.config.js reads it.
 export const REFERENCE = bookOf('reference', '/reference', [
-    { label: 'CLI', pages: [cli, cliAccount, cliAdd, cliApp, cliBuild, cliCleanDeps, cliConfig, cliCreate, cliDocker, cliDoctor, cliLicenses, cliRunner] },
+    { label: 'CLI', pages: [cli, cliAccount, cliAdd, cliApp, cliBuild, cliCleanDeps, cliConfig, cliCreate, cliDocker, cliDoctor, cliGodot, cliLicenses, cliRunner] },
     { label: 'Config files', pages: [crossbindConfig, crossbindBuild, buildState, overrides, environment] },
     { label: 'Extension options', pages: [cpp, rust, conan, tools] },
     { label: 'App settings', pages: [appWindow, appPage, appLinks, appInstallers, appUpdates, appStores, appMobile, appSecurity, appLimits] },

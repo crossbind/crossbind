@@ -29,4 +29,6 @@ export default {
     Platforms: 'Nền tảng',
     'See [Godot export options](/reference/config/crossbind-config/#godot).':
         'Xem [các tùy chọn xuất của Godot](/reference/config/crossbind-config/#godot).',
+    '`npx crossbind godot preview` writes a game without C++ as a preview to [share in crossbind Lab on a headset](/guide/virtual-reality/#share-godot), with no APK to install. [crossbind godot](/reference/cli/godot/) lists every command.':
+        '`npx crossbind godot preview` ghi một trò chơi không có C++ thành bản xem trước để [chia sẻ trong crossbind Lab trên kính](/guide/virtual-reality/#share-godot), không cần cài APK. [crossbind godot](/reference/cli/godot/) liệt kê mọi lệnh.',
 };

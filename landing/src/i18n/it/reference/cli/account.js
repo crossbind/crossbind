@@ -23,4 +23,13 @@ export default {
         "Elenca le anteprime condivise o carica una build web per i membri del progetto.",
     "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
         "Seleziona spazio e progetto. Per la CI imposta `CROSSBIND_API_KEY` o concedi `id-token: write` al flusso GitHub Actions e imposta `CROSSBIND_OIDC_GRANT`.",
+    'Limits of an upload': 'Limiti di un caricamento',
+    'At most 50 MB and 500 files, with `index.html` at the root.':
+        'Al massimo 50 MB e 500 file, con `index.html` nella radice.',
+    'Each upload stays for 30 days. Your next upload to the same project replaces it.':
+        'Ogni caricamento resta per 30 giorni. Il tuo caricamento successivo nello stesso progetto lo sostituisce.',
+    'An account keeps ten uploads at a time, those of `crossbind app preview --cloud` included.':
+        'Un account conserva dieci caricamenti alla volta, compresi quelli di `crossbind app preview --cloud`.',
+    'Every member of the workspace can open them. A viewer cannot upload.':
+        'Tutti i membri dello spazio di lavoro possono aprirli. Chi ha solo il permesso di lettura (viewer) non può caricare nulla.',
 };

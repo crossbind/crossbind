@@ -50,4 +50,13 @@ export default {
         "Với kính Android XR, hãy ghi `androidxr` trong `devices`. Google yêu cầu Godot 4.6.2 và OpenXR Vendors 5.1 trở lên, đồng thời khuyên dùng trình kết xuất Mobile của Godot. crossbind nâng SDK tối thiểu của bản xuất lên 34 theo yêu cầu của Google. Trong Play Console, thêm Android XR ở Test and release > Advanced settings > Form factors. Sau đó [Google Play](/guide/google-play/) nhận trò chơi trên một kênh thử nghiệm riêng, và một lần phát hành chỉ đưa nó lên Android XR:",
     "For Steam Frame, add a Linux export preset with the architecture `arm64` in Godot. A Linux build without `-a arm64` stays x64:":
         "Với Steam Frame, hãy thêm trong Godot một preset xuất cho Linux có kiến trúc `arm64`. Bản build Linux không có `-a arm64` vẫn là x64:",
+    'Share a Godot game': 'Chia sẻ trò chơi Godot',
+    '`godot preview` writes the game as a preview that opens in VR in crossbind Lab. The players install no APK of the game. They need a build of Lab [with Godot in it](https://github.com/crossbind/crossbind/tree/main/app#with-godot), which the stores do not have yet. See [what a preview takes](/reference/cli/godot/#preview) first.':
+        '`godot preview` ghi trò chơi thành bản xem trước mở trong VR ở crossbind Lab. Người chơi không phải cài APK của trò chơi. Họ cần một bản build của Lab [có sẵn Godot](https://github.com/crossbind/crossbind/tree/main/app#with-godot), hiện chưa có trên các cửa hàng. Trước hết, hãy xem [bản xem trước cần những gì](/reference/cli/godot/#preview).',
+    'Create an organization in [crossbind cloud](https://cloud.crossbind.dev/) and invite the players. `cloud workspaces` lists its ID, and `cloud create` prints the ID of the project:':
+        'Tạo một tổ chức trên [crossbind cloud](https://cloud.crossbind.dev/) và mời người chơi. `cloud workspaces` hiển thị ID của tổ chức, còn `cloud create` in ra ID của dự án:',
+    'In Lab, each player signs in, chooses the organization in **Projects** and opens the game with **Open with VR**. To send a new version, run the last two commands again.':
+        'Trong Lab, mỗi người chơi đăng nhập, chọn tổ chức trong mục **Dự án** và mở trò chơi bằng **Mở với VR**. Để gửi phiên bản mới, hãy chạy lại hai lệnh cuối.',
+    "A game's scripts run with Lab's own permissions, so open only the games of people you trust. See the [limits of an upload](/reference/cli/account/#uploads).":
+        'Script của trò chơi chạy với chính các quyền của Lab, vì vậy chỉ mở trò chơi của những người bạn tin tưởng. Xem thêm [giới hạn của một lần tải lên](/reference/cli/account/#uploads).',
 };

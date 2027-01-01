@@ -42,6 +42,8 @@ export default {
                 { name: '`SNAP_STORE_CREDENTIALS`', text: 'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).' },
                 { name: '`META_HORIZON_STORE_TOKEN`', text: 'Your Meta account\'s token, which its dashboard makes and an upload on a terminal asks for (meta-horizon-store).' },
                 { name: '`OVR_PLATFORM_UTIL`', text: 'Meta\'s ovr-platform-util program, by its path or its name on the PATH (meta-horizon-store).' },
+                { name: '`GODOT`', text: 'Godot\'s editor program, such as `/Applications/Godot.app/Contents/MacOS/Godot` (godot).' },
+                { name: '`XR_SIMULATOR`', text: 'Meta XR Simulator, such as `/Applications/MetaXRSimulator.app` (openxr).' },
                 { name: '`UPDATER_PRIVATE_KEY`', text: 'The key that signs an app\'s updates (updater).' },
                 { name: '`UPDATER_ACCESS_KEY_ID`', text: 'The ID of the access key to the bucket that page updates go to (updater).' },
                 { name: '`UPDATER_SECRET_ACCESS_KEY`', text: 'The secret of that access key (updater).' },

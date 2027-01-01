@@ -64,4 +64,8 @@ export default {
     "The key's name in it (android-key).": 'その中の鍵の名前（android-key）。',
     'Its password (android-key).': 'そのパスワード（android-key）。',
     "The key's own password, where it has one (android-key).": '鍵自体のパスワード。ある場合（android-key）。',
+    "Godot's editor program, such as `/Applications/Godot.app/Contents/MacOS/Godot` (godot).":
+        'Godot のエディターのプログラム。例：`/Applications/Godot.app/Contents/MacOS/Godot`（godot）。',
+    'Meta XR Simulator, such as `/Applications/MetaXRSimulator.app` (openxr).':
+        'Meta XR Simulator。例：`/Applications/MetaXRSimulator.app`（openxr）。',
 };

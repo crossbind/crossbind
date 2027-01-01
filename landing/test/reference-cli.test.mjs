@@ -5,11 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ENGINE_MINOR } from '../../extensions/godot/src/engine.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PAGES = new URL('../src/reference/pages/cli/', import.meta.url);
 // The commands a page other than their own gives; npm create crossbind is a package of its own.
-const PAGE_OF = { login: 'account', logout: 'account', usage: 'account', cloud: 'account', 'docker-exec': 'docker', remote: 'runner', key: 'app', upload: 'app', store: 'app', release: 'app', updater: 'app' };
+const PAGE_OF = { login: 'account', logout: 'account', usage: 'account', cloud: 'account', 'docker-exec': 'docker', remote: 'runner', key: 'app', upload: 'app', store: 'app', release: 'app', updater: 'app', openxr: 'godot' };
 const NOT_COMMANDS = ['overview', 'create-crossbind'];
 
 // crossbind's commands as commander holds them, read in an app project, so that crossbind app's are among them, with a
@@ -31,7 +32,9 @@ import ext6 from '${base}/snap/index.js';
 import ext7 from '${base}/snap-store/index.js';
 import ext8 from '${base}/updater/index.js';
 import ext9 from '${base}/meta-horizon-store/index.js';
-export default { output: 'app', platforms: ['host'], outDir: 'release', extensions: [ext0(), ext1(), ext2(), ext3(), ext4(), ext5(), ext6(), ext7(), ext8(), ext9()] };`);
+import ext10 from '${base}/godot/index.js';
+import ext11 from '${base}/openxr/index.js';
+export default { output: 'app', platforms: ['host'], outDir: 'release', extensions: [ext0(), ext1(), ext2(), ext3(), ext4(), ext5(), ext6(), ext7(), ext8(), ext9(), ext10(), ext11()] };`);
         const describe = action === 'app' ? ['--import', new URL('./describe-cli.mjs', import.meta.url).href] : [];
         const result = spawnSync(
             process.execPath,
@@ -102,6 +105,11 @@ test('every command and option a reference page names is one of the CLI', () => 
         const taken = new Set(own.flatMap((command) => command.options.flatMap(({ long, short }) => [long, short])));
         for (const option of options) assert.ok(taken.has(option), `cli/${slug} names ${option}, which no command of it takes`);
     }
+});
+
+test('the preview of a Godot game names the Godot the crossbind app carries', () => {
+    const [first] = pages.godot.blocks.at(-1).items;
+    assert.ok(first.includes(`Godot ${ENGINE_MINOR} `), first);
 });
 
 test("the overview's table gives every command", () => {

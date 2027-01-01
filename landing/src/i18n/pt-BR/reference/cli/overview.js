@@ -34,4 +34,8 @@ export default {
     'See cloud usage.': 'Mostra o uso da nuvem.',
     'Manage the cloud account.': 'Gerencia a conta da nuvem.',
     'Manage [cloud projects and builds](/reference/cli/account/).': 'Gerencie [projetos e compilações na nuvem](/reference/cli/account/).',
+    '[Run, test or share a Godot game](/reference/cli/godot/).':
+        '[Executa, testa ou compartilha um jogo do Godot](/reference/cli/godot/).',
+    '[Open a Godot project in Meta XR Simulator](/reference/cli/godot/#commands).':
+        '[Abre um projeto do Godot no Meta XR Simulator](/reference/cli/godot/#commands).',
 };

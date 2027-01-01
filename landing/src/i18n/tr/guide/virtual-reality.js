@@ -51,4 +51,13 @@ export default {
         "Android XR gözlükleri için `devices` içinde `androidxr` adını verin. Google, Godot 4.6.2 ve OpenXR Vendors 5.1 ya da sonrasını ister, Godot'nun Mobile renderer'ını önerir. crossbind, dışa aktarmanın en düşük SDK sürümünü Google'ın istediği gibi 34'e yükseltir. Play Console'da Test and release > Advanced settings > Form factors altında Android XR'ı ekleyin. Ardından [Google Play](/guide/google-play/) oyunu kendine ait bir test kanalına alır ve bir yayın onu yalnızca Android XR'da yayınlar:",
     "For Steam Frame, add a Linux export preset with the architecture `arm64` in Godot. A Linux build without `-a arm64` stays x64:":
         "Steam Frame için Godot'da mimarisi `arm64` olan bir Linux dışa aktarma ön ayarı ekleyin. `-a arm64` verilmeyen Linux derlemesi x64 kalır:",
+    'Share a Godot game': 'Bir Godot oyununu paylaşma',
+    '`godot preview` writes the game as a preview that opens in VR in crossbind Lab. The players install no APK of the game. They need a build of Lab [with Godot in it](https://github.com/crossbind/crossbind/tree/main/app#with-godot), which the stores do not have yet. See [what a preview takes](/reference/cli/godot/#preview) first.':
+        "`godot preview`, oyunu crossbind Lab'de VR ile açılan bir önizleme olarak yazar. Oyuncular oyunun APK'sını kurmaz. Onlara [içinde Godot olan](https://github.com/crossbind/crossbind/tree/main/app#with-godot) bir Lab derlemesi gerekir; mağazalarda henüz böyle bir sürüm yok. Önce [önizleme için gerekenlere](/reference/cli/godot/#preview) bakın.",
+    'Create an organization in [crossbind cloud](https://cloud.crossbind.dev/) and invite the players. `cloud workspaces` lists its ID, and `cloud create` prints the ID of the project:':
+        '[crossbind cloud](https://cloud.crossbind.dev/) üzerinde bir kuruluş oluşturun ve oyuncuları davet edin. Kuruluşun kimliğini `cloud workspaces`, projenin kimliğini `cloud create` gösterir:',
+    'In Lab, each player signs in, chooses the organization in **Projects** and opens the game with **Open with VR**. To send a new version, run the last two commands again.':
+        "Her oyuncu Lab'de oturum açar, **Projeler** bölümünde kuruluşu seçer ve oyunu **VR ile aç** düğmesiyle açar. Yeni bir sürüm göndermek için son iki komutu yeniden çalıştırın.",
+    "A game's scripts run with Lab's own permissions, so open only the games of people you trust. See the [limits of an upload](/reference/cli/account/#uploads).":
+        "Bir oyunun script'leri Lab'in kendi izinleriyle çalışır; bu yüzden yalnızca güvendiğiniz kişilerin oyunlarını açın. [Yükleme sınırlarına](/reference/cli/account/#uploads) da bakın.",
 };

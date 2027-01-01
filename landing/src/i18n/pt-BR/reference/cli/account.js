@@ -23,4 +23,13 @@ export default {
         "Liste prévias compartilhadas ou envie um build web para os membros do projeto.",
     "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
         "Selecione espaço e projeto. Para CI defina `CROSSBIND_API_KEY` ou conceda `id-token: write` ao fluxo do GitHub Actions e defina `CROSSBIND_OIDC_GRANT`.",
+    'Limits of an upload': 'Limites de um envio',
+    'At most 50 MB and 500 files, with `index.html` at the root.':
+        'No máximo 50 MB e 500 arquivos, com `index.html` na raiz.',
+    'Each upload stays for 30 days. Your next upload to the same project replaces it.':
+        'Cada envio fica guardado por 30 dias. Seu próximo envio ao mesmo projeto o substitui.',
+    'An account keeps ten uploads at a time, those of `crossbind app preview --cloud` included.':
+        'Uma conta guarda dez envios ao mesmo tempo, incluindo os de `crossbind app preview --cloud`.',
+    'Every member of the workspace can open them. A viewer cannot upload.':
+        'Todos os membros do espaço de trabalho podem abri-los. Quem só tem permissão de leitura (viewer) não pode enviar nada.',
 };

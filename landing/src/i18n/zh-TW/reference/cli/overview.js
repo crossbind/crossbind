@@ -27,4 +27,7 @@ export default {
     'See cloud usage.': '檢視雲端用量。',
     'Manage the cloud account.': '管理雲端帳戶。',
     'Manage [cloud projects and builds](/reference/cli/account/).': '管理[雲端專案和建置](/reference/cli/account/)。',
+    '[Run, test or share a Godot game](/reference/cli/godot/).': '[執行、測試或分享 Godot 遊戲](/reference/cli/godot/)。',
+    '[Open a Godot project in Meta XR Simulator](/reference/cli/godot/#commands).':
+        '[在 Meta XR Simulator 中開啟 Godot 專案](/reference/cli/godot/#commands)。',
 };

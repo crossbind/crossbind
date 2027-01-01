@@ -50,4 +50,13 @@ export default {
         "对于 Android XR 头显，请在 `devices` 中写上 `androidxr`。Google 要求 Godot 4.6.2 和 OpenXR Vendors 5.1 或更高版本，并推荐使用 Godot 的 Mobile 渲染器。crossbind 会按 Google 的要求把导出的最低 SDK 提高到 34。在 Play Console 的 Test and release > Advanced settings > Form factors 中添加 Android XR。之后 [Google Play](/guide/google-play/) 会在单独的测试轨道上接收游戏，发布时也只面向 Android XR：",
     "For Steam Frame, add a Linux export preset with the architecture `arm64` in Godot. A Linux build without `-a arm64` stays x64:":
         "对于 Steam Frame，请在 Godot 中添加一个架构为 `arm64` 的 Linux 导出预设。不带 `-a arm64` 的 Linux 构建仍为 x64：",
+    'Share a Godot game': '分享 Godot 游戏',
+    '`godot preview` writes the game as a preview that opens in VR in crossbind Lab. The players install no APK of the game. They need a build of Lab [with Godot in it](https://github.com/crossbind/crossbind/tree/main/app#with-godot), which the stores do not have yet. See [what a preview takes](/reference/cli/godot/#preview) first.':
+        '`godot preview` 把游戏写成预览，可在 crossbind Lab 中以 VR 打开。玩家无需安装游戏的 APK，但需要[内含 Godot](https://github.com/crossbind/crossbind/tree/main/app#with-godot) 的 Lab 构建，各应用商店目前还没有提供。请先查看[预览需要什么](/reference/cli/godot/#preview)。',
+    'Create an organization in [crossbind cloud](https://cloud.crossbind.dev/) and invite the players. `cloud workspaces` lists its ID, and `cloud create` prints the ID of the project:':
+        '在 [crossbind cloud](https://cloud.crossbind.dev/) 中创建组织并邀请玩家。`cloud workspaces` 会列出组织的 ID，`cloud create` 会输出项目的 ID：',
+    'In Lab, each player signs in, chooses the organization in **Projects** and opens the game with **Open with VR**. To send a new version, run the last two commands again.':
+        '每位玩家在 Lab 中登录，在**项目**中选择该组织，然后用**启用 VR 打开**来打开游戏。要发送新版本，请再次运行最后两条命令。',
+    "A game's scripts run with Lab's own permissions, so open only the games of people you trust. See the [limits of an upload](/reference/cli/account/#uploads).":
+        '游戏的脚本以 Lab 自身的权限运行，因此只打开你信任的人制作的游戏。另请参阅[上传限制](/reference/cli/account/#uploads)。',
 };

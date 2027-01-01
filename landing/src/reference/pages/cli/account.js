@@ -62,5 +62,15 @@ crossbind cloud artifact "<build-id>" > result.json`,
             type: 'p',
             text: 'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).',
         },
+        { type: 'h2', id: 'uploads', text: 'Limits of an upload' },
+        {
+            type: 'ul',
+            items: [
+                'At most 50 MB and 500 files, with `index.html` at the root.',
+                'Each upload stays for 30 days. Your next upload to the same project replaces it.',
+                'An account keeps ten uploads at a time, those of `crossbind app preview --cloud` included.',
+                'Every member of the workspace can open them. A viewer cannot upload.',
+            ],
+        },
     ],
 };
