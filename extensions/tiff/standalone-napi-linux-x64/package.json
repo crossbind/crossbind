@@ -4,7 +4,7 @@
     "nativeVersion": "4.7.2",
     "homepage": "https://crossbind.dev/extensions/tiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
-    "license": "(Apache-2.0 WITH LLVM-exception) AND (BSD-3-Clause OR GPL-2.0-only) AND (IJG AND BSD-3-Clause AND Zlib) AND (MIT OR NCSA) AND Apache-2.0 AND libtiff AND MIT AND Zlib",
+    "license": "(Apache-2.0 WITH LLVM-exception) AND (BSD-3-Clause OR GPL-2.0-only) AND (IJG AND BSD-3-Clause AND Zlib) AND (MIT OR NCSA) AND Apache-2.0 AND BSD-3-Clause AND libtiff AND MIT AND Zlib",
     "description": "Linux x64 (glibc) addon of @crossbind/extension-tiff-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "linux"

@@ -27,7 +27,8 @@
         "@crossbind/extension-zlib-android": "workspace:^",
         "@crossbind/extension-jpegturbo-android": "workspace:^",
         "@crossbind/extension-zstd-android": "workspace:^",
-        "@crossbind/extension-lerc-android": "workspace:^"
+        "@crossbind/extension-lerc-android": "workspace:^",
+        "@crossbind/extension-webp-android": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

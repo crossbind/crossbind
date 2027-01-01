@@ -27,7 +27,8 @@
     },
     "dependencies": {
         "@crossbind/extension-curl": "workspace:^",
-        "@crossbind/extension-openssl-linuxmusl": "workspace:^"
+        "@crossbind/extension-openssl-linuxmusl": "workspace:^",
+        "@crossbind/extension-zlib-linuxmusl": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

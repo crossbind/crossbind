@@ -1,6 +1,13 @@
 import cpp from '@crossbind/extension-cpp';
 import { cmake } from 'crossbind/kit';
 
+// On the web libwebp takes its SSE code through Emscripten, but 1.6.0 still counts the instruction sets from before it had
+// AVX2, so it leaves SSE2 out, and it asks for a macro that Emscripten no longer defines.
+const WASM_EDITS = [
+    { files: ['cmake/cpu.cmake'], find: 'if(EMSCRIPTEN AND ${I_SIMD} GREATER_EQUAL 2)\n    break()', replace: 'if(EMSCRIPTEN AND NOT I_SIMD MATCHES "^[12]$")\n    continue()' },
+    { files: ['src/dsp/cpu.c'], find: 'defined(EMSCRIPTEN)', replace: 'defined(__EMSCRIPTEN__)' },
+];
+
 export default (options) => ({
     name: 'webp',
     contract: 13,
@@ -24,7 +31,9 @@ export default (options) => ({
         recipe: {
             source: ({ version }) => `https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-${version}.tar.gz`,
             sha256: 'e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564',
-            args: ({ features, libType, threading }) => [
+            edits: ({ platform }) => (platform === 'wasm' ? WASM_EDITS : []),
+            args: ({ platform, features, libType, threading }) => [
+                ...(platform === 'wasm' ? ['-DWEBP_ENABLE_SIMD=ON'] : []),
                 ...(libType === 'shared' ? ['-DBUILD_STATIC_LIBS=OFF'] : []),
                 // Without threads its worker's job runs in the caller only when the build says so.
                 ...(threading === 'st' ? ['-DWEBP_USE_THREAD=OFF'] : []),

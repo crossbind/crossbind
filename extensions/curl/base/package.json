@@ -9,7 +9,8 @@
     "license": "curl",
     "dependencies": {
         "@crossbind/extension-cpp": "workspace:^",
-        "@crossbind/extension-openssl": "workspace:^"
+        "@crossbind/extension-openssl": "workspace:^",
+        "@crossbind/extension-zlib": "workspace:^"
     },
     "keywords": [
         "curl",

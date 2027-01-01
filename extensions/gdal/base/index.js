@@ -92,12 +92,25 @@ export default (options) => ({
         bundled: [
             { name: 'libpng', version: '1.6.43', license: 'libpng-2.0', files: ['frmts/png/libpng/LICENSE'], notes: 'GDAL internal copy (GDAL_USE_PNG_INTERNAL)' },
             { name: 'giflib', version: '5.2.2', license: 'MIT', files: ['frmts/gif/giflib/COPYING'], notes: 'GDAL internal copy (GDAL_USE_GIF_INTERNAL)' },
+            // Copies GDAL compiles in and its LICENSE.TXT leaves out.
+            { name: 'json-c', version: '0.15', license: 'MIT', files: ['ogr/ogrsf_frmts/geojson/libjson/COPYING'] },
+            { name: 'lerc-v1', license: 'Apache-2.0', files: ['frmts/mrf/LERCV1/LICENSE.TXT', 'frmts/mrf/LERCV1/NOTICE'] },
+            { name: 'pmtiles', license: 'BSD-3-Clause', files: ['ogr/ogrsf_frmts/pmtiles/pmtiles/LICENSE'] },
+            { name: 'fast_float', license: 'MIT', files: ['third_party/fast_float/LICENSE-MIT'] },
+            { name: 'libdivide', version: '5.2.0', license: 'Zlib OR BSL-1.0', files: ['third_party/libdivide/LICENSE.txt'] },
+            { name: 'argparse', license: 'MIT', files: ['apps/argparse/LICENSE'] },
+            { name: 'fcstr', license: 'HPND-sell-variant', files: ['frmts/zarr/LICENSE_fcstr'], notes: 'from fontconfig' },
         ],
         programs: ({ features }) => (features.tools ? { gdal: COMMANDS } : {}),
         recipe: {
             source: ({ version }) => `https://github.com/OSGeo/gdal/releases/download/v${version}/gdal-${version}.tar.gz`,
             sha256: '5322358853bffd5d62f1123cfffb54197cfef71fb750fc5b5d549ad795f005ca',
-            copyToSource: { 'assets/gdal_empty_file.cpp': 'gcore/gdal_empty_file.cpp' },
+            copyToSource: {
+                'assets/gdal_empty_file.cpp': 'gcore/gdal_empty_file.cpp',
+                // The licenses of two copies that carry them only inside their code.
+                'assets/licenses/argparse.txt': 'apps/argparse/LICENSE',
+                'assets/licenses/fcstr.txt': 'frmts/zarr/LICENSE_fcstr',
+            },
             edits: ({ platform, threading }) => [
                 ...EDITS, ...(platform === 'wasm' ? [...WASM_EDITS, ...WAITING_EDITS] : []), ...(['wasm', 'wasi'].includes(platform) ? CALLER_TRANSFER_EDITS : []),
                 ...(threading === 'st' ? ONE_THREAD_EDITS : []),

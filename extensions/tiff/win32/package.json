@@ -27,7 +27,8 @@
         "@crossbind/extension-zlib-win32": "workspace:^",
         "@crossbind/extension-jpegturbo-win32": "workspace:^",
         "@crossbind/extension-zstd-win32": "workspace:^",
-        "@crossbind/extension-lerc-win32": "workspace:^"
+        "@crossbind/extension-lerc-win32": "workspace:^",
+        "@crossbind/extension-webp-win32": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"
