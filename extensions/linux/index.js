@@ -29,7 +29,7 @@ export function linux(variant, suffix) {
                 },
                 triple,
                 buildEnv,
-                compileFlags: ['-pthread', '-fPIC'], linkFlags: ['-pthread'],
+                compileFlags: ['-pthread', '-fPIC', '-ffunction-sections', '-fdata-sections'], linkFlags: ['-pthread'],
                 cmake: { CMAKE_TOOLCHAIN_FILE: cmakeToolchainFile },
             };
         },

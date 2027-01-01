@@ -55,7 +55,8 @@ describe('run: a Linux addon build', () => {
     test('compiles position-independent code without the image pkg-config files', async () => {
         const { args } = await runLinux('linux', 'x64', ['make']);
 
-        expect(args).toEqual(expect.arrayContaining(['PKG_CONFIG_LIBDIR=', 'CFLAGS=-pthread -fPIC', 'CXXFLAGS=-pthread -fPIC']));
+        const flags = '-pthread -fPIC -ffunction-sections -fdata-sections';
+        expect(args).toEqual(expect.arrayContaining(['PKG_CONFIG_LIBDIR=', `CFLAGS=${flags}`, `CXXFLAGS=${flags}`]));
     });
 
     test('a musl build runs in the linux image', async () => {
