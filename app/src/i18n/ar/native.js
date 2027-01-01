@@ -112,4 +112,14 @@ export default {
         'يحتاج التحويل البرمجي إلى الشبكة. تعمل الأمثلة كما هي.',
     'Removing a snapshot needs the network.': 'تحتاج إزالة اللقطة إلى الشبكة.',
     'crossbind cloud did not remove the snapshot: try again.': 'لم يُزل crossbind cloud اللقطة: يُرجى إعادة المحاولة.',
+    'That was not the number shown where you approved. Start again.':
+        'هذا ليس الرقم الذي ظهر حيث تمت الموافقة. يُرجى البدء من جديد.',
+    'The sign-in was denied. Start again if that was not you.':
+        'تم رفض تسجيل الدخول. يُرجى البدء من جديد إذا لم يكن الرفض منك.',
+    'The code ran out after 10 minutes. Start again.': 'انتهت صلاحية الرمز بعد 10 دقائق. يُرجى البدء من جديد.',
+    'crossbind cloud did not start the sign-in: try again.':
+        'لم يبدأ crossbind cloud تسجيل الدخول: يُرجى إعادة المحاولة.',
+    'This code no longer works. Start again on your TV.': 'لم يعد هذا الرمز صالحًا. يُرجى البدء من جديد على التلفاز.',
+    'Sign in again to approve your TV.': 'يُرجى تسجيل الدخول مرة أخرى للموافقة على التلفاز.',
+    'Scan the code on your TV again.': 'يُرجى مسح الرمز الظاهر على التلفاز مرة أخرى.',
 };

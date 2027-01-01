@@ -219,6 +219,31 @@ async function linkOpens() {
     say('LINKOPENED', { lines });
 }
 
+// A TV's QR code opens the app with its code: what asks, then Approve with no number, then with one, and Deny.
+async function tvApproval() {
+    const title = 'Sign in on your TV';
+    const approve = async (number) => {
+        const { code } = await toRun('tvLink', { number });
+        const shown = await up(title);
+        await waitFor(() => find('button', 'Approve', shown), SHEET_MS, "the TV's code looked up");
+        const asked = { code: textIn(shown, '.bigcode') === code, label: textIn(shown, '.say.dim'), account: textIn(shown, '.kv dd') };
+        if (number === null) await shot('tv-asks');
+        await press('button', 'Approve', shown);
+        await waitFor(() => find('button', 'Done', shown), SHEET_MS, 'the answer of Approve');
+        if (number !== null) await shot('tv-number');
+        const answered = { number: textIn(shown, '.bigcode'), words: textIn(shown, '.say'), ...(await toRun('tvDecided', { code })) };
+        await press('button', 'Done', shown);
+        await down(title);
+        return { asked, answered };
+    };
+    const [near, far] = [await approve(null), await approve(53)];
+    const { code } = await toRun('tvLink', {});
+    const shown = await up(title);
+    await press('button', 'Deny', shown);
+    await down(title);
+    say('TV', { near, far, denied: await toRun('tvDecided', { code }) });
+}
+
 async function list() {
     await go('Projects');
     await waitFor(() => rows().length > 0, SHEET_MS, 'the list');
@@ -693,6 +718,7 @@ export const accountSteps = (hasProjects) => Object.freeze(hasProjects ? [
     ['signIns', signIns],
     ['linkSignedOut', linkSignedOut],
     ['linkOpens', linkOpens],
+    ['tvApproval', tvApproval],
     ['list', list],
     ['linkWhileAway', linkWhileAway],
     ['failures', failures],

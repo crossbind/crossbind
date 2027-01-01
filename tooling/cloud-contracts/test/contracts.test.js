@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { authMetadata, authorizationServer, protectedResource, registration, roles, scopes, studioScopes } from '../access.js';
-import { DEVICE_CODE, POLL_WORDS, VERIFIER, deviceLabel } from '../account.js';
+import { DEVICE_CODE, POLL_WORDS, VERIFIER, deviceLabel, isTvApp } from '../account.js';
 import { handoffView } from '../handoff.js';
 import { appTools, PLAY_SCREEN, tools, versions } from '../mcp.js';
 import { isPlainPath } from '../snapshots.js';
@@ -96,6 +96,8 @@ test('device sign-in accepts only the fields of the CLI or the native app', () =
     assert.equal(deviceLabel(app), 'crossbind app 1.0.0 on iOS 27.1');
     assert.equal(deviceLabel({ ...cli, name: 'untrusted' }), null);
     assert.equal(deviceLabel({ ...app, platform: 'unknown' }), null);
+    assert.equal(deviceLabel({ ...app, platform: 'androidtv', os: '12' }), 'crossbind app 1.0.0 on Android TV 12');
+    assert.deepEqual([{ ...app, platform: 'androidtv' }, app, { ...cli, platform: 'androidtv' }, null].map(isTvApp), [true, false, false, false]);
 });
 
 test('managed OAuth unifies grants, and no tool opens an app to someone without an account', () => {

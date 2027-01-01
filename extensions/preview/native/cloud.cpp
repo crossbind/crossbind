@@ -36,20 +36,12 @@ const std::string NO_LIST = "Projects needs the network to read your account's l
 const std::string SIGN_IN_TO_COMPILE = "Sign in to compile your own C++ and Rust. The samples run as they are.";
 const std::string SIGN_IN_TO_DELETE = "Sign in again to delete your account.";
 
-std::string unreachableCloud(const std::string &failure) { return said("crossbind cannot reach crossbind cloud: {reason}", {{"reason", failure}}); }
-
 // A cloud on this machine is a test's: its sheet is one of its own, which asks its user nothing first.
 bool isOnThisMachine() { return config().api.rfind("http://127.0.0.1:", 0) == 0 || config().api.rfind("http://localhost:", 0) == 0; }
 
 // A sign-in under way: its call, the verifier its challenge is of and the state it drew, both before its page is
 // given; its page; whether a sheet of the system's may show it; whether its code is being traded; and on Windows and Linux
 // what closes the port its return comes to.
-std::string authOrigin() {
-    if (config().api == "https://api.crossbind.dev") return "https://auth.crossbind.dev";
-    if (config().api == "https://api-staging.crossbind.dev") return "https://auth-staging.crossbind.dev";
-    return {};
-}
-
 struct SignIn {
     explicit SignIn(Call call) : call(std::move(call)), verifier(toBase64url(randomBytes(DRAWN_BYTES))), state(toBase64url(randomBytes(DRAWN_BYTES))) {}
 
@@ -125,20 +117,7 @@ void trade(const std::shared_ptr<SignIn> &attempt, const Returned &returned, std
         };
         if (failure) return failed(unreachableCloud(*failure));
         if (status != 200) return failed(cloudWords(answer, said("crossbind cloud did not finish the sign-in: start again.")));
-        const std::string token = textOf(answer["access_token"]);
-        const Account account{textOf(answer["account"]["id"]), textOf(answer["account"]["name"])};
-        if (token.empty() || account.id.empty() || account.name.empty()) return failed(said("crossbind cloud signed the app in with an answer it cannot read: start again."));
-        // A sign-in ended meanwhile, by its user or by a newer one, keeps no token: the cloud signs this one out again.
-        if (!endSignIn(attempt)) {
-            told(said(ENDED));
-            askCloud("DELETE", "/v1/token", token, "", [](Failure, int, Value) {});
-            return;
-        }
-        keepSignIn(account, token, [attempt, account, told](bool isKept, std::vector<std::string> dropped) {
-            for (const std::string &old : dropped) askCloud("DELETE", "/v1/token", old, "", [](Failure, int, Value) {});
-            told(said("Signed in to crossbind as {account}. You can close this tab.", {{"account", account.name}}));
-            attempt->call.resolve(Value::Object{{"account", Value::Object{{"id", account.id}, {"name", account.name}}}, {"keyring", isKept}});
-        });
+        finishSignIn(answer, attempt->call, [attempt] { return endSignIn(attempt); }, told);
     });
 }
 
@@ -468,11 +447,40 @@ void removeSnapshot(Call call) {
 
 }  // namespace
 
+std::string authOrigin() {
+    if (config().api == "https://api.crossbind.dev") return "https://auth.crossbind.dev";
+    if (config().api == "https://api-staging.crossbind.dev") return "https://auth-staging.crossbind.dev";
+    return {};
+}
+
+std::string unreachableCloud(const std::string &failure) { return said("crossbind cannot reach crossbind cloud: {reason}", {{"reason", failure}}); }
+
+void finishSignIn(const Value &answer, Call call, std::function<bool()> end, std::function<void(const std::string &words)> told) {
+    const std::string token = textOf(answer["access_token"]);
+    const Account account{textOf(answer["account"]["id"]), textOf(answer["account"]["name"])};
+    if (token.empty() || account.id.empty() || account.name.empty()) {
+        const std::string words = said("crossbind cloud signed the app in with an answer it cannot read: start again.");
+        told(words);
+        if (end()) call.reject(words);
+        return;
+    }
+    if (!end()) {
+        told(said(ENDED));
+        askCloud("DELETE", "/v1/token", token, "", [](Failure, int, Value) {});
+        return;
+    }
+    keepSignIn(account, token, [call, account, told](bool isKept, std::vector<std::string> dropped) {
+        for (const std::string &old : dropped) askCloud("DELETE", "/v1/token", old, "", [](Failure, int, Value) {});
+        told(said("Signed in to crossbind as {account}. You can close this tab.", {{"account", account.name}}));
+        call.resolve(Value::Object{{"account", Value::Object{{"id", account.id}, {"name", account.name}}}, {"keyring", isKept}});
+    });
+}
+
 void askCloud(const std::string &method, const std::string &path, const std::string &token, const std::string &body,
     std::function<void(Failure failure, int status, Value answer)> done) {
     crossbind::Request::Headers headers{{"Accept", "application/json"}};
     if (!token.empty()) headers.emplace_back("Authorization", "Bearer " + token);
-    const bool oauth = path == "/oauth/token";
+    const bool oauth = path.rfind("/oauth/", 0) == 0;
     if (!body.empty()) headers.emplace_back("Content-Type", oauth ? "application/x-www-form-urlencoded" : "application/json");
     try {
         crossbind::fetch(method, (oauth ? authOrigin() : config().api) + path, headers, body, [done](Failure failure, crossbind::FetchResponse response) {

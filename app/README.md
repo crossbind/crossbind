@@ -196,7 +196,8 @@ Language, whose every language the flow chooses in turn, the page's words, its d
 (but the tabs in the Simulator); no request off the app; an edit kept across the app's restart, and Reset; the theme as the system's, and on a phone as the system turns it;
 on Android, right after them, Back on a step a script opened, and at Learn's root the entries the history holds and how
 many Backs leave the app, which the run prints.
-With the account (`e2e/account.js`): the sign-in, a wrong number, Cancel, one started over another; Projects
+With the account (`e2e/account.js`): the sign-in, a wrong number, Cancel, one started over another; a TV's sign-in, by the link of its
+QR code, approved on its network and on another, and denied; Projects
 signed out, empty, listed, unread, read by no timer in a quiet minute; the sessions that stop, each with its words; links
 signed out, with the app open and at a cold start; the dev session's and a snapshot's Open sheets, a snapshot changed
 since it was opened and one gone as it showed; Settings' sign-out, the deletion and the projects' data, Clear data…;

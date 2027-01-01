@@ -113,4 +113,14 @@ export default {
         'Kompilowanie wymaga sieci. Przykłady działają bez zmian.',
     'Removing a snapshot needs the network.': 'Usunięcie migawki wymaga sieci.',
     'crossbind cloud did not remove the snapshot: try again.': 'crossbind cloud nie usunął migawki: spróbuj ponownie.',
+    'That was not the number shown where you approved. Start again.':
+        'To nie była liczba pokazana przy zatwierdzaniu. Zacznij od nowa.',
+    'The sign-in was denied. Start again if that was not you.':
+        'Logowanie odrzucono. Jeśli to nie twoja decyzja, zacznij od nowa.',
+    'The code ran out after 10 minutes. Start again.': 'Kod wygasł po 10 minutach. Zacznij od nowa.',
+    'crossbind cloud did not start the sign-in: try again.':
+        'crossbind cloud nie rozpoczął logowania: spróbuj ponownie.',
+    'This code no longer works. Start again on your TV.': 'Ten kod już nie działa. Zacznij od nowa na telewizorze.',
+    'Sign in again to approve your TV.': 'Zaloguj się ponownie, aby zatwierdzić telewizor.',
+    'Scan the code on your TV again.': 'Zeskanuj ponownie kod z telewizora.',
 };

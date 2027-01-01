@@ -128,4 +128,18 @@ export default {
     'This step was not allowed to show a menu.': 'Этому шагу не разрешили показать меню.',
     'This step asks to play a rhythm you feel.': 'Этот шаг просит воспроизвести ощутимый ритм.',
     'This step was not allowed to play a rhythm you feel.': 'Этому шагу не разрешили воспроизвести ощутимый ритм.',
+    'Scan this with your phone.': 'Отсканируйте этот код телефоном.',
+    'Or open {page} and enter this code:': 'Или откройте {page} и введите этот код:',
+    'Type the number your phone shows. It gets one try.':
+        'Введите число, которое показывает телефон. Есть только одна попытка.',
+    Number: 'Число',
+    'Open on your phone': 'Открыть на телефоне',
+    'Sign in on your TV': 'Вход на телевизоре',
+    'Sign in here first, then approve your TV.': 'Сначала войдите здесь, затем подтвердите вход на телевизоре.',
+    'Approve only if your TV shows this code and you started this yourself.':
+        'Подтверждайте, только если телевизор показывает этот код и вы сами начали вход.',
+    Approve: 'Подтвердить',
+    Deny: 'Отклонить',
+    'Type this number on your TV. It gets one try.': 'Введите это число на телевизоре. Есть только одна попытка.',
+    'Approved. Your TV signs in now.': 'Подтверждено. Телевизор выполняет вход.',
 };

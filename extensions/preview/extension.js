@@ -25,9 +25,9 @@ function cloudOf(cloud, snapshots) {
 const LOCAL_NETWORK = 'crossbind Lab connects to your computer over the local network to open your project.';
 
 // The crossbind app's previews of the account it is signed in to: the sign-in in one pass, which returns as a link of
-// the app's own scheme or, on Windows and Linux, to the loopback, and the token in the system's store; the account's
-// list, the opener and the proxy of a session's origin, with links of the app's scheme and, on a phone, of
-// crossbind.dev/open; and what a page asks to use and the files dropped on it, by the page's role, in place of the
+// the app's own scheme or, on Windows and Linux, to the loopback, a TV's by a code, and the token in the system's store;
+// the account's list, the opener and the proxy of a session's origin, with links of the app's scheme and, on a phone, of
+// crossbind.dev/open and a TV's crossbind.dev/tv; and what a page asks to use and the files dropped on it, by the page's role, in place of the
 // host's page-permissions and page-drops, a project's camera, microphone and location at the app's own question. With
 // projects: false, an app without Projects: the sign-in, the token and the compiles alone, with no role of the host's,
 // no link of crossbind.dev, no local network and no plain http.
@@ -61,8 +61,8 @@ export default function preview({ cloud = 'production', snapshots, projects = tr
             ...(projects ? { roles: ['page-permissions', 'page-drops'] } : {}),
             options: ({ app }) => ({ ...asked, version: app.version, ...(projects ? {} : { projects }) }),
             urlSchemes: ['dev.crossbind.lab'],
-            ...(projects ? { links: ['crossbind.dev/open'] } : {}),
-            sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp', 'native/words.cpp'],
+            ...(projects ? { links: ['crossbind.dev/open', 'crossbind.dev/tv'] } : {}),
+            sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/codes.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp', 'native/words.cpp'],
             macos: apple,
             ios: apple,
             windows: { sources: ['native/windows.cpp', 'native/loopback.cpp'], libraries: ['advapi32', 'bcrypt', 'comctl32', 'ws2_32'] },

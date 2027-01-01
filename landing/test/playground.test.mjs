@@ -178,12 +178,14 @@ test('/login and /login/ lead to the account\'s page on crossbind cloud', () => 
     ]);
 });
 
-test('/device and /device/ lead to the device page on crossbind cloud', () => {
+test('/device and a TV\'s /tv lead to the device page on crossbind cloud', () => {
     const rules = source('../public/_redirects').split('\n').map((line) => line.trim().split(/\s+/));
 
-    assert.deepEqual(rules.filter(([from]) => from.startsWith('/device')), [
+    assert.deepEqual(rules.filter(([from]) => /^\/(?:device|tv)/.test(from)), [
         ['/device', 'https://api.crossbind.dev/device', '302'],
         ['/device/', 'https://api.crossbind.dev/device', '302'],
+        ['/tv', 'https://api.crossbind.dev/device', '302'],
+        ['/tv/', 'https://api.crossbind.dev/device', '302'],
     ]);
 });
 

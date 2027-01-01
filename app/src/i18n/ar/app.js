@@ -130,4 +130,17 @@ export default {
     'This step was not allowed to show a menu.': 'لم يُسمح لهذه الخطوة بعرض قائمة.',
     'This step asks to play a rhythm you feel.': 'تطلب هذه الخطوة تشغيل إيقاع محسوس.',
     'This step was not allowed to play a rhythm you feel.': 'لم يُسمح لهذه الخطوة بتشغيل إيقاع محسوس.',
+    'Scan this with your phone.': 'يُرجى مسح هذا الرمز بهاتفك.',
+    'Or open {page} and enter this code:': 'أو يُرجى فتح {page} وإدخال هذا الرمز:',
+    'Type the number your phone shows. It gets one try.': 'يُرجى كتابة الرقم الذي يعرضه هاتفك. تُتاح محاولة واحدة فقط.',
+    Number: 'الرقم',
+    'Open on your phone': 'الفتح على هاتفك',
+    'Sign in on your TV': 'تسجيل الدخول على التلفاز',
+    'Sign in here first, then approve your TV.': 'يُرجى تسجيل الدخول هنا أولًا، ثم الموافقة على التلفاز.',
+    'Approve only if your TV shows this code and you started this yourself.':
+        'لا تجوز الموافقة إلا إذا كان التلفاز يعرض هذا الرمز وكنت من بدأ هذه العملية.',
+    Approve: 'موافقة',
+    Deny: 'رفض',
+    'Type this number on your TV. It gets one try.': 'يُرجى كتابة هذا الرقم على التلفاز. تُتاح محاولة واحدة فقط.',
+    'Approved. Your TV signs in now.': 'تمت الموافقة. يجري الآن تسجيل الدخول على التلفاز.',
 };

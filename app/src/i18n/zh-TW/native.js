@@ -102,4 +102,11 @@ export default {
     'Compiling needs the network. The samples run as they are.': '編譯需要網路。範例可以照常執行。',
     'Removing a snapshot needs the network.': '移除快照需要網路。',
     'crossbind cloud did not remove the snapshot: try again.': 'crossbind cloud 未移除快照：請再試一次。',
+    'That was not the number shown where you approved. Start again.': '這不是核准時顯示的數字。請重新開始。',
+    'The sign-in was denied. Start again if that was not you.': '登入遭到拒絕。如果不是你本人拒絕的，請重新開始。',
+    'The code ran out after 10 minutes. Start again.': '代碼已在 10 分鐘後逾時。請重新開始。',
+    'crossbind cloud did not start the sign-in: try again.': 'crossbind cloud 未能開始登入：請再試一次。',
+    'This code no longer works. Start again on your TV.': '此代碼已失效。請在電視上重新開始。',
+    'Sign in again to approve your TV.': '請重新登入以核准你的電視。',
+    'Scan the code on your TV again.': '請再次掃描電視上的碼。',
 };

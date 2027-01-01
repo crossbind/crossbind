@@ -166,6 +166,8 @@
 /login/ https://api.crossbind.dev/login 302
 /device https://api.crossbind.dev/device 302
 /device/ https://api.crossbind.dev/device 302
+/tv https://api.crossbind.dev/device 302
+/tv/ https://api.crossbind.dev/device 302
 
 # Splats, after every exact address
 

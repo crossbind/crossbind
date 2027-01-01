@@ -76,6 +76,10 @@ const WORDS = {
     checkFirst: 'crossbind opens the preview it checked last: check it first.',
     cancelled: 'The sign-in was cancelled. You can close this tab.',
     signInToCompile: 'Sign in to compile your own C++ and Rust. The samples run as they are.',
+    wrongNumber: 'That was not the number shown where you approved. Start again.',
+    denied: 'The sign-in was denied. Start again if that was not you.',
+    noCode: 'This code no longer works. Start again on your TV.',
+    signInToApprove: 'Sign in again to approve your TV.',
 };
 
 const root = resolve(import.meta.dirname, '..');
@@ -298,11 +302,12 @@ async function relaunch() {
     return launch();
 }
 
-// A link of crossbind.dev/open the system hands the running phone app, as a scan of a QR code does: on Android an app
+// A link of crossbind.dev the system hands the running phone app, as a scan of a QR code does: on Android an app
 // link, to the app that names its package, as once the site verified it; on iOS a user activity of the web, which the
 // fixture's hook hands the scene's delegate as iOS does.
-async function handLink(session) {
-    const url = `https://crossbind.dev/open/?s=${session}`;
+const handLink = (session) => handUrl(`https://crossbind.dev/open/?s=${session}`);
+
+async function handUrl(url) {
     if (platform === 'ios') {
         await valueOf('the link handed as iOS hands one', { do: 'handLink', url });
         return;
@@ -318,6 +323,7 @@ function applicationIdOf(apk) {
 // A link of the app's own scheme, which a desktop's /open/ page opens it with.
 const linkOf = (session) => `dev.crossbind.lab://open?s=${session}`;
 const NO_SESSION = 'no-session';
+const TV_CODE = 'NPCC-CNQN';
 const NO_PREVIEW = 'This link opens no preview.';
 const originName = (account, projectId) => createHash('sha256').update(`crossbind-origin.${account.id}.${projectId}`).digest('hex').slice(0, 32);
 const originUrl = (origin) => (isHttpOrigin ? `http://${origin}.localhost/` : `crossbind://${origin}/`);
@@ -947,6 +953,7 @@ async function checkAccounts(dev, snapshot) {
     expect(signedOut.revoked === true && cloud.calls.some((call) => call.call === 'DELETE /v1/token'), `the sign-out was ${JSON.stringify(signedOut)}`);
     const { keyring } = await signInMain();
     await checkSeveral();
+    await checkTvs();
     // An id that reaches a URL's path is checked for its form first: none of these asks crossbind cloud.
     const before = cloud.calls.length;
     for (const odd of ['../account', `${dev.id.slice(1)}/`, `${dev.id}A`]) {
@@ -981,6 +988,46 @@ async function checkSeveral() {
     expect(cloud.calls.filter(({ call }) => call === 'DELETE /v1/token').length === revoked + 1, 'the token an account had before was not revoked');
     const unknown = await errorOf('an account not signed in', { do: 'useAccount', account: ACCOUNTS.other.id });
     expect(unknown === 'crossbind is not signed in to this account.', `an account not signed in answered ${unknown}`);
+}
+
+// A TV's sign-in by a code, which every device's native code makes: approved with no number, as on one network; with the
+// number typed; with a wrong one; and denied. Each that signs in adds the account, which signs out again. And a phone's
+// side: a TV's code looked up and decided with an account signed in, and the links that bring one.
+async function signInTv({ typed, ...decision }) {
+    const shown = endpoint.waitForNote((note) => note.event === 'tv' && note.message?.code, LINE_MS, "the TV's code");
+    const signing = valueOf("the TV's sign-in", { do: 'signInWithCode', number: typed });
+    const { message } = await shown;
+    expect(/^[B-Z]{4}-[B-Z]{4}$/.test(message.code) && message.page === `${CLOUD.cloud}/device` && message.link === `${message.page}?code=${message.code}`, `the TV showed ${JSON.stringify(message)}`);
+    cloud.decideTv(message.code, { account: ACCOUNTS.other, ...decision });
+    return signing;
+}
+async function checkTvs() {
+    const { main, empty, other } = ACCOUNTS;
+    for (const number of [null, 47]) {
+        const { signedIn, after } = await signInTv({ number, typed: number });
+        expect(signedIn.value?.account?.id === other.id && shownIds(after) === shownIds({ accounts: [other, main, empty] }), `a TV approved with the number ${number} answered ${JSON.stringify({ signedIn, after })}`);
+        await valueOf("the sign-out of the TV's account", { do: 'signOut' });
+    }
+    const wrong = await signInTv({ number: 47, typed: 48 });
+    expect(wrong.signedIn.error === WORDS.wrongNumber && shownIds(wrong.after) === shownIds({ accounts: [main, empty] }), `a wrong number answered ${JSON.stringify(wrong)}`);
+    const denied = await signInTv({ isApproved: false });
+    expect(denied.signedIn.error === WORDS.denied, `a TV denied answered ${JSON.stringify(denied)}`);
+    expect(await errorOf('a number no TV waits for', { do: 'signInNumber', number: 47 }) === 'This sign-in has ended. Start again in crossbind.', 'a number no TV waits for was taken');
+
+    for (const number of [null, 53]) {
+        cloud.setTvNumber(number);
+        const tv = cloud.startTv();
+        const asks = await valueOf("a TV's code looked up", { do: 'lookUpTv', code: tv.code, account: main.id });
+        expect(asks.code === tv.code && asks.label.includes('Android TV') && asks.country === 'TR', `a TV's code read ${JSON.stringify(asks)}`);
+        const answered = await valueOf("a TV's code approved", { do: 'decideTv', code: tv.code, account: empty.id, approve: true });
+        expect(answered.number === number && tv.status === 'approved' && tv.account.id === empty.id, `a TV approved answered ${JSON.stringify(answered)}, ${tv.status}`);
+    }
+    cloud.setTvNumber(null);
+    const refused = cloud.startTv();
+    await valueOf("a TV's code denied", { do: 'decideTv', code: refused.code, account: main.id, approve: false });
+    expect(refused.status === 'denied', `a TV denied was ${refused.status}`);
+    expect(await errorOf("a code that ended", { do: 'lookUpTv', code: refused.code, account: main.id }) === WORDS.noCode, 'a code that ended was looked up');
+    expect(await errorOf('a code for an account not signed in', { do: 'lookUpTv', code: refused.code, account: other.id }) === WORDS.signInToApprove, 'a code was looked up with an account not signed in');
 }
 
 // The token's other calls: a compile, a snapshot's removal, and an id the list does not hold, refused before any call.
@@ -1079,17 +1126,17 @@ async function checkSessions(address) {
     const second = await secondProject(address);
 
     // 2, a link at the app's start: on the desktop the system's argument, on a phone handed to the app as it runs.
-    const loaded = await launch(isPhone ? [] : [linkOf(dev.id), linkOf(NO_SESSION)]);
+    const loaded = await launch(isPhone ? [] : [linkOf(dev.id), linkOf(NO_SESSION), `dev.crossbind.lab://tv?code=${TV_CODE}`]);
     let { links } = loaded;
     if (isPhone) {
         links = [];
-        for (const session of [dev.id, NO_SESSION]) {
+        for (const path of [`open/?s=${dev.id}`, `open/?s=${NO_SESSION}`, `tv?code=${TV_CODE}`]) {
             const linked = endpoint.waitForNote((note) => note.event === 'link', LINE_MS, 'a link handed to the app');
-            await handLink(session);
+            await handUrl(`https://crossbind.dev/${path}`);
             links.push((await linked).link);
         }
     }
-    expect(JSON.stringify(links) === JSON.stringify([{ session: dev.id }, { message: NO_PREVIEW }]), `the app's page got the links ${JSON.stringify(links)}`);
+    expect(JSON.stringify(links) === JSON.stringify([{ session: dev.id }, { message: NO_PREVIEW }, { tv: TV_CODE }]), `the app's page got the links ${JSON.stringify(links)}`);
     // Each Windows runner's WebView2 Runtime, which its image brings.
     if (isWindows) console.log(`PROJECTS WEBVIEW2 ${await webView2Version()}`);
     // A token a run before left on the device.

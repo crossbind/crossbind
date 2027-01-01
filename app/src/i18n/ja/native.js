@@ -107,4 +107,11 @@ export default {
     'Compiling needs the network. The samples run as they are.': 'コンパイルには、ネットワークが必要です。サンプルはそのまま実行できます。',
     'Removing a snapshot needs the network.': 'スナップショットの削除には、ネットワークが必要です。',
     'crossbind cloud did not remove the snapshot: try again.': 'crossbind cloud がスナップショットを削除できませんでした。もう一度お試しください。',
+    'That was not the number shown where you approved. Start again.': '承認したときに表示された数字と違います。最初からやり直してください。',
+    'The sign-in was denied. Start again if that was not you.': 'サインインが拒否されました。心当たりがない場合は、最初からやり直してください。',
+    'The code ran out after 10 minutes. Start again.': '10 分が経過したため、コードの有効期限が切れました。最初からやり直してください。',
+    'crossbind cloud did not start the sign-in: try again.': 'crossbind cloud がサインインを開始できませんでした。もう一度お試しください。',
+    'This code no longer works. Start again on your TV.': 'このコードはもう使えません。テレビで最初からやり直してください。',
+    'Sign in again to approve your TV.': 'テレビを承認するには、もう一度サインインしてください。',
+    'Scan the code on your TV again.': 'テレビのコードをもう一度読み取ってください。',
 };

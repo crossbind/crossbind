@@ -24,8 +24,8 @@ snapshot host. A test names a cloud on its machine's loopback and its snapshot h
 `preview({ cloud: 'http://127.0.0.1:8686', snapshots: 'http://127.0.0.1:8687' })`. Neither a link nor a page changes it.
 
 `preview({ projects: false })` makes an app without Projects: the extension registers the account's functions alone,
-`account`, `useAccount`, `signIn`, `openSignInPage`, `signOut`, `deleteAccount` and `compile`, and none of the others, below, which
-the app then does not have. It takes neither of the host's roles, whose own `page-permissions` and `page-drops` answer
+`account`, `useAccount`, `signIn`, `openSignInPage`, a TV's two, `signOut`, `deleteAccount` and `compile`, and none of the others,
+below, which the app then does not have. It takes neither of the host's roles, whose own `page-permissions` and `page-drops` answer
 the app's page, hooks nothing of a page or a window, takes no link but the sign-in's, and declares no site's link, no
 local network or App Transport Security key on macOS and iOS, and no plain http on Android: of its URL schemes it keeps
 the app's own, by which the sign-in comes back. `projects` is `true` where it is left out, and anything but a boolean
@@ -49,6 +49,15 @@ location.href = (await preview.open(sessions[0].id)).url;
   of 127.0.0.1 that the sign-in waits on alone (RFC 8252); the code and the sign-in's own verifier get the account's
   token. It resolves `{ account, keyring }`, as `account()` gives them, `null` where its user closed the system's
   sheet or pressed Cancel on the page, and rejects with the words to show; a sign-in started over it, or its `signal`, ends it.
+- On a TV, which has no browser to sign in with, `signIn()` signs in with a code approved on a phone (RFC 8628). It sends
+  `{ code, page, link }`: the code, the page that takes it, and that page with the code in it, for a QR code. A phone
+  on the TV's own network approves it and the TV is signed in. On another network the phone shows a number of two
+  digits once it approved, and the TV's page hears `{ number: true }` and hands over what its user typed with
+  `signInNumber(number)`, one try. A code lasts ten minutes, and a code denied, a wrong number or an old code reject with the
+  words to show.
+- `lookUpTv({ code, account })` and `decideTv({ code, account, approve })` are the phone's side, by one of its accounts:
+  what asks and from which country, then Approve or Deny, which resolves `{ number }`, `null` where the TV needs none. The
+  cloud takes the code of a TV alone there, never one of `crossbind login`.
 - `account()` gives the account in use and `accounts`, all signed in, five at most, each with a token of its own in the
   system's store. A sign-in adds one and uses it; `useAccount(id)` uses another, whose list is read anew, and the
   preview open of the one before ends. `signOut()`, `deleteAccount()` and a token the cloud no longer takes leave the
@@ -67,7 +76,7 @@ location.href = (await preview.open(sessions[0].id)).url;
   elsewhere, signs the device out, as a list read so does, and rejects with the words to sign in.
 - `links()` gives the links of `dev.crossbind.lab://open?s=<session>`, and on iOS and Android of
   `https://crossbind.dev/open/?s=<session>`, that opened the app; each names a session alone, which the page opens
-  from the account's list.
+  from the account's list. A TV's QR code, `https://crossbind.dev/tv?code=<code>`, comes as `{ tv: code }`.
 - `ended()` gives the previews that ended other than by `close()`: `{ message }` for one the extension ended, as a
   snapshot no longer listed or a sign-out, and `{}` for one its user closed from the preview's menu or with Back; later
   ones come as the event `preview.ended`.

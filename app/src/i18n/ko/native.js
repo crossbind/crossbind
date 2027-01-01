@@ -106,4 +106,11 @@ export default {
     'Compiling needs the network. The samples run as they are.': '컴파일하려면 네트워크가 필요합니다. 샘플은 그대로 실행됩니다.',
     'Removing a snapshot needs the network.': '스냅샷을 제거하려면 네트워크가 필요합니다.',
     'crossbind cloud did not remove the snapshot: try again.': 'crossbind cloud가 스냅샷을 제거하지 못했습니다. 다시 시도하세요.',
+    'That was not the number shown where you approved. Start again.': '승인할 때 표시된 숫자가 아닙니다. 다시 시작하세요.',
+    'The sign-in was denied. Start again if that was not you.': '로그인이 거부되었습니다. 직접 거부하지 않았다면 다시 시작하세요.',
+    'The code ran out after 10 minutes. Start again.': '10분이 지나 코드가 만료되었습니다. 다시 시작하세요.',
+    'crossbind cloud did not start the sign-in: try again.': 'crossbind cloud가 로그인을 시작하지 못했습니다. 다시 시도하세요.',
+    'This code no longer works. Start again on your TV.': '이 코드는 더 이상 사용할 수 없습니다. TV에서 다시 시작하세요.',
+    'Sign in again to approve your TV.': 'TV를 승인하려면 다시 로그인하세요.',
+    'Scan the code on your TV again.': 'TV의 코드를 다시 스캔하세요.',
 };

@@ -115,4 +115,14 @@ export default {
     'Removing a snapshot needs the network.': 'Anlık görüntüyü kaldırmak için ağ bağlantısı gerekir.',
     'crossbind cloud did not remove the snapshot: try again.':
         'crossbind cloud anlık görüntüyü kaldırmadı: yeniden deneyin.',
+    'That was not the number shown where you approved. Start again.':
+        'Yazdığınız sayı, onayladığınız yerde görünen sayı değildi. Yeniden başlatın.',
+    'The sign-in was denied. Start again if that was not you.':
+        'Oturum açma reddedildi. Reddeden siz değilseniz yeniden başlatın.',
+    'The code ran out after 10 minutes. Start again.': 'Kodun süresi 10 dakika sonra doldu. Yeniden başlatın.',
+    'crossbind cloud did not start the sign-in: try again.':
+        'crossbind cloud oturum açmayı başlatmadı: yeniden deneyin.',
+    'This code no longer works. Start again on your TV.': 'Bu kod artık geçerli değil. TV’nizde yeniden başlatın.',
+    'Sign in again to approve your TV.': 'TV’nizi onaylamak için yeniden oturum açın.',
+    'Scan the code on your TV again.': 'TV’nizdeki kodu yeniden okutun.',
 };

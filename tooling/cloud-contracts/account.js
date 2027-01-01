@@ -23,8 +23,9 @@ export const POLL_WORDS = Object.freeze({
 });
 
 const PLATFORMS = Object.freeze({
-    ios: 'iOS', ipados: 'iPadOS', android: 'Android', macos: 'macOS', windows: 'Windows', linux: 'Linux',
+    ios: 'iOS', ipados: 'iPadOS', android: 'Android', macos: 'macOS', windows: 'Windows', linux: 'Linux', androidtv: 'Android TV',
 });
+const TVS = Object.freeze(['androidtv']);
 // A release's version, a prerelease's too ("2.0.0-beta.79"), and a system's ("27.1", "10.0.26100").
 const VERSION = /^\d{1,4}\.\d{1,4}\.\d{1,4}(-[a-z]{1,8}\.\d{1,4})?$/;
 const SYSTEM_VERSION = /^\d{1,5}(\.\d{1,5}){0,2}$/;
@@ -41,3 +42,6 @@ export function deviceLabel(body) {
     if (typeof body.platform !== 'string' || !Object.hasOwn(PLATFORMS, body.platform) || typeof body.os !== 'string' || !SYSTEM_VERSION.test(body.os)) return null;
     return `crossbind app ${body.version} on ${PLATFORMS[body.platform]} ${body.os}`;
 }
+
+// Whether the crossbind app asks from a TV, which signs in by a code; every other device of its signs in in one pass.
+export const isTvApp = (body) => body?.client === 'app' && TVS.includes(body.platform);

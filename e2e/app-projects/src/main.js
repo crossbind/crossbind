@@ -44,6 +44,18 @@ async function signIn({ sheet = false } = {}) {
     return { messages, signedIn, after: await preview.account() };
 }
 
+// A TV's sign-in by a code, which any device's native code makes: each message goes to the run as it comes, and the number,
+// where one is asked for, is the step's.
+async function signInWithCode({ number }) {
+    const signedIn = await outcome(invoke('preview.signInWithCode', {}, {
+        onMessage: (message) => {
+            note({ event: 'tv', message });
+            if (message.number) preview.signInNumber(number).catch((error) => note({ event: 'tv', error: failure(error) }));
+        },
+    }));
+    return { signedIn, after: await preview.account() };
+}
+
 // A check that stops, and what it leaves: no origin served, and nothing to open.
 async function refuses({ session, origin }) {
     const checked = await outcome(preview.check(session));
@@ -116,6 +128,10 @@ const STEPS = {
     account: () => preview.account(),
     useAccount: ({ account }) => preview.useAccount(account),
     signIn,
+    signInWithCode,
+    signInNumber: ({ number }) => preview.signInNumber(number),
+    lookUpTv: ({ code, account }) => preview.lookUpTv(code, account),
+    decideTv: ({ code, account, approve }) => preview.decideTv(code, account, approve),
     signOut: () => preview.signOut(),
     deleteAccount: () => preview.deleteAccount(),
     sessions: () => preview.sessions(),
