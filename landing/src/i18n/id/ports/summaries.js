@@ -1,5 +1,6 @@
 // What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Indonesian.
 export default {
+    'Columnar data and the Parquet file format': 'Data kolumnar dan format file Parquet',
     'HTTP, HTTPS and file-transfer client library': 'Pustaka klien HTTP, HTTPS, dan transfer file',
     'Streaming XML parser': 'Parser XML streaming',
     'Raster and vector geospatial data processing': 'Pemrosesan data geospasial raster dan vektor',

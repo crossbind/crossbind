@@ -1,6 +1,26 @@
 {
   "ports": [
     {
+      "name": "arrow",
+      "npm": "@crossbind/extension-arrow",
+      "category": "database",
+      "summary": "Columnar data and the Parquet file format",
+      "nativeVersion": "27.0.0",
+      "license": "Apache-2.0",
+      "homepage": "https://crossbind.dev/extensions/arrow/",
+      "targets": [
+        "wasm",
+        "android",
+        "ios",
+        "wasi",
+        "darwin",
+        "linux",
+        "linuxmusl",
+        "win32"
+      ],
+      "binCommands": []
+    },
+    {
       "name": "curl",
       "npm": "@crossbind/extension-curl",
       "category": "network",

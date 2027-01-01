@@ -1,0 +1,33 @@
+{
+    "name": "@crossbind/extension-arrow-darwin",
+    "version": "2.0.0-beta.94",
+    "nativeVersion": "27.0.0",
+    "description": "macOS build of the precompiled Apache Arrow and Parquet libraries, built with crossbind. Use it together with the main package @crossbind/extension-arrow.",
+    "homepage": "https://crossbind.dev/extensions/arrow/",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "type": "module",
+    "license": "Apache-2.0",
+    "keywords": [
+        "arrow",
+        "parquet",
+        "apache-arrow",
+        "crossbind",
+        "crossbind-library",
+        "macos",
+        "node",
+        "node-api"
+    ],
+    "scripts": {
+        "build": "crossbind build",
+        "clear": "rm -rf .crossbind dist",
+        "prepublishOnly": "crossbind build"
+    },
+    "dependencies": {
+        "@crossbind/extension-arrow": "workspace:^",
+        "@crossbind/extension-zstd-darwin": "workspace:^",
+        "@crossbind/extension-zlib-darwin": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    }
+}

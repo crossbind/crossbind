@@ -1,3 +1,4 @@
+import arrow from '@crossbind/extension-arrow';
 import conan from '@crossbind/extension-conan';
 import cpp from '@crossbind/extension-cpp';
 import curl from '@crossbind/extension-curl';
@@ -43,7 +44,7 @@ export default (options) => ({
     root: import.meta.dirname,
     ...(options === undefined ? {} : { options }),
     // What its ready packages are built with.
-    features: { curl: true, hdf5: false, jpeg2000: false, tools: false },
+    features: { curl: true, hdf5: false, jpeg2000: false, parquet: false, tools: false },
     extensions: ({ features }) => [
         cpp({
             // GDAL's C API; its C++ headers come without a stable ABI.
@@ -67,6 +68,7 @@ export default (options) => ({
         ...(features.jpeg2000 ? [conan({ openjpeg: '2.5.3' })] : []),
         // Its threads need pthread_setcancelstate, which Android has not. GDAL locks its calls itself.
         ...(features.hdf5 ? [conan({ hdf5: { version: '2.3.0', options: { enable_cxx: false, hl: false }, cmake: { HDF5_ENABLE_THREADS: false } } })] : []),
+        ...(features.parquet ? [arrow()] : []),
     ],
     library: {
         passEnv: ['GDAL_*', 'CPL_*', 'OGR_*', 'VSI*'],
@@ -153,6 +155,12 @@ export default (options) => ({
                     '-DHDF5_NO_FIND_PACKAGE_CONFIG_FILE=ON', '-DHDF5_USE_STATIC_LIBRARIES=ON',
                     // Its recipe calls it libhdf5 on Windows.
                     `-DHDF5_C_INCLUDE_DIR=${dir}/include`, `-DHDF5_hdf5_LIBRARY_RELEASE=${Object.values(libs)[0]}`,
+                ]),
+                `-DGDAL_USE_ARROW=${deps.arrow ? 'ON' : 'OFF'}`, `-DGDAL_USE_PARQUET=${deps.arrow ? 'ON' : 'OFF'}`, '-DGDAL_USE_ARROWDATASET=OFF', '-DGDAL_USE_ARROWCOMPUTE=OFF',
+                ...found(deps.arrow, ({ dir }) => [
+                    `-DArrow_DIR=${dir}/lib/cmake/Arrow`, `-DParquet_DIR=${dir}/lib/cmake/Parquet`, '-DARROW_USE_STATIC_LIBRARIES=ON',
+                    // By the names Arrow's own files look for it.
+                    `-DZSTD_ROOT=${deps.zstd.dir}`, `-DZSTD_LIB=${deps.zstd.libs.zstd}`,
                 ]),
                 `-DBUILD_APPS=${features.tools ? 'ON' : 'OFF'}`,
                 // A static archive does not say what it needs: every one of them at the end of the programs' links.

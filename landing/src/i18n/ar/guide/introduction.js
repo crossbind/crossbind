@@ -13,8 +13,8 @@ export default {
     'Rust works the same way: import a `.rs` file of the app, or a crates.io crate with `cargo:`. See [Rust](/guide/rust/).':
         'ويعمل Rust بالطريقة نفسها: يُستورد ملف `.rs` من التطبيق، أو حزمة crate من crates.io باستخدام `cargo:`. والتفاصيل في [Rust](/guide/rust/).',
     'Libraries you do not have to build': 'مكتبات لا حاجة إلى بنائها',
-    '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        'تأتي 16 مكتبة C و C++\u200e مبنية مسبقًا باسم `@crossbind/extension-<name>`: GDAL و OpenSSL و SQLite و GEOS و PROJ وغيرها، مبنية من مصادر المشروع الأصلي بإصدارات مثبَّتة. يكفي تثبيت المتغيّر الخاص بمنصتك واستيراد ملف الرأس الخاص به؛ ولا يُحوَّل برمجيًا إلا كودك أنت وطبقات الربط والربط النهائي.',
+    '17 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        'تأتي 17 مكتبة C و C++\u200e مبنية مسبقًا باسم `@crossbind/extension-<name>`: GDAL و OpenSSL و SQLite و GEOS و PROJ وغيرها، مبنية من مصادر المشروع الأصلي بإصدارات مثبَّتة. يكفي تثبيت المتغيّر الخاص بمنصتك واستيراد ملف الرأس الخاص به؛ ولا يُحوَّل برمجيًا إلا كودك أنت وطبقات الربط والربط النهائي.',
     'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/prebuilt-libraries/); every library is listed under [Libraries](/extensions/#libraries).':
         'يغطي `initNative()` واحد كل ملف رأس مستورد. والمزيد في [المكتبات المبنية مسبقًا](/guide/prebuilt-libraries/)؛ وكل مكتبة مدرجة في [المكتبات](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':

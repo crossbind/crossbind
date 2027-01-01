@@ -1,4 +1,7 @@
 {
+    "arrow": {
+        "summary": "Columnar data and the Parquet file format"
+    },
     "curl": {
         "summary": "HTTP, HTTPS and file-transfer client library"
     },

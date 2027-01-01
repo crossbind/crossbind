@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import upath from 'upath';
 import { expect, test } from 'vitest';
+import arrow from '../../../extensions/arrow/base/index.js';
 import curl from '../../../extensions/curl/base/index.js';
 import gdal from '../../../extensions/gdal/base/index.js';
 import spatialite from '../../../extensions/spatialite/base/index.js';
@@ -74,8 +75,52 @@ test('GDAL reads HDF5 where the project asks for it, under the name its recipe g
     expect(argsOf(gdal, { platform: 'linux' })).toContain('-DGDAL_USE_HDF5=OFF');
 });
 
+test('GDAL reads and writes Parquet where the project asks for it', () => {
+    const isArrowBrought = (parquet) => broughtBy({ ...gdal(), features: { parquet } }, 'wasm').some(({ name }) => name === 'arrow');
+    expect(isArrowBrought(false)).toBe(false);
+    expect(isArrowBrought(true)).toBe(true);
+
+    const deps = { arrow: { dir: '/a', libs: { arrow: '/a/libarrow.a', parquet: '/a/libparquet.a' } }, zstd: { dir: '/z', libs: { zstd: '/z/libzstd.a' } } };
+    expect(argsOf(gdal, { platform: 'wasm', deps })).toEqual(expect.arrayContaining(['-DGDAL_USE_ARROW=ON', '-DGDAL_USE_PARQUET=ON', '-DArrow_DIR=/a/lib/cmake/Arrow']));
+    expect(argsOf(gdal, { platform: 'wasm' })).toEqual(expect.arrayContaining(['-DGDAL_USE_ARROW=OFF', '-DGDAL_USE_PARQUET=OFF']));
+});
+
 test('GDAL links the clock HDF5 reads on Windows, with HDF5 alone', () => {
     const flags = (hdf5) => gdal().library.linkFlags({ platform: 'windows', features: { hdf5 } });
     expect(flags(true)).toContain('-lwinpthread');
     expect(flags(false)).toEqual(['-lpsapi']);
+});
+
+const editedArrow = (platform, file, text) => arrow().library.recipe.edits({ platform })
+    .filter(({ files, find }) => files.includes(file) && (typeof find === 'string' ? text.includes(find) : text.search(find) >= 0))
+    .reduce((result, { find, replace }) => result.replace(find, replace), text);
+const THIRD_PARTY = 'cpp/cmake_modules/ThirdpartyToolchain.cmake';
+
+test('Arrow ships the license of every library it builds itself, each from a text its package holds', () => {
+    const { bundled, recipe } = arrow().library;
+    expect(bundled.map(({ name }) => name).sort()).toEqual(['boost', 'brotli', 'lz4', 'simdjson', 'snappy', 'thrift', 'uriparser', 'xsimd']);
+    const copied = Object.entries(recipe.copyToSource);
+    for (const [file] of copied) expect(fs.existsSync(`${EXTENSIONS}/arrow/base/${file}`), file).toBe(true);
+    expect(bundled.flatMap(({ files }) => files).sort()).toEqual(copied.map(([, to]) => to).sort());
+});
+
+test('Arrow tells what it builds itself the processor, and every word of a compiler launcher', () => {
+    const told = editedArrow('android', THIRD_PARTY, '    -DCMAKE_OSX_SYSROOT=${CMAKE_OSX_SYSROOT}');
+    for (const name of ['CMAKE_OSX_SYSROOT', 'CMAKE_OSX_ARCHITECTURES', 'ANDROID_ABI', 'ANDROID_PLATFORM']) expect(told).toContain(`-D${name}=\${${name}}`);
+
+    const launchers = ['C', 'CXX'].map((language) => `file(TO_CMAKE_PATH "\${CMAKE_${language}_COMPILER_LAUNCHER}" EP_CMAKE_${language}_COMPILER_LAUNCHER)`).join('\n');
+    expect(editedArrow('linux', THIRD_PARTY, launchers)).toBe(['C', 'CXX']
+        .map((language) => `string(REPLACE ";" \${EP_LIST_SEPARATOR} EP_CMAKE_${language}_COMPILER_LAUNCHER "\${CMAKE_${language}_COMPILER_LAUNCHER}")`).join('\n'));
+});
+
+test('Arrow leaves out what WASI lacks on WASI alone', () => {
+    const signals = '#  define ARROW_HAVE_SIGACTION 1';
+    expect(editedArrow('wasi', 'cpp/src/arrow/util/io_util.h', signals)).toBe('#  define ARROW_HAVE_SIGACTION 0');
+    expect(editedArrow('linux', 'cpp/src/arrow/util/io_util.h', signals)).toBe(signals);
+});
+
+test('Arrow starts no threads on the web and WASI, where nothing may wait for them', () => {
+    const deps = { zlib: { dir: '/z', libs: { z: '/z/libz.a' } }, zstd: { dir: '/s', libs: { zstd: '/s/libzstd.a' } } };
+    for (const platform of ['wasm', 'wasi']) expect(argsOf(arrow, { platform, deps }), platform).toContain('-DARROW_ENABLE_THREADING=OFF');
+    expect(argsOf(arrow, { platform: 'linux', deps })).toContain('-DARROW_ENABLE_THREADING=ON');
 });

@@ -25,6 +25,7 @@ export const NAPI_TARGET = 'standalone-napi';
 
 // How upstream spells its own name; the family slug is the fallback for a port not listed here.
 const DISPLAY_NAMES = {
+    arrow: 'Apache Arrow',
     curl: 'cURL',
     expat: 'Expat',
     gdal: 'GDAL',

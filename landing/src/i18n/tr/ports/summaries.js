@@ -1,5 +1,6 @@
 // What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Turkish.
 export default {
+    'Columnar data and the Parquet file format': 'Sütun tabanlı veri ve Parquet dosya biçimi',
     'HTTP, HTTPS and file-transfer client library': 'HTTP, HTTPS ve dosya aktarımı istemci kütüphanesi',
     'Streaming XML parser': 'Akış tabanlı XML ayrıştırıcı',
     'Raster and vector geospatial data processing': 'Raster ve vektör coğrafi veri işleme',

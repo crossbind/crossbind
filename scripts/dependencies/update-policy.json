@@ -37,6 +37,7 @@
         }
     },
     "nativeSecurity": {
+        "arrow": { "repository": "apache/arrow", "tag": "apache-arrow-{version}" },
         "curl": { "repository": "curl/curl", "tag": "curl-{versionUnderscore}" },
         "expat": { "repository": "libexpat/libexpat", "tag": "R_{versionUnderscore}" },
         "gdal": { "repository": "OSGeo/gdal", "tag": "v{version}" },

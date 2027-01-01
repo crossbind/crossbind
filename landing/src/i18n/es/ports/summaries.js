@@ -1,5 +1,6 @@
 // What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Spanish.
 export default {
+    'Columnar data and the Parquet file format': 'Datos en columnas y el formato de archivo Parquet',
     'HTTP, HTTPS and file-transfer client library': 'Biblioteca cliente para HTTP, HTTPS y transferencia de archivos',
     'Streaming XML parser': 'Analizador XML por flujos',
     'Raster and vector geospatial data processing': 'Procesamiento de datos geoespaciales ráster y vectoriales',

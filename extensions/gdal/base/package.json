@@ -8,6 +8,7 @@
     "type": "module",
     "license": "MIT",
     "dependencies": {
+        "@crossbind/extension-arrow": "workspace:^",
         "@crossbind/extension-conan": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^",
         "@crossbind/extension-curl": "workspace:^",

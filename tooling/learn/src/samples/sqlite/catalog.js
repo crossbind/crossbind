@@ -2,6 +2,7 @@
 export const catalogAsSql = `
 create table libraries (name text, category text);
 insert into libraries values
+    ('Apache Arrow', 'Database'),
     ('cURL', 'Networking'),
     ('Expat', 'Text'),
     ('GDAL', 'Geospatial'),

@@ -217,7 +217,7 @@ export const EXTENSION_MAP = {
 // grid with nothing to write here.
 const SHOWCASE_ORDER = [
     'gdal', 'openssl', 'sqlite3', 'proj', 'geos', 'tiff', 'webp', 'spatialite',
-    'curl', 'zlib', 'zstd', 'jpegturbo', 'expat', 'iconv', 'geotiff', 'lerc',
+    'curl', 'arrow', 'zlib', 'zstd', 'jpegturbo', 'expat', 'iconv', 'geotiff', 'lerc',
 ];
 const showcaseRank = (family) => {
     const rank = SHOWCASE_ORDER.indexOf(family);

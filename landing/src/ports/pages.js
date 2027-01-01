@@ -122,7 +122,7 @@ const SHIPPED_FOR = [
     ['wasm', msg('Web and Node.js')], ['android', msg('Android')], ['ios', msg('iOS')], ['darwin', msg('macOS')],
     ['linux', msg('Linux')], ['linuxmusl', msg('Linux (musl)')], ['win32', msg('Windows')], ['wasi', msg('WASI')],
 ];
-const shippedEverywhere = SHIPPED_FOR.filter(([target]) => PORTS.every((port) => publishedTarget(port, target))).map(([, label]) => label);
+const shippedEverywhere = SHIPPED_FOR.filter(([target]) => PORTS.filter(({ published }) => published).every((port) => publishedTarget(port, target))).map(([, label]) => label);
 
 // "… and shipped for Web and Node.js, Android and iOS": what the release ships every library for, if anything, under
 // the Libraries heading of /extensions/.
