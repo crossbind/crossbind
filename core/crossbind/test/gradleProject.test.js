@@ -528,6 +528,13 @@ describe("an Android app's Gradle project", () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
+    test("an old WebView's screen opens Google Play, which Android shows an app that asks for it alone", () => {
+        const main = upath.join(import.meta.dirname, '../../../extensions/app/android/app/src/main');
+        const [, play] = fs.readFileSync(upath.join(main, 'java/dev/crossbind/app/OldWebView.java'), 'utf8').match(/setPackage\("([^"]+)"\)/);
+
+        expect(fs.readFileSync(upath.join(main, 'AndroidManifest.xml'), 'utf8')).toMatch(new RegExp(`<queries>\\s*<package android:name="${play}" />\\s*</queries>`));
+    });
+
     test('is not written from no part at all', () => {
         expect(() => writeGradleProject(path.join(os.tmpdir(), 'crossbind-none'), { parts: [], id: 'a.b', version: { name: '1', code: 1 } }))
             .toThrow('no part of the Android app demo-app is built');
