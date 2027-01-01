@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { archiveOf, ask, named } from '../config/library.js';
 import download, { extractArchive } from '../kit/download.js';
-import { configure } from '../kit/recipe.js';
+import { cmake as cmakeBuild, configure } from '../kit/recipe.js';
 import withLock from '../kit/lock.js';
 import { configFileOf } from '../utils/configFile.js';
 import loadJson from '../utils/loadJson.js';
@@ -90,6 +90,9 @@ function edit(root, { files, find, replace }) {
         fs.writeFileSync(file, after);
     }
 }
+
+// Our CFLAGS replace the -O2 a configure or a makefile has of its own; CMake's level is its build type's.
+const levelOf = target => (target.buildType === 'release' ? ['-O2'] : []);
 
 function contextOf(config, target) {
     const context = archiveOf(config, target);
@@ -214,7 +217,7 @@ export async function prepareRecipe(config, target) {
     }
     const deps = Object.values(base.deps).flatMap(dep => Object.values(dep.libs))
         .map(file => [file, file && fs.existsSync(file) ? getFileHash(file) : null]);
-    const key = digest([tree, compilerKey(config, target), args, buildEnv, base.libType, Object.keys(base.libs), ask(config.library.compileFlags, base), base.version, { ...base.features }, deps, copied(assets), String(recipe.build)]);
+    const key = digest([tree, compilerKey(config, target), args, buildEnv, base.libType, Object.keys(base.libs), ask(config.library.compileFlags, base), base.version, { ...base.features }, deps, copied(assets), String(recipe.build), ...(recipe.build === cmakeBuild ? [] : levelOf(target))]);
     return { source, key, assets, base, args, buildEnv };
 }
 
@@ -243,8 +246,9 @@ export function runRecipe(config, target, run, prepared) {
             probe = linkProbe(toolchain, target, work, (program, args) => run(program, args, stage, target, { console: true }));
         }
         if (probe && cmake) argv = [...argv, probe.cmake];
+        const level = cmake ? [] : levelOf(target);
         const env = options.buildOnly ? {} : {
-            CFLAGS: include(toolchain.cFlags ?? flags), CXXFLAGS: include(flags),
+            CFLAGS: include([...level, ...toolchain.cFlags ?? flags]), CXXFLAGS: include([...level, ...flags]),
             LDFLAGS: [...libPaths, ...(configureLibs ? [] : toolchain.linkFlags)].join(' '),
             LIBS: [...(configured ? libs : []), buildEnv.LIBS, configured && probe?.object, ...configureLibs ?? []].filter(Boolean).join(' '),
         };

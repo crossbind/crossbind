@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import * as kit from '../src/kit/index.js';
-import { prepareRecipe, withRecipeSources } from '../src/actions/recipe.js';
+import { prepareRecipe, runRecipe, withRecipeSources } from '../src/actions/recipe.js';
 
 let root;
 beforeEach(() => {
@@ -180,4 +180,28 @@ test('TurboJPEG prefixes its private error table alongside its other bundled zli
     writeFiles(root, { ['input/' + file]: '#ifdef Z_PREFIX\n#  define Z_PREFIX_SET\n#endif\n' });
     const { source } = await prepare({ edits: turbo().library.recipe.edits });
     expect(fs.readFileSync(source + '/' + file, 'utf8')).toContain('#  define z_errmsg tj_z_errmsg\n#endif');
+});
+
+// The flags a program of the recipe finds in CFLAGS.
+function flagsOf(build, { buildType = 'release', ...settings } = {}) {
+    const seen = [];
+    const config = project({ build, buildEnv: () => ({ CFLAGS: '-DRECIPE' }) }, settings);
+    runRecipe(config, { ...target, buildType }, (program, args, stage, _, { params }) => {
+        seen.push(params.find(param => param.startsWith('CFLAGS='))?.slice(7).split(' '));
+    });
+    return seen[0];
+}
+
+test('a release build optimizes what configure or make compiles, whose own -O2 our CFLAGS replace', () => {
+    for (const program of ['./configure', './Configure', 'make']) {
+        expect(flagsOf(({ run }) => run([program]))).toContain('-O2');
+        expect(flagsOf(({ run }) => run([program]), { buildType: 'debug' })).not.toContain('-O2');
+    }
+});
+
+test("a library's own -O comes after it, and CMake keeps its build type's", () => {
+    const flags = flagsOf(({ run }) => run(['./configure']), { compileFlags: ['-Os'] });
+    expect(flags.indexOf('-Os')).toBeGreaterThan(flags.indexOf('-O2'));
+    expect(flags.indexOf('-DRECIPE')).toBeGreaterThan(flags.indexOf('-Os'));
+    expect(flagsOf(({ run }) => run(['cmake', '/src']))).not.toContain('-O2');
 });
