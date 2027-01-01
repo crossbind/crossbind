@@ -497,6 +497,17 @@ describe('installing the packages of any source', () => {
         expect(install.mock.calls[0][1].libraries).toEqual([]);
     });
 
+    test('packages stage again once a library they can be built against is built', async () => {
+        const { installPackageSources } = await importFresh();
+        const { config: zlib } = libraryOf('zlib', '1.4');
+        const unbuilt = { ...zlib, paths: { output: upath.join(scratch, 'not-built-yet') } };
+        const withLibrary = (library) => ({ ...configOf(sourceWith({})), allDependencies: [library] });
+        await installPackageSources(withLibrary(unbuilt), [TARGET]);
+
+        expect(await installPackageSources(withLibrary(unbuilt), [TARGET])).toBe(false);
+        expect(await installPackageSources(withLibrary(zlib), [TARGET])).toBe(true);
+    });
+
     test('packages stage again when a library they can be built against moves to another version', async () => {
         const { installPackageSources } = await importFresh();
         const at = (version) => ({ ...configOf(sourceWith({})), allDependencies: [libraryOf('zlib', version).config] });
