@@ -4,7 +4,9 @@
 // snapshot host of its own behind the gate of its key, and a compile; and servers that answer a session's check as the
 // run tells them, on the run machine's own address. Each call is recorded. A home of the run's own, whose credentials
 // sign crossbind app preview in, keeps this machine's own sign-in out of it.
-import { createHash, createHmac, randomBytes } from 'node:crypto';
+import {
+    createHash, createHmac, randomBytes, randomInt,
+} from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createServer as tcpServer } from 'node:net';
@@ -29,7 +31,7 @@ const WAITING_PAGE = '<!doctype html><meta charset="utf-8"><title>Sign in to the
 const s256 = (text) => createHash('sha256').update(text).digest('base64url');
 // The code a TV shows, of letters that make no word, as the cloud draws it.
 const CODE_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
-const drawnTvCode = () => [...randomBytes(8)].map((byte) => CODE_LETTERS[byte % CODE_LETTERS.length]).join('').replace(/^.{4}/, '$&-');
+const drawnTvCode = () => Array.from({ length: 8 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join('').replace(/^.{4}/, '$&-');
 const TV_LABEL = 'crossbind app 1.0.0 on Android TV 12';
 const SESSION_PATH = /^\/v1\/sessions\/([A-Za-z0-9_-]{22})$/;
 const SNAPSHOT_PATH = /^\/v1\/snapshots\/([A-Za-z0-9_-]{22})$/;
