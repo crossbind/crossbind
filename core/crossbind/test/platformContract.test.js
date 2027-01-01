@@ -44,6 +44,13 @@ test('all machines have a platform package, a compiler, and the pinned image or 
     }
 });
 
+test.each(['linux', 'linuxmusl'])('a %s library has each function apart, so a linker leaves out the unused ones', (platform) => {
+    for (const arch of ['arm64', 'x64']) {
+        const { compileFlags } = toolchainFor({}, { ...target, platform, arch });
+        expect(compileFlags).toEqual(expect.arrayContaining(['-ffunction-sections', '-fdata-sections']));
+    }
+});
+
 test('iOS compiler flags use the CMake minimum without bitcode and Android uses the NDK symbol tool', () => {
     for (const [arch, flag] of [['device', '-miphoneos-version-min='], ['simulator', '-mios-simulator-version-min=']]) {
         const { compileFlags, linkFlags, cmake } = toolchainFor({}, { ...target, platform: 'ios', arch });
