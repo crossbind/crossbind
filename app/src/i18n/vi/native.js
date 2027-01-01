@@ -113,4 +113,14 @@ export default {
         'Cần có mạng để biên dịch. Các ví dụ vẫn chạy như hiện có.',
     'Removing a snapshot needs the network.': 'Cần có mạng để gỡ một snapshot.',
     'crossbind cloud did not remove the snapshot: try again.': 'crossbind cloud chưa gỡ snapshot: hãy thử lại.',
+    'That was not the number shown where you approved. Start again.':
+        'Đó không phải số đã hiển thị khi bạn chấp thuận. Hãy bắt đầu lại.',
+    'The sign-in was denied. Start again if that was not you.':
+        'Yêu cầu đăng nhập đã bị từ chối. Hãy bắt đầu lại nếu đó không phải là bạn.',
+    'The code ran out after 10 minutes. Start again.': 'Mã đã hết hạn sau 10 phút. Hãy bắt đầu lại.',
+    'crossbind cloud did not start the sign-in: try again.': 'crossbind cloud chưa bắt đầu đăng nhập: hãy thử lại.',
+    'This code no longer works. Start again on your TV.':
+        'Mã này không còn dùng được. Hãy bắt đầu lại trên TV của bạn.',
+    'Sign in again to approve your TV.': 'Hãy đăng nhập lại để chấp thuận TV của bạn.',
+    'Scan the code on your TV again.': 'Hãy quét lại mã trên TV của bạn.',
 };

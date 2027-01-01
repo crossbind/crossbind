@@ -9,12 +9,16 @@ import Learn from './Learn.jsx';
 import { setLanguage, t } from './i18n/index.js';
 import { nativeWords } from './nativeWords.js';
 import { APP_NAME } from './name.js';
+import OutsideLink from './OutsideLink.jsx';
 import Playground from './Playground.jsx';
 import Projects from './Projects.jsx';
 import Settings from './Settings.jsx';
 import SignIn from './SignIn.jsx';
+import TvApproval from './TvApproval.jsx';
 import { SITE_DEMO, areasOf, browserLanguage, followTheme } from './parts.js';
-import { IN_APP, IS_PHONE, mountTabs, selectTab } from './phone.js';
+import {
+    IN_APP, IS_PHONE, IS_TV, mountTabs, selectTab,
+} from './phone.js';
 import { takeUpdate } from './updates.js';
 import { useWide } from './wide.js';
 import './styles.css';
@@ -52,12 +56,17 @@ function App({ started }) {
     const [cleared, setCleared] = useState([]);
     const [left, setLeft] = useState(null);
     const [signIn, setSignIn] = useState(0);
+    const [tvCode, setTvCode] = useState(null);
 
-    // What the extension held for the page: a link, which opens its session, or says why it opens none; a preview that
-    // ended, Projects' with its words where it has them; and a clearing that ended, Settings' with what stays. A build
-    // without Projects hears and asks for none of them.
+    // What the extension held for the page: a link, which opens its session, asks about its TV's code, or says why it
+    // opens none; a preview that ended, Projects' with its words where it has them; and a clearing that ended, Settings'
+    // with what stays. A build without Projects hears and asks for none of them.
     const heard = {
         link: (link) => {
+            if (link.tv) {
+                setTvCode(link.tv);
+                return;
+            }
             setArea('Projects');
             if (link.session) setLinked({ session: link.session });
             else setNote({ words: t(link.message) });
@@ -124,6 +133,11 @@ function App({ started }) {
         setState(now);
     };
     const readAccounts = async (words) => setAccounts(await preview.account(), words);
+    // After a call the cloud answered signed out: the accounts as they are left.
+    const readGone = async () => {
+        const now = await preview.account();
+        if (now.accounts.length !== state.accounts.length) setAccounts(now);
+    };
     const useAccount = async (id) => setAccounts(await preview.useAccount(id), null);
     // A compile with the account's token, which the extension makes: what is left of the day from its answer, and the
     // device signed out where the cloud answered so.
@@ -139,6 +153,10 @@ function App({ started }) {
         }
     };
     const account = state?.account;
+    // A sign-in takes its button away, and a remote's user is somewhere at all times.
+    useEffect(() => {
+        if (IS_TV && signIn > 0 && account && document.activeElement === document.body) document.querySelector('.areas [aria-current]')?.focus();
+    }, [account?.id]);
     const startSignIn = () => setSignIn((count) => count + 1);
     const benches = {
         account, compile, left, onSignIn: startSignIn,
@@ -184,7 +202,9 @@ function App({ started }) {
                     ))}
                 </nav>
             )}
+            {accounts && __APP_PROJECTS__ && <TvApproval code={tvCode} state={state} onSignIn={startSignIn} onRefused={readGone} onClose={() => setTvCode(null)} />}
             {accounts && <SignIn attempt={signIn} onSignedIn={() => readAccounts(null)} />}
+            {IS_TV && <OutsideLink />}
         </>
     );
 }

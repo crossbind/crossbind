@@ -9,7 +9,7 @@ import {
 } from '../../e2e/app-projects/e2e/cloud.mjs';
 import { KEPT_ALIVE_MS } from '../../e2e/app-projects/e2e/endpoint.mjs';
 import { registeredFunctions } from '../../e2e/app-projects/e2e/function-names.mjs';
-import { linkOf as linkFor } from './links.mjs';
+import { linkOf as linkFor, tvLinkOf } from './links.mjs';
 import { CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT } from './test-build.mjs';
 
 // The run's side of the account, Projects and Settings (e2e/account.js is the page's): crossbind cloud stood in for on
@@ -282,6 +282,17 @@ export async function standIn({
         compiled: () => ({ edited: Boolean(lastProject?.files?.['native/native.cpp']?.includes(EDIT)) }),
         revoke: () => cloud.revokeApps(),
         link: ({ session }) => app.handLink(linkOf(session)),
+        // A TV that asks to sign in, whose QR code's link the run hands the app, and what the app answered it.
+        tvLink: async ({ number = null }) => {
+            cloud.setTvNumber(number);
+            const tv = cloud.startTv();
+            await app.handLink(tvLinkOf(tv.code, { isAndroid: app.isAndroid }));
+            return { code: tv.code };
+        },
+        tvDecided: ({ code }) => {
+            const { status, account } = cloud.tvOf(code);
+            return { status, account: account?.name ?? null };
+        },
         // The app sent to the background, then a link handed, which brings it back to the front.
         linkWhileAway: async ({ session }) => {
             const url = linkOf(session);

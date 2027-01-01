@@ -69,6 +69,13 @@ export function accountProblems({
     ofProjects("the dev session's Open sheet", () => check(opened?.lines.title === `Open ${DEV}?` && shown(opened.lines.terms) === shown(['Runs as', 'From']) && opened.lines.lines[0] === MAIN
         && /^\S+:\d+, this network$/.test(opened.lines.lines[1]) && !opened.lines.remove, `the dev session's Open sheet read ${shown(opened?.lines)}`));
 
+    const tv = one('TV');
+    const isAsked = ({ asked }) => asked.code && asked.label === 'crossbind app 1.0.0 on Android TV 12 · Türkiye' && asked.account === MAIN;
+    ofProjects("a TV's sign-in, approved and denied", () => check(tv && isAsked(tv.near) && isAsked(tv.far)
+        && shown(tv.near.answered) === shown({ number: null, words: 'Approved. Your TV signs in now.', status: 'approved', account: MAIN })
+        && shown(tv.far.answered) === shown({ number: '53', words: 'Type this number on your TV. It gets one try.', status: 'approved', account: MAIN })
+        && shown(tv.denied) === shown({ status: 'denied', account: MAIN }), `a TV's sign-in showed ${shown(tv)}`));
+
     const listed = one('LIST');
     const row = (name) => listed?.rows.find((each) => each.name === name);
     ofProjects('the list', () => check(listed?.side === MAIN && /^\S+:\d+$/.test(row(DEV)?.sub ?? '') && row('e2e snapshot')?.sub === 'snapshot v1', `the list read ${shown(listed)}`));

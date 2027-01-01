@@ -128,4 +128,17 @@ export default {
     'This step was not allowed to show a menu.': 'Temu krokowi nie pozwolono pokazać menu.',
     'This step asks to play a rhythm you feel.': 'Ten krok prosi o odtworzenie wyczuwalnego rytmu.',
     'This step was not allowed to play a rhythm you feel.': 'Temu krokowi nie pozwolono odtworzyć wyczuwalnego rytmu.',
+    'Scan this with your phone.': 'Zeskanuj ten kod telefonem.',
+    'Or open {page} and enter this code:': 'Albo otwórz {page} i wpisz ten kod:',
+    'Type the number your phone shows. It gets one try.': 'Wpisz liczbę, którą pokazuje telefon. Masz jedną próbę.',
+    Number: 'Liczba',
+    'Open on your phone': 'Otwórz na telefonie',
+    'Sign in on your TV': 'Zaloguj się na telewizorze',
+    'Sign in here first, then approve your TV.': 'Najpierw zaloguj się tutaj, a potem zatwierdź telewizor.',
+    'Approve only if your TV shows this code and you started this yourself.':
+        'Zatwierdź tylko wtedy, gdy telewizor pokazuje ten kod, a logowanie rozpoczęto z twojej inicjatywy.',
+    Approve: 'Zatwierdź',
+    Deny: 'Odrzuć',
+    'Type this number on your TV. It gets one try.': 'Wpisz tę liczbę na telewizorze. Masz jedną próbę.',
+    'Approved. Your TV signs in now.': 'Zatwierdzono. Telewizor właśnie się loguje.',
 };

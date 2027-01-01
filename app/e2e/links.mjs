@@ -7,6 +7,9 @@ const SCHEME = `${LINK_SCHEME}://open?s=`;
 const SITE = 'https://crossbind.dev/open/?s=';
 const ID = /^[A-Za-z0-9_-]+$/;
 
+// The link of a TV's QR code, by the code it shows.
+export const tvLinkOf = (code, { isAndroid }) => (isAndroid ? `https://crossbind.dev/tv?code=${code}` : `${LINK_SCHEME}://tv?code=${code}`);
+
 export function linkOf(session, { isAndroid, newId }) {
     let id = session;
     if (session === 'unlisted') id = newId();

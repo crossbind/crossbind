@@ -113,4 +113,12 @@ export default {
         'Kompilasi memerlukan jaringan. Sampel tetap berjalan apa adanya.',
     'Removing a snapshot needs the network.': 'Menghapus snapshot memerlukan jaringan.',
     'crossbind cloud did not remove the snapshot: try again.': 'crossbind cloud tidak menghapus snapshot: coba lagi.',
+    'That was not the number shown where you approved. Start again.':
+        'Itu bukan angka yang ditampilkan saat Anda menyetujui. Mulai lagi.',
+    'The sign-in was denied. Start again if that was not you.': 'Proses masuk ditolak. Mulai lagi jika itu bukan Anda.',
+    'The code ran out after 10 minutes. Start again.': 'Kode habis masa berlakunya setelah 10 menit. Mulai lagi.',
+    'crossbind cloud did not start the sign-in: try again.': 'crossbind cloud tidak memulai proses masuk: coba lagi.',
+    'This code no longer works. Start again on your TV.': 'Kode ini tidak berlaku lagi. Mulai lagi di TV Anda.',
+    'Sign in again to approve your TV.': 'Masuk lagi untuk menyetujui TV Anda.',
+    'Scan the code on your TV again.': 'Pindai lagi kode di TV Anda.',
 };

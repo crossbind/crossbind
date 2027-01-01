@@ -216,6 +216,19 @@ void withAccount(std::function<void(std::optional<Account> account, std::string 
     else if (shouldRead) readStore();
 }
 
+void withTokenOf(const std::string &id, std::function<void(std::string token)> fn) {
+    withAccount([id, fn](std::optional<Account>, std::string) {
+        std::string token;
+        {
+            std::lock_guard<std::mutex> lock(stateMutex);
+            for (const SignedIn &each : accounts) {
+                if (each.account.id == id) token = each.token;
+            }
+        }
+        fn(token);
+    });
+}
+
 void keepSignIn(Account account, std::string kept, std::function<void(bool isKept, std::vector<std::string> dropped)> done) {
     std::vector<std::string> dropped;
     bool isAnother = false;
@@ -412,16 +425,20 @@ void crossbind_extension_preview(crossbind::Registry &registry) {
     registry.function("preview.account", preview::accountFunction);
     registry.function("preview.useAccount", preview::useAccount);
     preview::addCloudFunctions(registry);
+    preview::addCodeFunctions(registry);
     preview::addWords(registry);
     const bool hasProjects = preview::config().hasProjects;
-    // A link of the app's scheme may return a sign-in. With Projects, another, or on a phone one of crossbind.dev/open,
-    // names a session alone, which the app's page opens from the account's list: the preview open ends, so that the page
-    // shows again and asks for the link as it loads.
+    // A link of the app's scheme may return a sign-in. With Projects, another, or on a phone one of crossbind.dev, names a
+    // session alone, which the app's page opens from the account's list, or the code of a TV that signs in: the preview open
+    // ends, so that the page shows again and asks for the link as it loads.
     registry.onOpenUrl([hasProjects](const crossbind::OpenUrl &open) {
         if (preview::takeSignInLink(open.url) || !hasProjects) return;
+        const std::optional<std::string> tv = preview::linkedTvCode(open.url);
         const std::string session = preview::linkedSession(open.url).value_or("");
         preview::endPreview();
-        if (session.empty()) preview::holdEvent("link", crossbind::Value::Object{{"message", preview::said("This link opens no preview.")}});
+        if (tv && !tv->empty()) preview::holdEvent("link", crossbind::Value::Object{{"tv", *tv}});
+        else if (tv) preview::holdEvent("link", crossbind::Value::Object{{"message", preview::said("Scan the code on your TV again.")}});
+        else if (session.empty()) preview::holdEvent("link", crossbind::Value::Object{{"message", preview::said("This link opens no preview.")}});
         else preview::holdEvent("link", crossbind::Value::Object{{"session", session}});
     });
     // An app without Projects has the account and its compiles alone: none of Projects' functions, no page's request

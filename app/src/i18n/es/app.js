@@ -126,4 +126,18 @@ export default {
     'This step asks to play a rhythm you feel.': 'Este paso pide reproducir un ritmo que se siente.',
     'This step was not allowed to play a rhythm you feel.':
         'No se permitió que este paso reprodujera un ritmo que se siente.',
+    'Scan this with your phone.': 'Escanea esto con tu teléfono.',
+    'Or open {page} and enter this code:': 'O abre {page} e introduce este código:',
+    'Type the number your phone shows. It gets one try.':
+        'Escribe el número que muestra tu teléfono. Solo tienes un intento.',
+    Number: 'Número',
+    'Open on your phone': 'Abrir en tu teléfono',
+    'Sign in on your TV': 'Iniciar sesión en tu TV',
+    'Sign in here first, then approve your TV.': 'Primero inicia sesión aquí y después aprueba tu TV.',
+    'Approve only if your TV shows this code and you started this yourself.':
+        'Aprueba solo si tu TV muestra este código y has empezado esto tú.',
+    Approve: 'Aprobar',
+    Deny: 'Rechazar',
+    'Type this number on your TV. It gets one try.': 'Escribe este número en tu TV. Solo tienes un intento.',
+    'Approved. Your TV signs in now.': 'Aprobado. Tu TV está iniciando sesión.',
 };

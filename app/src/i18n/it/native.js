@@ -113,4 +113,13 @@ export default {
         'Per compilare serve la rete. Gli esempi funzionano già così come sono.',
     'Removing a snapshot needs the network.': 'Per rimuovere uno snapshot serve la rete.',
     'crossbind cloud did not remove the snapshot: try again.': 'crossbind cloud non ha rimosso lo snapshot: riprova.',
+    'That was not the number shown where you approved. Start again.':
+        'Non era il numero mostrato al momento dell’approvazione. Ricomincia.',
+    'The sign-in was denied. Start again if that was not you.':
+        'L’accesso è stato rifiutato. Ricomincia se non sei stato tu.',
+    'The code ran out after 10 minutes. Start again.': 'Il codice è scaduto dopo 10 minuti. Ricomincia.',
+    'crossbind cloud did not start the sign-in: try again.': 'crossbind cloud non ha avviato l’accesso: riprova.',
+    'This code no longer works. Start again on your TV.': 'Questo codice non funziona più. Ricomincia sulla TV.',
+    'Sign in again to approve your TV.': 'Accedi di nuovo per approvare la TV.',
+    'Scan the code on your TV again.': 'Scansiona di nuovo il codice sulla TV.',
 };

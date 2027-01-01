@@ -61,8 +61,8 @@ const withProjects = (cloud) => ({
     fromApp: { ...cloud, version: '1.0.0' },
     app: {
         urlSchemes: ['dev.crossbind.lab'],
-        links: ['crossbind.dev/open'],
-        sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp', 'native/words.cpp'],
+        links: ['crossbind.dev/open', 'crossbind.dev/tv'],
+        sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/codes.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp', 'native/words.cpp'],
         macos: APPLE,
         ios: APPLE,
         windows: { sources: ['native/windows.cpp', 'native/loopback.cpp'], libraries: ['advapi32', 'bcrypt', 'comctl32', 'ws2_32'] },
@@ -138,6 +138,6 @@ test("each function the extension's native sources register is the account's or 
         assert.equal(lists, 1, `${name} is on ${lists} of the account's and Projects' lists`);
     }
     assert.deepEqual([...registered].sort(), [...ACCOUNT_FUNCTIONS, ...PROJECTS_FUNCTIONS].sort());
-    assert.equal(ACCOUNT_FUNCTIONS.length, 8);
-    assert.equal(PROJECTS_FUNCTIONS.length, 8);
+    assert.equal(ACCOUNT_FUNCTIONS.length, 10);
+    assert.equal(PROJECTS_FUNCTIONS.length, 10);
 });

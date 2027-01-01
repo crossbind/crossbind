@@ -125,4 +125,18 @@ export default {
     'This step was not allowed to show a menu.': 'Bu adımın menü göstermesine izin verilmedi.',
     'This step asks to play a rhythm you feel.': 'Bu adım hissedeceğiniz bir ritim çalmak istiyor.',
     'This step was not allowed to play a rhythm you feel.': 'Bu adımın ritim çalmasına izin verilmedi.',
+    'Scan this with your phone.': 'Bunu telefonunuzla okutun.',
+    'Or open {page} and enter this code:': 'Ya da {page} adresini açıp bu kodu girin:',
+    'Type the number your phone shows. It gets one try.':
+        'Telefonunuzda görünen sayıyı yazın. Tek deneme hakkınız var.',
+    Number: 'Sayı',
+    'Open on your phone': 'Telefonunuzda açın',
+    'Sign in on your TV': 'TV’nizde oturum açın',
+    'Sign in here first, then approve your TV.': 'Önce burada oturum açın, sonra TV’nizi onaylayın.',
+    'Approve only if your TV shows this code and you started this yourself.':
+        'Yalnızca TV’niz bu kodu gösteriyorsa ve bunu kendiniz başlattıysanız onaylayın.',
+    Approve: 'Onayla',
+    Deny: 'Reddet',
+    'Type this number on your TV. It gets one try.': 'Bu sayıyı TV’nize yazın. Tek deneme hakkınız var.',
+    'Approved. Your TV signs in now.': 'Onaylandı. TV’nizde oturum açılıyor.',
 };

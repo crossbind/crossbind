@@ -6,6 +6,7 @@ import { t } from './i18n/index.js';
 // a wide page has a sidebar of its own (main.jsx).
 export const IN_APP = Boolean(process.env.CROSSBIND_PLATFORM);
 export const IS_PHONE = IN_APP && ['ios', 'android'].includes(device.platform);
+export const IS_TV = IN_APP && device.formFactor === 'tv';
 
 const SYMBOLS = Object.freeze({
     Learn: 'book', Playground: 'chevron.left.forwardslash.chevron.right', Projects: 'square.stack.3d.up', Settings: 'gearshape',

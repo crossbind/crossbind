@@ -1,6 +1,6 @@
 // crossbind cloud as crossbind app preview and the crossbind app ask it, on this machine and for one run alone: made-up
 // accounts and their tokens, the app's sign-in in one pass, whose page goes back to the app at once for an account the
-// run approves, each account's sessions with their keys, a snapshot crossbind app preview --cloud uploads, served from a
+// run approves, a TV's by a code, which the run or the app decides, each account's sessions with their keys, a snapshot crossbind app preview --cloud uploads, served from a
 // snapshot host of its own behind the gate of its key, and a compile; and servers that answer a session's check as the
 // run tells them, on the run machine's own address. Each call is recorded. A home of the run's own, whose credentials
 // sign crossbind app preview in, keeps this machine's own sign-in out of it.
@@ -27,6 +27,10 @@ const ENDED = 'This sign-in has ended; start it again in the app.';
 // The page of a sign-in no account was approved for, which waits as its person would, signed out.
 const WAITING_PAGE = '<!doctype html><meta charset="utf-8"><title>Sign in to the crossbind app</title><p>Sign in to the crossbind app</p>';
 const s256 = (text) => createHash('sha256').update(text).digest('base64url');
+// The code a TV shows, of letters that make no word, as the cloud draws it.
+const CODE_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
+const drawnTvCode = () => [...randomBytes(8)].map((byte) => CODE_LETTERS[byte % CODE_LETTERS.length]).join('').replace(/^.{4}/, '$&-');
+const TV_LABEL = 'crossbind app 1.0.0 on Android TV 12';
 const SESSION_PATH = /^\/v1\/sessions\/([A-Za-z0-9_-]{22})$/;
 const SNAPSHOT_PATH = /^\/v1\/snapshots\/([A-Za-z0-9_-]{22})$/;
 const BLOCK = 512;
@@ -108,6 +112,10 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
     const calls = [];
     const approvals = new Set();
     const appCodes = new Map();
+    // The TVs' sign-ins by their codes: each { code, deviceCode, status, account, number }.
+    const tvs = new Set();
+    const waitingTv = (code) => [...tvs].find((tv) => tv.code === code && tv.status === 'waiting');
+    const decided = (tv, { isApproved = true, number = null, account }) => Object.assign(tv, { status: isApproved ? 'approved' : 'denied', number, account });
     const tokens = new Map([[CLI_TOKEN, { account: ACCOUNTS.main, kind: 'cli' }]]);
     const sessions = new Map();
     // Every token and key it made or took, for the run to look for where none may be.
@@ -116,7 +124,12 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         secrets.add(secret);
         return secret;
     };
-    const settings = { compiled: () => ({ status: 200, body: COMPILED }) };
+    const settings = { compiled: () => ({ status: 200, body: COMPILED }), tvNumber: null };
+    const startTv = () => {
+        const tv = { code: drawnTvCode(), deviceCode: kept(newKey()), status: 'waiting', account: null, number: null };
+        tvs.add(tv);
+        return tv;
+    };
     // The calls that reach no one, as with the network off: their connection closes as they come.
     const unreachable = new Set();
     // The readings of a session the run holds the answer of until it lets them go, by the session's id.
@@ -172,6 +185,28 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
             tokens.set(token, { account, kind: 'app' });
             return json(answer, 200, { access_token: token, token_type: 'Bearer', account });
         },
+        'POST /v1/device/authorize': (asked, answer, { client, version, platform, os }) => {
+            if (client !== 'app' || platform !== 'androidtv' || ![version, os].every((each) => typeof each === 'string' && each.length > 0)) {
+                return json(answer, 400, { error: 'Update the crossbind app to sign in.' });
+            }
+            const tv = startTv();
+            const page = `http://${asked.headers.host}/device`;
+            return json(answer, 200, {
+                device_code: tv.deviceCode, user_code: tv.code, verification_uri: page, verification_uri_complete: `${page}?code=${tv.code}`, expires_in: 600, interval: 1,
+            });
+        },
+        'POST /v1/device/token': (asked, answer, { device_code: deviceCode, match }) => {
+            const refuse = (error) => json(answer, 400, { error });
+            const tv = [...tvs].find((each) => each.deviceCode === deviceCode);
+            if (!tv) return refuse('expired_token');
+            if (tv.status === 'waiting') return refuse('authorization_pending');
+            if (tv.status === 'approved' && tv.number !== null && match === undefined) return refuse('matching_required');
+            tvs.delete(tv);
+            if (tv.status === 'denied' || (tv.number !== null && match !== tv.number)) return refuse('access_denied');
+            const token = kept(`cbt_${randomBytes(32).toString('base64url')}`);
+            tokens.set(token, { account: tv.account, kind: 'app' });
+            return json(answer, 200, { access_token: token, token_type: 'Bearer', account: tv.account });
+        },
     };
 
     const signedIn = (asked, answer, kinds) => {
@@ -202,6 +237,16 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         if (call === 'GET /v1/account') {
             const held = signedIn(asked, answer, every);
             return held && json(answer, 200, held.account);
+        }
+        if (call === 'POST /v1/device/lookup' || call === 'POST /v1/device/approve') {
+            const held = signedIn(asked, answer, app);
+            if (!held) return null;
+            const { user_code: code, approve } = JSON.parse(text);
+            const tv = waitingTv(code);
+            if (!tv) return json(answer, 404, { error: 'No device is waiting for this code: check it, or start again on the device.' });
+            if (call.endsWith('/lookup')) return json(answer, 200, { code, client: 'app', label: TV_LABEL, country: 'TR', asked: new Date().toISOString(), account: held.account.name });
+            const { number } = decided(tv, { isApproved: approve, number: approve ? settings.tvNumber : null, account: held.account });
+            return json(answer, 200, approve ? { label: TV_LABEL, ...(number === null ? {} : { match: number }) } : { denied: true });
         }
         if (call === 'PUT /v1/sessions/<id>') {
             const held = signedIn(asked, answer, cli);
@@ -364,6 +409,14 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         // The next sign-in's page goes back to the app at once with a code for this account; with isEnded, a code that
         // has ended by the time the app trades it, as one past its two minutes.
         approve: (account, { isEnded = false, isCancelled = false } = {}) => approvals.add({ account, isEnded, isCancelled }),
+        // A TV that asks to sign in, for the app on a phone to decide; the number its approval draws from now on, null on
+        // one network; and a TV's code decided on the cloud's page, with { isApproved, number, account }.
+        startTv,
+        setTvNumber(number) {
+            settings.tvNumber = number;
+        },
+        decideTv: (code, decision) => decided(waitingTv(code), decision),
+        tvOf: (code) => [...tvs].find((tv) => tv.code === code),
         // A session of an account's list, as crossbind app preview would register it.
         list(account, session) {
             const id = newId();

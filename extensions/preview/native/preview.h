@@ -68,6 +68,8 @@ struct Session {
 // every call carries: withAccount gives it, or none and an empty token.
 constexpr std::size_t MOST_ACCOUNTS = 5;
 void withAccount(std::function<void(std::optional<Account> account, std::string token)> fn);
+// The token of an account signed in, in use or not, or an empty one where this id is none's.
+void withTokenOf(const std::string &id, std::function<void(std::string token)> fn);
 // Keeps the account and its token beside the others and uses it, in the system's store where it takes them, then runs done
 // with whether it did and the tokens it no longer keeps: the account's own before, and the one longest unused over the most.
 void keepSignIn(Account account, std::string token, std::function<void(bool isKept, std::vector<std::string> dropped)> done);
@@ -258,6 +260,13 @@ void addWords(crossbind::Registry &registry);
 // status and its answer's JSON, null for none or for one that is no JSON.
 void askCloud(const std::string &method, const std::string &path, const std::string &token, const std::string &body,
     std::function<void(Failure failure, int status, Value answer)> done);
+// Where crossbind cloud signs in, none for a cloud on this machine, whose API does.
+std::string authOrigin();
+std::string unreachableCloud(const std::string &failure);
+// Keeps the account and the token of an answer that signs the app in, and answers its call, once end ends its sign-in. One
+// that had ended meanwhile, by its user or for a newer one, keeps no token: the cloud signs this one out again. told gets
+// the words of how it went.
+void finishSignIn(const Value &answer, crossbind::Call call, std::function<bool()> end, std::function<void(const std::string &words)> told);
 std::optional<Session> sessionOf(const Value &value);
 // The words a refusal of the cloud's carries, or these where it carries none.
 std::string cloudWords(const Value &answer, const std::string &otherwise);
@@ -265,6 +274,9 @@ void addCloudFunctions(crossbind::Registry &registry);
 // A link of the app's scheme that returns a sign-in, as Android hands one over: whether it is one, which the sign-in
 // under way takes where it carries that sign-in's state, and drops otherwise.
 bool takeSignInLink(const std::string &url);
+
+// codes.cpp: a TV's sign-in by a code, and a TV's code decided on a phone.
+void addCodeFunctions(crossbind::Registry &registry);
 
 // values.cpp: JSON, base64url, the forms a value takes before it reaches a URL or an origin, and the account's words.
 Value parseJson(const std::string &text);
@@ -300,6 +312,9 @@ std::optional<std::string> signedInQuery(const std::string &url);
 // The session a link opens: its id for a link of crossbind.dev/open or of the app's scheme, "" for such a link that names
 // none, and none for any other link.
 std::optional<std::string> linkedSession(const std::string &url);
+// The code of a TV's QR code, as NPCC-CNQN, of crossbind.dev/tv or of the app's scheme: "" for such a link that names none,
+// and none for any other link.
+std::optional<std::string> linkedTvCode(const std::string &url);
 std::string signedOutWords();
 std::string emptyListWords(const std::string &account);
 std::string notListedWords(const std::string &account);

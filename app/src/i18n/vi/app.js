@@ -124,4 +124,18 @@ export default {
     'This step was not allowed to show a menu.': 'Bước này không được phép hiện menu.',
     'This step asks to play a rhythm you feel.': 'Bước này xin phát một nhịp mà bạn cảm nhận được.',
     'This step was not allowed to play a rhythm you feel.': 'Bước này không được phép phát nhịp mà bạn cảm nhận được.',
+    'Scan this with your phone.': 'Hãy quét mã này bằng điện thoại.',
+    'Or open {page} and enter this code:': 'Hoặc mở {page} và nhập mã này:',
+    'Type the number your phone shows. It gets one try.':
+        'Nhập số hiển thị trên điện thoại của bạn. Bạn chỉ có một lần thử.',
+    Number: 'Số',
+    'Open on your phone': 'Mở trên điện thoại',
+    'Sign in on your TV': 'Đăng nhập trên TV',
+    'Sign in here first, then approve your TV.': 'Hãy đăng nhập ở đây trước, rồi chấp thuận TV của bạn.',
+    'Approve only if your TV shows this code and you started this yourself.':
+        'Chỉ chấp thuận nếu TV của bạn hiển thị mã này và chính bạn đã bắt đầu việc này.',
+    Approve: 'Chấp thuận',
+    Deny: 'Từ chối',
+    'Type this number on your TV. It gets one try.': 'Nhập số này trên TV của bạn. Bạn chỉ có một lần thử.',
+    'Approved. Your TV signs in now.': 'Đã chấp thuận. TV của bạn đang đăng nhập.',
 };

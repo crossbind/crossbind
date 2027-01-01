@@ -125,4 +125,18 @@ export default {
     'This step asks to play a rhythm you feel.': 'Langkah ini meminta izin memainkan ritme yang dapat Anda rasakan.',
     'This step was not allowed to play a rhythm you feel.':
         'Langkah ini tidak diizinkan memainkan ritme yang dapat Anda rasakan.',
+    'Scan this with your phone.': 'Pindai ini dengan ponsel Anda.',
+    'Or open {page} and enter this code:': 'Atau buka {page} dan masukkan kode ini:',
+    'Type the number your phone shows. It gets one try.':
+        'Ketik angka yang ditampilkan ponsel Anda. Hanya ada satu kesempatan.',
+    Number: 'Angka',
+    'Open on your phone': 'Buka di ponsel Anda',
+    'Sign in on your TV': 'Masuk di TV Anda',
+    'Sign in here first, then approve your TV.': 'Masuk di sini dulu, lalu setujui TV Anda.',
+    'Approve only if your TV shows this code and you started this yourself.':
+        'Setujui hanya jika TV Anda menampilkan kode ini dan Anda sendiri yang memulainya.',
+    Approve: 'Setujui',
+    Deny: 'Tolak',
+    'Type this number on your TV. It gets one try.': 'Ketik angka ini di TV Anda. Hanya ada satu kesempatan.',
+    'Approved. Your TV signs in now.': 'Disetujui. TV Anda sedang masuk.',
 };

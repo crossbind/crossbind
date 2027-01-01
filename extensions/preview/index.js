@@ -1,4 +1,4 @@
-import { events, invoke } from '@crossbind/core-app-page';
+import { device, events, invoke } from '@crossbind/core-app-page';
 
 // The crossbind app's previews of the account it is signed in to, for the app's own page: a page of a project reaches
 // none of these. The token stays in the extension, which makes every call that carries it.
@@ -13,8 +13,16 @@ export const preview = {
     // The sign-in in one pass, beside the accounts signed in, whose account is then in use; five at most, the one longest
     // unused going first. onMessage gets { page } first, crossbind cloud's page for it, which openSignInPage shows;
     // it answers { account, keyring } once that page returns to the app, null where its user closed the system's sheet,
-    // or pressed Cancel on the page, or rejects with what to tell its user; signal ends it.
-    signIn: async ({ onMessage, signal } = {}) => invoke('preview.signIn', {}, { onMessage, signal }),
+    // or pressed Cancel on the page, or rejects with what to tell its user; signal ends it. A TV has no page to show: its
+    // first message is { code, page, link }, the code to approve on that page, as a QR code of link names both, or in this
+    // app on a phone; then, where the two are on different networks, { number: true }, which signInNumber answers.
+    signIn: async ({ onMessage, signal } = {}) => invoke(device.formFactor === 'tv' ? 'preview.signInWithCode' : 'preview.signIn', {}, { onMessage, signal }),
+    // The two digits shown where a TV's code was approved, which get one try.
+    signInNumber: async (number) => invoke('preview.signInNumber', { number }),
+    // A TV's code, as a link brings it, with an account signed in here, by its id: { code, label, country }, what asks to
+    // sign in and from where, "" where the cloud knows no country; and the answer, { number } to type on the TV, null where it needs none.
+    lookUpTv: async (code, account) => invoke('preview.lookUpTv', { code, account }),
+    decideTv: async (code, account, approve) => invoke('preview.decideTv', { code, account, approve }),
     // The page of the sign-in under way, in the system's sign-in sheet on iOS and macOS, a Custom Tab on Android and the
     // default browser on Windows and Linux.
     openSignInPage: async () => invoke('preview.openSignInPage'),
@@ -49,7 +57,8 @@ export const preview = {
     // What a project of projects() keeps on this device removed, in the window of the page that asks, which shows the
     // app's first page again as it ends; it answers as the clearing begins.
     clearData: async (id) => invoke('preview.clearData', { id }),
-    // The links that opened the app since its page loaded, each { session } or { message } for one that names none; the
+    // The links that opened the app since its page loaded, each { session }, { tv }, a TV's code, or { message } for one that
+    // names neither; the
     // previews that ended but by preview.close, each { message } for one the extension ended itself and {} for one its
     // user closed from the preview's menu or with Back; and the clearings that ended, each { id, name, account }, with
     // { message } where something stays. Later ones come as the events preview.link, preview.ended and preview.cleared.

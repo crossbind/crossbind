@@ -528,28 +528,49 @@ std::string escapedPath(const std::string &path) {
     return out;
 }
 
-std::optional<std::string> linkedSession(const std::string &url) {
+namespace {
+
+// The value a link of the app's gives this name, a link of crossbind.dev or of the app's scheme to this path: "" for such a
+// link that gives none, and none for any other link.
+std::optional<std::string> linkValue(const std::string &url, const std::string &path, const std::string &name) {
     const std::size_t query = url.find_first_of("?#");
-    const std::string_view base = std::string_view(url).substr(0, query);
+    std::string_view base = std::string_view(url).substr(0, query);
+    if (!base.empty() && base.back() == '/') base.remove_suffix(1);
     constexpr std::string_view SITE = "https://crossbind.dev";
-    const bool isScheme = equalsFolded(base, "dev.crossbind.lab://open") || equalsFolded(base, "dev.crossbind.lab://open/");
-    const bool isSite = base.size() > SITE.size() && equalsFolded(base.substr(0, SITE.size()), SITE)
-                        && (base.substr(SITE.size()) == "/open" || base.substr(SITE.size()) == "/open/");
+    const bool isScheme = equalsFolded(base, "dev.crossbind.lab://" + path);
+    const bool isSite = equalsFolded(base.substr(0, SITE.size()), SITE) && base.substr(std::min(SITE.size(), base.size())) == "/" + path;
     if (!isScheme && !isSite) return std::nullopt;
     if (query == std::string::npos || url[query] != '?') return std::string();
     const std::size_t fragment = url.find('#', query);
     const std::string_view parts = std::string_view(url).substr(query + 1, fragment == std::string::npos ? std::string::npos : fragment - query - 1);
+    const std::string start = name + "=";
     for (std::size_t from = 0; from <= parts.size();) {
         const std::size_t amp = parts.find('&', from);
         const std::string_view part = parts.substr(from, amp == std::string_view::npos ? std::string_view::npos : amp - from);
-        if (part.substr(0, 2) == "s=") {
-            const std::string session(part.substr(2));
-            return isSessionId(session) ? session : std::string();
-        }
+        if (part.substr(0, start.size()) == start) return std::string(part.substr(start.size()));
         if (amp == std::string_view::npos) break;
         from = amp + 1;
     }
     return std::string();
+}
+
+}  // namespace
+
+std::optional<std::string> linkedSession(const std::string &url) {
+    const std::optional<std::string> session = linkValue(url, "open", "s");
+    return session && !isSessionId(*session) ? std::string() : session;
+}
+
+std::optional<std::string> linkedTvCode(const std::string &url) {
+    static constexpr std::string_view LETTERS = "BCDFGHJKLMNPQRSTVWXZ";
+    static constexpr std::size_t DASH = 4;
+    static constexpr std::size_t CODE_LENGTH = 9;
+    const std::optional<std::string> code = linkValue(url, "tv", "code");
+    if (!code || code->size() != CODE_LENGTH) return code ? std::optional<std::string>("") : std::nullopt;
+    for (std::size_t at = 0; at < CODE_LENGTH; at += 1) {
+        if (at == DASH ? (*code)[at] != '-' : LETTERS.find((*code)[at]) == std::string_view::npos) return std::string();
+    }
+    return code;
 }
 
 std::string signedOutWords() {

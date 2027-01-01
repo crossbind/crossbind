@@ -112,4 +112,13 @@ export default {
         'Для компиляции нужна сеть. Примеры работают и без изменений.',
     'Removing a snapshot needs the network.': 'Чтобы удалить снимок, нужна сеть.',
     'crossbind cloud did not remove the snapshot: try again.': 'crossbind cloud не удалил снимок: попробуйте ещё раз.',
+    'That was not the number shown where you approved. Start again.':
+        'Это не то число, которое было показано при подтверждении. Начните заново.',
+    'The sign-in was denied. Start again if that was not you.':
+        'Вход отклонён. Если это сделали не вы, начните заново.',
+    'The code ran out after 10 minutes. Start again.': 'Срок действия кода истёк через 10 минут. Начните заново.',
+    'crossbind cloud did not start the sign-in: try again.': 'crossbind cloud не начал вход: попробуйте ещё раз.',
+    'This code no longer works. Start again on your TV.': 'Этот код больше не действует. Начните заново на телевизоре.',
+    'Sign in again to approve your TV.': 'Войдите ещё раз, чтобы подтвердить вход на телевизоре.',
+    'Scan the code on your TV again.': 'Отсканируйте код на телевизоре ещё раз.',
 };

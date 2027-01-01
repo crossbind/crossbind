@@ -46,7 +46,8 @@ export interface SignedIn {
     keyring: boolean;
 }
 
-export type SignInMessage = { page: string };
+/** The first message of a sign-in, a TV's with its code and its QR code's address, then a TV's that asks for the number. */
+export type SignInMessage = { page: string; code?: string; link?: string } | { number: true };
 
 export type ConsentKind = 'camera' | 'microphone' | 'location';
 
@@ -73,6 +74,9 @@ export declare const preview: {
     useAccount(id: string): Promise<SignedIn>;
     signIn(options?: { onMessage?: (message: SignInMessage) => void; signal?: AbortSignal }): Promise<{ account: Account; keyring: boolean } | null>;
     openSignInPage(): Promise<void>;
+    signInNumber(number: number): Promise<void>;
+    lookUpTv(code: string, account: string): Promise<{ code: string; label: string; country: string }>;
+    decideTv(code: string, account: string, approve: boolean): Promise<{ number: number | null }>;
     signOut(): Promise<{ revoked: boolean; message?: string }>;
     deleteAccount(): Promise<{ message: string }>;
     sessions(workspace?: string): Promise<{ account: Account | null; sessions: ListedSession[]; message: string | null; organizations?: Organization[]; workspace?: string }>;
@@ -85,7 +89,7 @@ export declare const preview: {
     projects(): Promise<{ projects: NotedProject[] }>;
     takeBack(id: string, kind: ConsentKind): Promise<void>;
     clearData(id: string): Promise<void>;
-    links(): Promise<Array<{ session: string } | { message: string }>>;
+    links(): Promise<Array<{ session: string } | { tv: string } | { message: string }>>;
     ended(): Promise<Array<{ message?: string }>>;
     cleared(): Promise<ClearedProject[]>;
 };

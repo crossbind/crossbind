@@ -116,4 +116,13 @@ export default {
     'Removing a snapshot needs the network.': 'Retirer un instantané nécessite le réseau.',
     'crossbind cloud did not remove the snapshot: try again.':
         'crossbind cloud n’a pas retiré l’instantané\u00a0: réessayez.',
+    'That was not the number shown where you approved. Start again.':
+        'Ce n’était pas le nombre affiché au moment de l’autorisation. Recommencez.',
+    'The sign-in was denied. Start again if that was not you.':
+        'La connexion a été refusée. Recommencez si ce n’était pas vous.',
+    'The code ran out after 10 minutes. Start again.': 'Le code a expiré au bout de 10 minutes. Recommencez.',
+    'crossbind cloud did not start the sign-in: try again.': 'crossbind cloud n’a pas lancé la connexion : réessayez.',
+    'This code no longer works. Start again on your TV.': 'Ce code ne fonctionne plus. Recommencez sur votre télé.',
+    'Sign in again to approve your TV.': 'Reconnectez-vous pour autoriser votre télé.',
+    'Scan the code on your TV again.': 'Scannez à nouveau le code affiché sur votre télé.',
 };
