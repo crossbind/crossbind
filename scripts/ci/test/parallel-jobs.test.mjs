@@ -63,7 +63,7 @@ test('the Windows jobs cover each local example build and zlib package once', ()
 
 test('each app tool runs on macOS with its Vite reference', () => {
     const tools = fs.globSync('e2e/app-tools/*/crossbind.config.*', { cwd: root }).map((file) => path.basename(path.dirname(file)));
-    const jobs = matrix('test-node-addon-conformance', 'suite').filter((suite) => !['desktop', 'minimal', 'projects'].includes(suite));
+    const jobs = matrix('test-node-addon-conformance', 'suite').filter((suite) => !['desktop', 'minimal', 'projects', 'tv'].includes(suite));
     assert.deepEqual(['vite', ...jobs].sort(), tools.sort());
 });
 
@@ -77,6 +77,15 @@ test('Android runs every projects check once and keeps the snapshot with its liv
     assert.throws(() => projectChecks('unknown'), /Unknown projects suite/);
     assert.match(android, /CROSSBIND_PROJECTS_SUITE: \$\{\{ matrix.group \}\}/);
     assert.match(android, /if: always\(\) && matrix.group == 'indicator'/);
+});
+
+test('Android runs the TV package on a TV that takes 32-bit code alone', () => {
+    const android = workflow('test-node-addon-conformance').split('\n    app-android:\n')[1];
+    assert.match(android, /- suite: tv\n/);
+    assert.match(android, /if: matrix.suite == 'tv'\n +run: pnpm --filter=@crossbind\/e2e-desktop-app run build -p android -o android-tv\n/);
+    assert.match(android, /target: \$\{\{ matrix.suite == 'tv' && 'google-tv' \|\| 'default' \}\}/);
+    assert.match(android, /arch: \$\{\{ matrix.suite == 'tv' && 'x86' \|\| 'x86_64' \}\}/);
+    assert.match(android, /run e2e:prod --tv/);
 });
 
 test('the weekly jobs cover every web template in the create-app manifest', () => {
