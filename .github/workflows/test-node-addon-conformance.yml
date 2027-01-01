@@ -1033,6 +1033,7 @@ jobs:
             matrix:
                 include:
                     - suite: desktop
+                    - suite: tv
                     - suite: bare
                     - suite: projects
                       group: sessions
@@ -1078,6 +1079,9 @@ jobs:
                   pnpm --filter=@crossbind/e2e-desktop-app run build
                   pnpm --filter=@crossbind/e2e-app-page-replaced run build
                   pnpm --filter=@crossbind/e2e-app-page-updates run build
+            - name: Build the app for TVs
+              if: matrix.suite == 'tv'
+              run: pnpm --filter=@crossbind/e2e-desktop-app run build -p android -o android-tv
             - name: Build an app with none of crossbind's own extensions
               if: matrix.suite == 'bare'
               run: pnpm --filter=@crossbind/e2e-app-bare run build
@@ -1101,13 +1105,15 @@ jobs:
               env:
                   CROSSBIND_PROJECTS_SUITE: ${{ matrix.group }}
               with:
+                  # The TV's image takes 32-bit code alone, ARM's translated.
                   api-level: 36
-                  target: default
-                  arch: x86_64
+                  target: ${{ matrix.suite == 'tv' && 'google-tv' || 'default' }}
+                  arch: ${{ matrix.suite == 'tv' && 'x86' || 'x86_64' }}
+                  profile: ${{ matrix.suite == 'tv' && 'tv_1080p' || '' }}
                   # A front camera, which a project's page reaches only where the device has one.
                   emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front emulated
                   disable-animations: true
-                  script: ${{ matrix.suite == 'desktop' && 'pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod && pnpm --filter=@crossbind/e2e-app-page-replaced run e2e:prod && pnpm --filter=@crossbind/e2e-app-page-updates run e2e:prod' || 'pnpm --filter=@crossbind/e2e-app-projects run e2e' }}
+                  script: ${{ matrix.suite == 'desktop' && 'pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod && pnpm --filter=@crossbind/e2e-app-page-replaced run e2e:prod && pnpm --filter=@crossbind/e2e-app-page-updates run e2e:prod' || matrix.suite == 'tv' && 'pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod --tv' || 'pnpm --filter=@crossbind/e2e-app-projects run e2e' }}
             # The project's page painted whole under the preview's pill, which the run's check reads.
             - name: Keep the screenshot of the preview's pill
               if: always() && matrix.group == 'indicator'
