@@ -16,6 +16,7 @@ public final class BackHolder {
     public static final int PRIORITY_OVERLAY = 1_000_000;
 
     private static final List<BackHolder> HOLDERS = new ArrayList<>();
+    private static int keys;
 
     private final Activity activity;
     private final int priority;
@@ -40,6 +41,16 @@ public final class BackHolder {
     public void release() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Dispatcher.unregister(activity, callback);
         else HOLDERS.remove(this);
+    }
+
+    // How many keys but Back its user has let go of, for a holder that lets go once its user acts: a WebView tells its
+    // own listener of none.
+    public static int keys() {
+        return keys;
+    }
+
+    static void keyUp() {
+        keys += 1;
     }
 
     // As the activity goes: Android 13's dispatcher goes with it.

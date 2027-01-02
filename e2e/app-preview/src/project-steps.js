@@ -479,7 +479,14 @@ export async function runSteps(invoke, api) {
         history.pushState(null, '', '#held');
         history.back = () => {};
     }
-    await ask('/report', { loaded: location.origin, path: location.pathname, length: history.length });
+    // A page that opens another of its own at each Back.
+    if (location.pathname === '/opens-another.html') {
+        history.pushState(null, '', '#held');
+        addEventListener('popstate', () => { location.href = `/opens-another.html?${Date.now()}`; });
+    }
+    await ask('/report', {
+        loaded: location.origin, path: location.pathname, length: history.length, isActive: Boolean(navigator.userActivation?.hasBeenActive),
+    });
     for (;;) {
         // An app in the background for over a minute finds its request out of time as it returns.
         const step = await ask('/next').catch((error) => {

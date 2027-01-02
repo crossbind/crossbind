@@ -242,6 +242,7 @@ export function indicatorsOn({
             adbShell('input', 'keyevent', ...Array(times).fill('KEYCODE_BACK'));
         },
         tap: (x, y) => adbShell('input', 'tap', String(x), String(y)),
+        key: (name) => adbShell('input', 'keyevent', name),
     };
 }
 
@@ -664,9 +665,9 @@ export async function checkIndicator(run) {
                 await step('project', { do: 'navigate', path });
                 return shownAt;
             };
-            const backTo = async (what) => {
+            const backTo = async (what, takesSteps = true) => {
                 const before = endpoint.waitForNote((note) => note.role === 'project' && note.loaded, SHOWN_MS, what);
-                await indicators.back('project');
+                await indicators.back(takesSteps && 'project');
                 return before;
             };
             out.touchBeside = await touchBeside('on the first page', 1);
@@ -677,12 +678,18 @@ export async function checkIndicator(run) {
             expect(back.loaded === origin && back.path === '/first.html', `Back within the project went to ${back.loaded}${back.path}, not to the page before`);
             expect((await indicators.read('project')).up, 'Back within the project brought the indicator down');
             expect((await backTo("the project's first page after Back")).path === '/', 'Back within the project did not reach its first page');
-            // A page that pushes a state of its own as it loads and replaces history.back() does not hold Back.
+            // A page that pushes a state of its own as it loads and replaces history.back() does not hold Back. A newer
+            // WebView, as 143, hands its user's activation on to the next page of the origin: Back then stops once at the
+            // page's own entry, and the next one leaves it.
             touches.push((await touchBeside('before the page that would hold Back')).tried);
-            await goTo('/holds-back.html');
-            const past = await backTo('the project\'s page before the one that would hold Back');
+            const holder = await goTo('/holds-back.html');
+            if (holder.isActive) {
+                await indicators.back('project');
+                await sleep(SETTLED_MS);
+            }
+            const past = await backTo('the project\'s page before the one that would hold Back', !holder.isActive);
             expect(past.path === '/', `Back from the page that would hold it went to ${past.path}`);
-            out.backPastHolder = 'not held';
+            out.backPastHolder = holder.isActive ? 'held once' : 'not held';
             out.touchesTried = touches;
             // Back twice at its first entry: one end, one event, the app's page.
             from = endpoint.notes.length;
@@ -694,6 +701,22 @@ export async function checkIndicator(run) {
             expect(appPages.length === 1 && after.at(-1)?.role === 'app' && await served(marked.origin) === false,
                 `Back twice at the first entry left ${JSON.stringify({ pages: after.map((note) => note.role), appPages: appPages.length })}`);
             out.backTwice = 'one end, one event, the app\'s page';
+            // A page that opens another of its own at each Back: where its user's activation came along, two Backs in a row
+            // stay with it, two more after a key of its user's, and the next closes the preview.
+            await openSession(marked.session, marked.origin);
+            await touchBeside('before the page that opens another at each Back');
+            const isHeld = (await goTo('/opens-another.html')).isActive;
+            for (const key of isHeld ? [null, 'KEYCODE_DPAD_DOWN'] : []) {
+                if (key) indicators.key(key);
+                for (let times = 0; times < 2; times += 1) {
+                    const another = await backTo('the page another opened at Back');
+                    expect(another.path === '/opens-another.html', `Back on the page that opens another went to ${another.path}`);
+                }
+            }
+            if (!isHeld) expect((await backTo('the page before the one that opens another')).path === '/', 'a page that opens another at each Back held it');
+            const anotherEnd = await ended('Back after those a page may hold', () => indicators.back('project'));
+            expect(anotherEnd.length === 1, `that Back's end held ${JSON.stringify(anotherEnd)}`);
+            out.backFromAnother = isHeld ? 'two held, two after a key, then closed' : 'not held';
             // Back on the app's own page after the end leaves the app, which e2e/back.mjs checks after each way an end
             // comes.
             out.back = 'within, then closed at the first entry';
