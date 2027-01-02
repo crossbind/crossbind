@@ -17,6 +17,32 @@ export default function buildLib(config, targetParams, options = {}) {
     return withPackageConfig(config, () => buildArchives(config, targetParams, options));
 }
 
+// Include the empty list too. An older dependency build may have staged the consumer's
+// files, and a renamed or removed module must disappear from the installed tree.
+function shippedFiles(config) {
+    const shipped = languages().flatMap(language => language.shippedFiles().map(file => ({ file, dir: language.prebuiltDir(file) })));
+    return { shipped, filesKey: config.library && getFilesFingerprint(shipped.map(item => item.file)) };
+}
+
+function archiveState(config, target, recipe, filesKey) {
+    const language = languageOfPackage(config);
+    const libdir = `${ownPrebuilt(config)}/${target.path}`;
+    const source = recipe?.key ?? getSourceFingerprint(config, target);
+    const sourceFingerprint = filesKey ? getContentHash(`${source}:${filesKey}`) : source;
+    const sourceChanged = isSourceFingerprintStale(libdir, sourceFingerprint);
+    const nativeChanged = isNativeSourceNewerThan(config, `${libdir}/lib`);
+    // A language's package re-enters the build unconditionally: its build is the incremental cache, and the
+    // existence-only skip would keep serving a stale staged staticlib after source edits.
+    const isFresh = !(language || sourceChanged || nativeChanged || !fs.existsSync(`${libdir}/lib`)
+        || installedBindingFlagsChanged(config, target, libdir));
+    return { language, libdir, sourceFingerprint, sourceChanged, nativeChanged, isFresh };
+}
+
+// Whether a build would keep the archives a recipe's target has.
+export function isArchiveFresh(config, target, recipe) {
+    return withPackageConfig(config, () => archiveState(config, target, recipe, shippedFiles(config).filesKey).isFresh);
+}
+
 function buildArchives(config, targetParams, options) {
     let isChanged = false;
     const root = ownPrebuilt(config);
@@ -28,23 +54,14 @@ function buildArchives(config, targetParams, options) {
         throw new Error('No targets found for the given parameters.');
     }
 
-    // Include the empty list too. An older dependency build may have staged the consumer's
-    // files, and a renamed or removed module must disappear from the installed tree.
-    const shipped = languages().flatMap(language => language.shippedFiles().map(file => ({ file, dir: language.prebuiltDir(file) })));
-    const filesKey = config.library && getFilesFingerprint(shipped.map(item => item.file));
+    const { shipped, filesKey } = shippedFiles(config);
     const rebuilt = new Set();
     targets.forEach((target) => {
-        // A language's package re-enters the build unconditionally: its build is the incremental cache, and the
-        // existence-only skip below would keep serving a stale staged staticlib after source edits.
-        const language = languageOfPackage(config);
-        const libdir = `${root}/${target.path}`;
         const recipe = options.plans?.get(target.path);
-        const source = recipe?.key ?? getSourceFingerprint(config, target);
-        const sourceFingerprint = filesKey ? getContentHash(`${source}:${filesKey}`) : source;
-        const sourceChanged = isSourceFingerprintStale(libdir, sourceFingerprint);
-        const nativeChanged = isNativeSourceNewerThan(config, `${libdir}/lib`);
-        if (language || sourceChanged || nativeChanged || !fs.existsSync(`${libdir}/lib`)
-            || installedBindingFlagsChanged(config, target, libdir)) {
+        const {
+            language, libdir, sourceFingerprint, sourceChanged, nativeChanged, isFresh,
+        } = archiveState(config, target, recipe, filesKey);
+        if (!isFresh) {
             if (sourceChanged) {
                 for (const stale of staleTargetDirectories({
                     buildPath: config.paths.build,

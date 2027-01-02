@@ -59,7 +59,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
             - name: Validate release infrastructure
@@ -110,19 +109,10 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
-            # The check reads every port from disk. Linking crossbind into each one makes npm pack traverse
-            # the installed dependency tree hundreds of times.
-            - name: Install the publish check's dependencies
-              if: matrix.suite == 'hygiene'
-              run: pnpm --filter 'crossbind...' install --frozen-lockfile
             - name: Install dependencies
-              if: matrix.suite != 'hygiene'
               run: pnpm install --frozen-lockfile
             - name: Verify repository publish hygiene
               if: matrix.suite == 'hygiene'
-              env:
-                  NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
               run: pnpm run check:publish
             - name: Run canonical crossbind unit tests
               if: matrix.suite == 'core'
@@ -154,7 +144,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
             - name: Restore the approved plan
@@ -325,7 +314,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
             - name: Restore the approved plan
@@ -408,7 +396,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
             - name: Restore the approved plan
@@ -500,7 +487,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
             - name: Restore the approved plan
@@ -616,7 +602,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
             - name: Restore the approved plan

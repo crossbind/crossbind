@@ -7,7 +7,8 @@ import upath from 'upath';
 
 const holder = { config: null, targets: [] };
 
-vi.mock('../src/actions/buildLib.js', () => ({ default: vi.fn() }));
+const built = { isFresh: false };
+vi.mock('../src/actions/buildLib.js', () => ({ default: vi.fn(), isArchiveFresh: () => built.isFresh }));
 
 // What each upstream release extracts to, keyed by its archive.
 const RELEASES = {
@@ -52,6 +53,7 @@ beforeEach(() => {
     holder.targets = [];
     vi.mocked(buildLib).mockClear();
     extractions.count = 0;
+    built.isFresh = false;
 });
 
 afterEach(() => {
@@ -118,6 +120,38 @@ describe('buildExternal applies the recipe patches', () => {
         await expect(buildExternal(holder.config, params)).rejects.toThrow(/fix\.patch does not apply/);
         await expect(buildExternal(holder.config, params)).rejects.toThrow(/fix\.patch does not apply/);
         expect(buildLib).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('a library whose archives are this build\'s already', () => {
+    const bundled = [{ name: 'vendored', files: ['lib.c'] }];
+    const license = () => dir + '/dist/licenses/vendored/lib.c';
+
+    test('gets no source, which a build without a compile does not read', async () => {
+        release('1.0');
+        built.isFresh = true;
+        await buildExternal(holder.config, params);
+        expect(extractions.count).toBe(0);
+        expect(buildLib).toHaveBeenCalledTimes(1);
+
+        built.isFresh = false;
+        await buildExternal(holder.config, params);
+        expect(extractions.count).toBe(1);
+        expect(source()).toContain('return 2;');
+    });
+
+    test('gets it for a bundled license its output does not hold', async () => {
+        release('1.0');
+        holder.config.library.bundled = bundled;
+        built.isFresh = true;
+        await buildExternal(holder.config, params);
+        expect(fs.readFileSync(license(), 'utf8')).toContain('return 2;');
+        expect(extractions.count).toBe(1);
+
+        fs.rmSync(dir + '/build', { recursive: true });
+        await buildExternal(holder.config, params);
+        expect(fs.existsSync(license())).toBe(true);
+        expect(extractions.count).toBe(1);
     });
 });
 

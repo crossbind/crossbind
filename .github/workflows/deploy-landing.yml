@@ -60,7 +60,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             # A pull request starts from the newest demos main's deploy kept and builds only those its changes reach.
@@ -115,7 +114,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -148,7 +146,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Restore the demos built from npm

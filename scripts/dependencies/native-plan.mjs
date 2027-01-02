@@ -3,12 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { familyDir, familyOfName, isPortName, listFamilies } from '../lib/ports.js';
 
-function packageHasScript(directory, script) {
-    const manifestPath = path.join(directory, 'package.json');
-    if (!fs.existsSync(manifestPath)) return false;
-    return Boolean(JSON.parse(fs.readFileSync(manifestPath, 'utf8')).scripts?.[script]);
-}
-
 function nativeWorkspacePackages(root) {
     const packages = new Map();
     for (const family of listFamilies(root)) {
@@ -57,9 +51,15 @@ export function nativeDependencyBuildOrder(packageName, packages) {
     return order;
 }
 
-export function nativeValidationSteps(families, targets, root) {
+// A ready-made package's libraries are its dev dependencies, one for each system: `libraries` names the target of those
+// this job's build links.
+export function nativeValidationSteps(families, targets, root, libraries = targets) {
     const packages = nativeWorkspacePackages(root);
     const closure = (name) => nativeDependencyBuildOrder(name, packages).map((entry) => entry.manifest.name);
+    const linked = ({ devDependencies }) =>
+        Object.keys(devDependencies ?? {}).filter(
+            (name) => packages.has(name) && [libraries].flat().includes(path.basename(packages.get(name).directory)),
+        );
     const built = new Set();
     const steps = [];
     for (const target of targets) {
@@ -68,17 +68,23 @@ export function nativeValidationSteps(families, targets, root) {
             const manifestPath = path.join(directory, 'package.json');
             if (!fs.existsSync(manifestPath)) continue;
             const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-            for (const entry of nativeDependencyBuildOrder(manifest.name, packages)) {
+            for (const entry of [...linked(manifest), manifest.name].flatMap((name) => nativeDependencyBuildOrder(name, packages))) {
                 const name = entry.manifest.name;
                 if (built.has(name)) continue;
                 built.add(name);
                 // A ready-made Node package has only a build script, the one the release train runs.
-                const script = ['prepublishOnly', 'build'].find((candidate) => packageHasScript(entry.directory, candidate));
-                if (script) {
-                    // Its ports are dev dependencies: it waits for those this group built before it.
-                    const ports = Object.keys(entry.manifest.devDependencies ?? {}).filter((dependency) => built.has(dependency));
-                    steps.push({ type: 'build', script, directory: entry.directory, name, requires: [...closure(name).slice(0, -1), ...ports] });
-                }
+                const { scripts = {} } = entry.manifest;
+                const script = ['prepublishOnly', 'build'].find((candidate) => scripts[candidate]);
+                if (!script) continue;
+                steps.push({
+                    type: 'build',
+                    script,
+                    // Only crossbind build's own command line takes the options that build a part.
+                    splits: scripts[script].trim() === 'crossbind build',
+                    directory: entry.directory,
+                    name,
+                    requires: [...closure(name).slice(0, -1), ...linked(entry.manifest)],
+                });
             }
             steps.push({ type: 'pack', directory, family, target, name: manifest.name, requires: closure(manifest.name) });
         }

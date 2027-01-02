@@ -4,9 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { nativeShards, nativeValidationSteps } from './native-plan.mjs';
 import { TARGET_GROUPS } from './target-groups.mjs';
-import { isFamily } from '../lib/ports.js';
+import { BASE, isFamily, portDir } from '../lib/ports.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // No image copies these, so they cannot change one.
@@ -22,6 +21,16 @@ const IMAGE_CONSUMERS = [
     'extensions/docker-exec/index.js',
     '.github/workflows/build-linux.yml',
 ];
+
+// What builds the libraries in CI. The smallest family tries a change to it.
+const LIBRARY_JOBS = [
+    '.github/workflows/validate-native-group.yml',
+    'scripts/dependencies/library-archives.mjs',
+    'scripts/dependencies/native-plan.mjs',
+    'scripts/dependencies/target-groups.mjs',
+    'scripts/dependencies/validate-native-family.mjs',
+];
+const TRIAL_FAMILY = 'zlib';
 
 function option(name) {
     const index = process.argv.indexOf(name);
@@ -41,26 +50,26 @@ function toolchainMode(files) {
     return files.some((file) => IMAGE_CONSUMERS.includes(file)) ? 'pinned' : '';
 }
 
-export function changedDependencyUnits(files, root = ROOT) {
-    const families = [...new Set(files.map((file) => /^extensions\/([^/]+)\//.exec(file)?.[1]).filter(Boolean))]
-        .filter((family) => isFamily(root, family))
-        .sort();
-    const groups = (platform) => ({
-        include: Object.entries(TARGET_GROUPS[platform])
-            .filter(([, targets]) =>
-                families.some((family) => targets.some((target) => fs.existsSync(path.join(root, 'extensions', family, target, 'package.json')))),
-            )
-            .map(([group, targets]) => {
-                const { waves } = nativeShards(nativeValidationSteps(families, targets, root));
-                return { group, plan: JSON.stringify(waves) };
-            }),
+// A family's base reaches each of its targets; a file of one target reaches the jobs that build that target alone.
+function familiesOf({ targets }, files, root) {
+    const changed = files.flatMap((file) => {
+        const [, family, target] = /^extensions\/([^/]+)\/([^/]+)\//.exec(file) ?? [];
+        return family && (target === BASE || targets.includes(target)) ? [family] : [];
     });
-    return {
-        toolchain: toolchainMode(files),
-        families,
-        linuxGroups: groups('linux'),
-        macosGroups: groups('macos'),
-    };
+    const tried = files.some((file) => LIBRARY_JOBS.includes(file)) ? [TRIAL_FAMILY] : [];
+    const has = (family) => targets.some((target) => fs.existsSync(path.join(portDir(root, family, target), 'package.json')));
+    return [...new Set([...changed, ...tried])].filter((family) => isFamily(root, family) && has(family)).sort();
+}
+
+export function changedDependencyUnits(files, root = ROOT) {
+    // No build reads a package's documents.
+    const sources = files.filter((file) => !file.endsWith('.md'));
+    const groups = Object.entries(TARGET_GROUPS).flatMap(([platform, all]) =>
+        Object.entries(all)
+            .map(([group, parts]) => ({ platform, group, families: familiesOf(parts, sources, root).join(',') }))
+            .filter(({ families }) => families),
+    );
+    return { toolchain: toolchainMode(files), groups };
 }
 
 function main() {
@@ -73,14 +82,11 @@ function main() {
         .filter(Boolean);
     const units = changedDependencyUnits(files);
     process.stdout.write(
-        `${files.length} changed file(s): ${units.families.length} native family/families in ${units.linuxGroups.include.length} Linux and ${units.macosGroups.include.length} macOS target group(s); toolchain=${units.toolchain || 'none'}.\n`,
+        `${files.length} changed file(s): ${units.groups.length} native target group(s); toolchain=${units.toolchain || 'none'}.\n${units.groups.map(({ group, families }) => `  ${group}: ${families}\n`).join('')}`,
     );
     if (process.env.GITHUB_OUTPUT) {
-        fs.appendFileSync(process.env.GITHUB_OUTPUT, `families=${units.families.join(',')}\n`);
-        fs.appendFileSync(process.env.GITHUB_OUTPUT, `linux_groups=${JSON.stringify(units.linuxGroups)}\n`);
-        fs.appendFileSync(process.env.GITHUB_OUTPUT, `linux_group_count=${units.linuxGroups.include.length}\n`);
-        fs.appendFileSync(process.env.GITHUB_OUTPUT, `macos_groups=${JSON.stringify(units.macosGroups)}\n`);
-        fs.appendFileSync(process.env.GITHUB_OUTPUT, `macos_group_count=${units.macosGroups.include.length}\n`);
+        fs.appendFileSync(process.env.GITHUB_OUTPUT, `groups=${JSON.stringify({ include: units.groups })}\n`);
+        fs.appendFileSync(process.env.GITHUB_OUTPUT, `group_count=${units.groups.length}\n`);
         fs.appendFileSync(process.env.GITHUB_OUTPUT, `toolchain=${units.toolchain}\n`);
     }
 }

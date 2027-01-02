@@ -6,17 +6,13 @@ on:
                 type: string
                 required: true
             group:
+                description: A group of TARGET_GROUPS (scripts/dependencies/target-groups.mjs).
                 type: string
                 required: true
             families:
+                description: The families to build and pack, comma-separated; every one without it.
                 type: string
-                required: true
-            plan:
-                type: string
-                required: true
-            cache:
-                type: string
-                required: true
+                default: ''
 
 permissions:
     contents: read
@@ -27,15 +23,12 @@ env:
     GROUP: ${{ inputs.group }}
     FAMILIES: ${{ inputs.families }}
 
-# Each target has its own barriers. A single branch runs the original gate without any artifact transfers.
+# One job builds all its group needs, so none waits for another: what did not change comes from main's last build.
 jobs:
-    branches:
-        strategy:
-            fail-fast: false
-            matrix:
-                shard: ${{ fromJSON(inputs.plan).branches }}
+    libraries:
         runs-on: ${{ inputs.platform == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
-        steps: &validate
+        timeout-minutes: 120
+        steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   persist-credentials: false
@@ -43,75 +36,89 @@ jobs:
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - run: pnpm install --frozen-lockfile
-            # From the release shard that builds the group's targets (classifyBuild, scripts/release/workspace-release.mjs).
-            - name: Set up the compiler cache, from what the last release left
+            # sccache 0.19 caches no Emscripten compile.
+            - name: Set up the compiler cache main left
+              if: ${{ !startsWith(inputs.group, 'wasm') && inputs.group != 'base' }}
               uses: ./.github/actions/setup-sccache
               with:
                   dir: ${{ runner.temp }}/sccache
-                  size: 4G
-                  artifact: ${{ inputs.cache }}
+                  size: 1G
+                  artifact: library-sccache-${{ inputs.group }}
+                  workflow: build-libraries.yml
                   token: ${{ github.token }}
-            - name: Restore this target's dependencies from this run
-              if: github.job != 'branches'
+            # The weekly run builds each library again, so nothing its stamp leaves out stays old for longer.
+            - name: Find the libraries main built
+              id: main
+              if: ${{ github.event_name != 'schedule' && inputs.group != 'base' }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: node scripts/ci/trusted-artifact.mjs --name "libraries-$GROUP" --workflow build-libraries.yml
+            - if: steps.main.outputs.run-id != ''
+              continue-on-error: true
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
-                  pattern: native-${{ inputs.group }}-${{ github.job == 'shared' && 'branches' || 'shared' }}-*
-                  path: ${{ runner.temp }}/native
-                  merge-multiple: true
-            - name: Build dependencies first and pack the changed packages
+                  name: libraries-${{ inputs.group }}
+                  path: ${{ runner.temp }}/main
+                  run-id: ${{ steps.main.outputs.run-id }}
+                  github-token: ${{ github.token }}
+            - name: Find the libraries this pull request's last push built
+              id: earlier
+              if: ${{ github.event_name == 'pull_request' && inputs.group != 'base' }}
               env:
-                  SHARD: ${{ matrix.shard }}
-              run: |
-                  if [ -d "$RUNNER_TEMP/native" ]; then
-                      for archive in "$RUNNER_TEMP"/native/*.tar; do tar -xf "$archive"; done
-                  fi
-                  node scripts/dependencies/validate-native-family.mjs --families "$FAMILIES" --platform "$PLATFORM" --group "$GROUP" --shard "$SHARD"
+                  GH_TOKEN: ${{ github.token }}
+                  BRANCH: ${{ github.event.pull_request.head.ref }}
+                  HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.id }}
+              run: >-
+                  node scripts/ci/trusted-artifact.mjs --name "pull-request-libraries-$GROUP" --workflow validate-dependency-pr.yml
+                  --branch "$BRANCH" --head-repository "$HEAD_REPOSITORY"
+            - if: steps.earlier.outputs.run-id != ''
+              continue-on-error: true
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: pull-request-libraries-${{ inputs.group }}
+                  path: ${{ runner.temp }}/pull-request
+                  run-id: ${{ steps.earlier.outputs.run-id }}
+                  github-token: ${{ github.token }}
+            - name: Put them in place
+              if: inputs.group != 'base'
+              run: node scripts/dependencies/library-archives.mjs --from "$RUNNER_TEMP/main/libraries.tar,$RUNNER_TEMP/pull-request/libraries.tar"
+            - name: Build what changed and pack it
+              run: >-
+                  node scripts/dependencies/validate-native-family.mjs --platform "$PLATFORM" --group "$GROUP"
+                  ${FAMILIES:+--families "$FAMILIES"}
             - name: Install wasmtime for the WASI programs this job built
               if: hashFiles('extensions/*/standalone-wasi/dist/*.wasm') != ''
               uses: ./.github/actions/setup-wasmtime
             - name: Run the checks of the WASI programs this job built
               if: hashFiles('extensions/*/standalone-wasi/dist/*.wasm') != ''
               run: for dist in extensions/*/standalone-wasi/dist; do pnpm --dir "${dist%/dist}" run e2e; done
-            # Only the libraries can feed a later build. Keep symlinks and modes across runners.
-            - name: Collect the libraries for the next jobs
+            # A tar keeps the symlinks and modes. A failed job leaves what it built too.
+            - name: Collect the libraries for a later job
               id: collect
-              if: (github.job == 'branches' && fromJSON(inputs.plan).shared[0] != null) || (github.job == 'shared' && fromJSON(inputs.plan).consumers[0] != null)
-              run: |
-                  if ls -d extensions/*/"$GROUP"/dist >/dev/null 2>&1; then
-                      tar -cf "$RUNNER_TEMP/$GITHUB_JOB-${{ strategy.job-index }}.tar" extensions/*/"$GROUP"/dist
-                      echo "built=true" >> "$GITHUB_OUTPUT"
-                  fi
+              if: ${{ !cancelled() }}
+              run: >-
+                  node scripts/dependencies/library-archives.mjs --group "$GROUP" --to "$RUNNER_TEMP/libraries.tar"
+                  ${FAMILIES:+--families "$FAMILIES"}
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-              if: steps.collect.outputs.built == 'true'
+              if: ${{ !cancelled() && steps.collect.outputs.packed == 'true' }}
               with:
-                  name: native-${{ inputs.group }}-${{ github.job }}-${{ strategy.job-index }}
-                  path: ${{ runner.temp }}/${{ github.job }}-${{ strategy.job-index }}.tar
+                  name: ${{ github.event_name == 'pull_request' && 'pull-request-' || '' }}libraries-${{ inputs.group }}
+                  path: ${{ runner.temp }}/libraries.tar
                   if-no-files-found: error
                   overwrite: true
-                  retention-days: 1
+                  retention-days: ${{ github.event_name == 'pull_request' && 7 || 30 }}
             # sccache finishes the cache writes it still holds as it stops.
             - name: Stop the compiler cache
               if: ${{ always() && runner.os == 'macOS' && env.CROSSBIND_SCCACHE == '1' }}
               run: sccache --stop-server || echo "No sccache server ran in this job."
-
-    shared:
-        needs: branches
-        if: fromJSON(inputs.plan).shared[0] != null
-        strategy:
-            fail-fast: false
-            matrix:
-                shard: ${{ fromJSON(inputs.plan).shared }}
-        runs-on: ${{ inputs.platform == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
-        steps: *validate
-
-    consumers:
-        needs: shared
-        if: fromJSON(inputs.plan).consumers[0] != null
-        strategy:
-            fail-fast: false
-            matrix:
-                shard: ${{ fromJSON(inputs.plan).consumers }}
-        runs-on: ${{ inputs.platform == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
-        steps: *validate
+            - name: Leave the compiler cache to the next jobs
+              if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: library-sccache-${{ inputs.group }}
+                  path: ${{ runner.temp }}/sccache
+                  include-hidden-files: true
+                  if-no-files-found: ignore
+                  overwrite: true
+                  retention-days: 30

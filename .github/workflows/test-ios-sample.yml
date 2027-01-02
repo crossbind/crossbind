@@ -12,6 +12,7 @@ on:
             - e2e/**
             - .nvmrc
             - .github/workflows/test-ios-sample.yml
+            - .github/actions/boot-simulator/**
             - '!tooling/learn/**'
             - '!**/*.md'
     pull_request:
@@ -27,7 +28,10 @@ on:
             - tooling/bridge-tools/**
             - .nvmrc
             - .github/workflows/test-ios-sample.yml
+            - .github/actions/boot-simulator/**
             - .github/workflows/build-bridge-tools.yml
+            - '!core/*/test/**'
+            - '!extensions/*/test/**'
             - '!**/*.md'
 
 permissions: {}
@@ -99,7 +103,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: |
                   pnpm install
@@ -151,9 +154,22 @@ jobs:
                   done
                   echo "pod install could not use the prebuilt React Native artifacts three times - check Maven Central, this is not a flake"
                   exit 1
-            # Run the sample's e2e:ios commands separately so a stalled build and a stuck driver are distinguishable.
-            - name: Build and launch the React Native sample in the Simulator
+            # run-ios boots a Simulator as Xcode builds, whose first boot takes this runner's three cores from the
+            # compiler. Built before, run-ios has only the scripts of each build to run again.
+            - name: Build the React Native sample
               timeout-minutes: 15
+              working-directory: examples/mobile-reactnative-cli/ios
+              run: >-
+                  xcodebuild build -quiet -workspace crossbindSampleReactNativeCLI.xcworkspace
+                  -scheme crossbindSampleReactNativeCLI -configuration Release
+                  -destination 'generic/platform=iOS Simulator'
+            - name: Boot an iPhone Simulator of the newest iOS
+              uses: ./.github/actions/boot-simulator
+            - name: Wait for the Simulator to finish booting
+              run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+            # Run the sample's e2e:ios commands separately so a stalled launch and a stuck driver are distinguishable.
+            - name: Launch the React Native sample in the Simulator
+              timeout-minutes: 7
               working-directory: examples/mobile-reactnative-cli
               run: npm run run:ios
             - name: Check the sample with Maestro

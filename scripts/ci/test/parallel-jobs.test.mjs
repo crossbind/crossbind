@@ -39,8 +39,39 @@ test('the iOS sample runs its local E2E commands in order with separate time lim
     assert.match(pods, /timeout-minutes: 8\n/);
     const sample = steps.filter((step) => step.includes('working-directory: examples/mobile-reactnative-cli\n'));
     assert.equal(sample.map((step) => step.match(/npm run [\w:]+/)[0]).join(' && '), scripts['e2e:ios']);
-    assert.match(sample[0], /timeout-minutes: 15\n/);
-    assert.match(sample[1], /timeout-minutes: 7\n/);
+    sample.forEach((step) => assert.match(step, /timeout-minutes: 7\n/));
+    const compiled = steps.find((step) => step.includes('xcodebuild build'));
+    assert.match(compiled, /timeout-minutes: 15\n/);
+    assert.ok(steps.indexOf(compiled) < steps.indexOf(sample[0]));
+});
+
+test('an iOS job boots its Simulator after its last build', () => {
+    const jobs = ['test-ios-sample', 'test-crossbind-app', 'test-node-native-sample', 'test-node-addon-conformance']
+        .flatMap((name) => workflow(name).split(/\n {4}(?=[\w-]+:\n)/))
+        .map((job) => job.split('\n            - ').map((step) => step.replaceAll(/#.*$/gm, '')))
+        .filter((steps) => steps.some((step) => step.includes('uses: ./.github/actions/boot-simulator')));
+    assert.equal(jobs.length, 5);
+    jobs.forEach((steps) => {
+        const boot = steps.findIndex((step) => step.includes('uses: ./.github/actions/boot-simulator'));
+        const build = steps.findLastIndex((step) => /run build\b|run build:|xcodebuild build|pnpm install/.test(step));
+        assert.ok(build > 0 && build < boot, steps[build]);
+    });
+});
+
+test('iOS and Android run each packaged test app in a job of its own', () => {
+    const conformance = workflow('test-node-addon-conformance');
+    const apps = ['app-page-replaced', 'app-page-updates', 'desktop-app'];
+    const android = conformance.split('\n    app-android:\n')[1];
+    const suites = [...android.matchAll(/- suite: ([\w-]+)\n/g)].map((match) => match[1]);
+    assert.deepEqual(matrix('test-node-addon-conformance', 'app').sort(), apps);
+    assert.deepEqual(suites.filter((suite) => !['bare', 'projects', 'tv'].includes(suite)).sort(), apps);
+    apps.forEach((app) => assert.ok(JSON.parse(read(`e2e/${app}/package.json`)).scripts['e2e:prod'], app));
+});
+
+test('the Conan jobs build each addon the fixture builds once', () => {
+    const { scripts } = JSON.parse(read('e2e/backend-nodejs-native-conan/package.json'));
+    assert.equal(scripts.build, `crossbind build -p ${matrix('test-conan-node-addons', 'platform').join(',')}`);
+    assert.deepEqual(matrix('test-conan-node-addons', 'arch'), ['x64', 'arm64']);
 });
 
 test('the Windows jobs cover each local example build and zlib package once', () => {
@@ -67,15 +98,18 @@ test('each app tool runs on macOS with its Vite reference', () => {
     assert.deepEqual(['vite', ...jobs].sort(), tools.sort());
 });
 
-test('Android runs every projects check once and keeps the snapshot with its live session', () => {
-    const android = workflow('test-node-addon-conformance').split('\n    app-android:\n')[1];
-    const groups = [...android.matchAll(/- suite: projects\n +group: (\w+)/g)].map((match) => match[1]);
+test('iOS and Android run every projects check once and keep the snapshot with its live session', () => {
+    const [ios, android] = workflow('test-node-addon-conformance').split('\n    app-bare-ios:\n')[1].split('\n    app-android:\n');
     const expected = ['sessions', 'consents', 'indicator', 'permissions', 'clearing', 'pickers', 'back', 'taken', 'keyboard', 'snapshot'].sort();
-    assert.deepEqual(groups.flatMap(projectChecks).sort(), expected);
+    [ios, android].forEach((job) => {
+        const groups = [...job.matchAll(/- suite: projects\n +group: ([\w,]+)/g)].map((match) => match[1]);
+        assert.ok(groups.length > 1);
+        assert.deepEqual(groups.flatMap(projectChecks).sort(), expected);
+        assert.match(job, /CROSSBIND_PROJECTS_SUITE: \$\{\{ matrix.group \}\}/);
+    });
     assert.deepEqual(projectChecks().sort(), expected);
     assert.deepEqual(projectChecks('sessions'), ['sessions', 'snapshot']);
     assert.throws(() => projectChecks('unknown'), /Unknown projects suite/);
-    assert.match(android, /CROSSBIND_PROJECTS_SUITE: \$\{\{ matrix.group \}\}/);
     assert.match(android, /if: always\(\) && matrix.group == 'indicator'/);
 });
 

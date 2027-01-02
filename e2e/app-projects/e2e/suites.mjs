@@ -9,8 +9,10 @@ const suites = {
     permissions: ['permissions', 'pickers'],
 };
 
-export function projectChecks(suite) {
-    if (!suite) return Object.values(suites).flat();
-    if (!Object.hasOwn(suites, suite)) throw new Error(`Unknown projects suite: ${suite}`);
-    return suites[suite];
+export function projectChecks(names) {
+    if (!names) return Object.values(suites).flat();
+    return names.split(',').flatMap((suite) => {
+        if (!Object.hasOwn(suites, suite)) throw new Error(`Unknown projects suite: ${suite}`);
+        return suites[suite];
+    });
 }

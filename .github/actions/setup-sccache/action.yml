@@ -1,6 +1,6 @@
 name: Set up the compiler cache
 description: >-
-    Turn on crossbind's compiler cache: in a directory of the job's own, which a release run on main may have left as an
+    Turn on crossbind's compiler cache: in a directory of the job's own, which a run on main may have left as an
     artifact, or in R2, which main's pushes alone write and every other run only reads. It installs the pinned sccache:
     a macOS build compiles with it, and on Linux, where a build runs the image's, it proves the R2 keys first.
 
@@ -14,9 +14,13 @@ inputs:
         required: false
         default: 3G
     artifact:
-        description: The artifact a run of release-crossbind.yml on main left with the directory, restored into it.
+        description: The artifact a run of `workflow` on main left with the directory, restored into it.
         required: false
         default: ''
+    workflow:
+        description: The workflow whose run on main left `artifact`.
+        required: false
+        default: release-crossbind.yml
     fallback-artifact:
         description: An older shared cache to use until this job has its own trusted artifact.
         required: false
@@ -78,7 +82,7 @@ runs:
               mkdir -p "$RUNNER_TEMP/sccache-bin"
               install -m 755 "$RUNNER_TEMP/${name}/sccache" "$RUNNER_TEMP/sccache-bin/sccache"
               echo "$RUNNER_TEMP/sccache-bin" >> "$GITHUB_PATH"
-        - name: Find the cache a release run on main left
+        - name: Find the cache a run on main left
           id: trusted
           if: inputs.artifact != ''
           continue-on-error: true
@@ -86,7 +90,8 @@ runs:
           env:
               GH_TOKEN: ${{ inputs.token }}
               ARTIFACT: ${{ inputs.artifact }}
-          run: node scripts/ci/trusted-artifact.mjs --name "$ARTIFACT" --workflow release-crossbind.yml
+              WORKFLOW: ${{ inputs.workflow }}
+          run: node scripts/ci/trusted-artifact.mjs --name "$ARTIFACT" --workflow "$WORKFLOW"
         - name: Look for a trusted shared cache on the first run after splitting a job
           id: shared
           if: inputs.fallback-artifact != '' && steps.trusted.outputs.run-id == ''

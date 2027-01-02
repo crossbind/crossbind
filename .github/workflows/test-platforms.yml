@@ -23,6 +23,23 @@ on:
             - package.json
             - pnpm-lock.yaml
             - pnpm-workspace.yaml
+            # The libraries have their own checks. The extensions after them only share a folder's name.
+            - '!extensions/*/base/**'
+            - '!extensions/*/wasm/**'
+            - '!extensions/*/wasi/**'
+            - '!extensions/*/android/**'
+            - '!extensions/*/ios/**'
+            - '!extensions/*/darwin/**'
+            - '!extensions/*/linux/**'
+            - '!extensions/*/linuxmusl/**'
+            - '!extensions/*/win32/**'
+            - '!extensions/*/standalone-*/**'
+            - '!extensions/libraries.json'
+            - extensions/app/android/**
+            - extensions/openxr/android/**
+            - extensions/react-native/android/**
+            - extensions/react-native-ios/ios/**
+            - '!core/crossbind/test/**'
     push:
         branches: [main]
         paths:
@@ -76,7 +93,6 @@ jobs:
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - run: pnpm install --frozen-lockfile
             - name: Select the repository Rust compiler for the Unreal host bridge
               if: matrix.group == 'portable'

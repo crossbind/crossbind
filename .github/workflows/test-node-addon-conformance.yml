@@ -56,6 +56,24 @@ on:
             - .github/workflows/test-node-addon-conformance.yml
             - .github/actions/boot-simulator/**
             - .github/workflows/build-bridge-tools.yml
+            # The libraries have their own checks. The extensions after them only share a folder's name.
+            - '!extensions/*/base/**'
+            - '!extensions/*/wasm/**'
+            - '!extensions/*/wasi/**'
+            - '!extensions/*/android/**'
+            - '!extensions/*/ios/**'
+            - '!extensions/*/darwin/**'
+            - '!extensions/*/linux/**'
+            - '!extensions/*/linuxmusl/**'
+            - '!extensions/*/win32/**'
+            - '!extensions/*/standalone-*/**'
+            - '!extensions/libraries.json'
+            - extensions/app/android/**
+            - extensions/openxr/android/**
+            - extensions/react-native/android/**
+            - extensions/react-native-ios/ios/**
+            - '!core/*/test/**'
+            - '!extensions/*/test/**'
             - '!**/*.md'
 
 permissions: {}
@@ -93,7 +111,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -208,7 +225,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -315,7 +331,12 @@ jobs:
     app-ios:
         # The iOS app makes its bridges as the macOS app does, builds its Rust for both iOS SDKs, and runs in the
         # Simulator.
+        # One job per app: the conformance suite's, one whose page another takes the place of, and one that updates its page.
         needs: bridge-tools
+        strategy:
+            fail-fast: false
+            matrix:
+                app: [desktop-app, app-page-replaced, app-page-updates]
         runs-on: macos-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -334,7 +355,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -377,24 +397,18 @@ jobs:
                       chmod +x "$RUNNER_TEMP/stand-ins/$tool"
                   done
                   echo "$RUNNER_TEMP/stand-ins" >> "$GITHUB_PATH"
-            - name: Build the app, one whose page another takes the place of, and one that updates its page
-              run: |
-                  pnpm --filter=@crossbind/e2e-desktop-app run build
-                  pnpm --filter=@crossbind/e2e-app-page-replaced run build
-                  pnpm --filter=@crossbind/e2e-app-page-updates run build
+            - name: Build the app
+              run: pnpm --filter=@crossbind/e2e-${{ matrix.app }} run build
             # Only the test needs the Simulator. Its first boot competes with pnpm and the compiler on this runner.
             - name: Boot an iPhone Simulator of the newest iOS
               uses: ./.github/actions/boot-simulator
             # simctl boot returns while the device is still booting, which crossbind would boot again.
             - name: Wait for the Simulator to finish booting
               run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
-            - name: Run the conformance suite in the Simulator
-              run: pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod
-            - name: Put another page in the place of the app's own, and back
-              run: pnpm --filter=@crossbind/e2e-app-page-replaced run e2e:prod
-            - name: Update the app's page from a server, and take a broken one back
-              run: pnpm --filter=@crossbind/e2e-app-page-updates run e2e:prod
+            - name: Run its checks in the Simulator
+              run: pnpm --filter=@crossbind/e2e-${{ matrix.app }} run e2e:prod
             - name: Keep its bridges for the bridges job
+              if: matrix.app == 'desktop-app'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: node-addon-conformance-bridges-ios
@@ -416,7 +430,12 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                suite: [bare, projects]
+                include:
+                    - suite: bare
+                    - suite: projects
+                      group: sessions
+                    - suite: projects
+                      group: consents,indicator,permissions,navigation
         runs-on: macos-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -435,7 +454,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -494,10 +512,12 @@ jobs:
               run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
             - name: Open the previews of made-up accounts in it in the Simulator, against a stand-in for crossbind cloud
               if: matrix.suite == 'projects'
+              env:
+                  CROSSBIND_PROJECTS_SUITE: ${{ matrix.group }}
               run: pnpm --filter=@crossbind/e2e-app-projects run e2e
             # The project's page painted whole under the preview's pill, which the run's check reads.
             - name: Keep the screenshot of the preview's pill
-              if: always() && matrix.suite == 'projects'
+              if: always() && contains(matrix.group, 'indicator')
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: preview-pill-ios
@@ -561,7 +581,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -663,7 +682,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -1032,7 +1050,9 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    - suite: desktop
+                    - suite: desktop-app
+                    - suite: app-page-replaced
+                    - suite: app-page-updates
                     - suite: tv
                     - suite: bare
                     - suite: projects
@@ -1062,7 +1082,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -1073,12 +1092,9 @@ jobs:
                   write-key-id: ${{ secrets.SCCACHE_R2_WRITE_KEY_ID }}
                   write-secret: ${{ secrets.SCCACHE_R2_WRITE_SECRET }}
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
-            - name: Build the app, one whose page another takes the place of, and one that updates its page
-              if: matrix.suite == 'desktop'
-              run: |
-                  pnpm --filter=@crossbind/e2e-desktop-app run build
-                  pnpm --filter=@crossbind/e2e-app-page-replaced run build
-                  pnpm --filter=@crossbind/e2e-app-page-updates run build
+            - name: Build the conformance suite's app, one whose page another takes the place of, or one that updates its page
+              if: matrix.suite == 'desktop-app' || startsWith(matrix.suite, 'app-page-')
+              run: pnpm --filter=@crossbind/e2e-${{ matrix.suite }} run build
             - name: Build the app for TVs
               if: matrix.suite == 'tv'
               run: pnpm --filter=@crossbind/e2e-desktop-app run build -p android -o android-tv
@@ -1113,7 +1129,7 @@ jobs:
                   # A front camera, which a project's page reaches only where the device has one.
                   emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front emulated
                   disable-animations: true
-                  script: ${{ matrix.suite == 'desktop' && 'pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod && pnpm --filter=@crossbind/e2e-app-page-replaced run e2e:prod && pnpm --filter=@crossbind/e2e-app-page-updates run e2e:prod' || matrix.suite == 'tv' && 'pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod --tv' || 'pnpm --filter=@crossbind/e2e-app-projects run e2e' }}
+                  script: ${{ matrix.suite == 'tv' && 'pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod --tv' || matrix.suite == 'projects' && 'pnpm --filter=@crossbind/e2e-app-projects run e2e' || format('pnpm --filter=@crossbind/e2e-{0} run e2e:prod', matrix.suite) }}
             # The project's page painted whole under the preview's pill, which the run's check reads.
             - name: Keep the screenshot of the preview's pill
               if: always() && matrix.group == 'indicator'

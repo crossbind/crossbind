@@ -7,7 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { compareVersions, decodeProposal, encodeProposal } from '../dependency-lib.mjs';
 import { applyWasiPins } from '../apply-dependency-update.mjs';
-import { nativeShards } from '../native-plan.mjs';
+import { packArchives, unpackArchives } from '../library-archives.mjs';
 import { changedDependencyUnits } from '../changed-units.mjs';
 import {
     createDependencyPlan,
@@ -20,9 +20,9 @@ import {
 } from '../plan-dependency-updates.mjs';
 import { pullRequestMetadata } from '../render-dependency-pr.mjs';
 import { dependencyPathAllowed } from '../validate-dependency-update.mjs';
-import { TARGET_GROUPS } from '../target-groups.mjs';
+import { TARGET_GROUPS, platformTargets } from '../target-groups.mjs';
 import { nativeDependencyBuildOrder, nativeValidationSteps, validateNativeFamily, validateNativeTargets } from '../validate-native-family.mjs';
-import { classifyBuild } from '../../release/workspace-release.mjs';
+import { listFamilies } from '../../lib/ports.js';
 import gdal from '../../../extensions/gdal/base/index.js';
 import openssl from '../../../extensions/openssl/base/index.js';
 import sqlite from '../../../extensions/sqlite3/base/index.js';
@@ -94,7 +94,7 @@ test('a target group builds each native package once, dependencies first, and pa
     }
 });
 
-test("the win32 group builds a port's Windows addons with their build script, after the port they link", () => {
+test("a win32 job builds its architecture's addon with the addon's build script, after the port it links", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-native-addons-'));
     const write = (directory, manifest) => {
         fs.mkdirSync(path.join(root, directory), { recursive: true });
@@ -116,21 +116,22 @@ test("the win32 group builds a port's Windows addons with their build script, af
     write('extensions/zlib/standalone-napi-win32-x64', addon('x64'));
     write('extensions/zlib/standalone-napi-win32-arm64', addon('arm64'));
     try {
-        const steps = nativeValidationSteps(['zlib'], TARGET_GROUPS.linux.win32, root);
-        assert.deepEqual(
-            steps.map((step) => [step.type, step.script, relativeTo(root, step.directory)].filter(Boolean).join(' ')),
-            [
-                'build prepublishOnly extensions/zlib/win32',
-                'pack extensions/zlib/win32',
-                'build build extensions/zlib/standalone-napi-win32-x64',
-                'pack extensions/zlib/standalone-napi-win32-x64',
-                'build build extensions/zlib/standalone-napi-win32-arm64',
-                'pack extensions/zlib/standalone-napi-win32-arm64',
-            ],
-        );
-        // Its ports are dev dependencies: it waits for the one this group builds, so a failed port skips its addons.
-        for (const step of steps.filter((candidate) => candidate.type === 'build' && candidate.script === 'build')) {
-            assert.deepEqual(step.requires, ['@crossbind/extension-zlib-win32']);
+        for (const arch of ['x64', 'arm64']) {
+            const { targets, libraries } = TARGET_GROUPS.linux[`win32-${arch}`];
+            const steps = nativeValidationSteps(['zlib'], targets, root, libraries);
+            assert.deepEqual(
+                steps.map((step) =>
+                    [step.type, step.script, step.splits, relativeTo(root, step.directory)].filter((part) => part !== undefined).join(' '),
+                ),
+                [
+                    'build prepublishOnly true extensions/zlib/win32',
+                    'pack extensions/zlib/win32',
+                    `build build false extensions/zlib/standalone-napi-win32-${arch}`,
+                    `pack extensions/zlib/standalone-napi-win32-${arch}`,
+                ],
+            );
+            // Its ports are dev dependencies: it waits for the one this group builds, so a failed port skips its addon.
+            assert.deepEqual(steps[2].requires, ['@crossbind/extension-zlib-win32']);
         }
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
@@ -138,7 +139,7 @@ test("the win32 group builds a port's Windows addons with their build script, af
 });
 
 // A throwaway extensions tree (zlib: base wasm linux; curl on zlib: base wasm; zstd: base wasm ios; empty: no
-// packages; vite and app: crossbind's other extensions, app with a platform-named source folder) and a pnpm stand-in that logs "<directory> <subcommand>" and fails inside PNPM_FAIL_IN.
+// packages; vite and app: crossbind's other extensions, app with a platform-named source folder) and a pnpm stand-in that logs "<directory> <subcommand> <options>" and fails inside PNPM_FAIL_IN.
 function nativeFixture() {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-native-fixture-')));
     const write = (directory, manifest) => {
@@ -166,7 +167,7 @@ function nativeFixture() {
     write('extensions/app', { name: '@crossbind/extension-app' });
     fs.mkdirSync(path.join(root, 'extensions/app/android'));
     fs.writeFileSync(path.join(root, 'extensions/app/android/Host.java'), '');
-    // A pnpm that logs the folder it runs in and its first argument, and fails in PNPM_FAIL_IN: a script with a launcher
+    // A pnpm that logs the folder it runs in, its first argument and a script's options, and fails in PNPM_FAIL_IN: a script with a launcher
     // for each platform, as pnpm itself is a .cmd on Windows.
     const bin = path.join(root, 'bin');
     fs.mkdirSync(bin);
@@ -176,7 +177,8 @@ function nativeFixture() {
             "import fs from 'node:fs';",
             "import path from 'node:path';",
             "const dir = path.relative(process.env.FIXTURE_ROOT, fs.realpathSync(process.cwd())).split(path.sep).join('/');",
-            'fs.appendFileSync(process.env.PNPM_LOG, `${dir} ${process.argv[2]}\\n`);',
+            'const [command, , ...rest] = process.argv.slice(2);',
+            "fs.appendFileSync(process.env.PNPM_LOG, `${[dir, command, ...(command === 'run' ? rest : [])].join(' ')}\\n`);",
             'process.exitCode = dir === process.env.PNPM_FAIL_IN ? 1 : 0;',
         ].join('\n'),
     );
@@ -192,18 +194,24 @@ function nativeFixture() {
     };
 }
 
-test('the target groups follow the packages the changed families actually have', () => {
+test('a change starts the jobs that build it alone: those of its target, or of every target its base reaches', () => {
     const fixture = nativeFixture();
-    const groups = (files) => {
-        const units = changedDependencyUnits(files, fixture.root);
-        return [units.linuxGroups.include.map((entry) => entry.group), units.macosGroups.include.map((entry) => entry.group)];
-    };
+    const jobs = (files) => changedDependencyUnits(files, fixture.root).groups.map(({ group, families }) => `${group} ${families}`);
+    const wasm = ['wasm-st zlib', 'wasm-mt zlib'];
     try {
-        assert.deepEqual(groups(['extensions/zlib/base/build.mjs']), [['wasm', 'linux', 'base'], []]);
-        assert.deepEqual(groups(['extensions/zstd/wasm/package.json']), [['wasm', 'base'], ['ios']]);
-        assert.deepEqual(groups(['extensions/empty/README.md', 'extensions/README.md']), [[], []]);
-        assert.deepEqual(groups(['extensions/vite/src/plugin.js', 'extensions/app/android/Host.java']), [[], []]);
-        assert.deepEqual(changedDependencyUnits(['extensions/vite/package.json', 'extensions/zlib/base/build.mjs'], fixture.root).families, ['zlib']);
+        assert.deepEqual(jobs(['extensions/zlib/base/build.mjs']), [...wasm, 'linux-x64 zlib', 'linux-arm64 zlib', 'base zlib']);
+        assert.deepEqual(jobs(['extensions/zlib/wasm/package.json']), wasm);
+        assert.deepEqual(jobs(['extensions/zlib/wasm/package.json', 'extensions/curl/base/index.js']), [
+            'wasm-st curl,zlib',
+            'wasm-mt curl,zlib',
+            'base curl',
+        ]);
+        assert.deepEqual(jobs(['extensions/zstd/ios/package.json']), ['ios-device zstd', 'ios-simulator zstd']);
+        assert.deepEqual(jobs(['extensions/zlib/base/README.md', 'extensions/zlib/wasm/CHANGELOG.md']), []);
+        assert.deepEqual(jobs(['extensions/empty/README.md', 'extensions/README.md']), []);
+        assert.deepEqual(jobs(['extensions/vite/src/plugin.js', 'extensions/app/android/Host.java']), []);
+        // The smallest family tries a change to the jobs themselves.
+        assert.deepEqual(jobs(['scripts/dependencies/native-plan.mjs']), [...wasm, 'linux-x64 zlib', 'linux-arm64 zlib', 'base zlib']);
     } finally {
         fixture.cleanup();
     }
@@ -224,7 +232,7 @@ test('the bot gate runs every group for its family, and a failed build stops onl
 
         fixture.resetCalls();
         process.env.PNPM_FAIL_IN = 'extensions/zlib/wasm';
-        assert.throws(() => validateNativeTargets(['curl', 'zlib', 'zstd'], ['wasm'], fixture.root), /@crossbind\/extension-zlib-wasm/);
+        assert.throws(() => validateNativeTargets(['curl', 'zlib', 'zstd'], { targets: ['wasm'] }, fixture.root), /@crossbind\/extension-zlib-wasm/);
         // curl needs the failed zlib build, zstd does not: zstd still builds and packs.
         assert.deepEqual(fixture.calls(), ['extensions/zlib/wasm run', 'extensions/zstd/wasm run', 'extensions/zstd/wasm pack']);
 
@@ -246,24 +254,23 @@ test('the native validation CLI runs one target group and refuses unknown, unsaf
             env: { ...process.env, ...fixture.env, CROSSBIND_DEPENDENCY_ROOT: fixture.root },
         });
     try {
-        assert.equal(cli('--families', 'zlib,zstd', '--platform', 'linux', '--group', 'wasm').status, 0);
+        assert.equal(cli('--families', 'zlib,zstd', '--platform', 'linux', '--group', 'wasm-st').status, 0);
         assert.deepEqual(fixture.calls(), [
-            'extensions/zlib/wasm run',
+            'extensions/zlib/wasm run -t st',
             'extensions/zlib/wasm pack',
-            'extensions/zstd/wasm run',
+            'extensions/zstd/wasm run -t st',
             'extensions/zstd/wasm pack',
         ]);
         fixture.resetCalls();
-        const group = ['--families', 'curl,zstd', '--platform', 'linux', '--group', 'wasm', '--shard'];
-        assert.equal(cli(...group, '@crossbind/extension-zlib-wasm').status, 0);
-        assert.deepEqual(fixture.calls(), ['extensions/zlib/wasm run', 'extensions/curl/wasm run', 'extensions/curl/wasm pack']);
+        // Every family, as main builds them.
+        assert.equal(cli('--platform', 'macos', '--group', 'ios-device').status, 0);
+        assert.deepEqual(fixture.calls(), ['extensions/zstd/ios run -a device', 'extensions/zstd/ios pack']);
         fixture.resetCalls();
         for (const [args, message] of [
-            [[...group, 'unknown'], /Unknown or empty native shard/],
             [['--families', 'zlib', '--platform', 'linux', '--group', '__proto__'], /Unknown linux target group: __proto__/],
-            [['--families', 'zlib', '--platform', 'constructor', '--group', 'wasm'], /Unsupported native validation platform: constructor/],
-            [['--families', '../extensions/zlib', '--platform', 'linux', '--group', 'wasm'], /native family is not safe/],
-            [['--families', 'zlib', '--platform', 'linux', '--group', 'android'], /no linux android package was found/],
+            [['--families', 'zlib', '--platform', 'constructor', '--group', 'wasm-st'], /Unsupported native validation platform: constructor/],
+            [['--families', '../extensions/zlib', '--platform', 'linux', '--group', 'wasm-st'], /native family is not safe/],
+            [['--families', 'zlib', '--platform', 'linux', '--group', 'android-x64'], /no linux android-x64 package was found/],
             [['--family', 'zlib', '--platform', 'linux'], /Missing --group/],
         ]) {
             const result = cli(...args);
@@ -284,80 +291,87 @@ test('the dependency PR workflow hands changed-units outputs and target groups t
     const mapped = [...job('changes').matchAll(/\n {12}([a-z_]+): \$\{\{ steps\.units\.outputs\.([a-z_]+) \}\}/g)];
     assert.deepEqual(mapped.map((match) => match[1]).sort(), written);
     assert.ok(mapped.every((match) => match[1] === match[2]));
-    for (const platform of ['linux', 'macos']) {
-        const block = job(`native-${platform}`);
-        assert.match(block, new RegExp(`\\n {8}if: \\$\\{\\{ needs\\.changes\\.outputs\\.${platform}_group_count != '0' \\}\\}\\n`));
-        assert.match(block, new RegExp(`\\n {12}matrix: \\$\\{\\{ fromJSON\\(needs\\.changes\\.outputs\\.${platform}_groups\\) \\}\\}\\n`));
-        assert.match(block, /uses: \.\/\.github\/workflows\/validate-native-group\.yml/);
-        assert.match(block, /families: \$\{\{ needs\.changes\.outputs\.families \}\}/);
-        assert.match(block, /plan: \$\{\{ matrix\.plan \}\}/);
-        assert.match(block, /group: \$\{\{ matrix\.group \}\}/);
-        assert.ok(block.includes(`platform: ${platform}\n`));
-    }
-    const group = fs.readFileSync(path.join(ROOT, '.github/workflows/validate-native-group.yml'), 'utf8');
-    for (const wave of ['branches', 'shared', 'consumers']) {
-        assert.ok(workflowJob(group, wave).includes(`shard: \${{ fromJSON(inputs.plan).${wave} }}`));
-    }
-    assert.match(group, /--families "\$FAMILIES" --platform "\$PLATFORM" --group "\$GROUP" --shard "\$SHARD"/);
+    const native = job('native');
+    assert.match(native, /\n {8}if: \$\{\{ needs\.changes\.outputs\.group_count != '0' \}\}\n/);
+    assert.match(native, /\n {12}matrix: \$\{\{ fromJSON\(needs\.changes\.outputs\.groups\) \}\}\n/);
+    assert.match(native, /uses: \.\/\.github\/workflows\/validate-native-group\.yml/);
+    for (const field of ['platform', 'group', 'families']) assert.ok(native.includes(`            ${field}: \${{ matrix.${field} }}\n`), field);
 });
 
-test("each Linux group's compiler cache comes from the release shard that builds its first target", () => {
-    const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/validate-dependency-pr.yml'), 'utf8');
-    const shards = JSON.parse(/release-sccache-\$\{\{ fromJSON\('(\{[^']*\})'\)\[matrix\.group\] \}\}/.exec(workflow)?.[1] ?? '{}');
-    assert.deepEqual(Object.keys(shards).sort(), Object.keys(TARGET_GROUPS.linux).sort());
-    for (const [group, [target]] of Object.entries(TARGET_GROUPS.linux)) {
-        const family = fs
-            .readdirSync(path.join(ROOT, 'extensions'))
-            .find((name) => fs.existsSync(path.join(ROOT, 'extensions', name, target, 'package.json')));
-        const manifestPath = path.join(ROOT, 'extensions', family, target, 'package.json');
-        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-        assert.equal(shards[group], classifyBuild({ name: manifest.name, manifest, manifestPath, path: `extensions/${family}/${target}` }), group);
+test('main builds every group, for the pull requests alone: a release takes none of it, and main none of theirs', () => {
+    const read = (name) => fs.readFileSync(path.join(ROOT, '.github/workflows', name), 'utf8');
+    const main = read('build-libraries.yml');
+    const linux = [...main.matchAll(/^ {20}- ([a-z0-9-]+)$/gm)].map((match) => match[1]);
+    const macos = [...main.matchAll(/- \{ platform: macos, group: ([a-z0-9-]+) \}/g)].map((match) => match[1]);
+    // A base has no archives.
+    assert.deepEqual([...linux, 'base'], Object.keys(TARGET_GROUPS.linux));
+    assert.deepEqual(macos, Object.keys(TARGET_GROUPS.macos));
+    assert.match(main, /\non:\n {4}push:\n {8}branches:\n {12}- main\n/);
+    assert.doesNotMatch(main, /pull_request/);
+
+    const group = read('validate-native-group.yml');
+    assert.match(group, /name: \$\{\{ github\.event_name == 'pull_request' && 'pull-request-' \|\| '' \}\}libraries-/);
+    assert.match(group, /--name "libraries-\$GROUP" --workflow build-libraries\.yml\n/);
+    const cache = group.split('\n            - ').find((step) => step.includes('name: library-sccache-'));
+    assert.match(cache, /if: \$\{\{ !cancelled\(\) && github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main' \}\}/);
+
+    assert.doesNotMatch(read('release-crossbind.yml'), /build-libraries|library-sccache|libraries-/);
+});
+
+test("a job's archives take the place of an earlier build's whole, and a base has none", () => {
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-archives-')));
+    const write = (file, text) => {
+        fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+        fs.writeFileSync(path.join(root, file), text);
+    };
+    const inRoot = (name) => path.join(root, name);
+    const pack = (group, families, name) => packArchives({ group, families, file: inRoot(name), root });
+    try {
+        write('extensions/zlib/linux/dist/lib/libz.a', 'main');
+        write('extensions/zlib/linux/dist/lib/libold.a', 'main');
+        write('extensions/zlib/android/dist/lib/libz.a', 'android');
+        write('extensions/curl/linux/dist/lib/libcurl.a', 'main');
+        write('extensions/expat/linux/package.json', '{}');
+        assert.deepEqual(pack('linux-x64', ['curl', 'expat', 'zlib'], 'main.tar'), ['extensions/curl/linux/dist', 'extensions/zlib/linux/dist']);
+        fs.rmSync(inRoot('extensions/zlib/linux/dist/lib/libold.a'));
+        write('extensions/zlib/linux/dist/lib/libz.a', 'pull request');
+        pack('linux-x64', ['zlib'], 'pull-request.tar');
+        fs.rmSync(inRoot('extensions/zlib/linux/dist'), { recursive: true });
+        unpackArchives([inRoot('main.tar'), inRoot('pull-request.tar')], root);
+        assert.equal(fs.readFileSync(inRoot('extensions/zlib/linux/dist/lib/libz.a'), 'utf8'), 'pull request');
+        assert.ok(!fs.existsSync(inRoot('extensions/zlib/linux/dist/lib/libold.a')));
+        assert.equal(fs.readFileSync(inRoot('extensions/curl/linux/dist/lib/libcurl.a'), 'utf8'), 'main');
+        assert.deepEqual(pack('base', ['zlib'], 'base.tar'), []);
+        assert.ok(!fs.existsSync(inRoot('base.tar')));
+        assert.throws(() => pack('linux', ['zlib'], 'linux.tar'), /Unknown target group: linux/);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
     }
 });
 
-test('on the real ports tree every target group builds each package once, dependencies first, and no package twice across groups', () => {
-    const families = fs
-        .readdirSync(path.join(ROOT, 'extensions'), { withFileTypes: true })
-        .filter((entry) => fs.existsSync(path.join(ROOT, 'extensions', entry.name, 'base', 'package.json')))
-        .map((entry) => entry.name)
-        .sort();
-    const builtBy = new Map();
-    for (const [platform, groups] of Object.entries(TARGET_GROUPS)) {
-        for (const [group, targets] of Object.entries(groups)) {
-            const steps = nativeValidationSteps(families, targets, ROOT);
-            const { waves, byShard } = nativeShards(steps);
-            const scheduled = new Set();
-            for (const wave of Object.values(waves)) {
-                const completed = new Set(scheduled);
-                for (const shard of wave) {
-                    const local = new Set(completed);
-                    for (const step of byShard.get(shard)) {
-                        assert.ok(!scheduled.has(step), `duplicate ${step.name}`);
-                        for (const dependency of step.requires) {
-                            const build = steps.find((other) => other.type === 'build' && other.name === dependency);
-                            if (build) assert.ok(local.has(build), `${step.name} needs ${dependency} on this runner or an earlier wave`);
-                        }
-                        scheduled.add(step);
-                        local.add(step);
-                    }
-                }
-            }
-            assert.deepEqual(scheduled, new Set(steps));
-            if (group !== 'base') assert.ok(waves.branches.length > 1);
-            if (group === 'wasi') assert.ok(waves.consumers.length > 1);
+test('on the real ports tree every job builds its packages once, dependencies first, and every package has its jobs', () => {
+    const families = listFamilies(ROOT);
+    for (const groups of Object.values(TARGET_GROUPS)) {
+        for (const [group, { targets, libraries, build }] of Object.entries(groups)) {
+            const steps = nativeValidationSteps(families, targets, ROOT, libraries);
             const builds = steps.filter((step) => step.type === 'build');
             const position = new Map(builds.map((step, index) => [step.name, index]));
-            assert.equal(position.size, builds.length, `${platform}/${group} builds a package twice`);
+            assert.equal(position.size, builds.length, `${group} builds a package twice`);
             for (const [index, step] of builds.entries()) {
                 for (const required of step.requires) {
-                    assert.ok(!position.has(required) || position.get(required) < index, `${platform}/${group}: ${step.name} before ${required}`);
+                    assert.ok(!position.has(required) || position.get(required) < index, `${group}: ${step.name} before ${required}`);
                 }
-                assert.ok(!builtBy.has(step.name), `${step.name} is built by both ${builtBy.get(step.name)} and ${platform}/${group}`);
-                builtBy.set(step.name, `${platform}/${group}`);
+                // A library that took no part of a build would build whole in each of its jobs.
+                if (build && path.basename(step.directory) === libraries) assert.ok(step.splits, `${step.name} builds more than ${group}`);
             }
+            const packed = new Set(steps.filter((step) => step.type === 'pack').map((step) => relativeTo(ROOT, step.directory)));
+            const expected = families.flatMap((family) => targets.map((target) => `extensions/${family}/${target}`));
+            assert.deepEqual([...packed].sort(), expected.filter((directory) => fs.existsSync(path.join(ROOT, directory, 'package.json'))).sort());
         }
     }
-    assert.ok(builtBy.size > 0);
+    const command = nativeValidationSteps(['gdal'], ['standalone-wasi'], ROOT, 'wasi').filter((step) => step.type === 'build');
+    assert.ok(command.at(-1).requires.every((name) => command.some((step) => step.name === name)));
+    assert.ok(command.length > 10 && !command.some((step) => step.name === '@crossbind/extension-gdal-wasi'));
 });
 
 test("openssl's Windows addons link the system libraries its own build lists in libcrypto.pc", () => {
@@ -970,19 +984,16 @@ test('generated dependency PRs are draft-reviewable release-neutral changes', ()
 test('pull-request validation derives native families and toolchain impact from paths', () => {
     const units = changedDependencyUnits(['extensions/zlib/base/build.mjs', 'extensions/zlib/wasm/package.json', 'tooling/docker/base.Dockerfile']);
     assert.equal(units.toolchain, 'build');
-    assert.deepEqual(units.families, ['zlib']);
+    const names = (selected) => selected.groups.map(({ group }) => group);
+    // zlib has no WASI command.
     assert.deepEqual(
-        units.linuxGroups.include.map((entry) => entry.group),
-        Object.keys(TARGET_GROUPS.linux),
+        names(units),
+        Object.values(TARGET_GROUPS)
+            .flatMap(Object.keys)
+            .filter((group) => group !== 'wasi-commands'),
     );
-    assert.deepEqual(
-        units.macosGroups.include.map((entry) => entry.group),
-        ['ios', 'darwin'],
-    );
-    const toolchainOnly = changedDependencyUnits(['tooling/docker/base.Dockerfile']);
-    assert.deepEqual(toolchainOnly.families, []);
-    assert.deepEqual(toolchainOnly.linuxGroups.include, []);
-    assert.deepEqual(toolchainOnly.macosGroups.include, []);
+    assert.ok(units.groups.every(({ families }) => families === 'zlib'));
+    assert.deepEqual(names(changedDependencyUnits(['tooling/docker/base.Dockerfile'])), []);
 });
 
 test('a change to the CLI that drives the images is checked on the pinned images, without a rebuild', () => {
@@ -1166,10 +1177,7 @@ test('a rejected candidate becomes a reported finding instead of a failed watch'
 test('native updater changes every nested nativeVersion field together', () => {
     const source = fs.readFileSync(path.join(ROOT, 'scripts/check-native-versions.js'), 'utf8');
     assert.match(source, /nativeVersion.*\)\(\[\^"\]\*\)\(.*\/g/);
-    // Every target is validated in exactly one group, and standalone-wasi shares a runner with the wasi packages it wraps,
-    // a Windows addon with the win32 port it links.
-    const linuxTargets = Object.values(TARGET_GROUPS.linux).flat();
-    assert.deepEqual([...linuxTargets].sort(), [
+    assert.deepEqual([...platformTargets('linux')].sort(), [
         'android',
         'base',
         'linux',
@@ -1181,7 +1189,5 @@ test('native updater changes every nested nativeVersion field together', () => {
         'wasm',
         'win32',
     ]);
-    assert.ok(Object.values(TARGET_GROUPS.linux).some((targets) => targets.includes('wasi') && targets.includes('standalone-wasi')));
-    assert.deepEqual(TARGET_GROUPS.linux.win32, ['win32', 'standalone-napi-win32-x64', 'standalone-napi-win32-arm64']);
-    assert.deepEqual(Object.values(TARGET_GROUPS.macos).flat(), ['ios', 'darwin']);
+    assert.deepEqual(platformTargets('macos'), ['ios', 'darwin']);
 });
