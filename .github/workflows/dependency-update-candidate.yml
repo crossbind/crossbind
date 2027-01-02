@@ -42,7 +42,6 @@ jobs:
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - run: pnpm install --frozen-lockfile
             - name: Apply the deterministic update
               env:
@@ -104,7 +103,6 @@ jobs:
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - run: pnpm install --frozen-lockfile
             - name: Run the Linux/native/toolchain gate
               env:
@@ -207,7 +205,6 @@ jobs:
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
             - run: pnpm install --frozen-lockfile
             - name: Run the macOS/iOS gate
               env:

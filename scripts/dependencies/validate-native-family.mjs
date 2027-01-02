@@ -6,9 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execCommandSync } from '../lib/command.mjs';
 import { assertSafeId } from './dependency-lib.mjs';
-import { TARGET_GROUPS } from './target-groups.mjs';
-import { familyDir } from '../lib/ports.js';
-import { nativeShards, nativeValidationSteps } from './native-plan.mjs';
+import { TARGET_GROUPS, platformTargets } from './target-groups.mjs';
+import { familyDir, listFamilies } from '../lib/ports.js';
+import { nativeValidationSteps } from './native-plan.mjs';
 export { nativeDependencyBuildOrder, nativeValidationSteps } from './native-plan.mjs';
 
 const ROOT = path.resolve(process.env.CROSSBIND_DEPENDENCY_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -18,25 +18,21 @@ function run(command, args, cwd) {
     execCommandSync(command, args, { cwd, stdio: 'inherit', env: process.env });
 }
 
-function platformGroups(platform) {
+function assertPlatform(platform) {
     if (!Object.hasOwn(TARGET_GROUPS, platform)) throw new Error(`Unsupported native validation platform: ${platform}`);
-    return TARGET_GROUPS[platform];
 }
 
 // A failed build skips only the steps that need it, so one run reports every family's result.
-export function validateNativeTargets(families, targets, root = ROOT, shard = null) {
+export function validateNativeTargets(families, { targets, libraries, build = [] }, root = ROOT) {
     for (const family of families) {
         assertSafeId(family, 'native family');
         if (!fs.existsSync(familyDir(root, family))) throw new Error(`${family}: native family does not exist.`);
     }
-    const steps = nativeValidationSteps(families, targets, root);
-    const selected = shard ? nativeShards(steps).byShard.get(shard) : steps;
-    if (shard && !selected?.length) throw new Error(`Unknown or empty native shard: ${shard}`);
     const broken = new Set();
     const failed = [];
     const skipped = [];
     let packed = 0;
-    for (const step of selected) {
+    for (const step of nativeValidationSteps(families, targets, root, libraries)) {
         const label = `${step.type} ${step.name} (${path.relative(root, step.directory).split(path.sep).join('/')})`;
         const blocker = step.requires.find((name) => broken.has(name));
         if (blocker) {
@@ -48,7 +44,7 @@ export function validateNativeTargets(families, targets, root = ROOT, shard = nu
         process.stdout.write(`\n== ${label}\n`);
         try {
             if (step.type === 'build') {
-                run('pnpm', ['run', step.script], step.directory);
+                run('pnpm', ['run', step.script, ...(step.splits ? build : [])], step.directory);
                 continue;
             }
             const packDestination = fs.mkdtempSync(path.join(os.tmpdir(), `crossbind-${step.family}-${step.target}-`));
@@ -72,7 +68,8 @@ export function validateNativeTargets(families, targets, root = ROOT, shard = nu
 }
 
 export function validateNativeFamily(family, platform, root = ROOT) {
-    const packed = validateNativeTargets([family], Object.values(platformGroups(platform)).flat(), root);
+    assertPlatform(platform);
+    const packed = validateNativeTargets([family], { targets: platformTargets(platform) }, root);
     if (packed === 0 && platform === 'linux') throw new Error(`${family}: no Linux native package was found.`);
     process.stdout.write(`${family}: validated and packed ${packed} ${platform} package(s).\n`);
 }
@@ -87,12 +84,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     try {
         const platform = option('--platform');
         const group = option('--group');
-        const groups = platformGroups(platform);
-        if (!Object.hasOwn(groups, group)) throw new Error(`Unknown ${platform} target group: ${group}`);
-        const families = [...new Set(option('--families').split(','))];
-        const shard = process.argv.includes('--shard') ? option('--shard') : null;
-        const packed = validateNativeTargets(families, groups[group], ROOT, shard);
-        if (!shard && packed === 0) throw new Error(`${families.join(', ')}: no ${platform} ${group} package was found.`);
+        assertPlatform(platform);
+        if (!Object.hasOwn(TARGET_GROUPS[platform], group)) throw new Error(`Unknown ${platform} target group: ${group}`);
+        const families = process.argv.includes('--families') ? [...new Set(option('--families').split(','))] : listFamilies(ROOT);
+        const packed = validateNativeTargets(families, TARGET_GROUPS[platform][group], ROOT);
+        if (packed === 0) throw new Error(`${families.join(', ')}: no ${platform} ${group} package was found.`);
         process.stdout.write(`${families.join(', ')}: validated and packed ${packed} ${platform} ${group} package(s).\n`);
     } catch (error) {
         console.error(error);

@@ -77,6 +77,7 @@ on:
             - .nvmrc
             - .github/workflows/test-crossbind-app.yml
             - .github/actions/boot-simulator/**
+            - .github/actions/restore-app-samples/**
             - '!**/*.md'
     pull_request:
         branches:
@@ -149,6 +150,8 @@ on:
             - .nvmrc
             - .github/workflows/test-crossbind-app.yml
             - .github/actions/boot-simulator/**
+            - .github/actions/restore-app-samples/**
+            - '!extensions/*/test/**'
             - '!**/*.md'
 
 permissions: {}
@@ -177,7 +180,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                shard: [1, 2, 3, 4, 5, 6]
+                shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
         runs-on: ubuntu-latest
         timeout-minutes: 30
         steps:
@@ -188,7 +191,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Build the samples' WebAssembly in the pinned web image
@@ -203,7 +205,7 @@ jobs:
                       app/samples-licenses/
                       app/sample-part-*.json
                   retention-days: 1
-    samples:
+    page:
         needs: sample-parts
         runs-on: ubuntu-latest
         timeout-minutes: 30
@@ -215,36 +217,19 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
-            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-              with:
-                  pattern: crossbind-sample-part-*
-                  merge-multiple: true
-                  path: app
-            - name: Assemble and verify the samples and licenses
-              run: node scripts/ci/app-samples.mjs assemble
-            # After the samples, whose licenses a test reads.
+            # A test reads the samples' licenses.
+            - name: Restore the samples
+              uses: ./.github/actions/restore-app-samples
             - name: Run the page's tests
               run: pnpm --filter=@crossbind/app run test
-            - name: Keep the samples for each platform's build
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-              with:
-                  name: crossbind-app-samples
-                  if-no-files-found: error
-                  overwrite: true
-                  # Their common folder, app/, is the artifact's root: a leg restores both into app.
-                  path: |
-                      app/public/samples/
-                      app/samples-licenses/
-                  retention-days: 1
     bridge-tools:
         needs: tested
         if: needs.tested.outputs.tested != 'true'
         uses: ./.github/workflows/build-bridge-tools.yml
     macos:
-        needs: [samples, bridge-tools]
+        needs: [sample-parts, bridge-tools]
         runs-on: macos-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -262,7 +247,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -289,10 +273,7 @@ jobs:
                   name: bridge-tools
                   path: tooling/bridge-tools/dist
             - name: Restore the samples
-              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-              with:
-                  name: crossbind-app-samples
-                  path: app
+              uses: ./.github/actions/restore-app-samples
             - name: Stand in for Docker, SWIG and emscripten, which the leg must not use
               run: |
                   mkdir -p "$RUNNER_TEMP/stand-ins"
@@ -319,7 +300,7 @@ jobs:
               if: ${{ always() && env.CROSSBIND_SCCACHE == '1' }}
               run: sccache --stop-server || echo "No sccache server ran in this job."
     ios:
-        needs: [samples, bridge-tools]
+        needs: [sample-parts, bridge-tools]
         strategy:
             fail-fast: false
             matrix:
@@ -338,16 +319,12 @@ jobs:
             CROSSBIND_APP_PROJECTS: ${{ matrix.projects == 'off' && 'off' || '' }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-            # crossbind opens the app in a Simulator already booted, so it boots while the app builds.
-            - name: Boot an iPhone Simulator of the newest iOS
-              uses: ./.github/actions/boot-simulator
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: Use Node.js
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -374,10 +351,7 @@ jobs:
                   name: bridge-tools
                   path: tooling/bridge-tools/dist
             - name: Restore the samples
-              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-              with:
-                  name: crossbind-app-samples
-                  path: app
+              uses: ./.github/actions/restore-app-samples
             - name: Stand in for Docker, SWIG and emscripten, which the leg must not use
               run: |
                   mkdir -p "$RUNNER_TEMP/stand-ins"
@@ -386,11 +360,14 @@ jobs:
                       chmod +x "$RUNNER_TEMP/stand-ins/$tool"
                   done
                   echo "$RUNNER_TEMP/stand-ins" >> "$GITHUB_PATH"
+            - name: Build the app as its run's test build
+              run: pnpm --filter=@crossbind/app run build
+            # Only the test needs the Simulator. Its first boot competes with pnpm and the compiler on this runner.
+            - name: Boot an iPhone Simulator of the newest iOS
+              uses: ./.github/actions/boot-simulator
             # simctl boot returns while the device is still booting, which crossbind would boot again.
             - name: Wait for the Simulator to finish booting
               run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
-            - name: Build the app as its run's test build
-              run: pnpm --filter=@crossbind/app run build
             - name: Run its page's flow in the Simulator
               run: node app/e2e/run.mjs --shots app/shots
             - name: Keep the screenshots of its screens
@@ -407,7 +384,7 @@ jobs:
               if: ${{ always() && env.CROSSBIND_SCCACHE == '1' }}
               run: sccache --stop-server || echo "No sccache server ran in this job."
     linux:
-        needs: samples
+        needs: sample-parts
         runs-on: ubuntu-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -424,7 +401,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -436,10 +412,7 @@ jobs:
                   write-secret: ${{ secrets.SCCACHE_R2_WRITE_SECRET }}
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
             - name: Restore the samples
-              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-              with:
-                  name: crossbind-app-samples
-                  path: app
+              uses: ./.github/actions/restore-app-samples
             - name: Build the app as its run's test build
               run: pnpm --filter=@crossbind/app run build
             - name: Install the app's Debian package, whose dependencies bring the WebKitGTK it runs on
@@ -457,7 +430,7 @@ jobs:
               if: ${{ always() && env.CROSSBIND_SCCACHE == '1' }}
               run: sccache --stop-server || echo "No sccache server ran in this job."
     windows:
-        needs: samples
+        needs: sample-parts
         runs-on: ubuntu-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -476,7 +449,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -488,10 +460,7 @@ jobs:
                   write-secret: ${{ secrets.SCCACHE_R2_WRITE_SECRET }}
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
             - name: Restore the samples
-              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-              with:
-                  name: crossbind-app-samples
-                  path: app
+              uses: ./.github/actions/restore-app-samples
             - name: Make a throwaway key, with which the build signs the app and its package
               run: >-
                   keytool -genkeypair -alias "crossbind e2e" -keyalg RSA -keysize 2048 -validity 2 -dname "CN=crossbind e2e"
@@ -539,7 +508,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
                   # The runner opens the app of Node's arch: an emulated x64 Node.js would open the x64 app on the
                   # arm64 runner.
                   architecture: ${{ matrix.arch }}
@@ -553,7 +521,8 @@ jobs:
             - name: Restore the samples, whose function module the run's stand-in answers a compile with
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
-                  name: crossbind-app-samples
+                  pattern: crossbind-sample-part-*
+                  merge-multiple: true
                   path: app
             - name: Trust the key the build signed with, as a user who installs a package handed out does
               run: |
@@ -583,9 +552,13 @@ jobs:
               if: failure()
               run: Get-WinEvent -LogName Microsoft-Windows-AppXDeploymentServer/Operational -MaxEvents 40 | Format-List TimeCreated, Id, LevelDisplayName, Message
     android:
-        needs: samples
+        needs: sample-parts
         # The app's host builds in crossbind's android-app image, and Gradle packages the app there too; it runs on an
         # emulator.
+        strategy:
+            fail-fast: false
+            matrix:
+                part: ${{ fromJSON(inputs.without_projects && '["flow"]' || '["flow","upgrade"]') }}
         runs-on: ubuntu-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -604,7 +577,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Set up the compiler cache
@@ -616,13 +588,12 @@ jobs:
                   write-secret: ${{ secrets.SCCACHE_R2_WRITE_SECRET }}
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
             - name: Restore the samples
-              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-              with:
-                  name: crossbind-app-samples
-                  path: app
+              uses: ./.github/actions/restore-app-samples
             - name: Build the app as its run's test build
+              if: matrix.part == 'flow'
               run: pnpm --filter=@crossbind/app run build
             - name: Verify the Lab panel, immersive task and optional features
+              if: matrix.part == 'flow'
               run: |
                   node --test scripts/xr/check-update.test.mjs
                   node app/e2e/run.mjs --hybrid --manifest app/release/crossbind-lab-android.apk
@@ -632,6 +603,7 @@ jobs:
                   sudo udevadm control --reload-rules
                   sudo udevadm trigger --name-match=kvm
             - name: Run its page's flow in the app on an emulator
+              if: matrix.part == 'flow'
               uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
               with:
                   api-level: 36
@@ -642,7 +614,7 @@ jobs:
                   disable-animations: true
                   script: node app/e2e/run.mjs --shots app/shots
             - name: Verify two consecutive hybrid test versions offline
-              if: env.CROSSBIND_APP_PROJECTS != 'off'
+              if: matrix.part == 'upgrade'
               env:
                   CROSSBIND_APP_HYBRID_E2E: '1'
               run: |
@@ -651,7 +623,7 @@ jobs:
                   CROSSBIND_APP_BUILD_NUMBER=101 pnpm --filter=@crossbind/app run build
                   node scripts/xr/check-update.mjs --fixture "$RUNNER_TEMP/previous.apk" app/release/crossbind-lab-android.apk
             - name: Upgrade in place and check XR permissions on a fresh emulator
-              if: env.CROSSBIND_APP_PROJECTS != 'off'
+              if: matrix.part == 'upgrade'
               uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
               with:
                   api-level: 36
@@ -662,7 +634,7 @@ jobs:
                   emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
                   script: CROSSBIND_PREVIOUS_APK="$RUNNER_TEMP/previous.apk" CROSSBIND_PREVIOUS_APK_SESSION=1 ANDROID_SERIAL=emulator-5554 node app/e2e/run.mjs --hybrid
             - name: Keep the screenshots of its screens
-              if: ${{ always() }}
+              if: ${{ always() && matrix.part == 'flow' }}
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: crossbind-app-android

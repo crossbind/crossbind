@@ -30,7 +30,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
             # The skill's references are the site's pages, which load the modules this step writes, here from the

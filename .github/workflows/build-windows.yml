@@ -21,14 +21,45 @@ on:
         branches:
             - main
         paths:
-            - core/**
-            - extensions/**
-            - tooling/**
-            - examples/**
-            - e2e/**
+            - core/account/**
+            - core/crossbind/**
+            - core/embind-jsi/**
+            - core/embind-napi/**
+            # The extensions crossbind has.
+            - extensions/android/**
+            - extensions/browser/**
+            - extensions/cloud/**
+            - extensions/cpp/**
+            - extensions/docker/**
+            - extensions/docker-exec/**
+            - extensions/edge/**
+            - extensions/esbuild/**
+            - extensions/executable/**
+            - extensions/ios/**
+            - extensions/linux/**
+            - extensions/linuxmusl/**
+            - extensions/macos/**
+            - extensions/metro/**
+            - extensions/next/**
+            - extensions/node/**
+            - extensions/node-addon/**
+            - extensions/remote/**
+            - extensions/rollup/**
+            - extensions/rsbuild/**
+            - extensions/vite/**
+            - extensions/wasi/**
+            - extensions/wasi-cli/**
+            - extensions/wasi-http/**
+            - extensions/wasm/**
+            - extensions/webpack/**
+            - extensions/windows/**
+            - extensions/zlib/**
+            - tooling/bridge-tools/**
+            - examples/lib-*/**
             - .nvmrc
             - .github/workflows/build-windows.yml
-            - '!tooling/learn/**'
+            - '!core/*/test/**'
+            - '!extensions/*/test/**'
             - '!**/*.md'
 
 permissions: {}
@@ -65,7 +96,8 @@ jobs:
                     - image: windows
                       zlib: 'win32'
         runs-on: windows-2025
-        timeout-minutes: 12
+        # A build takes under 8 minutes. WSL 2 can freeze the whole runner, which GitHub gives up 5 minutes past this limit.
+        timeout-minutes: 10
         defaults:
             run:
                 shell: pwsh
@@ -113,7 +145,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Build the example libraries

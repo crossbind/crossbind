@@ -339,9 +339,12 @@ To add a new `extensions/<X>`: see `docs/playbooks/new-port.md` (uses `extension
 | `check-native-versions.js` | Native lib version drift via GitHub/registry/HTML scrape (use `--check`/`--update`) |
 | `dependencies/plan-dependency-updates.mjs` | Daily native/toolchain drift, digest and exact-commit advisory planner |
 | `dependencies/apply-dependency-update.mjs` | One-unit updater for native families and transactional Docker/toolchain pins |
-| `dependencies/changed-units.mjs` | Derive the changed native families, their target-group matrices and the toolchain mode (rebuild the images or check the pinned ones) from a PR diff |
+| `dependencies/changed-units.mjs` | Derive the changed native families, the target groups their files reach and the toolchain mode (rebuild the images or check the pinned ones) from a PR diff |
 | `dependencies/validate-dependency-update.mjs` | Changed-file boundary plus native target/toolchain build gates |
-| `dependencies/native-plan.mjs`, `dependencies/validate-native-family.mjs` | Build each package the changed native families need once per target group, then pack the families' targets; the bot runs every group for its one family |
+| `dependencies/target-groups.mjs` | The target groups, one per architecture or Wasm runtime, each a job of its own: the packages it builds and the options that build its part of them |
+| `dependencies/native-plan.mjs`, `dependencies/validate-native-family.mjs` | Build each package the changed native families need once per target group, then pack the families' targets; the bot builds every target whole for its one family |
+| `dependencies/library-archives.mjs` | Pack the libraries a target group built with their content keys, and put a pack back, so that a build compiles only the libraries that changed |
+| `ci/trusted-artifact.mjs` | Find the newest artifact a run on main left, or an earlier push of the same pull request |
 | `dependencies/render-dependency-pr.mjs` | Deterministic branch, commit, title and evidence-rich draft PR metadata |
 | `check-beta-status.js` | npm beta tag inventory + `--bump` |
 | `check-publish-hygiene.js` | K1/K4 gates: no executable leaks, provenance + derived license on -bin packages |
@@ -374,6 +377,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 | `build-linux.yml` | Web, desktop and Node examples build and run in parallel with the zlib build, publish hygiene and WASI/native probes |
 | `build-macos.yml` | `pnpm run ci:macos:build` (iOS samples + zlib-ios) |
 | `build-windows.yml` | Wasm, Android and zlib builds in separate Windows Docker Desktop jobs |
+| `test-conan-node-addons.yml` | Builds the Conan addon for each platform and architecture in a job of its own, then loads them on Linux and Windows runners |
 | `test-android-sample.yml` | RN-cli Android E2E |
 | `test-ios-sample.yml` | RN-cli iOS E2E, its bridges made with bridge-tools |
 | `build-bridge-tools.yml` | Called by the workflows with macOS legs: builds `tooling/bridge-tools` in the web image, or takes it from the cache, and hands it over as an artifact |
@@ -383,7 +387,8 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 | `release-crossbind.yml` | Manual Linux/macOS package train; protected OIDC publish after the all-artifacts barrier; exact `crossbind` GitHub Release |
 | `dependency-watch.yml` | Daily read-only discovery, bounded candidate matrix and manual-finding issue lifecycle |
 | `dependency-update-candidate.yml` | Per-candidate Linux/macOS validation and short-lived GitHub App draft-PR creation |
-| `validate-dependency-pr.yml`, `validate-native-group.yml` | Validate each toolchain image and native target group independently, sharing libraries within each group; a job that builds WASI programs runs their checks |
+| `validate-dependency-pr.yml`, `validate-native-group.yml` | Validate each toolchain image and each native target group a pull request reaches in a job of its own, from the libraries main built and those the pull request's earlier push did; a job that builds WASI programs runs their checks |
+| `build-libraries.yml` | On main pushes that change a library or the toolchain, and weekly: builds every library for each target group and keeps them, with the compiler cache, for the pull requests' jobs. A release reads neither |
 | `scan-toolchain-images.yml` | Daily immutable GHCR digest vulnerability scan plus idempotent security issue lifecycle |
 | `simulator-snapshot.yml` | Daily, on main pushes to `.github/actions/boot-simulator` and on pull requests that change it: keeps the data of the runner image's newest iPhone after a first boot that settled, from which that action boots the iOS jobs' Simulator |
 | `test-crossbind-app.yml` | The crossbind app (`app/`): its page's tests and its samples' WebAssembly on Linux, then a test build on macOS, the iOS Simulator, the Android emulator, Linux (its `.deb`) and Windows x64 and arm64 (its MSIX), each running `app/e2e/run.mjs`; the iOS leg runs a build without Projects as well, and a dispatch with `without_projects` runs every leg without them |

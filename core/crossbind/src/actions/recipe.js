@@ -145,7 +145,8 @@ function recordSources(file, previous, plans) {
 
 // A build can prepare different edits for different targets. Keep the whole set until
 // the compiler and the license copier finish, even when another CLI shares this cache.
-export function withRecipeSources(config, targets, use) {
+// A target whose archives are this recipe's already gets no source, so nothing is downloaded for it.
+export function withRecipeSources(config, targets, use, needsSource = () => true) {
     const dir = path.join(config.paths.build, 'sources');
     return withLock(dir + '.lock', async () => {
         fs.mkdirSync(dir, { recursive: true });
@@ -153,7 +154,11 @@ export function withRecipeSources(config, targets, use) {
         let keep = new Set(fs.readdirSync(dir));
         const plans = new Map();
         try {
-            for (const target of targets) plans.set(target.path, await prepareRecipe(config, target));
+            for (const target of targets) {
+                const plan = planRecipe(config, target);
+                plans.set(target.path, plan);
+                if (needsSource(target, plan)) await stageSource(config, plan);
+            }
             // Only a complete batch can replace the previous one.
             if (plans.size) keep = recordSources(dir + '.json', keep, plans);
         } finally {
@@ -168,8 +173,14 @@ export function withRecipeSources(config, targets, use) {
     }, { heldBy: 'another build is using these sources' });
 }
 
-// An unchanged source can serve multiple targets. Stage the edits before publishing a tree for reuse.
 export async function prepareRecipe(config, target) {
+    const plan = planRecipe(config, target);
+    await stageSource(config, plan);
+    return plan;
+}
+
+// What a target's build is made of, and the key that names it, from the recipe and what it reads on this machine.
+function planRecipe(config, target) {
     const { recipe, root } = config.library;
     const { base, args, buildEnv } = contextOf(config, target);
     const get = key => ask(recipe[key], base);
@@ -190,35 +201,38 @@ export async function prepareRecipe(config, target) {
     if (!local && !/^[a-f\d]{64}$/i.test(pin)) throw new Error(`crossbind: ${[location].flat()[0]} needs a sha256.`);
     const copied = entries => Object.entries(entries).map(([file, to]) => [getFileHash(file), to]);
     const tree = digest([pin, patches.map(({ file, ...options }) => [getFileHash(file), options]), copied(copies), edits]);
-    const build = config.paths.build;
-    const source = path.join(build, 'sources', tree);
-    if (!fs.existsSync(source)) {
-        fs.mkdirSync(path.dirname(source), { recursive: true });
-        const temp = fs.mkdtempSync(path.join(build, 'source-'));
-        const staging = temp + '/source';
-        try {
-            if (local) stageLocal(local, staging, pin);
-            else {
-                const { path: archive } = await download(location, { to: build, sha256: pin });
-                extractArchive(archive, [location].flat()[0], temp);
-            }
-            applyRecipePatches(staging, patches);
-            for (const change of edits) edit(staging, change);
-            copyFiles(copies, staging);
-            try {
-                fs.renameSync(staging, source);
-            } catch (error) {
-                // Another target may have published the identical, fully edited source while we unpacked.
-                if (!['EEXIST', 'ENOTEMPTY'].includes(error.code) || !fs.existsSync(source)) throw error;
-            }
-        } finally {
-            fs.rmSync(temp, { recursive: true, force: true });
-        }
-    }
+    const source = path.join(config.paths.build, 'sources', tree);
     const deps = Object.values(base.deps).flatMap(dep => Object.values(dep.libs))
         .map(file => [file, file && fs.existsSync(file) ? getFileHash(file) : null]);
     const key = digest([tree, compilerKey(config, target), args, buildEnv, base.libType, Object.keys(base.libs), ask(config.library.compileFlags, base), base.version, { ...base.features }, deps, copied(assets), String(recipe.build), ...(recipe.build === cmakeBuild ? [] : levelOf(target))]);
-    return { source, key, assets, base, args, buildEnv };
+    return { source, key, assets, base, args, buildEnv, staging: { local, location, pin, patches, edits, copies } };
+}
+
+// An unchanged source can serve multiple targets. Stage the edits before publishing a tree for reuse.
+async function stageSource(config, { source, staging: { local, location, pin, patches, edits, copies } }) {
+    if (fs.existsSync(source)) return;
+    const { build } = config.paths;
+    fs.mkdirSync(path.dirname(source), { recursive: true });
+    const temp = fs.mkdtempSync(path.join(build, 'source-'));
+    const staging = temp + '/source';
+    try {
+        if (local) stageLocal(local, staging, pin);
+        else {
+            const { path: archive } = await download(location, { to: build, sha256: pin });
+            extractArchive(archive, [location].flat()[0], temp);
+        }
+        applyRecipePatches(staging, patches);
+        for (const change of edits) edit(staging, change);
+        copyFiles(copies, staging);
+        try {
+            fs.renameSync(staging, source);
+        } catch (error) {
+            // Another target may have published the identical, fully edited source while we unpacked.
+            if (!['EEXIST', 'ENOTEMPTY'].includes(error.code) || !fs.existsSync(source)) throw error;
+        }
+    } finally {
+        fs.rmSync(temp, { recursive: true, force: true });
+    }
 }
 
 export function runRecipe(config, target, run, prepared) {

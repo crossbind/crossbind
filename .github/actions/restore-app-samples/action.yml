@@ -1,0 +1,14 @@
+name: Restore the app's samples
+description: Takes the WebAssembly of the app's samples and their licenses, which the sample-parts jobs of this run built, into app/.
+
+runs:
+    using: composite
+    steps:
+        - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+          with:
+              pattern: crossbind-sample-part-*
+              merge-multiple: true
+              path: app
+        - name: Assemble and verify the samples and licenses
+          shell: bash
+          run: node scripts/ci/app-samples.mjs assemble

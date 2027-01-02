@@ -14,10 +14,9 @@
 //   node scripts/check-publish-hygiene.js
 
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { execCommand } from './lib/command.mjs';
+import packlist from 'npm-packlist';
 import { familiesRoot, listFamilies } from './lib/ports.js';
 import { buildLayout } from '../core/crossbind/scripts/workspace.mjs';
 
@@ -39,24 +38,6 @@ const packages = packageDirs
     .map((pkgDir) => ({ pkgDir, manifest: JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8')) }))
     .filter(({ manifest }) => !manifest.private);
 
-// npm pack is nearly all of this gate's time, so the packages are packed side by side.
-const packs = new Map();
-let next = 0;
-await Promise.all(
-    Array.from({ length: Math.min(os.availableParallelism(), packages.length) }, async () => {
-        while (next < packages.length) {
-            const { pkgDir } = packages[next++];
-            // npm runs prepack even for a dry run, and a standalone Node-API package's prepack refuses a fresh checkout.
-            const pack = execCommand('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
-                cwd: pkgDir,
-                encoding: 'utf8',
-                maxBuffer: 64 * 1024 * 1024,
-            });
-            packs.set(pkgDir, await pack.then(({ stdout }) => JSON.parse(stdout)[0].files.map((f) => f.path)).catch((error) => error));
-        }
-    }),
-);
-
 let failures = 0;
 let notEvaluated = 0;
 for (const { pkgDir, manifest } of packages) {
@@ -72,12 +53,9 @@ for (const { pkgDir, manifest } of packages) {
         );
     }
 
-    const files = packs.get(pkgDir);
-    if (files instanceof Error) {
-        console.error(`check-publish-hygiene: npm pack failed in ${pkgDir}: ${files.message}`);
-        failures += 1;
-        continue;
-    }
+    // npm pack's own lister. npm pack itself reads the whole workspace's tree for each package, which takes minutes;
+    // the lister needs that tree for bundled dependencies alone, and no library bundles any.
+    const files = await packlist({ path: pkgDir, package: manifest, isProjectRoot: true, edgesOut: new Map() });
 
     const starters = Object.values(manifest.bin ?? {});
     const standalone = starters.length > 0 && starters.every(file => file.startsWith('dist/bin/'));

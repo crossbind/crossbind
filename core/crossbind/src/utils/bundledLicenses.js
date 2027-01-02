@@ -3,6 +3,12 @@ import path from 'node:path';
 
 const LICENSES_DIR = 'licenses';
 
+const shippedPath = (outputDir, entry, file) => path.join(outputDir, LICENSES_DIR, entry.name, file);
+
+export function hasBundledLicenses(entries, outputDir) {
+    return (entries ?? []).every((entry) => (entry.files ?? []).every((file) => fs.existsSync(shippedPath(outputDir, entry, file))));
+}
+
 // The texts of vendored copies live in the upstream source tree, which an installed package does
 // not have, so the build ships them in dist for the notices to read later.
 export function copyBundledLicenses(entries, sourceDir, outputDir) {
@@ -12,7 +18,7 @@ export function copyBundledLicenses(entries, sourceDir, outputDir) {
             if (!fs.existsSync(from)) {
                 throw new Error(`crossbind: ${file}, the license of the vendored ${entry.name}, is not in the source.`);
             }
-            const to = path.join(outputDir, LICENSES_DIR, entry.name, file);
+            const to = shippedPath(outputDir, entry, file);
             fs.mkdirSync(path.dirname(to), { recursive: true });
             fs.copyFileSync(from, to);
         });

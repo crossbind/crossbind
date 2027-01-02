@@ -21,13 +21,33 @@ on:
         paths:
             - core/**
             - extensions/**
-            - tooling/**
+            - tooling/bridge-tools/**
+            - tooling/typescript-config/**
             - examples/**
-            - e2e/**
+            - e2e/cli-native/**
+            - e2e/native-ui/**
             - .nvmrc
             - .github/workflows/build-linux.yml
             - .github/actions/setup-wasmtime/**
-            - '!tooling/learn/**'
+            # The libraries have their own checks. The extensions after them only share a folder's name.
+            - '!extensions/*/base/**'
+            - '!extensions/*/wasm/**'
+            - '!extensions/*/wasi/**'
+            - '!extensions/*/android/**'
+            - '!extensions/*/ios/**'
+            - '!extensions/*/darwin/**'
+            - '!extensions/*/linux/**'
+            - '!extensions/*/linuxmusl/**'
+            - '!extensions/*/win32/**'
+            - '!extensions/*/standalone-*/**'
+            - '!extensions/libraries.json'
+            - extensions/app/android/**
+            - extensions/openxr/android/**
+            - extensions/react-native/android/**
+            - extensions/react-native-ios/ios/**
+            - extensions/zlib/**
+            - '!core/*/test/**'
+            - '!extensions/*/test/**'
             - '!**/*.md'
 
 permissions: {}
@@ -73,7 +93,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .nvmrc
-                  cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
             - name: Exercise the mobile service demos and check their page API coverage

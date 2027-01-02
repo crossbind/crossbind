@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { trustedArtifact } from '../trusted-artifact.mjs';
+import { pullRequestArtifact, trustedArtifact } from '../trusted-artifact.mjs';
 
 const REPOSITORY = 'crossbind/crossbind';
 const ID = 77;
@@ -71,4 +71,23 @@ test('a run on a tag named main, at a commit main never took, is passed over', a
 test('a run path with a ref after it still names the workflow', async () => {
     const api = github([artifact(3, 30)], { 30: { ...release, path: '.github/workflows/release-crossbind.yml@refs/heads/main' } });
     assert.deepEqual(await find(api), { artifactId: 3, runId: 30 });
+});
+
+test("a pull request takes the newest artifact its own earlier push left, never another branch's, fork's or event's", async () => {
+    const from = (id, head_branch, head_repository_id = ID) => ({ workflow_run: { id, repository_id: ID, head_repository_id, head_branch } });
+    const validate = { path: '.github/workflows/validate-dependency-pr.yml', event: 'pull_request' };
+    const api = github(
+        [
+            artifact(2, 20, from(20, 'feat/gdal/hdf5')),
+            artifact(3, 30, from(30, 'feat/gdal/hdf5')),
+            artifact(4, 40, from(40, 'feat/gdal/hdf5')),
+            artifact(5, 50, from(50, 'feat/gdal/hdf5', 99)),
+            artifact(6, 60, from(60, 'feat/proj/grids')),
+            artifact(7, 70, { ...from(70, 'feat/gdal/hdf5'), expired: true }),
+        ],
+        { 20: validate, 30: validate, 40: { ...validate, event: 'workflow_dispatch' } },
+    );
+    const search = { api, repository: REPOSITORY, name: 'sccache-macos', workflow: 'validate-dependency-pr.yml', branch: 'feat/gdal/hdf5' };
+    assert.deepEqual(await pullRequestArtifact({ ...search, headRepository: ID }), { artifactId: 3, runId: 30 });
+    assert.equal(await pullRequestArtifact({ ...search, headRepository: 98 }), null);
 });

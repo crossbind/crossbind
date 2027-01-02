@@ -88,7 +88,7 @@ const fixture = join(repository, 'e2e', 'app-preview');
 const { name } = config;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
 const devicePlatform = platform ?? PLATFORMS[process.platform];
-const checks = projectChecks(platform === 'android' ? process.env.CROSSBIND_PROJECTS_SUITE : undefined);
+const checks = projectChecks(process.env.CROSSBIND_PROJECTS_SUITE);
 const isPhone = platform === 'ios' || platform === 'android';
 const isApple = platform === 'ios' || (!platform && process.platform === 'darwin');
 // Android's and Windows' served origins are http://<name>.localhost, the others' crossbind://<name>.

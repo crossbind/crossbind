@@ -161,6 +161,8 @@ test('every GitHub Actions Node job uses the exact repository pin or the app-fac
         assert.equal(repositoryPins + floorPins, setupNodeSteps, `${workflow} must read every Node version from .nvmrc or ${NODE_FLOOR_FILE}`);
         assert.doesNotMatch(source, /\bnode-version:/, `${workflow} must not carry a second Node version`);
         if (workflow !== 'release-crossbind.yml') assert.doesNotMatch(source, /matrix\.node-version-file/, workflow);
+        // Measured on 19 macOS jobs, restoring pnpm's store took longer than installing without it, and saving it over a minute.
+        assert.doesNotMatch(source, /\bcache: '?pnpm/, `${workflow} must install from the registry`);
     }
 });
 
@@ -468,8 +470,7 @@ test('release checks run alongside builds and must all pass before assembly', ()
     const validate = releaseJob('validate');
     assert.match(validate, /needs: plan/);
     assert.match(validate, /hasCrossbind == 'true' && '\["hygiene","core","toolchain"\]' \|\| '\["hygiene"\]'/);
-    assert.match(validate, /if: matrix\.suite == 'hygiene'\s+run: pnpm --filter 'crossbind\.\.\.' install --frozen-lockfile/);
-    assert.match(validate, /if: matrix\.suite == 'hygiene'[\s\S]*run: pnpm run check:publish/);
+    assert.match(validate, /if: matrix\.suite == 'hygiene'\s+run: pnpm run check:publish/);
     assert.match(validate, /if: matrix\.suite == 'core'\s+run: pnpm --filter crossbind test/);
     assert.match(validate, /if: matrix\.suite == 'toolchain'\s+run: pnpm run check:release:toolchain/);
     for (const build of ['build_linux', 'build_native', 'build_macos']) assert.match(releaseJob(build), /needs: plan/);
