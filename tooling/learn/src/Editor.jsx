@@ -13,9 +13,9 @@ export const fitHeight = (text, linePx = FONT_SIZE * LINE_HEIGHT) => Math.ceil(t
 // the coloured glyphs. Tab is left to move focus, so the keyboard never gets stuck in the editor; the focus ring is
 // drawn around the whole editor, since the textarea's own would sit under the highlighted layer.
 // `fill` makes it as tall as its container instead of growing with a resize handle; `lineHeight` is CSS's, for a
-// window that sets its lines closer.
+// window that sets its lines closer. `wraps` breaks a long line instead of scrolling sideways.
 export default function Editor({
-    tokens, label, value, onChange, minHeight = 220, fill = false, readOnly = false, lineHeight = LINE_HEIGHT,
+    tokens, label, value, onChange, minHeight = 220, fill = false, readOnly = false, lineHeight = LINE_HEIGHT, wraps = false,
 }) {
     const highlighted = useRef(null);
     const [focused, setFocused] = useState(false);
@@ -26,7 +26,8 @@ export default function Editor({
         fontFamily: tokens.mono,
         fontSize: FONT_SIZE,
         lineHeight,
-        whiteSpace: 'pre',
+        whiteSpace: wraps ? 'pre-wrap' : 'pre',
+        overflowWrap: wraps ? 'anywhere' : undefined,
         tabSize: 4,
         letterSpacing: 0,
     };

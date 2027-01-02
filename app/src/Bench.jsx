@@ -8,7 +8,7 @@ import { i18n, t } from './i18n/index.js';
 import {
     CONFIG, MAIN, SITE_DEMO, TOKENS, appPrebuilt, filesOf, shortName,
 } from './parts.js';
-import { IN_APP, feelEnd } from './phone.js';
+import { IN_APP, IS_TV, feelEnd } from './phone.js';
 import { leftWords } from './projects.js';
 
 const LINE = '20px';
@@ -106,6 +106,7 @@ export default function Bench({
                     onChange={(text) => onEdit(shown, text)}
                     readOnly={shown === CONFIG}
                     lineHeight={LINE}
+                    wraps={IS_TV}
                     fill
                 />
             </div>

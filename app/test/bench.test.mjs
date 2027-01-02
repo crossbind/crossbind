@@ -21,3 +21,9 @@ test('Run keeps the focus while what it started loads, compiles and runs: one bu
         assert.equal(button.getAttribute('aria-disabled'), phase === 'loading' || phase === 'compiling' ? 'true' : null, phase);
     }
 });
+
+test('code keeps its lines whole off a TV', () => {
+    runIn('idle');
+    const field = view.querySelector('.code textarea');
+    for (const layer of [field, field.previousElementSibling]) assert.equal(layer.style.whiteSpace, 'pre');
+});

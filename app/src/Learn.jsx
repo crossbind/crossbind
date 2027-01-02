@@ -14,7 +14,7 @@ import { isHeadset, isSnap, takePicture } from './camera.js';
 import { DEVICE_STEPS, isDeviceStep, namesOf } from './device.js';
 import { i18n, t } from './i18n/index.js';
 import { usePages } from './pages.js';
-import { IN_APP, impact } from './phone.js';
+import { IN_APP, IS_TV, impact } from './phone.js';
 import {
     COMPILE_OFF, SITE_DEMO, TOKENS, appPrebuilt, sectionsOf, stepsOf,
 } from './parts.js';
@@ -187,7 +187,7 @@ function Step({
             <span class="go">›</span>
         </button>
     );
-    if (isWide) return <div class="step"><div class="read" tabIndex={-1}>{crumb}<Lesson step={step} />{onward}</div>{bench}</div>;
+    if (isWide) return <div class={IS_TV ? 'step tv' : 'step'}><div class="read" tabIndex={-1}>{crumb}<Lesson step={step} />{onward}</div>{bench}</div>;
     return <>{crumb}<Lesson step={step} />{bench}{onward}</>;
 }
 
