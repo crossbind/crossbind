@@ -46,9 +46,12 @@ final class Indicator {
     // Whether the WebView shows the clearing's page, which Back leaves to it.
     private boolean isClearing;
     private BackHolder back;
-    // Whether the last Back took the keyboard down and no touch of its user's ended on the page since: the next Back is
-    // then the preview's own, so that a page that brings its keyboard back holds no Back by it.
+    // Whether the last Back took the keyboard down and no touch or key of its user's came to the page since: the next
+    // Back is then the preview's own, so that a page that brings its keyboard back holds no Back by it.
     private boolean isKeyboardTaken;
+    private final BackRun backs = new BackRun();
+    // BackHolder's count as its user last acted.
+    private int keys;
     // The page's WebView, whose touches the preview hears while it shows.
     private WebView touched;
     private Activity shownOn;
@@ -85,7 +88,7 @@ final class Indicator {
         back = null;
         if (touched != null) touched.setOnTouchListener(null);
         touched = null;
-        isKeyboardTaken = false;
+        userActed();
         if (pill != null && pill.getParent() instanceof ViewGroup parent) parent.removeView(pill);
         pill = null;
         shownOn = null;
@@ -190,7 +193,7 @@ final class Indicator {
         touched = host.webView();
         if (touched != null) {
             touched.setOnTouchListener((view, event) -> {
-                if (event.getActionMasked() == MotionEvent.ACTION_UP) isKeyboardTaken = false;
+                if (event.getActionMasked() == MotionEvent.ACTION_UP) userActed();
                 return false;
             });
         }
@@ -275,13 +278,20 @@ final class Indicator {
         shown[0].show();
     }
 
+    private void userActed() {
+        isKeyboardTaken = false;
+        keys = BackHolder.keys();
+        backs.end();
+    }
+
     // The WebView's own goBack(), as a built app's Back is, where the history entry before this one is the project's: it
     // skips each entry a page made without its user's activation, as far as an older page of the project's or the app's,
-    // whose page ends the preview, and no page holds it. Else the preview closes; and while the clearing's page shows,
-    // nothing. While the keyboard shows in the window, Back takes it down and does nothing else, unless the Back before
-    // it did and no touch ended on the page since.
+    // whose page ends the preview. Else, and where the page held the Backs before this one, the preview closes; and while
+    // the clearing's page shows, nothing. While the keyboard shows in the window, Back takes it down and does nothing
+    // else, unless the Back before it did and no touch or key came to the page since.
     private void goBack(ExtensionHost host, Window window) {
         if (isClearing) return;
+        if (keys != BackHolder.keys()) userActed();
         WindowInsets insets = window.getDecorView().getRootWindowInsets();
         if (!isKeyboardTaken && insets != null && insets.isVisible(WindowInsets.Type.ime())) {
             window.getInsetsController().hide(WindowInsets.Type.ime());
@@ -292,7 +302,7 @@ final class Indicator {
         WebView view = host.webView();
         WebBackForwardList history = view == null ? null : view.copyBackForwardList();
         int current = history == null ? -1 : history.getCurrentIndex();
-        if (current > 0 && view.canGoBack() && isPreviews(history.getItemAtIndex(current - 1).getUrl())) view.goBack();
+        if (current > 0 && view.canGoBack() && isPreviews(history.getItemAtIndex(current - 1).getUrl()) && !backs.isHeld(current)) view.goBack();
         else ask("close");
     }
 

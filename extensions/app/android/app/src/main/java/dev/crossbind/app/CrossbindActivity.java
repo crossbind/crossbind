@@ -22,6 +22,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.OpenableColumns;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -1074,6 +1075,12 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     private void releaseBack() {
         if (back != null) back.release();
         back = null;
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_UP && event.getKeyCode() != KeyEvent.KEYCODE_BACK) BackHolder.keyUp();
+        return super.dispatchKeyEvent(event);
     }
 
     // Android 12's Back. A newer Android tells who holds it.

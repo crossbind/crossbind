@@ -169,11 +169,13 @@ snapshot, version <n>", which does nothing; Permissions; Clear this project's da
 - Close preview ends the preview as `close()` does, its question and its page's dialogs with it, and holds
   `preview.ended` with no words.
 - Back on Android takes the keyboard down while it shows, unless the Back before it did and its user has not touched the
-  page since, so that a page that brings its keyboard back holds no Back by it. Otherwise it is the WebView's own
-  `goBack()` within the project's own history, as a built app's Back is: it skips each entry a page made without its
-  user's activation, as far as an older page of the project's, or the app's page, which ends the preview. No page holds
-  it: a project's `back.take()` is refused, as every page's but the app's own. At the project's first entry it closes
-  the preview as Close preview does. Once the preview ended, Back is the host's again.
+  page or pressed a key since, so that a page that brings its keyboard back holds no Back by it. Otherwise it is the
+  WebView's own `goBack()` within the project's own history, as a built app's Back is: it skips each entry a page made
+  without its user's activation, as far as an older page of the project's, or the app's page, which ends the preview. A
+  project's `back.take()` is refused, as every page's but the app's own. A newer WebView, as 143, hands that activation
+  on to the next page of the origin, so a page that opens another at each Back would hold it for good: after two Backs in
+  a row that went no further back, with no touch or key between, the next closes the preview. At the project's first
+  entry it closes the preview as Close preview does. Once the preview ended, Back is the host's again.
 - The app's own page that comes to show in the preview's window, by the page going back past its first entry or any
   other way, ends the preview.
 
