@@ -319,6 +319,10 @@ jobs:
             CROSSBIND_APP_PROJECTS: ${{ matrix.projects == 'off' && 'off' || '' }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            # Before the build, unlike the other iOS jobs': in a Simulator that just booted this long flow took about two
+            # minutes longer, more than the build gained.
+            - name: Boot an iPhone Simulator of the newest iOS
+              uses: ./.github/actions/boot-simulator
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: Use Node.js
@@ -362,9 +366,6 @@ jobs:
                   echo "$RUNNER_TEMP/stand-ins" >> "$GITHUB_PATH"
             - name: Build the app as its run's test build
               run: pnpm --filter=@crossbind/app run build
-            # Only the test needs the Simulator. Its first boot competes with pnpm and the compiler on this runner.
-            - name: Boot an iPhone Simulator of the newest iOS
-              uses: ./.github/actions/boot-simulator
             # simctl boot returns while the device is still booting, which crossbind would boot again.
             - name: Wait for the Simulator to finish booting
               run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b

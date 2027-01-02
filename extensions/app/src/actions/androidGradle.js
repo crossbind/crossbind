@@ -14,6 +14,7 @@ const KEYSTORE = '/tmp/crossbind/keystore';
 const GRADLE = ['gradle', '--offline', '--no-watch-fs', '--console=plain', '-q', '-Pkotlin.compiler.execution.strategy=in-process'];
 const OUTPUT_LIMIT = 64 * 1024 * 1024;
 const FAILURE_LINES = 40;
+const REMOVAL_MS = 30000;
 
 // The upload key a release is signed with, named by the environment alone so that no secret reaches a file.
 export const SIGNING = {
@@ -162,12 +163,21 @@ function withCacheHolders(error) {
 // the process, and comes anew when the project comes to need the network, or no longer does.
 let devContainer = null;
 
+// docker rm refuses a container that is being removed already, as the session before this one leaves it, and its name
+// stays taken until it has gone.
+function freeName(name) {
+    spawnSync('docker', ['rm', '--force', name], { stdio: 'ignore' });
+    const isTaken = () => spawnSync('docker', ['ps', '--all', '--quiet', '--filter', `name=^/${name}$`], { encoding: 'utf8' }).stdout?.trim();
+    const deadline = Date.now() + REMOVAL_MS;
+    while (isTaken() && Date.now() < deadline);
+}
+
 function startDevContainer(isNetworked) {
     const name = `crossbind-android-app-${getContentHash(appConfig().paths.project).slice(0, 12)}`;
     pullImage(host().container.image(ROLE, PLATFORM));
     removeOrphanedDevContainers();
     // One a crashed session, or the project's need of the network before, left behind holds the name.
-    spawnSync('docker', ['rm', '--force', name], { stdio: 'ignore' });
+    freeName(name);
     docker(['run', '--detach', '--rm', '--init', '--name', name, '--label', `${SESSION_LABEL}=${process.pid}`, ...containerArgs(null, isNetworked),
         host().container.image(ROLE, PLATFORM), 'sleep', 'infinity'], 'starting the development container');
     if (!devContainer) {
