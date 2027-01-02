@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'Vorkompilierte Bibliotheken',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'Eine vorkompilierte C- oder C++-Bibliothek von npm nutzen: hinzufügen, ihre Header-Dateien importieren.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 native Bibliotheken sind als vorkompilierte npm-Pakete veröffentlicht: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF und mehr. `crossbind add` installiert eine mit ihrem Paket für jede Plattform, die du baust, und listet sie in `crossbind.config.js`; dann importierst du die eigenen Header-Dateien der Bibliothek.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 native Bibliotheken sind als vorkompilierte npm-Pakete veröffentlicht: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF und mehr. `crossbind add` installiert eine mit ihrem Paket für jede Plattform, die du baust, und listet sie in `crossbind.config.js`; dann importierst du die eigenen Header-Dateien der Bibliothek.',
     'Add, import': 'Hinzufügen, importieren',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` installiert die Bibliothek mit ihren Paketen für die Plattformen, die das Projekt baut, Web, Android und iOS, sofern `-p` keine anderen nennt, und listet sie in `extensions`. Dein Build kompiliert nur die Bindings für die Header-Dateien, die du importierst, und linkt die vorkompilierte Bibliothek.',

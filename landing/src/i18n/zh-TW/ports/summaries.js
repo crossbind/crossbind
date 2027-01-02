@@ -6,6 +6,7 @@ export default {
     'Raster and vector geospatial data processing': '網格與向量地理空間資料處理',
     'Geometry predicates and spatial operations': '幾何述詞與空間運算',
     'GeoTIFF metadata and coordinate-system support': 'GeoTIFF 中繼資料和座標系統支援',
+    'Scientific data and the HDF5 file format': '科學資料與 HDF5 檔案格式',
     'Character-set conversion': '字元集轉換',
     'JPEG image codec': 'JPEG 影像編解碼器',
     'Limited-error raster compression': '有限誤差網格壓縮',

@@ -2263,6 +2263,36 @@ importers:
         specifier: ^8.3.3
         version: 8.4.6(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
+  e2e/web-vite-gdal-features:
+    devDependencies:
+      '@crossbind/extension-arrow-wasm':
+        specifier: workspace:^
+        version: link:../../extensions/arrow/wasm
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
+      '@crossbind/extension-gdal':
+        specifier: workspace:^
+        version: link:../../extensions/gdal/base
+      '@crossbind/extension-gdal-wasm':
+        specifier: workspace:^
+        version: link:../../extensions/gdal/wasm
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../../extensions/hdf5/base
+      '@crossbind/extension-hdf5-wasm':
+        specifier: workspace:^
+        version: link:../../extensions/hdf5/wasm
+      '@playwright/test':
+        specifier: ^1.63.0
+        version: 1.66.1
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+      vite:
+        specifier: ^8.3.3
+        version: 8.4.6(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
+
   e2e/web-vite-multithread:
     dependencies:
       '@crossbind/conformance':
@@ -2365,30 +2395,6 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^6.0.9
         version: 6.1.2(vite@8.4.6(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))(vue@3.5.48(typescript@7.0.2))
-      crossbind:
-        specifier: workspace:^
-        version: link:../../core/crossbind
-      vite:
-        specifier: ^8.3.3
-        version: 8.4.6(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
-
-  e2e/web-vite-parquet:
-    devDependencies:
-      '@crossbind/extension-arrow-wasm':
-        specifier: workspace:^
-        version: link:../../extensions/arrow/wasm
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
-      '@crossbind/extension-gdal':
-        specifier: workspace:^
-        version: link:../../extensions/gdal/base
-      '@crossbind/extension-gdal-wasm':
-        specifier: workspace:^
-        version: link:../../extensions/gdal/wasm
-      '@playwright/test':
-        specifier: ^1.63.0
-        version: 1.66.1
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -4511,6 +4517,9 @@ importers:
       '@crossbind/extension-geotiff':
         specifier: workspace:^
         version: link:../../geotiff/base
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../../hdf5/base
       '@crossbind/extension-iconv':
         specifier: workspace:^
         version: link:../../iconv/base
@@ -5919,6 +5928,316 @@ importers:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
+
+  extensions/hdf5/android:
+    dependencies:
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-android':
+        specifier: workspace:^
+        version: link:../../zlib/android
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../cpp
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/darwin:
+    dependencies:
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-darwin':
+        specifier: workspace:^
+        version: link:../../zlib/darwin
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/ios:
+    dependencies:
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-ios':
+        specifier: workspace:^
+        version: link:../../zlib/ios
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/linux:
+    dependencies:
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-linux':
+        specifier: workspace:^
+        version: link:../../zlib/linux
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/linuxmusl:
+    dependencies:
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-linuxmusl':
+        specifier: workspace:^
+        version: link:../../zlib/linuxmusl
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/standalone-napi:
+    devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../cpp
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-hdf5-darwin':
+        specifier: workspace:^
+        version: link:../darwin
+      '@crossbind/extension-hdf5-linux':
+        specifier: workspace:^
+        version: link:../linux
+      '@crossbind/extension-hdf5-linuxmusl':
+        specifier: workspace:^
+        version: link:../linuxmusl
+      '@crossbind/extension-hdf5-win32':
+        specifier: workspace:^
+        version: link:../win32
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+    optionalDependencies:
+      '@crossbind/extension-hdf5-standalone-napi-darwin-arm64':
+        specifier: workspace:*
+        version: link:../standalone-napi-darwin-arm64
+      '@crossbind/extension-hdf5-standalone-napi-darwin-x64':
+        specifier: workspace:*
+        version: link:../standalone-napi-darwin-x64
+      '@crossbind/extension-hdf5-standalone-napi-linux-arm64':
+        specifier: workspace:*
+        version: link:../standalone-napi-linux-arm64
+      '@crossbind/extension-hdf5-standalone-napi-linux-x64':
+        specifier: workspace:*
+        version: link:../standalone-napi-linux-x64
+      '@crossbind/extension-hdf5-standalone-napi-linuxmusl-arm64':
+        specifier: workspace:*
+        version: link:../standalone-napi-linuxmusl-arm64
+      '@crossbind/extension-hdf5-standalone-napi-linuxmusl-x64':
+        specifier: workspace:*
+        version: link:../standalone-napi-linuxmusl-x64
+      '@crossbind/extension-hdf5-standalone-napi-win32-arm64':
+        specifier: workspace:*
+        version: link:../standalone-napi-win32-arm64
+      '@crossbind/extension-hdf5-standalone-napi-win32-x64':
+        specifier: workspace:*
+        version: link:../standalone-napi-win32-x64
+
+  extensions/hdf5/standalone-napi-darwin-arm64:
+    devDependencies:
+      '@crossbind/extension-hdf5-darwin':
+        specifier: workspace:^
+        version: link:../darwin
+      '@crossbind/extension-hdf5-linux':
+        specifier: workspace:^
+        version: link:../linux
+      '@crossbind/extension-hdf5-linuxmusl':
+        specifier: workspace:^
+        version: link:../linuxmusl
+      '@crossbind/extension-hdf5-win32':
+        specifier: workspace:^
+        version: link:../win32
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/standalone-napi-darwin-x64:
+    devDependencies:
+      '@crossbind/extension-hdf5-darwin':
+        specifier: workspace:^
+        version: link:../darwin
+      '@crossbind/extension-hdf5-linux':
+        specifier: workspace:^
+        version: link:../linux
+      '@crossbind/extension-hdf5-linuxmusl':
+        specifier: workspace:^
+        version: link:../linuxmusl
+      '@crossbind/extension-hdf5-win32':
+        specifier: workspace:^
+        version: link:../win32
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/standalone-napi-linux-arm64:
+    devDependencies:
+      '@crossbind/extension-hdf5-darwin':
+        specifier: workspace:^
+        version: link:../darwin
+      '@crossbind/extension-hdf5-linux':
+        specifier: workspace:^
+        version: link:../linux
+      '@crossbind/extension-hdf5-linuxmusl':
+        specifier: workspace:^
+        version: link:../linuxmusl
+      '@crossbind/extension-hdf5-win32':
+        specifier: workspace:^
+        version: link:../win32
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/standalone-napi-linux-x64:
+    devDependencies:
+      '@crossbind/extension-hdf5-darwin':
+        specifier: workspace:^
+        version: link:../darwin
+      '@crossbind/extension-hdf5-linux':
+        specifier: workspace:^
+        version: link:../linux
+      '@crossbind/extension-hdf5-linuxmusl':
+        specifier: workspace:^
+        version: link:../linuxmusl
+      '@crossbind/extension-hdf5-win32':
+        specifier: workspace:^
+        version: link:../win32
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/standalone-napi-linuxmusl-arm64:
+    devDependencies:
+      '@crossbind/extension-hdf5-darwin':
+        specifier: workspace:^
+        version: link:../darwin
+      '@crossbind/extension-hdf5-linux':
+        specifier: workspace:^
+        version: link:../linux
+      '@crossbind/extension-hdf5-linuxmusl':
+        specifier: workspace:^
+        version: link:../linuxmusl
+      '@crossbind/extension-hdf5-win32':
+        specifier: workspace:^
+        version: link:../win32
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/standalone-napi-linuxmusl-x64:
+    devDependencies:
+      '@crossbind/extension-hdf5-darwin':
+        specifier: workspace:^
+        version: link:../darwin
+      '@crossbind/extension-hdf5-linux':
+        specifier: workspace:^
+        version: link:../linux
+      '@crossbind/extension-hdf5-linuxmusl':
+        specifier: workspace:^
+        version: link:../linuxmusl
+      '@crossbind/extension-hdf5-win32':
+        specifier: workspace:^
+        version: link:../win32
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/standalone-napi-win32-arm64:
+    devDependencies:
+      '@crossbind/extension-hdf5-darwin':
+        specifier: workspace:^
+        version: link:../darwin
+      '@crossbind/extension-hdf5-linux':
+        specifier: workspace:^
+        version: link:../linux
+      '@crossbind/extension-hdf5-linuxmusl':
+        specifier: workspace:^
+        version: link:../linuxmusl
+      '@crossbind/extension-hdf5-win32':
+        specifier: workspace:^
+        version: link:../win32
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/standalone-napi-win32-x64:
+    devDependencies:
+      '@crossbind/extension-hdf5-darwin':
+        specifier: workspace:^
+        version: link:../darwin
+      '@crossbind/extension-hdf5-linux':
+        specifier: workspace:^
+        version: link:../linux
+      '@crossbind/extension-hdf5-linuxmusl':
+        specifier: workspace:^
+        version: link:../linuxmusl
+      '@crossbind/extension-hdf5-win32':
+        specifier: workspace:^
+        version: link:../win32
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/wasi:
+    dependencies:
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-wasi':
+        specifier: workspace:^
+        version: link:../../zlib/wasi
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/wasm:
+    dependencies:
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-wasm':
+        specifier: workspace:^
+        version: link:../../zlib/wasm
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
+
+  extensions/hdf5/win32:
+    dependencies:
+      '@crossbind/extension-hdf5':
+        specifier: workspace:^
+        version: link:../base
+      '@crossbind/extension-zlib-win32':
+        specifier: workspace:^
+        version: link:../../zlib/win32
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/iconv/android:
     dependencies:

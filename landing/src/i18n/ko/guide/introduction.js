@@ -13,8 +13,8 @@ export default {
     'Rust works the same way: import a `.rs` file of the app, or a crates.io crate with `cargo:`. See [Rust](/guide/rust/).':
         'Rust도 같은 방식으로 동작합니다. 앱의 `.rs` 파일을 가져오거나, `cargo:`로 crates.io 크레이트를 가져오세요. [Rust](/guide/rust/)를 참고하세요.',
     'Libraries you do not have to build': '직접 빌드하지 않아도 되는 라이브러리',
-    '17 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        'C 및 C++ 라이브러리 17개가 `@crossbind/extension-<name>`로 미리 빌드되어 제공됩니다. GDAL, OpenSSL, SQLite, GEOS, PROJ 등을 고정된 버전의 업스트림 소스에서 빌드한 것입니다. 플랫폼에 맞는 변형을 설치하고 헤더 파일을 가져오세요. 컴파일되는 것은 내 코드, 바인딩, 최종 링크뿐입니다.',
+    '18 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        'C 및 C++ 라이브러리 18개가 `@crossbind/extension-<name>`로 미리 빌드되어 제공됩니다. GDAL, OpenSSL, SQLite, GEOS, PROJ 등을 고정된 버전의 업스트림 소스에서 빌드한 것입니다. 플랫폼에 맞는 변형을 설치하고 헤더 파일을 가져오세요. 컴파일되는 것은 내 코드, 바인딩, 최종 링크뿐입니다.',
     'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/prebuilt-libraries/); every library is listed under [Libraries](/extensions/#libraries).':
         '`initNative()` 하나가 가져오는 모든 헤더 파일을 처리합니다. 자세한 내용은 [미리 빌드된 라이브러리](/guide/prebuilt-libraries/)에 있고, 모든 라이브러리는 [라이브러리](/extensions/#libraries)에 나와 있습니다.',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':

@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'Bibliothèques précompilées',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'Utiliser une bibliothèque C ou C++ précompilée depuis npm\u00a0: l’ajouter, importer ses fichiers d’en-tête.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 bibliothèques natives sont publiées sous forme de paquets npm précompilés\u00a0: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF et d’autres. `crossbind add` en installe une avec son paquet pour chaque plateforme que vous compilez et la liste dans `crossbind.config.js`\u202f; importez ensuite les fichiers d’en-tête propres à la bibliothèque.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 bibliothèques natives sont publiées sous forme de paquets npm précompilés\u00a0: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF et d’autres. `crossbind add` en installe une avec son paquet pour chaque plateforme que vous compilez et la liste dans `crossbind.config.js`\u202f; importez ensuite les fichiers d’en-tête propres à la bibliothèque.',
     'Add, import': 'Ajouter, importer',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` installe la bibliothèque avec ses paquets pour les plateformes que compile le projet, le web, Android et iOS sauf si `-p` en nomme d’autres, et la liste dans `extensions`. Votre build ne compile que les bindings des fichiers d’en-tête que vous importez, et lie la bibliothèque précompilée.',

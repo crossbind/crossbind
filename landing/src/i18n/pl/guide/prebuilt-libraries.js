@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'Gotowe biblioteki',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'Użyj gotowej biblioteki C lub C++ z npm: dodaj ją, importuj jej pliki nagłówkowe.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 bibliotek natywnych jest publikowanych jako gotowe pakiety npm: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF i inne. `crossbind add` instaluje bibliotekę z jej pakietem dla każdej budowanej platformy i wpisuje ją na listę w pliku `crossbind.config.js`; potem importuj własne pliki nagłówkowe biblioteki.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 bibliotek natywnych jest publikowanych jako gotowe pakiety npm: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF i inne. `crossbind add` instaluje bibliotekę z jej pakietem dla każdej budowanej platformy i wpisuje ją na listę w pliku `crossbind.config.js`; potem importuj własne pliki nagłówkowe biblioteki.',
     'Add, import': 'Dodaj, importuj',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` instaluje bibliotekę z jej pakietami dla platform, które buduje projekt, czyli web, Android i iOS, chyba że `-p` wymienia inne, i wpisuje ją na listę w `extensions`. Budowanie kompiluje tylko bindingi dla importowanych plików nagłówkowych i linkuje gotową bibliotekę.',

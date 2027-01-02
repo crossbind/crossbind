@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'المكتبات المبنية مسبقًا',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'استخدام مكتبة C أو C++\u200e مبنية مسبقًا من npm: إضافتها، واستيراد ملفات الرأس الخاصة بها.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        'تُنشر 17 مكتبة أصلية كحزم npm مبنية مسبقًا: GDAL و OpenSSL و SQLite و GEOS و PROJ و libTIFF وغيرها. ويثبّت `crossbind add` إحداها مع حزمتها لكل منصة تبنيها ويدرجها في `crossbind.config.js`؛ ثم تُستورد ملفات الرأس الخاصة بالمكتبة نفسها.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        'تُنشر 18 مكتبة أصلية كحزم npm مبنية مسبقًا: GDAL و OpenSSL و SQLite و GEOS و PROJ و libTIFF وغيرها. ويثبّت `crossbind add` إحداها مع حزمتها لكل منصة تبنيها ويدرجها في `crossbind.config.js`؛ ثم تُستورد ملفات الرأس الخاصة بالمكتبة نفسها.',
     'Add, import': 'الإضافة والاستيراد',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         'يثبّت `crossbind add` المكتبة مع حزمها للمنصات التي يبنيها المشروع، أي الويب و Android و iOS ما لم يسمِّ `-p` غيرها، ويدرجها في `extensions`. ولا يترجم بناؤك إلا طبقات الربط لملفات الرأس التي تستوردها، ويربط المكتبة المبنية مسبقًا.',

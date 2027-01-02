@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': '미리 빌드된 라이브러리',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'npm의 미리 빌드된 C 또는 C++ 라이브러리를 사용합니다. 추가하고, 헤더 파일을 가져오세요.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '네이티브 라이브러리 17개가 미리 빌드된 npm 패키지로 게시되어 있습니다. GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF 등입니다. `crossbind add`는 빌드하는 플랫폼마다의 패키지와 함께 라이브러리를 설치하고 `crossbind.config.js`에 나열합니다. 그다음 라이브러리 자체의 헤더 파일을 가져오세요.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '네이티브 라이브러리 18개가 미리 빌드된 npm 패키지로 게시되어 있습니다. GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF 등입니다. `crossbind add`는 빌드하는 플랫폼마다의 패키지와 함께 라이브러리를 설치하고 `crossbind.config.js`에 나열합니다. 그다음 라이브러리 자체의 헤더 파일을 가져오세요.',
     'Add, import': '추가와 가져오기',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add`는 프로젝트가 빌드하는 플랫폼(`-p`로 다른 플랫폼을 지정하지 않으면 웹, Android, iOS)용 패키지와 함께 라이브러리를 설치하고 `extensions`에 나열합니다. 빌드는 가져온 헤더 파일의 바인딩만 컴파일하고 미리 빌드된 라이브러리를 링크합니다.',

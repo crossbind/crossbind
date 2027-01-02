@@ -25,7 +25,7 @@ const ADDON_TARGETS = [
     { platform: 'win32', arch: 'arm64', os: 'win32', label: 'Windows arm64' },
     { platform: 'win32', arch: 'x64', os: 'win32', label: 'Windows x64' },
 ];
-const PLATFORM_KEYWORDS = new Set(['webassembly', 'wasm', 'android', 'ios', 'react-native']);
+const FAMILY_KEYWORDS = new Set(['crossbind-extension', 'webassembly', 'wasm', 'android', 'ios', 'react-native']);
 const NODE_TARGET = 'standalone-napi';
 // GeoTIFF reads and writes TIFF images. SpatiaLite opens and queries SQLite connections.
 // Bind those APIs in the same addon so the handles belong to the same library instance.
@@ -81,7 +81,7 @@ function nodeManifest(family, base) {
         },
         optionalDependencies: Object.fromEntries(ADDON_TARGETS.map((target) => [portName(family, targetOf(target)), 'workspace:*'])),
         devDependencies: { ...devDependenciesOf(family), [portName(family)]: 'workspace:^', '@crossbind/extension-cpp': 'workspace:^' },
-        keywords: [...(base.keywords ?? []).filter((keyword) => !PLATFORM_KEYWORDS.has(keyword)), 'node', 'node-api', 'prebuilt'],
+        keywords: [...(base.keywords ?? []).filter((keyword) => !FAMILY_KEYWORDS.has(keyword)), 'node', 'node-api', 'prebuilt'],
     };
 }
 

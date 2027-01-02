@@ -6,6 +6,7 @@ export default {
     'Raster and vector geospatial data processing': 'Elaborazione di dati geospaziali raster e vettoriali',
     'Geometry predicates and spatial operations': 'Predicati geometrici e operazioni spaziali',
     'GeoTIFF metadata and coordinate-system support': 'Metadati GeoTIFF e supporto dei sistemi di coordinate',
+    'Scientific data and the HDF5 file format': 'Dati scientifici e formato di file HDF5',
     'Character-set conversion': 'Conversione dei set di caratteri',
     'JPEG image codec': 'Codec di immagini JPEG',
     'Limited-error raster compression': 'Compressione raster con errore limitato',

@@ -5,6 +5,7 @@ import curl from '@crossbind/extension-curl';
 import expat from '@crossbind/extension-expat';
 import geos from '@crossbind/extension-geos';
 import geotiff from '@crossbind/extension-geotiff';
+import hdf5 from '@crossbind/extension-hdf5';
 import iconv from '@crossbind/extension-iconv';
 import jpegturbo from '@crossbind/extension-jpegturbo';
 import lerc from '@crossbind/extension-lerc';
@@ -66,8 +67,7 @@ export default (options) => ({
         // Resolve z_errmsg from zlib before Apple's linker can pull the private copy from libturbojpeg.
         expat(), geos(), geotiff(), iconv(), zlib(), jpegturbo(), zstd(), lerc(), proj(), spatialite(), sqlite3(), tiff(), webp(),
         ...(features.jpeg2000 ? [conan({ openjpeg: '2.5.3' })] : []),
-        // Its threads need pthread_setcancelstate, which Android has not. GDAL locks its calls itself.
-        ...(features.hdf5 ? [conan({ hdf5: { version: '2.3.0', options: { enable_cxx: false, hl: false }, cmake: { HDF5_ENABLE_THREADS: false } } })] : []),
+        ...(features.hdf5 ? [hdf5()] : []),
         ...(features.parquet ? [arrow()] : []),
     ],
     library: {
@@ -92,8 +92,7 @@ export default (options) => ({
             ...(platform === 'wasi' && { GDAL_CACHEMAX: '64' }),
         }),
         // GDAL reads XML through the libxml2 of Apple's SDKs, and asks Windows for its process's memory.
-        // HDF5 reads the clock from winpthreads, which its recipe does not name.
-        linkFlags: ({ platform, features }) => ({ macos: ['-lxml2'], ios: ['-lxml2'], windows: ['-lpsapi', ...(features.hdf5 ? ['-lwinpthread'] : [])] })[platform],
+        linkFlags: ({ platform }) => ({ macos: ['-lxml2'], ios: ['-lxml2'], windows: ['-lpsapi'] })[platform],
         bundled: [
             { name: 'libpng', version: '1.6.43', license: 'libpng-2.0', files: ['frmts/png/libpng/LICENSE'], notes: 'GDAL internal copy (GDAL_USE_PNG_INTERNAL)' },
             { name: 'giflib', version: '5.2.2', license: 'MIT', files: ['frmts/gif/giflib/COPYING'], notes: 'GDAL internal copy (GDAL_USE_GIF_INTERNAL)' },
@@ -153,8 +152,7 @@ export default (options) => ({
                 ...found(deps.openjpeg, ({ dir, libs }) => ['-DGDAL_USE_OPENJPEG=ON', `-DOPENJPEG_INCLUDE_DIR=${dir}/include/openjpeg-2.5`, `-DOPENJPEG_LIBRARY=${libs.openjp2}`]),
                 ...found(deps.hdf5, ({ dir, libs }) => [
                     '-DHDF5_NO_FIND_PACKAGE_CONFIG_FILE=ON', '-DHDF5_USE_STATIC_LIBRARIES=ON',
-                    // Its recipe calls it libhdf5 on Windows.
-                    `-DHDF5_C_INCLUDE_DIR=${dir}/include`, `-DHDF5_hdf5_LIBRARY_RELEASE=${Object.values(libs)[0]}`,
+                    `-DHDF5_C_INCLUDE_DIR=${dir}/include`, `-DHDF5_hdf5_LIBRARY_RELEASE=${libs.hdf5}`,
                 ]),
                 `-DGDAL_USE_ARROW=${deps.arrow ? 'ON' : 'OFF'}`, `-DGDAL_USE_PARQUET=${deps.arrow ? 'ON' : 'OFF'}`, '-DGDAL_USE_ARROWDATASET=OFF', '-DGDAL_USE_ARROWCOMPUTE=OFF',
                 ...found(deps.arrow, ({ dir }) => [

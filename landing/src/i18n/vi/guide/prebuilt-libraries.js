@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'Thư viện build sẵn',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'Dùng một thư viện C hoặc C++ build sẵn từ npm: thêm nó, import các file header của nó.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 thư viện native được phát hành dưới dạng package npm build sẵn: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF và nhiều thư viện khác. `crossbind add` cài một thư viện cùng package của nó cho từng nền tảng bạn build và khai báo nó trong `crossbind.config.js`; sau đó import chính các file header của thư viện.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 thư viện native được phát hành dưới dạng package npm build sẵn: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF và nhiều thư viện khác. `crossbind add` cài một thư viện cùng package của nó cho từng nền tảng bạn build và khai báo nó trong `crossbind.config.js`; sau đó import chính các file header của thư viện.',
     'Add, import': 'Thêm, import',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` cài thư viện cùng các package của nó cho những nền tảng mà dự án build, gồm web, Android và iOS trừ khi `-p` nêu nền tảng khác, và khai báo nó trong `extensions`. Bản build của bạn chỉ biên dịch binding cho các file header bạn import, và link thư viện build sẵn.',

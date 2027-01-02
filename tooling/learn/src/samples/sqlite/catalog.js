@@ -8,6 +8,7 @@ insert into libraries values
     ('GDAL', 'Geospatial'),
     ('GEOS', 'Geospatial'),
     ('GeoTIFF', 'Geospatial'),
+    ('HDF5', 'Database'),
     ('iconv', 'Text'),
     ('LERC', 'Imaging'),
     ('libjpeg-turbo', 'Imaging'),

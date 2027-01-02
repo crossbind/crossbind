@@ -6,6 +6,7 @@ export default {
     'Raster and vector geospatial data processing': 'Xử lý dữ liệu không gian địa lý raster và vector',
     'Geometry predicates and spatial operations': 'Vị từ hình học và phép toán không gian',
     'GeoTIFF metadata and coordinate-system support': 'Metadata GeoTIFF và hỗ trợ hệ tọa độ',
+    'Scientific data and the HDF5 file format': 'Dữ liệu khoa học và định dạng tệp HDF5',
     'Character-set conversion': 'Chuyển đổi bảng mã ký tự',
     'JPEG image codec': 'Codec ảnh JPEG',
     'Limited-error raster compression': 'Nén raster với sai số giới hạn',

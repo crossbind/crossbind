@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'Готовые библиотеки',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'Используйте готовую библиотеку C или C++ из npm: добавьте её и импортируйте её заголовочные файлы.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 нативных библиотек опубликованы как готовые npm-пакеты: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF и другие. `crossbind add` устанавливает библиотеку с её пакетом для каждой собираемой платформы и добавляет её в список в `crossbind.config.js`; затем импортируйте собственные заголовочные файлы библиотеки.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 нативных библиотек опубликованы как готовые npm-пакеты: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF и другие. `crossbind add` устанавливает библиотеку с её пакетом для каждой собираемой платформы и добавляет её в список в `crossbind.config.js`; затем импортируйте собственные заголовочные файлы библиотеки.',
     'Add, import': 'Добавить, импортировать',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` устанавливает библиотеку с её пакетами для платформ, которые собирает проект,\u00a0— веба, Android и iOS, если `-p` не называет другие,\u00a0— и добавляет её в `extensions`. Ваша сборка компилирует только биндинги для импортируемых заголовочных файлов и линкует готовую библиотеку.',

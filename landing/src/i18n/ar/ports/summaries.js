@@ -6,6 +6,7 @@ export default {
     'Raster and vector geospatial data processing': 'معالجة البيانات الجغرافية المكانية النقطية والمتجهية',
     'Geometry predicates and spatial operations': 'المسندات الهندسية والعمليات المكانية',
     'GeoTIFF metadata and coordinate-system support': 'بيانات تعريف GeoTIFF ودعم أنظمة الإحداثيات',
+    'Scientific data and the HDF5 file format': 'البيانات العلمية وصيغة ملفات HDF5',
     'Character-set conversion': 'تحويل مجموعات المحارف',
     'JPEG image codec': 'برنامج ترميز صور JPEG',
     'Limited-error raster compression': 'ضغط البيانات النقطية بخطأ محدود',

@@ -17,6 +17,9 @@
     "geotiff": {
         "summary": "GeoTIFF metadata and coordinate-system support"
     },
+    "hdf5": {
+        "summary": "Scientific data and the HDF5 file format"
+    },
     "iconv": {
         "summary": "Character-set conversion"
     },
