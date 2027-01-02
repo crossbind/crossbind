@@ -1,5 +1,13 @@
 # @crossbind/docker
 
+## Image family 1.0.30
+
+### Patch Changes
+
+- Updated sccache from 0.19.0 to 0.23.0 in `base` and every image built on it. It caches Emscripten's
+  compiles, so a Web build with `CROSSBIND_SCCACHE` set can go through it too. The release also fixes
+  ten security advisories, most of them in `sccache-dist`, which the images do not have.
+
 ## Image family 1.0.29
 
 ### Minor Changes
