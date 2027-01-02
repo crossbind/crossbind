@@ -27,6 +27,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.GeolocationPermissions;
 import android.webkit.HttpAuthHandler;
@@ -527,6 +528,7 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
         matchSystemBars();
+        if (state != null) frame.post(this::askForFocus);
         // A link that launched the activity waits for the page to ask for it. The module may have outlived an activity
         // before this one, whose page it forgets first; an activity the system restores, or Recents reopens, brings its
         // old link, which the page had.
@@ -1105,6 +1107,13 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
         if (webView != null) webView.destroy();
         if (ipc != null) ipc.getLooper().quitSafely();
         super.onDestroy();
+    }
+
+    // Android 12 leaves the input focus with a dialog that closed as the activity was made anew, and no key reaches the new
+    // one until its window asks for the focus again.
+    private void askForFocus() {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        getWindow().getDecorView().post(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE));
     }
 
     // The activity made anew, with the intent that launched it: Android hands one made anew the intent setIntent() gave it
