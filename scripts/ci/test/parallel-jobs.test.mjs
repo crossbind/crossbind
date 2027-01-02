@@ -45,16 +45,19 @@ test('the iOS sample runs its local E2E commands in order with separate time lim
     assert.ok(steps.indexOf(compiled) < steps.indexOf(sample[0]));
 });
 
-test('an iOS job boots its Simulator after its last build', () => {
-    const jobs = ['test-ios-sample', 'test-crossbind-app', 'test-node-native-sample', 'test-node-addon-conformance']
+test("an iOS job boots its Simulator after its last build, and Lab's before its first", () => {
+    const jobs = ['test-crossbind-app', 'test-ios-sample', 'test-node-native-sample', 'test-node-addon-conformance']
         .flatMap((name) => workflow(name).split(/\n {4}(?=[\w-]+:\n)/))
         .map((job) => job.split('\n            - ').map((step) => step.replaceAll(/#.*$/gm, '')))
         .filter((steps) => steps.some((step) => step.includes('uses: ./.github/actions/boot-simulator')));
     assert.equal(jobs.length, 5);
-    jobs.forEach((steps) => {
-        const boot = steps.findIndex((step) => step.includes('uses: ./.github/actions/boot-simulator'));
-        const build = steps.findLastIndex((step) => /run build\b|run build:|xcodebuild build|pnpm install/.test(step));
-        assert.ok(build > 0 && build < boot, steps[build]);
+    const bootOf = (steps) => steps.findIndex((step) => step.includes('uses: ./.github/actions/boot-simulator'));
+    const isBuild = (step) => /run build\b|run build:|xcodebuild build|pnpm install/.test(step);
+    const [lab, ...others] = jobs;
+    assert.ok(bootOf(lab) < lab.findIndex(isBuild));
+    others.forEach((steps) => {
+        const build = steps.findLastIndex(isBuild);
+        assert.ok(build > 0 && build < bootOf(steps), steps[build]);
     });
 });
 

@@ -239,6 +239,22 @@ describe('the debug APK of a development session', () => {
         expect(execs.at(-1)).not.toContain('--offline');
     });
 
+    test('takes its name once the one the session before is still removing has gone', async () => {
+        state.config.paths.project = upath.join(base, 'apps', 'reopened');
+        const isNamed = (args) => args[0] === 'ps' && args.some((arg) => arg.startsWith('name=^/crossbind-android-app-'));
+        let left = 2;
+        answer = (args) => {
+            if (args[0] === 'rm') return { status: 1, stdout: '', stderr: 'removal of container is already in progress' };
+            if (isNamed(args)) return { status: 0, stdout: left-- > 0 ? 'c0ffee\n' : '', stderr: '' };
+            return null;
+        };
+        vi.resetModules();
+        const session = await import('../../../extensions/app/src/actions/androidGradle.js');
+        session.buildApk(upath.join(base, 'apps', 'reopened', 'android'));
+        const started = calls.findIndex((args) => args[0] === 'run');
+        expect(calls.slice(0, started).filter(isNamed)).toHaveLength(3);
+    });
+
     test('carries the PID of its session, and one a session left behind without its exit hooks goes before it starts', () => {
         const project = upath.join(base, '.crossbind', 'build', 'demo-android.debug');
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
