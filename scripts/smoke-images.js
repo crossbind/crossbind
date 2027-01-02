@@ -131,6 +131,51 @@ test "$(cat ${RUST_TOOL}/toolchain/share/doc/rust/rustc-version.txt)" = "$(rustc
 echo "the std's notice and the rustc that keeps it"
 `;
 
+// What tooling/docker/emscripten-wasmfs.patch changes, on a host folder: each line here fails without it.
+const WASMFS_PROBE = `#include <emscripten.h>
+#include <emscripten/wasmfs.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#define CHECK(ok) if (!(ok)) { fprintf(stderr, "wasmfs probe: %s (errno %d)%c", #ok, errno, 10); return 1; }
+
+backend_t wasmfs_create_root_dir() { return wasmfs_create_node_backend("/tmp/wasmfs/files"); }
+
+static bool create(const char* path, const char* text) {
+  int fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0644);
+  return fd >= 0 && write(fd, text, strlen(text)) == (ssize_t)strlen(text) && fsync(fd) == 0 && close(fd) == 0;
+}
+
+static bool holds(const char* path, const char* text) {
+  char found[16] = {};
+  int fd = open(path, O_RDONLY);
+  return fd >= 0 && read(fd, found, sizeof(found) - 1) >= 0 && close(fd) == 0 && strcmp(found, text) == 0;
+}
+
+int main() {
+  struct stat info;
+  CHECK(create("/output", "first"));
+  EM_ASM({ require("node:fs").unlinkSync("files/output"); });
+  CHECK(stat("/output", &info) == -1 && errno == ENOENT);
+  CHECK(create("/output", "second"));
+  CHECK(rename("/output", "/renamed") == 0 && holds("/renamed", "second"));
+
+  // A failed open gave its error number as the host's file: EACCES is 2, so a write went to stderr.
+  CHECK(create("/secret", ""));
+  EM_ASM({ require("node:fs").chmodSync("files/secret", 0); });
+  CHECK(open("/secret", O_RDONLY) == -1 && errno == EACCES);
+
+  CHECK(mkdir("/folder", 0755) == 0 && create("/folder/file", "third"));
+  EM_ASM({ require("node:fs").rmSync("files/folder", { recursive: true }); });
+  CHECK(open("/folder/file", O_CREAT | O_WRONLY, 0644) == -1 && errno == ENOENT);
+  return 0;
+}
+`;
+
 const WEB_SCRIPT = `${BASE_SCRIPT}
 emcc --version | head -1 | grep -F ' ${EMSDK_VERSION} '
 echo "emscripten ${EMSDK_VERSION}"
@@ -161,6 +206,20 @@ em++ overload.cpp -lembind -sMODULARIZE=1 -sEXPORT_ES6=1 -o overload.mjs
 printf 'import createModule from "./overload.mjs"; const m=await createModule(); if(m.pick(7)!==1||m.pick("x")!==2) process.exit(1);\\n' > overload-check.mjs
 node overload-check.mjs
 echo "embind type overload compile+run ok"
+for lib in "$EM_CACHE"/sysroot/lib/wasm32-emscripten/libwasmfs.a "$EM_CACHE"/sysroot/lib/wasm32-emscripten/libwasmfs-*.a; do
+  /emsdk/upstream/bin/llvm-nm "\${lib}" 2> /dev/null | grep -q _wasmfs_node_is_same_file
+done
+mkdir /tmp/wasmfs
+cd /tmp/wasmfs
+cat > probe.cpp <<'EOF'
+${WASMFS_PROBE}EOF
+for flags in "-O0" "-O2" "-O2 -pthread"; do
+  rm -rf files
+  mkdir files
+  em++ probe.cpp \${flags} -sWASMFS -o probe.js
+  node probe.js
+done
+echo "wasmfs asks the host about its files"
 export CONAN_HOME=/tmp/conan-home
 conan profile detect > /dev/null 2>&1
 printf '[settings]\\nos=Emscripten\\narch=wasm\\ncompiler=emcc\\ncompiler.version=${EMSDK_VERSION}\\ncompiler.libcxx=libc++\\nbuild_type=Release\\n[conf]\\ntools.cmake.cmaketoolchain:user_toolchain=["/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"]\\n' > /tmp/wasm.profile

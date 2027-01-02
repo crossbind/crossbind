@@ -1,0 +1,672 @@
+WasmFS keeps a list of the names it has seen in a folder and never asks the Node.js or OPFS backend about them again.
+Ask it about the last name of a path, and trust the known folders on the way. The rest are faults of the Node.js
+backend; they follow proposals open upstream: emscripten-core/emscripten#27685, #27844, #27849 and #28741.
+
+--- a/system/lib/wasmfs/file.cpp
++++ b/system/lib/wasmfs/file.cpp
+@@ -62,10 +62,16 @@
+   if (name == "..") {
+     return getParent();
+   }
+-  // Check whether the cache already contains this child.
++  // Check whether the cache already contains this child. Mount points exist only
++  // there, so the backend is not asked about them.
+   auto& dcache = getDir()->dcache;
+   if (auto it = dcache.find(name); it != dcache.end()) {
+-    return it->second.file;
++    auto [kind, known] = it->second;
++    if (kind == DCacheKind::Mount || getDir()->isCurrent(name, known)) {
++      return known;
++    }
++    known->locked().setParent(nullptr);
++    dcache.erase(it);
+   }
+   // Otherwise check whether the backend contains an underlying file we don't
+   // know about.
+@@ -75,6 +81,16 @@
+   }
+   cacheChild(name, child, DCacheKind::Normal);
+   return child;
++}
++
++std::shared_ptr<File>
++Directory::Handle::getChildOnPath(const std::string& name) {
++  auto& dcache = getDir()->dcache;
++  if (auto it = dcache.find(name);
++      it != dcache.end() && it->second.file->is<Directory>() && getParent()) {
++    return it->second.file;
++  }
++  return getChild(name);
+ }
+ 
+ bool Directory::Handle::mountChild(const std::string& name,
+--- a/system/lib/wasmfs/file.h
++++ b/system/lib/wasmfs/file.h
+@@ -204,9 +204,29 @@
+   std::map<std::string, DCacheEntry> dcache;
+ 
+ protected:
++  // The children in the dcache, excluding mount points. The directory must be
++  // locked.
++  std::vector<std::shared_ptr<File>> getLoadedChildren() {
++    std::vector<std::shared_ptr<File>> children;
++    for (auto& [name, entry] : dcache) {
++      if (entry.kind == DCacheKind::Normal) {
++        children.push_back(entry.file);
++      }
++    }
++    return children;
++  }
++
+   // Return the `File` object corresponding to the file with the given name or
+   // null if there is none.
+   virtual std::shared_ptr<File> getChild(const std::string& name) = 0;
++
++  // Whether `file`, which this directory returned for `name` before, is still
++  // what the backend has there. Something outside of WasmFS may have deleted or
++  // replaced it.
++  virtual bool isCurrent(const std::string& name, std::shared_ptr<File> file) {
++    auto child = getChild(name);
++    return child && child->kind == file->kind;
++  }
+ 
+   // Inserts a file with the given name, kind, and mode. Returns a `File` object
+   // corresponding to the newly created file or nullptr if the new file could
+@@ -386,9 +406,13 @@
+   Handle(std::shared_ptr<File> directory, std::defer_lock_t)
+     : File::Handle(directory, std::defer_lock) {}
+ 
+-  // Retrieve the child if it is in the dcache and otherwise forward the request
+-  // to the backend, caching any `File` object it returns.
++  // Retrieve the child from the dcache if the backend still has it and otherwise
++  // forward the request to the backend, caching any `File` object it returns.
+   std::shared_ptr<File> getChild(const std::string& name);
++
++  // Retrieve a child that a path goes through. A known directory is returned
++  // without asking the backend: if it is gone, so is whatever the path leads to.
++  std::shared_ptr<File> getChildOnPath(const std::string& name);
+ 
+   // Add a child to this directory's entry cache without actually inserting it
+   // in the underlying backend. Assumes a child with this name does not already
+--- a/src/lib/libsigs.js
++++ b/src/lib/libsigs.js
+@@ -422,7 +422,9 @@
+   _wasmfs_node_close__sig: 'ii',
+   _wasmfs_node_fstat_size__sig: 'iip',
+   _wasmfs_node_ftruncate__sig: 'iij',
++  _wasmfs_node_fsync__sig: 'ii',
+   _wasmfs_node_get_mode__sig: 'ipp',
++  _wasmfs_node_is_same_file__sig: 'ipi',
+   _wasmfs_node_insert_directory__sig: 'ipi',
+   _wasmfs_node_insert_file__sig: 'ipi',
+   _wasmfs_node_open__sig: 'ipp',
+@@ -443,6 +445,7 @@
+   _wasmfs_opfs_free_file__sig: 'vi',
+   _wasmfs_opfs_get_child__sig: 'vpippp',
+   _wasmfs_opfs_get_entries__sig: 'vpipp',
++  _wasmfs_opfs_is_current__sig: 'vpipip',
+   _wasmfs_opfs_get_size_access__sig: 'vpip',
+   _wasmfs_opfs_get_size_blob__sig: 'ji',
+   _wasmfs_opfs_get_size_file__sig: 'vpip',
+--- a/src/lib/libwasmfs_node.js
++++ b/src/lib/libwasmfs_node.js
+@@ -121,12 +121,23 @@
+     // implicitly return 0
+   },
+ 
+-  _wasmfs_node_insert_file__deps: ['$wasmfsTry'],
++  _wasmfs_node_is_same_file__deps: ['$wasmfsNodeLstat', '$wasmfsNodeFstat'],
++  _wasmfs_node_is_same_file: (path_p, fd) => {
++    let named = wasmfsNodeLstat(UTF8ToString(path_p));
++    let open = named && wasmfsNodeFstat(fd);
++    return !!open && named.ino === open.ino && named.dev === open.dev;
++  },
++
++  _wasmfs_node_insert_file__deps: ['$wasmfsNodeConvertNodeCode'],
+   _wasmfs_node_insert_file: (path_p, mode) => {
+-    return wasmfsTry(() => {
+-      fs.closeSync(fs.openSync(UTF8ToString(path_p), 'ax', mode));
+-      // implicitly return 0
+-    });
++    // A file descriptor open for reading and writing, whatever `mode` allows,
++    // or a negated errno.
++    try {
++      return fs.openSync(UTF8ToString(path_p), 'wx+', mode);
++    } catch (e) {
++      if (!e.code) throw e;
++      return -wasmfsNodeConvertNodeCode(e);
++    }
+   },
+ 
+   _wasmfs_node_insert_directory__deps: ['$wasmfsTry'],
+@@ -167,9 +178,23 @@
+     return wasmfsTry(() => fs.ftruncateSync(fd, len));
+   },
+ 
+-  _wasmfs_node_open__deps: ['$wasmfsTry'],
++  _wasmfs_node_open__deps: ['$wasmfsNodeConvertNodeCode'],
+   _wasmfs_node_open: (path_p, mode_p) => {
+-    return wasmfsTry(() => fs.openSync(UTF8ToString(path_p), UTF8ToString(mode_p)));
++    // A file descriptor on success, a negated errno on failure.
++    try {
++      return fs.openSync(UTF8ToString(path_p), UTF8ToString(mode_p));
++    } catch (e) {
++      if (!e.code) throw e;
++      return -wasmfsNodeConvertNodeCode(e);
++    }
++  },
++
++  _wasmfs_node_fsync__deps: ['$wasmfsTry'],
++  _wasmfs_node_fsync: (fd) => {
++    return wasmfsTry(() => {
++      fs.fsyncSync(fd);
++      // implicitly return 0
++    });
+   },
+ 
+   _wasmfs_node_rename__deps: ['$wasmfsTry'],
+--- a/src/lib/libwasmfs_opfs.js
++++ b/src/lib/libwasmfs_opfs.js
+@@ -158,6 +158,21 @@
+     wasmfsOPFSProxyFinish(ctx);
+   },
+ 
++  _wasmfs_opfs_is_current__deps: ['$wasmfsOPFSDirectoryHandles', '$wasmfsOPFSProxyFinish'],
++  _wasmfs_opfs_is_current__async: {{{ ASYNCIFY_NEEDED }}},
++  _wasmfs_opfs_is_current: async (ctx, parent, namePtr, isDirectory, isTherePtr) => {
++    let name = UTF8ToString(namePtr);
++    let parentHandle = wasmfsOPFSDirectoryHandles.get(parent);
++    let isThere = 1;
++    try {
++      await (isDirectory ? parentHandle.getDirectoryHandle(name) : parentHandle.getFileHandle(name));
++    } catch {
++      isThere = 0;
++    }
++    {{{ makeSetValue('isTherePtr', 0, 'isThere', 'i32') }}};
++    wasmfsOPFSProxyFinish(ctx);
++  },
++
+   _wasmfs_opfs_get_entries__deps: [
+     '$wasmfsOPFSProxyFinish',
+     '$stackSave',
+@@ -181,8 +196,8 @@
+           __wasmfs_opfs_record_entry(entriesPtr, namePtr, type)
+         stackRestore(sp);
+       }
+-    } catch {
+-      let err = -{{{ cDefs.EIO }}};
++    } catch (e) {
++      let err = e.name === 'NotFoundError' ? -{{{ cDefs.ENOENT }}} : -{{{ cDefs.EIO }}};
+       {{{ makeSetValue('errPtr', 0, 'err', 'i32') }}};
+     }
+     wasmfsOPFSProxyFinish(ctx);
+--- a/system/lib/wasmfs/backends/node_backend.cpp
++++ b/system/lib/wasmfs/backends/node_backend.cpp
+@@ -21,6 +21,8 @@
+   size_t openCount = 0;
+   oflags_t openFlags = 0;
+   int fd = -1;
++  // The descriptor that created the file, until its first open takes it.
++  int created = -1;
+ 
+ public:
+   std::string path;
+@@ -33,11 +35,30 @@
+   }
+ 
+   bool isOpen() { return openCount > 0; }
++
++  // Keep the read-write descriptor that created the file for the open that
++  // follows: the file's mode doesn't bind the open that creates it, but would
++  // refuse a second one.
++  void keepCreated(int createdFD) { created = createdFD; }
++
++  void closeCreated() {
++    if (created >= 0) {
++      (void)_wasmfs_node_close(created);
++      created = -1;
++    }
++  }
+ 
+   // Attempt to open the file with the given flags, returning 0 on success or an
+   // error code.
+   int open(oflags_t flags) {
+     int result = 0;
++    if (openCount == 0 && created >= 0) {
++      fd = created;
++      created = -1;
++      openFlags = O_RDWR;
++      ++openCount;
++      return 0;
++    }
+     if (openCount == 0) {
+       // No existing fd, so open a fresh one.
+       switch (flags) {
+@@ -90,7 +111,7 @@
+   int close() {
+     int ret = 0;
+     if (--openCount == 0) {
+-      ret = _wasmfs_node_close(fd);
++      ret = -_wasmfs_node_close(fd);
+       *this = NodeState(path);
+     }
+     return ret;
+@@ -103,6 +124,8 @@
+ 
+   NodeFile(mode_t mode, backend_t backend, std::string path)
+     : DataFile(mode, backend), state(path) {}
++
++  ~NodeFile() { state.closeCreated(); }
+ 
+ private:
+   off_t getSize() override {
+@@ -150,9 +173,7 @@
+     return nwritten;
+   }
+ 
+-  int flush() override {
+-    WASMFS_UNREACHABLE("TODO: implement NodeFile::flush");
+-  }
++  int flush() override { return -_wasmfs_node_fsync(state.getFD()); }
+ };
+ 
+ class NodeSymlink : public Symlink {
+@@ -183,6 +204,54 @@
+     return state.path + '/' + name;
+   }
+ 
++  // The host path a file, directory or symlink of this backend refers to.
++  static std::string& getHostPath(const std::shared_ptr<File>& file) {
++    if (file->is<DataFile>()) {
++      return std::static_pointer_cast<NodeFile>(file)->state.path;
++    }
++    if (file->is<Directory>()) {
++      return std::static_pointer_cast<NodeDirectory>(file)->state.path;
++    }
++    return std::static_pointer_cast<NodeSymlink>(file)->path;
++  }
++
++  // Lock `file` and every loaded file below it, parents first as path lookups
++  // do. Each of them caches a host path under the one being renamed.
++  static void lockLoaded(const std::shared_ptr<File>& file,
++                         std::vector<File::Handle>& locked) {
++    locked.push_back(file->locked());
++    if (file->is<Directory>()) {
++      auto dir = std::static_pointer_cast<NodeDirectory>(file);
++      for (auto& child : dir->getLoadedChildren()) {
++        lockLoaded(child, locked);
++      }
++    }
++  }
++
++  static FileKind getKind(mode_t mode) {
++    // Allow reading from character device files too (e.g. `/dev/random`,
++    // `/dev/urandom`)
++    return S_ISREG(mode) || S_ISCHR(mode) ? DataFileKind
++           : S_ISDIR(mode)                ? DirectoryKind
++           : S_ISLNK(mode)                ? SymlinkKind
++                                          : UnknownKind;
++  }
++
++  bool isCurrent(const std::string& name, std::shared_ptr<File> file) override {
++    auto childPath = getChildPath(name);
++    if (file->is<DataFile>()) {
++      auto lockedFile = file->locked();
++      auto& state = std::static_pointer_cast<NodeFile>(file)->state;
++      // An open file stays what it is when another one takes its name.
++      if (state.isOpen()) {
++        return _wasmfs_node_is_same_file(childPath.c_str(), state.getFD());
++      }
++    }
++    mode_t mode;
++    return !_wasmfs_node_get_mode(childPath.c_str(), &mode) &&
++           getKind(mode) == file->kind;
++  }
++
+   std::shared_ptr<File> getChild(const std::string& name) override {
+     static_assert(std::is_same_v<mode_t, unsigned int>);
+     // TODO: also retrieve and set ctime, atime, ino, etc.
+@@ -191,17 +260,16 @@
+     if (_wasmfs_node_get_mode(childPath.c_str(), &mode)) {
+       return nullptr;
+     }
+-    // Allow reading from character device files too (e.g. `/dev/random`,
+-    // `/dev/urandom`)
+-    if (S_ISREG(mode) || S_ISCHR(mode)) {
+-      return std::make_shared<NodeFile>(mode, getBackend(), childPath);
+-    } else if (S_ISDIR(mode)) {
+-      return std::make_shared<NodeDirectory>(mode, getBackend(), childPath);
+-    } else if (S_ISLNK(mode)) {
+-      return std::make_shared<NodeSymlink>(getBackend(), childPath);
+-    } else {
+-      // Unrecognized file kind not made visible to WasmFS.
+-      return nullptr;
++    switch (getKind(mode)) {
++      case DataFileKind:
++        return std::make_shared<NodeFile>(mode, getBackend(), childPath);
++      case DirectoryKind:
++        return std::make_shared<NodeDirectory>(mode, getBackend(), childPath);
++      case SymlinkKind:
++        return std::make_shared<NodeSymlink>(getBackend(), childPath);
++      default:
++        // Unrecognized file kind not made visible to WasmFS.
++        return nullptr;
+     }
+   }
+ 
+@@ -209,8 +277,12 @@
+     auto childPath = getChildPath(name);
+     // Try both `unlink` and `rmdir`.
+     if (auto err = _wasmfs_node_unlink(childPath.c_str())) {
+-      if (err == EISDIR) {
+-        err = _wasmfs_node_rmdir(childPath.c_str());
++      // Linux answers EISDIR for a directory, macOS and Windows EPERM.
++      if (err == EISDIR || err == EPERM) {
++        auto rmdirErr = _wasmfs_node_rmdir(childPath.c_str());
++        if (rmdirErr != ENOTDIR) {
++          err = rmdirErr;
++        }
+       }
+       return -err;
+     }
+@@ -220,10 +292,13 @@
+   std::shared_ptr<DataFile> insertDataFile(const std::string& name,
+                                            mode_t mode) override {
+     auto childPath = getChildPath(name);
+-    if (_wasmfs_node_insert_file(childPath.c_str(), mode)) {
++    int fd = _wasmfs_node_insert_file(childPath.c_str(), mode);
++    if (fd < 0) {
+       return nullptr;
+     }
+-    return std::make_shared<NodeFile>(mode, getBackend(), childPath);
++    auto file = std::make_shared<NodeFile>(mode, getBackend(), childPath);
++    file->state.keepCreated(fd);
++    return file;
+   }
+ 
+   std::shared_ptr<Directory> insertDirectory(const std::string& name,
+@@ -245,18 +320,25 @@
+   }
+ 
+   int insertMove(const std::string& name, std::shared_ptr<File> file) override {
+-    std::string fromPath;
+-
+-    if (file->is<DataFile>()) {
+-      auto nodeFile = std::static_pointer_cast<NodeFile>(file);
+-      fromPath = nodeFile->state.path;
+-    } else {
+-      auto nodeDir = std::static_pointer_cast<NodeDirectory>(file);
+-      fromPath = nodeDir->state.path;
+-    }
+-
+-    auto childPath = getChildPath(name);
+-    return -_wasmfs_node_rename(fromPath.c_str(), childPath.c_str());
++    // As on Linux, a mount point can't be renamed.
++    if (file->getBackend() != getBackend()) {
++      return -EBUSY;
++    }
++
++    // Hold the locks across the rename so that no operation sees a moved
++    // file's host path change under it.
++    std::vector<File::Handle> locked;
++    lockLoaded(file, locked);
++
++    auto fromPath = getHostPath(file);
++    auto childPath = getChildPath(name);
++    if (auto err = _wasmfs_node_rename(fromPath.c_str(), childPath.c_str())) {
++      return -err;
++    }
++    for (auto& handle : locked) {
++      getHostPath(handle.unlocked()).replace(0, fromPath.size(), childPath);
++    }
++    return 0;
+   }
+ 
+   ssize_t getNumEntries() override {
+--- a/system/lib/wasmfs/backends/node_backend.h
++++ b/system/lib/wasmfs/backends/node_backend.h
+@@ -19,8 +19,14 @@
+ int _wasmfs_node_stat_size(const char* path, uint32_t* size);
+ int _wasmfs_node_fstat_size(int fd, uint32_t* size);
+ 
+-// Create a new file system entry and return 0 or an error code.
+-int _wasmfs_node_insert_file(const char* path, mode_t mode);
++// Whether `path` leads to the file that is open as `fd`.
++bool _wasmfs_node_is_same_file(const char* path, int fd);
++
++// Create a new file and return a file descriptor open for reading and
++// writing, or a negative error code.
++[[nodiscard]] int _wasmfs_node_insert_file(const char* path, mode_t mode);
++
++// Create a new directory and return 0 or an error code.
+ int _wasmfs_node_insert_directory(const char* path, mode_t mode);
+ 
+ // Unlink the given file and return 0 or an error code.
+@@ -36,11 +42,15 @@
+ 
+ int _wasmfs_node_readlink(const char *path, const char *buf, int bufsize);
+ 
+-// Open the file and return the underlying file descriptor.
++// Open the file and return the underlying file descriptor or a negative error
++// code.
+ [[nodiscard]] int _wasmfs_node_open(const char* path, const char* mode);
+ 
+-// Close the underlying file descriptor.
++// Close the underlying file descriptor and return 0 or an error code.
+ [[nodiscard]] int _wasmfs_node_close(int fd);
++
++// Flush the underlying file descriptor to disk.
++[[nodiscard]] int _wasmfs_node_fsync(int fd);
+ 
+ // Read up to `size` bytes into `buf` from position `pos` in the file, writing
+ // the number of bytes read to `nread`. Return 0 on success or an error code.
+--- a/system/lib/wasmfs/backends/opfs_backend.cpp
++++ b/system/lib/wasmfs/backends/opfs_backend.cpp
+@@ -273,6 +273,23 @@
+   }
+ 
+ private:
++  bool isCurrent(const std::string& name, std::shared_ptr<File> file) override {
++    // Browsers refuse to delete a file that has an access handle.
++    if (file->is<DataFile>()) {
++      auto lockedFile = file->locked();
++      if (std::static_pointer_cast<OPFSFile>(file)->state.getKind() ==
++          OpenState::Access) {
++        return true;
++      }
++    }
++    int isThere = 0;
++    proxy([&](auto ctx) {
++      _wasmfs_opfs_is_current(
++        ctx.ctx, dirID, name.c_str(), file->is<Directory>(), &isThere);
++    });
++    return isThere;
++  }
++
+   std::shared_ptr<File> getChild(const std::string& name) override {
+     int childType = 0, childID = 0;
+     proxy([&](auto ctx) {
+--- a/system/lib/wasmfs/backends/opfs_backend.h
++++ b/system/lib/wasmfs/backends/opfs_backend.h
+@@ -20,6 +20,13 @@
+                             const char* name,
+                             int* child_type,
+                             int* child_id);
++
++// Write whether `parent` still has a file or a directory of that `name`.
++void _wasmfs_opfs_is_current(em_proxying_ctx* ctx,
++                             int parent,
++                             const char* name,
++                             bool is_directory,
++                             int* is_there);
+ 
+ // Create a file under `parent` with `name` and store its ID in `child_id`.
+ void _wasmfs_opfs_insert_file(em_proxying_ctx* ctx,
+--- a/system/lib/wasmfs/paths.cpp
++++ b/system/lib/wasmfs/paths.cpp
+@@ -37,8 +37,11 @@
+ ParsedFile getChild(std::shared_ptr<Directory> dir,
+                     std::string_view name,
+                     LinkBehavior links,
+-                    size_t& recursions) {
+-  auto child = dir->locked().getChild(std::string(name));
++                    size_t& recursions,
++                    bool isOnPath = false) {
++  auto locked = dir->locked();
++  auto child = isOnPath ? locked.getChildOnPath(std::string(name))
++                        : locked.getChild(std::string(name));
+   if (!child) {
+     return -ENOENT;
+   }
+@@ -102,7 +105,7 @@
+     // Try to descend into the child segment.
+     // TODO: Check permissions on intermediate directories.
+     auto segment = path.substr(0, segment_end);
+-    auto child = getChild(curr, segment, FollowLinks, recursions);
++    auto child = getChild(curr, segment, FollowLinks, recursions, true);
+     if (auto err = child.getError()) {
+       return err;
+     }
+--- a/system/lib/wasmfs/syscalls.cpp
++++ b/system/lib/wasmfs/syscalls.cpp
+@@ -425,6 +425,13 @@
+ // success).
+ enum class OpenReturnMode { FD, Nothing };
+ 
++// Why nothing could be created in `dir`, as backends do not say: a directory
++// that something outside of WasmFS deleted cannot be listed either.
++static int getInsertError(Directory::Handle& dir, int otherwise) {
++  auto entries = dir.getNumEntries();
++  return entries < 0 ? int(entries) : otherwise;
++}
++
+ static __wasi_fd_t doOpen(path::ParsedParent parsed,
+                           int flags,
+                           mode_t mode,
+@@ -481,9 +488,7 @@
+       if (backend == parent->getBackend()) {
+         created = lockedParent.insertDataFile(std::string(childName), mode);
+         if (!created) {
+-          // TODO Receive a specific error code, and report it here. For now,
+-          //      report a generic error.
+-          return -EIO;
++          return getInsertError(lockedParent, -EIO);
+         }
+       } else {
+         created = backend->createFile(mode);
+@@ -498,6 +503,15 @@
+       }
+       // TODO: Check that the insert actually succeeds.
+       if (returnMode == OpenReturnMode::Nothing) {
++        // A backend may keep a new file open for the open that usually
++        // follows creation (the Node backend does, since the file's own mode
++        // may refuse a reopen). With none to follow, let it go.
++        if (auto dataFile = created->dynCast<DataFile>()) {
++          auto lockedFile = dataFile->locked();
++          if (lockedFile.open(O_RDONLY) == 0) {
++            (void)lockedFile.close();
++          }
++        }
+         return 0;
+       }
+ 
+@@ -645,9 +659,7 @@
+ 
+   if (backend == parent->getBackend()) {
+     if (!lockedParent.insertDirectory(childName, mode)) {
+-      // TODO Receive a specific error code, and report it here. For now, report
+-      //      a generic error.
+-      return -EIO;
++      return getInsertError(lockedParent, -EIO);
+     }
+   } else {
+     auto created = backend->createDirectory(mode);
+@@ -1019,9 +1031,54 @@
+     return -ENAMETOOLONG;
+   }
+ 
+-  // Lock both directories.
+-  auto lockedOldParent = oldParent->locked();
+-  auto lockedNewParent = newParent->locked();
++  auto root = wasmFS.getRootDirectory();
++
++  // Every other path operation takes directory locks parent-before-child, so
++  // this function must never hold a directory's lock while acquiring an
++  // ancestor's. The ancestor walk below therefore runs before either parent
++  // is locked, holding one lock at a time, and the two parent locks are then
++  // taken ancestor-first. Renames are serialized above and nothing else
++  // re-parents a directory, so the ancestry cannot change under the walk.
++  std::shared_ptr<File> oldFileForWalk;
++  {
++    auto lockedOldParent = oldParent->locked();
++    oldFileForWalk = lockedOldParent.getChild(oldFileName);
++  }
++  if (!oldFileForWalk) {
++    return -ENOENT;
++  }
++  if (oldFileForWalk == root) {
++    return -EBUSY;
++  }
++
++  // Check that oldDir is not an ancestor of newDir, and whether oldParent is
++  // an ancestor of newParent.
++  bool oldParentAboveNew = false;
++  for (auto curr = newParent; curr && curr != root;
++       curr = curr->locked().getParent()) {
++    if (curr == oldFileForWalk) {
++      return -EINVAL;
++    }
++    if (curr == oldParent) {
++      oldParentAboveNew = true;
++    }
++  }
++  bool newParentAboveOld = false;
++  if (!oldParentAboveNew) {
++    for (auto curr = oldParent; curr && curr != root;
++         curr = curr->locked().getParent()) {
++      if (curr == newParent) {
++        newParentAboveOld = true;
++        break;
++      }
++    }
++  }
++
++  // Lock both directories, ancestor first.
++  auto lockedFirst = (newParentAboveOld ? newParent : oldParent)->locked();
++  auto lockedSecond = (newParentAboveOld ? oldParent : newParent)->locked();
++  auto& lockedOldParent = newParentAboveOld ? lockedSecond : lockedFirst;
++  auto& lockedNewParent = newParentAboveOld ? lockedFirst : lockedSecond;
+ 
+   // Get the source and destination files.
+   auto oldFile = lockedOldParent.getChild(oldFileName);
+@@ -1037,7 +1094,6 @@
+   }
+ 
+   // Never allow renaming or overwriting the root.
+-  auto root = wasmFS.getRootDirectory();
+   if (oldFile == root || newFile == root) {
+     return -EBUSY;
+   }
+@@ -1051,13 +1107,6 @@
+   // Both parents must have the same backend.
+   if (oldParent->getBackend() != newParent->getBackend()) {
+     return -EXDEV;
+-  }
+-
+-  // Check that oldDir is not an ancestor of newDir.
+-  for (auto curr = newParent; curr != root; curr = curr->locked().getParent()) {
+-    if (curr == oldFile) {
+-      return -EINVAL;
+-    }
+   }
+ 
+   // The new file will be removed if it already exists.
+@@ -1106,7 +1155,7 @@
+     return -EEXIST;
+   }
+   if (!lockedParent.insertSymlink(childName, target)) {
+-    return -EPERM;
++    return getInsertError(lockedParent, -EPERM);
+   }
+   return 0;
+ }
