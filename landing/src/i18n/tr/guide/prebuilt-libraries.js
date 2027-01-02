@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'Hazır kütüphaneler',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         "npm'den hazır bir C ya da C++ kütüphanesi kullanın: ekleyin, başlık dosyalarını içe aktarın.",
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 native kütüphane hazır npm paketleri olarak yayınlanır: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF ve daha fazlası. `crossbind add` bunlardan birini, derlediğiniz her platformun paketiyle birlikte kurar ve `crossbind.config.js` içinde listeler; ardından kütüphanenin kendi başlık dosyalarını (header) içe aktarın.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 native kütüphane hazır npm paketleri olarak yayınlanır: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF ve daha fazlası. `crossbind add` bunlardan birini, derlediğiniz her platformun paketiyle birlikte kurar ve `crossbind.config.js` içinde listeler; ardından kütüphanenin kendi başlık dosyalarını (header) içe aktarın.',
     'Add, import': 'Ekleyin, içe aktarın',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         "`crossbind add`, kütüphaneyi projenin derlediği platformların paketleriyle birlikte kurar ve `extensions` içinde listeler; `-p` başka platformlar belirtmedikçe bunlar web, Android ve iOS'tur. Derlemeniz yalnızca içe aktardığınız başlık dosyalarının binding'lerini derler ve hazır kütüphaneyi bağlar.",

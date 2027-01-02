@@ -2,8 +2,8 @@
 export default {
     'Prebuilt libraries': '預編譯函式庫',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.': '使用 npm 上預編譯的 C 或 C++ 函式庫：加入它，匯入它的標頭檔。',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 個原生函式庫以預編譯 npm 套件的形式發布：GDAL、OpenSSL、SQLite、GEOS、PROJ、libTIFF 等。`crossbind add` 會連同你建置的每個平台對應的套件一起安裝函式庫，並把它列在 `crossbind.config.js` 中；然後匯入該函式庫自己的標頭檔。',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 個原生函式庫以預編譯 npm 套件的形式發布：GDAL、OpenSSL、SQLite、GEOS、PROJ、libTIFF 等。`crossbind add` 會連同你建置的每個平台對應的套件一起安裝函式庫，並把它列在 `crossbind.config.js` 中；然後匯入該函式庫自己的標頭檔。',
     'Add, import': '加入，匯入',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` 會連同專案所建置平台（除非 `-p` 指定了其他平台，否則為 Web、Android 和 iOS）的套件一起安裝函式庫，並把它列在 `extensions` 中。你的建置只會編譯所匯入標頭檔的綁定，並連結預編譯的函式庫。',

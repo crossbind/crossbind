@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'ビルド済みライブラリ',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'npm のビルド済み C / C++ ライブラリを使います：追加して、そのヘッダーファイルをインポートします。',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 個のネイティブライブラリが、ビルド済みの npm パッケージとして公開されています：GDAL、OpenSSL、SQLite、GEOS、PROJ、libTIFF など。`crossbind add` はビルドするプラットフォームごとのパッケージとともにライブラリをインストールし、`crossbind.config.js` に登録します。あとはライブラリ自身のヘッダーファイルをインポートします。',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 個のネイティブライブラリが、ビルド済みの npm パッケージとして公開されています：GDAL、OpenSSL、SQLite、GEOS、PROJ、libTIFF など。`crossbind add` はビルドするプラットフォームごとのパッケージとともにライブラリをインストールし、`crossbind.config.js` に登録します。あとはライブラリ自身のヘッダーファイルをインポートします。',
     'Add, import': '追加とインポート',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` は、プロジェクトがビルドするプラットフォーム（`-p` で別のものを指定しない限り Web、Android、iOS）向けのパッケージとともにライブラリをインストールし、`extensions` に登録します。ビルドでは、インポートしたヘッダーファイルのバインディングだけをコンパイルし、ビルド済みライブラリをリンクします。',

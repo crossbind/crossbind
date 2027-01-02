@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'Librerie precompilate',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'Usa una libreria C o C++ precompilata da npm: aggiungila, importa i suoi file di intestazione.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 librerie native sono pubblicate come pacchetti npm precompilati: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF e altre. `crossbind add` ne installa una con il suo pacchetto per ogni piattaforma che compili e la elenca in `crossbind.config.js`; poi importa i file di intestazione propri della libreria.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 librerie native sono pubblicate come pacchetti npm precompilati: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF e altre. `crossbind add` ne installa una con il suo pacchetto per ogni piattaforma che compili e la elenca in `crossbind.config.js`; poi importa i file di intestazione propri della libreria.',
     'Add, import': 'Aggiungere, importare',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` installa la libreria con i suoi pacchetti per le piattaforme che il progetto compila, web, Android e iOS a meno che `-p` non ne nomini altre, e la elenca in `extensions`. La tua build compila solo i binding dei file di intestazione che importi e collega la libreria precompilata.',

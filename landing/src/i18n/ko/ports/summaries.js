@@ -6,6 +6,7 @@ export default {
     'Raster and vector geospatial data processing': '래스터와 벡터 지리 공간 데이터 처리',
     'Geometry predicates and spatial operations': '기하 술어와 공간 연산',
     'GeoTIFF metadata and coordinate-system support': 'GeoTIFF 메타데이터와 좌표계 지원',
+    'Scientific data and the HDF5 file format': '과학 데이터와 HDF5 파일 형식',
     'Character-set conversion': '문자 집합 변환',
     'JPEG image codec': 'JPEG 이미지 코덱',
     'Limited-error raster compression': '오차 제한 래스터 압축',

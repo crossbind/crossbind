@@ -66,6 +66,9 @@ test('scaffolds a neutral port family without carrying zlib metadata', async (t)
     await scaffoldNodePackages('demo-lib', { root });
     const readme = fs.readFileSync(path.join(destination, 'standalone-napi', 'README.md'), 'utf8');
     assert.match(readme, /Headers: `demo-lib\.h`/);
+    // An extension's entry is loaded before the build that makes this package's.
+    const { keywords } = JSON.parse(fs.readFileSync(path.join(destination, 'standalone-napi', 'package.json'), 'utf8'));
+    assert.ok(!keywords.includes('crossbind-extension'));
 });
 
 test('standalone Node packages keep the APIs needed to work with their image and database handles', async (t) => {

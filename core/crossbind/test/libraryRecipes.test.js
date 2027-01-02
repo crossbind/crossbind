@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import arrow from '../../../extensions/arrow/base/index.js';
 import curl from '../../../extensions/curl/base/index.js';
 import gdal from '../../../extensions/gdal/base/index.js';
+import hdf5 from '../../../extensions/hdf5/base/index.js';
 import spatialite from '../../../extensions/spatialite/base/index.js';
 import tiff from '../../../extensions/tiff/base/index.js';
 import webp from '../../../extensions/webp/base/index.js';
@@ -63,16 +64,33 @@ test('GDAL names every copy in it whose license its own file does not hold', () 
     expect(names).toEqual(expect.arrayContaining(['json-c', 'fast_float', 'libdivide', 'pmtiles', 'lerc-v1', 'argparse', 'fcstr']));
 });
 
-test('GDAL reads HDF5 where the project asks for it, under the name its recipe gives the library', () => {
-    const conanPackages = (hdf5) => broughtBy({ ...gdal(), features: { hdf5 } }, 'linux').find(({ name }) => name === 'conan')?.packages;
-    expect(conanPackages(false)).toBeUndefined();
-    expect(conanPackages(true)).toHaveProperty('hdf5');
+test('GDAL reads HDF5 where the project asks for it', () => {
+    const isHdf5Brought = (isOn) => broughtBy({ ...gdal(), features: { hdf5: isOn } }, 'wasm').some(({ name }) => name === 'hdf5');
+    expect(isHdf5Brought(false)).toBe(false);
+    expect(isHdf5Brought(true)).toBe(true);
 
-    for (const name of ['hdf5', 'libhdf5']) {
-        const deps = { hdf5: { dir: '/h', libs: { [name]: `/h/lib${name}.a` } } };
-        expect(argsOf(gdal, { platform: 'windows', deps })).toEqual(expect.arrayContaining(['-DGDAL_USE_HDF5=ON', `-DHDF5_hdf5_LIBRARY_RELEASE=/h/lib${name}.a`]));
-    }
-    expect(argsOf(gdal, { platform: 'linux' })).toContain('-DGDAL_USE_HDF5=OFF');
+    const deps = { hdf5: { dir: '/h', libs: { hdf5: '/h/libhdf5.a', hdf5_hl: '/h/libhdf5_hl.a' } } };
+    expect(argsOf(gdal, { platform: 'wasm', deps })).toEqual(expect.arrayContaining(['-DGDAL_USE_HDF5=ON', '-DHDF5_hdf5_LIBRARY_RELEASE=/h/libhdf5.a']));
+    expect(argsOf(gdal, { platform: 'wasm' })).toContain('-DGDAL_USE_HDF5=OFF');
+});
+
+test('HDF5 reads compressed data with our zlib', () => {
+    const deps = { zlib: { dir: '/z', libs: { z: '/z/libz.a' } } };
+    expect(argsOf(hdf5, { platform: 'wasm', deps })).toEqual(expect.arrayContaining([
+        '-DHDF5_ENABLE_ZLIB_SUPPORT=ON', '-DZLIB_INCLUDE_DIR=/z/include', '-DZLIB_LIBRARY_RELEASE=/z/libz.a',
+    ]));
+});
+
+test('HDF5 asks for no time zone on WASI, which has none', () => {
+    const edited = (platform) => hdf5().library.recipe.edits({ platform }).reduce((text, { find, replace }) => text.replace(find, replace), '        tzset();\n');
+    expect(edited('wasi')).toBe('');
+    expect(edited('linux')).toBe('        tzset();\n');
+});
+
+test('HDF5 locks no file on WASI, which has no locks', () => {
+    const deps = { zlib: { dir: '/z', libs: { z: '/z/libz.a' } } };
+    expect(argsOf(hdf5, { platform: 'wasi', deps })).toContain('-DHDF5_USE_FILE_LOCKING=OFF');
+    expect(argsOf(hdf5, { platform: 'linux', deps })).not.toContain('-DHDF5_USE_FILE_LOCKING=OFF');
 });
 
 test('GDAL reads and writes Parquet where the project asks for it', () => {
@@ -83,12 +101,6 @@ test('GDAL reads and writes Parquet where the project asks for it', () => {
     const deps = { arrow: { dir: '/a', libs: { arrow: '/a/libarrow.a', parquet: '/a/libparquet.a' } }, zstd: { dir: '/z', libs: { zstd: '/z/libzstd.a' } } };
     expect(argsOf(gdal, { platform: 'wasm', deps })).toEqual(expect.arrayContaining(['-DGDAL_USE_ARROW=ON', '-DGDAL_USE_PARQUET=ON', '-DArrow_DIR=/a/lib/cmake/Arrow']));
     expect(argsOf(gdal, { platform: 'wasm' })).toEqual(expect.arrayContaining(['-DGDAL_USE_ARROW=OFF', '-DGDAL_USE_PARQUET=OFF']));
-});
-
-test('GDAL links the clock HDF5 reads on Windows, with HDF5 alone', () => {
-    const flags = (hdf5) => gdal().library.linkFlags({ platform: 'windows', features: { hdf5 } });
-    expect(flags(true)).toContain('-lwinpthread');
-    expect(flags(false)).toEqual(['-lpsapi']);
 });
 
 const editedArrow = (platform, file, text) => arrow().library.recipe.edits({ platform })

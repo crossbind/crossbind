@@ -4,6 +4,7 @@ import expat from './expat.js';
 import gdal from './gdal.js';
 import geos from './geos.js';
 import geotiff from './geotiff.js';
+import hdf5 from './hdf5.js';
 import iconv from './iconv.js';
 import lerc from './lerc.js';
 import jpegturbo from './jpegturbo.js';
@@ -24,6 +25,7 @@ export default {
     '/extensions/gdal/': gdal,
     '/extensions/geos/': geos,
     '/extensions/geotiff/': geotiff,
+    '/extensions/hdf5/': hdf5,
     '/extensions/iconv/': iconv,
     '/extensions/lerc/': lerc,
     '/extensions/jpegturbo/': jpegturbo,

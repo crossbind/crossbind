@@ -6,6 +6,7 @@ export default {
     'Raster and vector geospatial data processing': 'ラスターとベクターの地理空間データ処理',
     'Geometry predicates and spatial operations': 'ジオメトリの述語と空間演算',
     'GeoTIFF metadata and coordinate-system support': 'GeoTIFF のメタデータと座標系のサポート',
+    'Scientific data and the HDF5 file format': '科学データと HDF5 ファイル形式',
     'Character-set conversion': '文字セットの変換',
     'JPEG image codec': 'JPEG 画像コーデック',
     'Limited-error raster compression': '誤差を制限したラスター圧縮',

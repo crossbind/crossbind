@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'Pustaka siap pakai',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'Gunakan pustaka C atau C++ siap pakai dari npm: tambahkan, lalu impor file header-nya.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        'Sebanyak 17 pustaka (library) native diterbitkan sebagai paket (package) npm siap pakai: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF, dan lainnya. `crossbind add` menginstal salah satunya beserta paketnya untuk setiap platform yang Anda build dan mencantumkannya di `crossbind.config.js`; lalu impor file header milik pustaka itu sendiri.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        'Sebanyak 18 pustaka (library) native diterbitkan sebagai paket (package) npm siap pakai: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF, dan lainnya. `crossbind add` menginstal salah satunya beserta paketnya untuk setiap platform yang Anda build dan mencantumkannya di `crossbind.config.js`; lalu impor file header milik pustaka itu sendiri.',
     'Add, import': 'Tambahkan, impor',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` menginstal pustaka beserta paketnya untuk platform yang dibangun proyek, yaitu web, Android, dan iOS kecuali `-p` menyebutkan yang lain, dan mencantumkannya di `extensions`. Build Anda hanya mengompilasi binding untuk file header yang Anda impor, lalu menautkan pustaka siap pakai.',

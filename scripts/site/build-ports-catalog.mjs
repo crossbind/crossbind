@@ -31,6 +31,7 @@ const DISPLAY_NAMES = {
     gdal: 'GDAL',
     geos: 'GEOS',
     geotiff: 'GeoTIFF',
+    hdf5: 'HDF5',
     iconv: 'iconv',
     jpegturbo: 'libjpeg-turbo',
     lerc: 'LERC',

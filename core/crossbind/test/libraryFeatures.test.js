@@ -99,7 +99,7 @@ test("every library of the repository gives the graph what its call asks of it",
         ...['examples/lib-prebuilt-matrix', 'e2e/embind-rust-demo', 'e2e/conformance-rust', 'examples/lib-source', 'examples/lib-cmake']
             .map((dir) => upath.join(repo, dir, 'index.js')),
     ];
-    expect(files.length).toBe(22);
+    expect(files.length).toBe(23);
     for (const file of files) {
         const { default: library } = await import(pathToFileURL(file).href);
         expect(library({ features: ['x'] }).options, file).toEqual({ features: ['x'] });

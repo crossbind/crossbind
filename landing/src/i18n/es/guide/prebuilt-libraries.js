@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'Bibliotecas precompiladas',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'Usa una biblioteca C o C++ precompilada de npm: añádela, importa sus archivos de encabezado.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 bibliotecas nativas están publicadas como paquetes npm precompilados: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF y más. `crossbind add` instala una con su paquete para cada plataforma que compilas y la incluye en `crossbind.config.js`; después importa los archivos de encabezado propios de la biblioteca.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 bibliotecas nativas están publicadas como paquetes npm precompilados: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF y más. `crossbind add` instala una con su paquete para cada plataforma que compilas y la incluye en `crossbind.config.js`; después importa los archivos de encabezado propios de la biblioteca.',
     'Add, import': 'Añadir, importar',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` instala la biblioteca con sus paquetes para las plataformas que compila el proyecto, web, Android e iOS salvo que `-p` nombre otras, y la incluye en `extensions`. Tu compilación solo compila los bindings de los archivos de encabezado que importas y enlaza la biblioteca precompilada.',

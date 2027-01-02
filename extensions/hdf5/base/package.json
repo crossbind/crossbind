@@ -1,0 +1,52 @@
+{
+    "name": "@crossbind/extension-hdf5",
+    "version": "2.0.0-beta.94",
+    "nativeVersion": "2.3.1",
+    "description": "HDF5, compiled with crossbind for JavaScript, WebAssembly and React Native projects.",
+    "homepage": "https://crossbind.dev/extensions/hdf5/",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "BSD-3-Clause",
+    "type": "module",
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-zlib": "workspace:^"
+    },
+    "keywords": [
+        "hdf5",
+        "h5",
+        "hdf",
+        "crossbind",
+        "crossbind-extension",
+        "crossbind-library",
+        "webassembly",
+        "wasm",
+        "android",
+        "ios",
+        "react-native"
+    ],
+    "crossbind": {
+        "upstream": {
+            "name": "HDF5",
+            "cpe": "hdfgroup:hdf5",
+            "license": {
+                "declared": "BSD-3-Clause",
+                "selected": null,
+                "files": [
+                    "LICENSE"
+                ],
+                "copyright": null
+            }
+        },
+        "category": "database"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    }
+}

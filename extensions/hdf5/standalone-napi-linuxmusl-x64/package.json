@@ -1,0 +1,35 @@
+{
+    "name": "@crossbind/extension-hdf5-standalone-napi-linuxmusl-x64",
+    "version": "2.0.0-beta.94",
+    "nativeVersion": "2.3.1",
+    "homepage": "https://crossbind.dev/extensions/hdf5/",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "(Apache-2.0 WITH LLVM-exception) AND (MIT OR NCSA) AND BSD-1-Clause AND BSD-3-Clause AND MIT AND Zlib",
+    "description": "Linux x64 (musl) addon of @crossbind/extension-hdf5-standalone-napi, which npm installs on a matching machine.",
+    "os": [
+        "linux"
+    ],
+    "cpu": [
+        "x64"
+    ],
+    "libc": [
+        "musl"
+    ],
+    "main": "dist/hdf5-standalone-napi.linuxmusl-x64.node",
+    "files": [
+        "dist/hdf5-standalone-napi.linuxmusl-x64.node",
+        "sbom.cdx.json"
+    ],
+    "scripts": {
+        "build": "crossbind build && crossbind licenses --package",
+        "clear": "rm -rf .crossbind dist",
+        "prepack": "node ../../../scripts/check-node-package.mjs"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^",
+        "@crossbind/extension-hdf5-darwin": "workspace:^",
+        "@crossbind/extension-hdf5-linux": "workspace:^",
+        "@crossbind/extension-hdf5-linuxmusl": "workspace:^",
+        "@crossbind/extension-hdf5-win32": "workspace:^"
+    }
+}

@@ -166,6 +166,26 @@
       ]
     },
     {
+      "name": "hdf5",
+      "npm": "@crossbind/extension-hdf5",
+      "category": "database",
+      "summary": "Scientific data and the HDF5 file format",
+      "nativeVersion": "2.3.1",
+      "license": "BSD-3-Clause",
+      "homepage": "https://crossbind.dev/extensions/hdf5/",
+      "targets": [
+        "wasm",
+        "android",
+        "ios",
+        "wasi",
+        "darwin",
+        "linux",
+        "linuxmusl",
+        "win32"
+      ],
+      "binCommands": []
+    },
+    {
       "name": "iconv",
       "npm": "@crossbind/extension-iconv",
       "category": "text",

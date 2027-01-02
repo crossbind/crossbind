@@ -6,6 +6,7 @@ export default {
     'Raster and vector geospatial data processing': 'Pemrosesan data geospasial raster dan vektor',
     'Geometry predicates and spatial operations': 'Predikat geometri dan operasi spasial',
     'GeoTIFF metadata and coordinate-system support': 'Metadata GeoTIFF dan dukungan sistem koordinat',
+    'Scientific data and the HDF5 file format': 'Data ilmiah dan format file HDF5',
     'Character-set conversion': 'Konversi tataan karakter',
     'JPEG image codec': 'Codec gambar JPEG',
     'Limited-error raster compression': 'Kompresi raster dengan kesalahan terbatas',

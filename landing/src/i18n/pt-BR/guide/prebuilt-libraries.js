@@ -3,8 +3,8 @@ export default {
     'Prebuilt libraries': 'Bibliotecas pré-compiladas',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
         'Use uma biblioteca C ou C++ pré-compilada do npm: adicione-a, importe os arquivos de cabeçalho dela.',
-    "17 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
-        '17 bibliotecas nativas são publicadas como pacotes npm pré-compilados: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF e outras. `crossbind add` instala uma com o pacote dela para cada plataforma que você compila e a lista em `crossbind.config.js`; depois, importe os arquivos de cabeçalho da própria biblioteca.',
+    "18 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '18 bibliotecas nativas são publicadas como pacotes npm pré-compilados: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF e outras. `crossbind add` instala uma com o pacote dela para cada plataforma que você compila e a lista em `crossbind.config.js`; depois, importe os arquivos de cabeçalho da própria biblioteca.',
     'Add, import': 'Adicionar, importar',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` instala a biblioteca com os pacotes dela para as plataformas que o projeto compila, web, Android e iOS a menos que `-p` nomeie outras, e a lista em `extensions`. Sua compilação compila só os bindings dos arquivos de cabeçalho que você importa e vincula a biblioteca pré-compilada.',

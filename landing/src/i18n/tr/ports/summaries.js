@@ -6,6 +6,7 @@ export default {
     'Raster and vector geospatial data processing': 'Raster ve vektör coğrafi veri işleme',
     'Geometry predicates and spatial operations': 'Geometri ilişkileri ve uzamsal işlemler',
     'GeoTIFF metadata and coordinate-system support': 'GeoTIFF üst verisi ve koordinat sistemi desteği',
+    'Scientific data and the HDF5 file format': 'Bilimsel veri ve HDF5 dosya biçimi',
     'Character-set conversion': 'Karakter kümesi dönüşümü',
     'JPEG image codec': "JPEG görüntü codec'i",
     'Limited-error raster compression': 'Sınırlı hatalı raster sıkıştırma',

@@ -1,0 +1,31 @@
+{
+    "name": "@crossbind/extension-hdf5-ios",
+    "version": "2.0.0-beta.94",
+    "nativeVersion": "2.3.1",
+    "description": "iOS build of the precompiled HDF5 library, built with crossbind. Use it together with the main package @crossbind/extension-hdf5.",
+    "homepage": "https://crossbind.dev/extensions/hdf5/",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "type": "module",
+    "license": "BSD-3-Clause",
+    "keywords": [
+        "hdf5",
+        "h5",
+        "hdf",
+        "crossbind",
+        "crossbind-library",
+        "ios",
+        "react-native"
+    ],
+    "scripts": {
+        "build": "crossbind build",
+        "clear": "rm -rf .crossbind dist *.xcframework",
+        "prepublishOnly": "crossbind build"
+    },
+    "dependencies": {
+        "@crossbind/extension-hdf5": "workspace:^",
+        "@crossbind/extension-zlib-ios": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    }
+}

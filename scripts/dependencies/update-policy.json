@@ -43,6 +43,7 @@
         "gdal": { "repository": "OSGeo/gdal", "tag": "v{version}" },
         "geos": { "repository": "libgeos/geos", "tag": "{version}" },
         "geotiff": { "repository": "OSGeo/libgeotiff", "tag": "{version}" },
+        "hdf5": { "repository": "HDFGroup/hdf5", "tag": "{version}" },
         "iconv": {
             "manual": true,
             "reason": "GNU libiconv has no reviewed canonical Git commit mapping for OSV commit queries."
