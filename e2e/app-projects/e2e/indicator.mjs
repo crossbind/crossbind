@@ -990,9 +990,13 @@ export async function checkIndicator(run) {
     // Android: the WebView's renderer ended with a project's page showing, the preview's menu up and the consent's
     // question over it, as the system ends one to reclaim its memory, by the fixture's hook. The activity made anew shows
     // the app's first page, whose start ends the preview: preview.ended held once with no words, the indicator down, the
-    // origin refusing a request, and no dialog up, with no window of the activity before left behind: the device's log
-    // since says so, or the stage ends with why it could not be read.
+    // origin refusing a request, the input focus on the activity, which Android 12 left on a dialog gone with the one
+    // before, and no dialog up, with no window of the activity before left behind: the device's log since says so, or the
+    // stage ends with why it could not be read.
     async function checkRendererEnd() {
+        // The window Android gives the keys to, by its name, or null where none has them.
+        const inputFocus = () => /FocusedWindows:\s+displayId=0, name='([^']*)'/
+            .exec(spawnSync(run.adb(), ['shell', 'dumpsys', 'input'], { encoding: 'utf8', timeout: TOOL_MS }).stdout ?? '')?.[1] ?? null;
         await openSession(marked.session, marked.origin);
         const since = deviceNow({ platform, adb: run.adb() });
         expect(Number.isFinite(since), `the device's time, from which its log is read, could not be read: ${since}`);
@@ -1007,6 +1011,8 @@ export async function checkIndicator(run) {
         expect(own.length === 1, `the app's page after the renderer ended had ${own.length} entries of history, not the one of a WebView of its own`);
         expect(home.ended.length === 1 && Object.keys(home.ended[0]).length === 0,
             `after the renderer ended the app's page found preview.ended held as ${JSON.stringify(home.ended)}, not once with no words`);
+        await until(inputFocus, (focused) => focused?.includes('/dev.crossbind.app.CrossbindActivity'),
+            'the input focus, without which no key reaches the app, after the renderer ended');
         await down('the indicator after the renderer ended');
         const refused = await step('app', { do: 'fetched', url: marked.url });
         expect(refused !== '200', `a request of the origin after the renderer ended answered ${refused}`);
