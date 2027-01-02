@@ -7,6 +7,11 @@
 - Updated sccache from 0.19.0 to 0.23.0 in `base` and every image built on it. It caches Emscripten's
   compiles, so a Web build with `CROSSBIND_SCCACHE` set can go through it too. The release also fixes
   ten security advisories, most of them in `sccache-dist`, which the images do not have.
+- Emscripten's WasmFS in `web` asks the host, or OPFS, whether a file it knows is still there. A file that
+  something outside the module had deleted stayed in its list: on OPFS and in Node.js a program could not write
+  an output of that name again. In Node.js the patch also keeps a failed open from being taken for an open
+  file, after which a write went to another file of the process, makes a renamed file readable and `rmdir`
+  work on macOS, and implements `fsync`.
 
 ## Image family 1.0.29
 

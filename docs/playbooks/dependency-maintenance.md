@@ -107,6 +107,10 @@ resolves that tag to a full commit, downloads `src/lib/libembind.js`, calculates
 ties it to the emsdk image digest. Without the reviewed fork tag it opens/updates the manual issue
 instead of substituting upstream `libembind.js`.
 
+`tooling/docker/emscripten-wasmfs.patch` changes the WasmFS of the same Emscripten. A release that moves
+the lines it touches stops the `web` build: rebase the patch on the new version, leaving out what upstream
+has taken, and run the image's smoke test, which checks what the patch does.
+
 ## Android NDK policy
 
 The bot automatically proposes releases only inside `ndkTrackMajor` from `update-policy.json`.

@@ -19,6 +19,16 @@ FROM emscripten/emsdk:${EMSDK_VERSION}@sha256:fb7864e398acfda863dfcea78b8bc8adad
 # runs here, on emsdk's own npm, as the images carry none.
 RUN cd /emsdk/upstream/emscripten && npm prune --omit=dev --offline --no-audit --no-fund && \
     rm node_modules/google-closure-compiler-java/compiler.jar
+# WasmFS asks the host, or OPFS, whether a file it knows is still there. emsdk ships the library built, so each
+# variant it has is built again. In this stage, and with the mode the cache gets below, the image holds them once.
+COPY emscripten-wasmfs.patch /tmp/emscripten-wasmfs.patch
+RUN set -eu; \
+    cd /emsdk/upstream/emscripten; \
+    patch -p1 --fuzz=0 < /tmp/emscripten-wasmfs.patch; \
+    variants="$(cd cache/sysroot/lib/wasm32-emscripten && ls libwasmfs.a libwasmfs-*.a | sed 's/\.a$//')"; \
+    ./embuilder --force build ${variants}; \
+    rm -rf cache/build; \
+    chmod 0777 cache/sysroot/lib/wasm32-emscripten/libwasmfs*.a
 
 FROM ${BASE_IMAGE} AS web
 
