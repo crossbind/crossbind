@@ -62,10 +62,10 @@ runs:
           continue-on-error: true
           shell: bash
           env:
-              SCCACHE_VERSION: 0.19.0
-              SHA256_MACOS_ARM64: a35a0b7d622618774bc1bb8102d72562dfb21e619f88b153b370d7f89bc286af
-              SHA256_LINUX_X86_64: aa73c7270c997894038c0d8f0d297865f57569e1687883322bc431713d4bb9dd
-              SHA256_LINUX_AARCH64: 3e47fc4a71b1ddd1b4294a0de9d34498922fdf41e3cd0bda5df3954e3d6deb9d
+              SCCACHE_VERSION: 0.23.0
+              SHA256_MACOS_ARM64: 7fb58b9f629842d2922912ba81ef27b06c41f32e2b5b44db389b4a98da55753b
+              SHA256_LINUX_X86_64: 14a7dbbc66390341a5107c442d01e2c79b384d9730eaa5e480c7fbb75133fecb
+              SHA256_LINUX_AARCH64: 1fbb6f1e11cd2ffff123b448c45d4b436f79f308a7134a9f1bfb3f1138109007
           run: |
               set -euo pipefail
               case "$RUNNER_OS-$(uname -m)" in
