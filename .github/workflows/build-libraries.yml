@@ -15,18 +15,22 @@ on:
             - extensions/*/linux/**
             - extensions/*/linuxmusl/**
             - extensions/*/win32/**
-            - extensions/android/index.js
+            - extensions/android/**
             - extensions/docker/index.js
             - extensions/docker-exec/index.js
-            - extensions/ios/index.js
-            - extensions/linux/index.js
-            - extensions/linuxmusl/index.js
-            - extensions/macos/index.js
-            - extensions/wasi/index.js
-            - extensions/wasm/index.js
-            - extensions/windows/index.js
+            - extensions/ios/**
+            - extensions/linux/**
+            - extensions/linuxmusl/**
+            - extensions/macos/**
+            - extensions/wasi/**
+            - extensions/wasm/**
+            - extensions/windows/**
             - core/crossbind/src/assets/toolchain-digests.json
             - core/crossbind/src/config/platforms.js
+            - core/crossbind/src/kit/**
+            - core/crossbind/src/runtime/**
+            # A library's stamp holds its platform's code and npm packages, Rollup's for Wasm. A run that finds no stale one builds none.
+            - pnpm-lock.yaml
             - scripts/dependencies/target-groups.mjs
             - .github/actions/setup-sccache/**
             - .github/workflows/build-libraries.yml

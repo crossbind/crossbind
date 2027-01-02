@@ -98,6 +98,27 @@ test('build-windows.yml starts for every package its builds use', () => {
     assert.deepEqual(missed, []);
 });
 
+// codeOf() in core/crossbind/src/config/packages.js puts this code in the stamp of every library a platform builds: after a
+// change of it, pull requests build the libraries main kept again.
+test("main builds the libraries again when the code in their stamps changes, and when the lockfile's packages do", () => {
+    const { starts } = pathFilter(pathsByEvent('build-libraries.yml').push);
+    const platforms = ['android', 'ios', 'linux', 'linuxmusl', 'macos', 'wasi', 'wasm', 'windows'];
+    const folders = [...platforms.map((platform) => `extensions/${platform}`), 'core/crossbind/src/kit', 'core/crossbind/src/runtime'];
+    folders.forEach((folder) =>
+        assert.ok(
+            FILES.some((file) => file.startsWith(`${folder}/`)),
+            folder,
+        ),
+    );
+    const code = FILES.filter(
+        (file) => folders.some((folder) => file.startsWith(`${folder}/`)) && /\.([cm]?js|json|ts|[ch](pp)?|cmake|sh)$/.test(file),
+    );
+    assert.deepEqual(
+        [...code, 'pnpm-lock.yaml'].filter((file) => !starts(file)),
+        [],
+    );
+});
+
 test('a later pattern of a filter takes the place of an earlier one', () => {
     const { starts, leavesOut } = pathFilter(['extensions/**', '!extensions/*/android/**', 'extensions/app/android/**', '!**/*.md']);
     assert.deepEqual(
